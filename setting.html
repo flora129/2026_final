@@ -95,6 +95,21 @@ button{font:inherit;cursor:pointer;color:inherit}
 @media(max-width:720px){.index-book{margin:25px 0 20px}}
 @media(max-width:520px){.workspace{grid-template-columns:88px minmax(0,1fr);grid-template-rows:410px auto}.index-book{padding-left:15px}.index-heading{font-size:12px}.index-heading small{font-size:7px}.bookmark{min-height:41px}.bookmark .num{display:none}.bookmark .label{font-size:9px}.bookmark .symbol{font-size:10px}.center-heading{padding:0 3px}.center-heading strong{font-size:11px}.center-heading span{font-size:9px}.stage{border-radius:13px}.creature{width:90%;height:78%}.stage-bottom{left:7px;right:7px;font-size:8px}.stage-chip{padding:4px 6px}.info-paper{min-height:410px;padding:17px 11px 15px 18px}.paper-content{padding-left:10px}.name-line h1{font-size:20px}.radar{width:150px}.paper-stamp{font-size:8px}}
 @media(prefers-reduced-motion:reduce){.index-book,.info-paper,.creature{animation:none!important}.creature{opacity:1;scale:1}}
+#home-return-loader{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;background:#fdd070}
+#home-return-loader[hidden]{display:none}
+.home-return-loader-body{display:grid;justify-items:center;gap:24px;padding:24px}
+.home-return-loader-logo{width:min(440px,75vw);height:auto;animation:home-loader-pop .7s cubic-bezier(.2,.8,.25,1.15) both,home-loader-bob 2.5s ease-in-out .7s infinite}
+.home-return-loader-tools{display:flex;gap:clamp(8px,2vw,18px)}
+.home-return-loader-tools img{width:clamp(38px,7vw,64px);height:clamp(38px,7vw,64px);object-fit:contain;animation:home-loader-hop 1s ease-in-out calc(var(--i)*.12s) infinite}
+.home-return-loader-text{margin:0;color:#6b3a2e;font-size:20px;letter-spacing:.18em;font-weight:700}
+.home-return-loader-text span{animation:home-loader-blink 1.1s infinite}
+.home-return-loader-text span:nth-child(2){animation-delay:.2s}
+.home-return-loader-text span:nth-child(3){animation-delay:.4s}
+@keyframes home-loader-pop{from{opacity:0;scale:.7}to{opacity:1;scale:1}}
+@keyframes home-loader-bob{50%{translate:0 -8px}}
+@keyframes home-loader-hop{0%,100%{translate:0 0}50%{translate:0 -14px}}
+@keyframes home-loader-blink{0%,100%{opacity:.25}50%{opacity:1}}
+@media(prefers-reduced-motion:reduce){.home-return-loader-logo,.home-return-loader-tools img,.home-return-loader-text span{animation:none}}
 </style>  <link rel="stylesheet" href="site-home-logo.css">
 </head>
 <body>
@@ -138,8 +153,8 @@ button{font:inherit;cursor:pointer;color:inherit}
       <p class="profile-hint">變更密碼時需填寫目前密碼；新密碼至少 6 個字元。</p>
      </fieldset>
      <label class="profile-field">使用者名稱<input id="profileName" type="text" autocomplete="nickname" maxlength="20" required></label>
-     <label class="profile-field">小夥伴名稱<input id="profileBuddyName" type="text" maxlength="20" placeholder="尚未設定"></label>
-     <label class="profile-field">自我介紹<textarea id="profileBio" maxlength="240" placeholder="介紹一下自己"></textarea></label>
+     <label class="profile-field">小夥伴名稱<input id="profileBuddyName" type="text" maxlength="20" required></label>
+     <label class="profile-field">自我介紹<textarea id="profileBio" maxlength="240"></textarea></label>
      <p class="profile-message" id="profileMessage" role="status" aria-live="polite"></p>
      <button class="profile-save" id="profileSave" type="submit">儲存資料</button>
     </form>
@@ -150,6 +165,19 @@ button{font:inherit;cursor:pointer;color:inherit}
    <section class="tab-page" id="notes"><h2 class="subheading">♡ Field Notes</h2><p class="subnote">研究員手寫觀察紀錄</p><div class="memo" id="memo">今天的焰翼龍比平常更有精神。牠在陽光下拍動翅膀，似乎很喜歡高處的風。下次觀察時記得帶一些莓果！</div><div class="memo-meta">DATE　<span id="memoDate"></span><br>RESEARCHER　NO. 07</div></section>
   </div></aside>
  </main>
+</div>
+<div id="home-return-loader" role="status" aria-live="polite" aria-label="正在返回首頁" hidden>
+ <div class="home-return-loader-body">
+  <img class="home-return-loader-logo" src="images/pickme-logo.png" alt="PickMe!" draggable="false">
+  <div class="home-return-loader-tools" aria-hidden="true">
+   <img src="images/tool-gacha.png" alt="" style="--i:0">
+   <img src="images/tool-slot.png" alt="" style="--i:1">
+   <img src="images/tool-claw.png" alt="" style="--i:2">
+   <img src="images/tool-wheel.png" alt="" style="--i:3">
+   <img src="images/tool-card.png" alt="" style="--i:4">
+  </div>
+  <p class="home-return-loader-text">正在回到首頁<span>.</span><span>.</span><span>.</span></p>
+ </div>
 </div>
 <script src="auth.js"></script>
 <script>
@@ -204,5 +232,22 @@ profileForm.addEventListener('submit',async event=>{
   }
 });
 const d=new Date();$('memoDate').textContent=`${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')}`;
-</script>  <script src="site-home-logo.js"></script>
+</script>
+<script src="site-home-logo.js"></script>
+<script>
+(() => {
+  const homeLogo = document.querySelector('.pickme-tool-logo');
+  const loader = document.getElementById('home-return-loader');
+  if (!homeLogo || !loader) return;
+
+  homeLogo.addEventListener('click', (event) => {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    loader.hidden = false;
+    window.setTimeout(() => {
+      window.location.assign(homeLogo.href);
+    }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 200 : 1100);
+  });
+})();
+</script>
 </body></html>
