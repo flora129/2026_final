@@ -164,7 +164,7 @@ window.PickMePageData.drinks = drinks;
             ctx.fill();
             ctx.stroke();
 
-            ctx.fillStyle = "#b3f2ff";
+            ctx.fillStyle = "#ffb3c1";
 
             ctx.beginPath();
             ctx.arc(-10, 4, 3, 0, Math.PI * 2);
@@ -231,7 +231,7 @@ window.PickMePageData.drinks = drinks;
         const colors = [
             "#ffffff",
             "#fcd5a1",
-            "#b2ecf7",
+            "#f7b2bd",
             "#b5e2fa",
             "#c5dedd"
         ];
@@ -563,10 +563,10 @@ window.PickMePageData.colors = colors;
     }
 
     function drawBackground() {
-        ctx.fillStyle = "#f0fcff";
+        ctx.fillStyle = "#fff0f3";
         ctx.fillRect(0, 0, 400, 520);
 
-        ctx.strokeStyle = "#6be6ff";
+        ctx.strokeStyle = "#ff6b8b";
         ctx.lineWidth = 5;
 
         ctx.beginPath();
@@ -574,7 +574,7 @@ window.PickMePageData.colors = colors;
         ctx.lineTo(370, 60);
         ctx.stroke();
 
-        ctx.fillStyle = "#a6d6e0";
+        ctx.fillStyle = "#e0a6b1";
         ctx.fillRect(15, 430, 65, 90);
 
         ctx.fillStyle = "#2d2d2d";
@@ -597,13 +597,13 @@ window.PickMePageData.colors = colors;
         ctx.stroke();
 
         // 夾爪中心
-        ctx.fillStyle = "#4de1ff";
+        ctx.fillStyle = "#ff4d6d";
 
         ctx.beginPath();
         ctx.arc(claw.x, tipY, 9, 0, Math.PI * 2);
         ctx.fill();
 
-        ctx.strokeStyle = "#4de1ff";
+        ctx.strokeStyle = "#ff4d6d";
         ctx.lineWidth = 3.5;
         ctx.lineCap = "round";
 

@@ -1,10 +1,10 @@
 
 :root {
-    --pink: #7fe0f4;
-    --deep-pink: #52bacf;
-    --light-pink: #e5fbff;
+    --pink: #f47fa6;
+    --deep-pink: #cf527e;
+    --light-pink: #ffe5ed;
     --cream: #fff8f2;
-    --dark: #3b5257;
+    --dark: #573b4b;
     --mint: #b9e6d8;
 }
 
@@ -23,7 +23,7 @@ body {
     background:
         radial-gradient(circle at 15% 20%, #ffffff 0 2px, transparent 3px),
         radial-gradient(circle at 80% 70%, #ffffff 0 2px, transparent 3px),
-        linear-gradient(135deg, #f0fcff, #e0f7fc 55%, #fff4e9);
+        linear-gradient(135deg, #fff0f4, #fce0e9 55%, #fff4e9);
     background-size: 55px 55px, 75px 75px, auto;
     color: var(--dark);
 }
@@ -35,9 +35,9 @@ body {
     padding: 15px;
     border: 5px solid #fff;
     border-radius: 34px;
-    background: linear-gradient(145deg, #b4f2ff, #7fe0f4 55%, #6cd4e9);
+    background: linear-gradient(145deg, #ffb4cb, #f47fa6 55%, #e96c98);
     box-shadow:
-        0 12px 0 #64bdcf,
+        0 12px 0 #cf6489,
         0 22px 35px rgba(83, 125, 164, 0.25),
         inset 0 3px 8px rgba(255,255,255,.8);
 }
@@ -50,8 +50,8 @@ body {
     text-align: center;
     border: 3px solid #fff;
     border-radius: 22px;
-    background: linear-gradient(180deg, #f9feff, #e9fbff);
-    box-shadow: inset 0 -4px 0 #c4ebf3;
+    background: linear-gradient(180deg, #fff9fb, #ffe9f0);
+    box-shadow: inset 0 -4px 0 #f3c4d3;
 }
 
 /* 燈泡 */
@@ -120,13 +120,13 @@ body {
 .showcase {
     position: relative;
     padding: 17px;
-    border: 5px solid #8accd9;
+    border: 5px solid #d98aa7;
     border-radius: 22px;
-    background: linear-gradient(145deg, #fffdfb, #eefcff);
+    background: linear-gradient(145deg, #fffdfb, #ffeef3);
     box-shadow:
         inset 0 0 0 3px #fff,
         inset 0 0 18px rgba(116, 187, 201, .18),
-        0 5px 0 #6dbac9;
+        0 5px 0 #c96d91;
 }
 
 .showcase-header {
@@ -137,7 +137,7 @@ body {
 }
 
 .showcase-header span {
-    color: #5ba8b7;
+    color: #b75b7d;
     font-size: 13px;
     font-weight: bold;
     letter-spacing: 1px;
@@ -176,7 +176,7 @@ body {
     font-size: 12px;
     font-weight: bold;
     background: #fff;
-    border: 1px solid #d3ecf1;
+    border: 1px solid #f1d3df;
     color: #8b7180;
 }
 
@@ -206,9 +206,9 @@ body {
     justify-content: center;
     position: relative;
     overflow: hidden;
-    border: 5px solid #bde1e8;
+    border: 5px solid #e8bdcd;
     border-radius: 16px;
-    background: linear-gradient(180deg, #435559, #392c36);
+    background: linear-gradient(180deg, #59434f, #392c36);
     box-shadow:
         inset 0 8px 15px rgba(0,0,0,.5),
         0 2px 0 #fff;
@@ -235,7 +235,7 @@ body {
 
 /* 等待文字 */
 .empty-message {
-    color: #b9d4d9;
+    color: #d9b9c8;
     font-size: 14px;
     letter-spacing: 2px;
 }
@@ -244,14 +244,14 @@ body {
 .drawing-message {
     position: absolute;
     z-index: 3;
-    color: #f0fcff;
+    color: #fff0f6;
     font-size: 20px;
     font-weight: bold;
     letter-spacing: 3px;
     text-shadow:
-        0 0 5px #b4f2ff,
-        0 0 12px #7fe0f4,
-        0 0 20px #7fe0f4;
+        0 0 5px #ffb4d0,
+        0 0 12px #f47fa6,
+        0 0 20px #f47fa6;
     display: none;
     pointer-events: none;
 }
@@ -347,7 +347,7 @@ body {
             rgba(255,255,255,.65) 18px 20px,
             transparent 21px 34px
         ),
-        linear-gradient(145deg, #b4ecf7, #6fc7d9 50%, #4e9aa9);
+        linear-gradient(145deg, #f7b4ca, #d96f9c 50%, #a94e7d);
 
     box-shadow:
         inset 0 0 0 7px rgba(255,255,255,.3),
@@ -529,7 +529,7 @@ body {
     padding: 15px;
     border: 3px solid #fff;
     border-radius: 20px;
-    background: linear-gradient(145deg, #eafbff, #c8f0f8);
+    background: linear-gradient(145deg, #ffeaf1, #f8c8d9);
     box-shadow: inset 0 -4px 0 rgba(92, 174, 190, .15);
 }
 

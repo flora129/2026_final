@@ -12,12 +12,12 @@
 *{box-sizing:border-box}
 
 :root{
-  --pink:#b2e8f3;
-  --deep:#75c7d8;
-  --light:#e8fbff;
+  --pink:#f3b2c5;
+  --deep:#d87597;
+  --light:#ffe8ef;
   --cream:#fff9f5;
   --purple:#c8b5df;
-  --dark:#4b6368;
+  --dark:#684b5a;
 }
 
 body{
@@ -70,8 +70,8 @@ h1{
   flex:1;
   max-width:210px;
   padding:24px 12px;
-  border:2px solid #c5ecf4;
-  background:#f4fdff;
+  border:2px solid #f4c5d4;
+  background:#fff4f7;
   border-radius:18px;
   color:var(--dark);
   cursor:pointer;
@@ -80,7 +80,7 @@ h1{
 
 .mode-btn:hover{
   transform:translateY(-4px);
-  background:#e3faff;
+  background:#ffe3ec;
 }
 
 .mode-symbol{
@@ -99,7 +99,7 @@ h1{
 .main-btn{
   border:0;
   border-radius:30px;
-  background:linear-gradient(135deg,#9ee1ef,#75c7d8);
+  background:linear-gradient(135deg,#ef9eb9,#d87597);
   color:white;
   font-size:17px;
   font-weight:bold;
@@ -162,13 +162,13 @@ h1{
 
 .operator{
   font-size:24px;
-  color:#9bbfc6;
+  color:#c69bb1;
   font-weight:bold;
 }
 
 .status{
   font-size:14px;
-  color:#7cabb4;
+  color:#b47c94;
   min-height:22px;
   margin-top:12px;
 }
@@ -176,14 +176,14 @@ h1{
 .result-box{
   margin-top:18px;
   padding:22px;
-  background:#f1fdff;
+  background:#fff1f5;
   border-radius:20px;
-  border:1px solid #d0eef4;
+  border:1px solid #f4d0dc;
 }
 
 .result-label{
   font-size:14px;
-  color:#81a6ad;
+  color:#ad8196;
   margin-bottom:8px;
 }
 
@@ -195,7 +195,7 @@ h1{
 
 .result-calculation{
   font-size:17px;
-  color:#799499;
+  color:#99798a;
   margin-top:8px;
   word-break:break-word;
 }
@@ -260,6 +260,7 @@ h1{
 }
 </style>
   <link rel="stylesheet" href="../blue-tool-theme.css">
+  <link rel="stylesheet" href="../site-home-logo.css">
 </head>
 
 <body>
@@ -368,8 +369,8 @@ const diceConfigs=[
     id:"dice1",
     sides:5,
     type:"d5",
-    color:"#c4eef6",
-    dark:"#75c7d8"
+    color:"#f6c4d3",
+    dark:"#d87597"
   },
   {
     id:"dice2",
@@ -858,7 +859,7 @@ function drawDie(obj){
       ctx.translate(center.x,center.y);
       ctx.rotate(textAngle);
 
-      ctx.fillStyle="#496a70";
+      ctx.fillStyle="#70495d";
 
       ctx.font=`bold ${Math.max(19,size*.14)}px Arial`;
 
@@ -1124,5 +1125,6 @@ document.getElementById("finalOption").textContent=
 
 </script>
 
+  <script src="../site-home-logo.js"></script>
 </body>
 </html>

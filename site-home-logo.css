@@ -1,0 +1,43 @@
+.pickme-tool-nav {
+  position: fixed;
+  top: 1.48vh;
+  left: 2.29vw;
+  z-index: 1000;
+  display: block;
+  pointer-events: none;
+}
+
+.pickme-tool-nav > * {
+  pointer-events: auto;
+}
+
+.pickme-tool-logo {
+  display: inline-block;
+  line-height: 0;
+}
+
+.pickme-tool-logo img {
+  display: block;
+  width: 24.32vw;
+  height: 18.43vh;
+  object-fit: fill;
+  filter: drop-shadow(0 4px 0 rgba(107, 58, 46, .12));
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.pickme-tool-logo:focus-visible {
+  outline: 3px dashed #6b3a2e;
+  outline-offset: 3px;
+}
+
+@media (max-width: 720px) {
+  .pickme-tool-nav {
+    top: .83vw;
+    left: 2.29vw;
+  }
+
+  .pickme-tool-logo img {
+    height: auto;
+  }
+}

@@ -12,9 +12,9 @@
 *{box-sizing:border-box}
 
 :root{
-    --pink:#b5e9f3;
-    --deep:#7fc8d7;
-    --light:#e8fbff;
+    --pink:#f3b5c9;
+    --deep:#d77f9e;
+    --light:#ffe8ef;
     --cream:#fff9f5;
     --dark:#485e63;
 }
@@ -24,7 +24,7 @@ body{
     font-family:Arial,"Noto Sans TC",sans-serif;
     color:var(--dark);
     overflow:hidden;
-    background:#f3fdff;
+    background:#fff3f7;
 }
 
 button{font-family:inherit;cursor:pointer}
@@ -43,7 +43,7 @@ button{font-family:inherit;cursor:pointer}
     background:
         radial-gradient(circle at 20% 20%,#ffffff 0 3px,transparent 4px),
         radial-gradient(circle at 70% 35%,#ffffff 0 3px,transparent 4px),
-        linear-gradient(180deg,#f8feff,#e4f8fc);
+        linear-gradient(180deg,#fff8fa,#fce4ed);
 }
 
 #play-area::after{
@@ -52,8 +52,8 @@ button{font-family:inherit;cursor:pointer}
     bottom:0;
     width:100%;
     height:95px;
-    background:linear-gradient(#dcf3f8,#c5eaf1);
-    border-top:3px solid #b3dfe8;
+    background:linear-gradient(#f8dce7,#f1c5d7);
+    border-top:3px solid #e8b3c8;
 }
 
 /* 頂部資訊 */
@@ -84,23 +84,23 @@ button{font-family:inherit;cursor:pointer}
 
 .info-card{
     background:#ffffffed;
-    border:2px solid #c7ecf3;
+    border:2px solid #f3c7d7;
     border-radius:16px;
     padding:9px 17px;
     min-width:105px;
     text-align:center;
-    box-shadow:0 3px 10px #9bcfd933;
+    box-shadow:0 3px 10px #d99bb333;
 }
 
 .info-card small{
     display:block;
     font-size:11px;
-    color:#7ba0a7;
+    color:#a77b90;
 }
 
 .info-card strong{
     font-size:21px;
-    color:#66aebd;
+    color:#bd6687;
 }
 
 /* 掉落食材 */
@@ -146,8 +146,8 @@ button{font-family:inherit;cursor:pointer}
     top:28px;
     width:150px;
     height:15px;
-    background:linear-gradient(#a2dbe6,#78bbc8);
-    border:4px solid #6eaab6;
+    background:linear-gradient(#e6a2bb,#c87897);
+    border:4px solid #b66e8d;
     border-radius:10px;
     z-index:3;
 }
@@ -156,7 +156,7 @@ button{font-family:inherit;cursor:pointer}
     position:absolute;
     width:105px;
     height:44px;
-    border:8px solid #78b2bd;
+    border:8px solid #bd7895;
     border-bottom:none;
     border-radius:65px 65px 0 0;
     top:0;
@@ -169,8 +169,8 @@ button{font-family:inherit;cursor:pointer}
     left:8px;
     width:144px;
     height:78px;
-    background:linear-gradient(135deg,#b5ebf6,#8ed8e7);
-    border:5px solid #78b2bd;
+    background:linear-gradient(135deg,#f6b5cd,#e78eae);
+    border:5px solid #bd7895;
     border-top:0;
     border-radius:5px 5px 30px 30px;
     clip-path:polygon(0 0,100% 0,88% 100%,12% 100%);
@@ -203,7 +203,7 @@ button{font-family:inherit;cursor:pointer}
     bottom:17px;
     left:50%;
     transform:translateX(-50%);
-    color:#679098;
+    color:#98677f;
     font-size:13px;
     background:#ffffffcc;
     padding:8px 18px;
@@ -221,7 +221,7 @@ button{font-family:inherit;cursor:pointer}
     display:flex;
     align-items:center;
     justify-content:center;
-    background:#f5fdffdd;
+    background:#fff5f7dd;
     backdrop-filter:blur(5px);
 }
 
@@ -230,32 +230,32 @@ button{font-family:inherit;cursor:pointer}
     padding:38px 28px;
     text-align:center;
     background:white;
-    border:3px solid #c4ebf3;
+    border:3px solid #f3c4d5;
     border-radius:28px;
-    box-shadow:0 12px 35px #8bbfc933;
+    box-shadow:0 12px 35px #c98ba833;
 }
 
 .start-card h1{
     font-size:28px;
-    color:#6fb8c7;
+    color:#c76f91;
     margin:0 0 12px;
 }
 
 .start-card p{
     line-height:1.9;
-    color:#799398;
+    color:#98798a;
     font-size:14px;
 }
 
 .main-button{
     border:none;
-    background:linear-gradient(135deg,#aae3ef,#79c9d9);
+    background:linear-gradient(135deg,#efaac2,#d9799e);
     color:white;
     padding:13px 42px;
     border-radius:30px;
     font-size:17px;
     font-weight:bold;
-    box-shadow:0 5px 12px #8bccd955;
+    box-shadow:0 5px 12px #d98ba955;
     margin-top:15px;
 }
 
@@ -266,7 +266,7 @@ button{font-family:inherit;cursor:pointer}
     position:absolute;
     inset:0;
     z-index:30;
-    background:#f7feff;
+    background:#fff7f9;
     overflow-y:auto;
     padding:30px 20px 45px;
 }
@@ -278,22 +278,22 @@ button{font-family:inherit;cursor:pointer}
 
 .result-title{
     text-align:center;
-    color:#6fb8c7;
+    color:#c76f91;
     font-size:30px;
     margin:8px 0;
 }
 
 .result-subtitle{
     text-align:center;
-    color:#81a0a6;
+    color:#a68191;
     margin-bottom:28px;
     font-size:14px;
 }
 
 .section-title{
     font-size:20px;
-    color:#67abb9;
-    border-left:5px solid #a4dde8;
+    color:#b96787;
+    border-left:5px solid #e8a4bc;
     padding-left:12px;
     margin:25px 0 15px;
 }
@@ -308,11 +308,11 @@ button{font-family:inherit;cursor:pointer}
 
 .collected-item{
     background:white;
-    border:1px solid #d3ecf1;
+    border:1px solid #f1d3df;
     border-radius:17px;
     padding:12px 7px;
     text-align:center;
-    box-shadow:0 3px 8px #9bcfd922;
+    box-shadow:0 3px 8px #d99bb322;
 }
 
 .collected-item img{
@@ -338,15 +338,15 @@ button{font-family:inherit;cursor:pointer}
 
 .recipe-card{
     background:white;
-    border:1px solid #cceaf0;
+    border:1px solid #f0ccda;
     border-radius:20px;
     padding:17px;
-    box-shadow:0 4px 12px #9bcfd922;
+    box-shadow:0 4px 12px #d99bb322;
     text-align:center;
 }
 
 .recipe-card h3{
-    color:#6db0bd;
+    color:#bd6d8d;
     font-size:19px;
     margin:8px 0 12px;
 }
@@ -371,7 +371,7 @@ button{font-family:inherit;cursor:pointer}
     display:flex;
     align-items:center;
     gap:5px;
-    background:#f1fdff;
+    background:#fff1f5;
     padding:5px 9px;
     border-radius:10px;
     font-size:12px;
@@ -389,7 +389,7 @@ button{font-family:inherit;cursor:pointer}
     background:white;
     border-radius:15px;
     padding:25px;
-    color:#7ea0a7;
+    color:#a77e90;
     line-height:1.8;
     grid-column:1/-1;
 }
@@ -410,6 +410,7 @@ button{font-family:inherit;cursor:pointer}
 }
 </style>
   <link rel="stylesheet" href="../blue-tool-theme.css">
+  <link rel="stylesheet" href="../site-home-logo.css">
 </head>
 
 <body class="blue-tool-page">
@@ -495,13 +496,13 @@ const ingredients = [
     {id:"broccoli",name:"花椰菜",color:"#66a96e",type:"broccoli"},
     {id:"eggplant",name:"茄子",color:"#9571ac",type:"long"},
     {id:"mushroom",name:"香菇",color:"#bc9577",type:"mushroom"},
-    {id:"onion",name:"洋蔥",color:"#83b3bd",type:"round"},
+    {id:"onion",name:"洋蔥",color:"#bd83a4",type:"round"},
     {id:"pumpkin",name:"南瓜",color:"#e89b4b",type:"pumpkin"},
     {id:"cucumber",name:"小黃瓜",color:"#6eaa69",type:"long"},
     {id:"pepper",name:"青椒",color:"#77a85e",type:"pepper"},
 
     {id:"apple",name:"蘋果",color:"#e75c61",type:"round"},
-    {id:"strawberry",name:"草莓",color:"#64d6ed",type:"strawberry"},
+    {id:"strawberry",name:"草莓",color:"#ed647b",type:"strawberry"},
     {id:"banana",name:"香蕉",color:"#efcf61",type:"banana"},
 
     {id:"chicken",name:"雞肉",color:"#e5ad81",type:"meat"},
@@ -511,7 +512,7 @@ const ingredients = [
 
     {id:"fish",name:"魚肉",color:"#79a9c8",type:"fish"},
     {id:"shrimp",name:"蝦子",color:"#e98d7e",type:"shrimp"},
-    {id:"squid",name:"花枝",color:"#b4d2d8",type:"fish"},
+    {id:"squid",name:"花枝",color:"#d8b4bd",type:"fish"},
 
     {id:"egg",name:"雞蛋",color:"#fff0cb",type:"egg"},
     {id:"cheese",name:"起司",color:"#f2c957",type:"cheese"},
@@ -595,7 +596,7 @@ function cartoonSVG(item){
         case "strawberry":
             shape = `
             <path d="M23 37 Q58 10 94 37 Q94 62 58 96 Q22 62 23 37Z"
-            fill="${c}" stroke="#529ead" stroke-width="3"/>
+            fill="${c}" stroke="#ad5264" stroke-width="3"/>
             <path d="M56 28 Q44 8 32 15 M56 28 Q70 6 86 15"
             stroke="#679665" stroke-width="8" fill="none"/>
             <g fill="#ffe7a4">
@@ -661,7 +662,7 @@ function cartoonSVG(item){
 
         case "bottle":
             shape = `
-            <rect x="47" y="12" width="27" height="16" rx="4" fill="#a6d0d8"/>
+            <rect x="47" y="12" width="27" height="16" rx="4" fill="#d8a6b8"/>
             <path d="M43 27 L77 27 L84 42 L84 88 Q60 102 36 88 L36 42Z"
             fill="${c}" stroke="#a7aab3" stroke-width="3"/>
             <path d="M45 48 L45 82" stroke="#fff" stroke-width="6" opacity=".8"/>
@@ -1290,5 +1291,6 @@ window.addEventListener("resize",()=>{
 
 </script>
 
+  <script src="../site-home-logo.js"></script>
 </body>
 </html>

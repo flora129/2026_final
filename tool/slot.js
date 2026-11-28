@@ -296,7 +296,7 @@ function spin() {
     msg.classList.remove("win");
 
     msg.innerText = "幸運旋轉中...";
-    msg.style.color = "#72d8ed";
+    msg.style.color = "#ed7295";
 
     const intervals = [];
     const results = [];
@@ -367,10 +367,10 @@ function checkResult(results) {
             msg.innerText = matched
                 ? `連連看成功：${currentCustomResults[0]}！`
                 : `差一點點！結果是 ${currentCustomResults.join(" × ")}`;
-            msg.style.color = matched ? "#57c3d9" : "#7ba0a7";
+            msg.style.color = matched ? "#d9577b" : "#a77b90";
         } else {
             msg.innerText = currentCustomResults.join(" × ");
-            msg.style.color = "#57c3d9";
+            msg.style.color = "#d9577b";
         }
         window.PickMeIntroNotebook?.record(currentCustomResults.join(" × "));
         currentCustomResults = [];
@@ -384,7 +384,7 @@ function checkResult(results) {
     if (!isWin) {
 
         msg.innerText = "差一點點！再試一次吧";
-        msg.style.color = "#7ba0a7";
+        msg.style.color = "#a77b90";
 
         return;
     }
@@ -403,12 +403,12 @@ function checkResult(results) {
     ) {
 
         msg.innerText = `恭喜！${name}豪華連線！`;
-        msg.style.color = "#57c3d9";
+        msg.style.color = "#d9577b";
 
     } else {
 
         msg.innerText = `恭喜成功連線：${name}！`;
-        msg.style.color = "#466d75";
+        msg.style.color = "#75465c";
     }
 }
 

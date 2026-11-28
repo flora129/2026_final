@@ -134,13 +134,13 @@ window.setNotebookWheelOptions = (nextOptions) => {
 
 /* 轉盤扇形配色 */
 const colors = [
-    '#c7ecf4',
+    '#F4C7D5',
     '#F6D9C8',
     '#F8E8B8',
     '#D8E8D5',
     '#D5E5F2',
     '#DDD5EB',
-    '#cfe6eb',
+    '#EBCFD8',
     '#F3E1D2'
 ];
 
@@ -148,7 +148,7 @@ const colors = [
 const lightColors = [
     '#FFE6A7',
     '#FFFFFF',
-    '#b8eaf4',
+    '#F4B8CC',
     '#D5E5F2',
     '#F8D9B8'
 ];
@@ -196,7 +196,7 @@ function drawWheel() {
 
     if (options.length === 0) {
         ctx.save();
-        ctx.fillStyle = "#546b70";
+        ctx.fillStyle = "#70545F";
         ctx.font = "bold 18px sans-serif";
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
@@ -206,7 +206,7 @@ function drawWheel() {
     }
 
     /* 外圍裝飾圈 */
-    ctx.fillStyle = "#b5dfe8";
+    ctx.fillStyle = "#E8B5C5";
     ctx.beginPath();
     ctx.arc(cx, cy, outerR, 0, Math.PI * 2);
     ctx.fill();
@@ -224,7 +224,7 @@ function drawWheel() {
 
         /* 扇形文字 */
         ctx.save();
-        ctx.fillStyle = "#546b70";
+        ctx.fillStyle = "#70545F";
         ctx.font = "bold 16px sans-serif";
 
         ctx.translate(
@@ -280,12 +280,12 @@ function drawWheel() {
     }
 
     /* 中央人物圖片底框 */
-    ctx.fillStyle = "#b5dfe8";
+    ctx.fillStyle = "#E8B5C5";
     ctx.beginPath();
     ctx.arc(cx, cy, 52, 0, Math.PI * 2);
     ctx.fill();
 
-    ctx.fillStyle = "#f7feff";
+    ctx.fillStyle = "#FFF7F8";
     ctx.beginPath();
     ctx.arc(cx, cy, 48, 0, Math.PI * 2);
     ctx.fill();
@@ -302,7 +302,7 @@ function drawWheel() {
     }
 
     /* 上方固定指針 */
-    ctx.fillStyle = "#79c8d8";
+    ctx.fillStyle = "#D8799A";
     ctx.beginPath();
     ctx.moveTo(cx - 15, cy - outerR - 5);
     ctx.lineTo(cx + 15, cy - outerR - 5);

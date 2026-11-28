@@ -14,11 +14,11 @@
 }
 
 :root {
-    --pink: #b5e9f3;
-    --deep: #7fc8d7;
-    --light: #e8fbff;
+    --pink: #f3b5c9;
+    --deep: #d77f9e;
+    --light: #ffe8ef;
     --cream: #fff9f5;
-    --dark: #4b6165;
+    --dark: #654b58;
 }
 
 body {
@@ -26,7 +26,7 @@ body {
     min-height: 100vh;
     font-family: "Noto Sans TC", sans-serif;
     color: var(--dark);
-    background: #dcf4f9;
+    background: #f9dce6;
 }
 
 .game {
@@ -37,20 +37,20 @@ body {
     align-items: center;
     justify-content: center;
     padding: 22px 12px 30px;
-    background: radial-gradient(circle, #f7feff, #dcf3f8);
+    background: radial-gradient(circle, #fff7fa, #f8dce6);
     overflow: hidden;
 }
 
 .title {
     font-size: clamp(25px, 4vw, 36px);
     font-weight: 900;
-    color: #71b0bd;
+    color: #bd718e;
     letter-spacing: 3px;
 }
 
 .subtitle {
     font-size: 13px;
-    color: #8aaeb5;
+    color: #b58a9b;
     margin: 5px 0 18px;
 }
 
@@ -62,20 +62,20 @@ body {
     padding: 12px 20px;
     border-radius: 19px;
     background: white;
-    border: 2px solid #bfe9f2;
-    box-shadow: 0 5px 0 #b2e0e9, 0 8px 18px #9dcfd922;
+    border: 2px solid #f2bfd0;
+    box-shadow: 0 5px 0 #e9b2c5, 0 8px 18px #d99db522;
     text-align: center;
     margin-bottom: 8px;
 }
 
 .current-label {
-    color: #8ab8c1;
+    color: #c18a9f;
     font-size: 12px;
     letter-spacing: 2px;
 }
 
 .current-option {
-    color: #73bfce;
+    color: #ce7394;
     font-size: 35px;
     font-weight: 900;
     margin-top: 5px;
@@ -96,16 +96,16 @@ body {
 
 .cat-body {
     fill: #fffdfd;
-    stroke: #dde8ea;
+    stroke: #eadde2;
     stroke-width: 3;
 }
 
 .ear-inner {
-    fill: #b9eaf4;
+    fill: #f4b9ca;
 }
 
 .eye {
-    fill: #435559;
+    fill: #59434b;
 }
 
 .eye-light {
@@ -113,16 +113,16 @@ body {
 }
 
 .nose {
-    fill: #95dbe9;
+    fill: #e995ae;
 }
 
 .cheek {
-    fill: #cbf0f8;
+    fill: #f8cbd7;
     opacity: .8;
 }
 
 .whisker {
-    stroke: #aac3c8;
+    stroke: #c8aab5;
     stroke-width: 2.5;
     stroke-linecap: round;
     fill: none;
@@ -131,8 +131,8 @@ body {
 /* 張開的嘴巴 */
 
 .mouth {
-    fill: #4b6b71;
-    stroke: #446268;
+    fill: #714b59;
+    stroke: #684451;
     stroke-width: 3;
 }
 
@@ -153,7 +153,7 @@ body {
 /* 閉嘴時保留自然的 Y 字嘴型 */
 
 .mouth-line {
-    stroke: #7ca0a7;
+    stroke: #a77c8b;
     stroke-width: 3;
     fill: none;
     stroke-linecap: round;
@@ -161,14 +161,14 @@ body {
 }
 
 .cat-container.bite .mouth-line {
-    stroke: #719298;
+    stroke: #98717f;
 }
 
 /* 牙齒 */
 
 .tooth {
     fill: #fff;
-    stroke: #bdd4d9;
+    stroke: #d9bdc8;
     stroke-width: 2;
     cursor: pointer;
     transition: fill .18s, opacity .18s;
@@ -180,33 +180,33 @@ body {
 }
 
 .tooth-group:hover:not(.used):not(.locked) .tooth {
-    fill: #e3faff;
-    stroke: #7fc8d7;
+    fill: #ffe3ec;
+    stroke: #d77f9e;
     stroke-width: 3;
 }
 
 .tooth-group:focus-visible .tooth {
-    stroke: #5cb5c7;
+    stroke: #c75c82;
     stroke-width: 4;
 }
 
 .tooth.used {
-    fill: #d8e4e6;
-    stroke: #b9c8cb;
+    fill: #e6d8df;
+    stroke: #cbb9c2;
     opacity: .55;
     cursor: default;
 }
 
 .tooth.danger {
-    fill: #a5e7f4;
-    stroke: #64bcce;
+    fill: #f4a5bd;
+    stroke: #ce6488;
 }
 
 /* 提示 */
 
 .hint {
     font-size: 14px;
-    color: #8baeb5;
+    color: #b58b9c;
     margin-top: 10px;
     text-align: center;
 }
@@ -221,7 +221,7 @@ body {
     align-items: center;
     justify-content: center;
     padding: 20px;
-    background: #40555966;
+    background: #59404b66;
     backdrop-filter: blur(4px);
     cursor: pointer;
 }
@@ -237,8 +237,8 @@ body {
     border-radius: 28px;
     background: #fff9f8;
     border: 4px solid white;
-    outline: 2px solid #bfe5ed;
-    box-shadow: 0 12px 35px #44626835;
+    outline: 2px solid #edbfd0;
+    box-shadow: 0 12px 35px #68445135;
     text-align: center;
     animation: pop .35s;
     cursor: pointer;
@@ -251,13 +251,13 @@ body {
 
 .result-title {
     font-size: 23px;
-    color: #77bcca;
+    color: #ca7794;
     font-weight: 900;
 }
 
 .result-description {
     font-size: 14px;
-    color: #8eadb3;
+    color: #b38e9d;
     margin-top: 8px;
 }
 
@@ -265,11 +265,11 @@ body {
     margin: 20px 0 0;
     padding: 18px 10px;
     border-radius: 17px;
-    background: #e7fbff;
-    color: #6eb9c8;
+    background: #ffe7ee;
+    color: #c86e8d;
     font-size: 26px;
     font-weight: 900;
-    border: 2px dashed #afdfe9;
+    border: 2px dashed #e9afc3;
 }
 
 @keyframes fadeIn {
@@ -307,6 +307,7 @@ body {
 }
 </style>
   <link rel="stylesheet" href="../blue-tool-theme.css">
+  <link rel="stylesheet" href="../site-home-logo.css">
 </head>
 
 <body class="blue-tool-page">
@@ -392,7 +393,7 @@ body {
 
             <!-- 下巴 -->
             <path d="M270 405 Q300 420 330 405"
-                  stroke="#badde4"
+                  stroke="#e4bac9"
                   stroke-width="3"
                   fill="none"
                   stroke-linecap="round"/>
@@ -413,18 +414,18 @@ body {
         <svg class="result-cat" viewBox="0 0 100 85">
             <path d="M10 35 L12 5 L35 24 Q50 15 65 24 L88 5 L90 35 Q98 65 50 75 Q2 65 10 35Z"
                   fill="#fff"
-                  stroke="#dde8ea"
+                  stroke="#eadde2"
                   stroke-width="2"/>
 
-            <ellipse cx="33" cy="42" rx="4" ry="6" fill="#435559"/>
-            <ellipse cx="67" cy="42" rx="4" ry="6" fill="#435559"/>
+            <ellipse cx="33" cy="42" rx="4" ry="6" fill="#59434b"/>
+            <ellipse cx="67" cy="42" rx="4" ry="6" fill="#59434b"/>
 
             <path d="M46 51 Q50 46 54 51 Q50 57 46 51Z"
-                  fill="#95dbe9"/>
+                  fill="#e995ae"/>
 
             <path d="M50 55 L50 60 M50 60 Q44 65 40 60 M50 60 Q56 65 60 60"
                   fill="none"
-                  stroke="#7ca0a7"
+                  stroke="#a77c8b"
                   stroke-width="2"/>
         </svg>
 
@@ -774,5 +775,6 @@ resetGame();
 
 </script>
 
+  <script src="../site-home-logo.js"></script>
 </body>
 </html>

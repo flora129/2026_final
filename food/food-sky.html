@@ -20,11 +20,11 @@
 *{box-sizing:border-box}
 
 :root{
-  --pink:#b5e9f3;
-  --deep:#7fc8d7;
-  --light:#e8fbff;
+  --pink:#f3b5c9;
+  --deep:#d77f9e;
+  --light:#ffe8ef;
   --cream:#fff8f2;
-  --dark:#466065;
+  --dark:#654657;
 }
 
 body{
@@ -70,31 +70,31 @@ button{
 
 h1{
   margin:0 0 10px;
-  color:#66aebd;
+  color:#bd6689;
   font-size:clamp(25px,5vw,38px);
 }
 
 .subtitle{
-  color:#769399;
+  color:#997687;
   margin:0 0 24px;
   line-height:1.7;
 }
 
 .primary{
-  background:linear-gradient(135deg,#b5eaf5,#7fc8d7);
+  background:linear-gradient(135deg,#f5b5cb,#d77f9e);
   color:white;
   font-size:18px;
   font-weight:bold;
   padding:14px 38px;
   border-radius:30px;
-  box-shadow:0 5px 0 #6eb0bd;
+  box-shadow:0 5px 0 #bd6e8c;
   transition:.2s;
 }
 
 .primary:hover{transform:translateY(-2px)}
 .primary:active{
   transform:translateY(2px);
-  box-shadow:0 2px 0 #6eb0bd;
+  box-shadow:0 2px 0 #bd6e8c;
 }
 
 .primary:disabled{
@@ -118,11 +118,11 @@ h1{
 .rule-list{
   text-align:left;
   line-height:2;
-  background:#f0fcff;
+  background:#fff0f5;
   border-radius:18px;
   padding:18px 25px;
   margin:22px 0;
-  color:#66868c;
+  color:#8c6678;
 }
 
 /* 地圖選擇 */
@@ -215,7 +215,7 @@ h1{
 }
 
 .map-card.selected{
-  outline:4px solid #7fc8d7;
+  outline:4px solid #d77f9e;
   transform:scale(1.05);
 }
 
@@ -226,7 +226,7 @@ h1{
   right:7px;
   width:25px;
   height:25px;
-  background:#7fc8d7;
+  background:#d77f9e;
   color:white;
   border-radius:50%;
   display:grid;
@@ -235,7 +235,7 @@ h1{
 }
 
 .map-hint{
-  color:#7b9ba1;
+  color:#a17b8b;
   font-size:14px;
   margin:10px 0 20px;
 }
@@ -415,7 +415,7 @@ h1{
   border-radius:50%;
   background:
     radial-gradient(circle at 50% 50%,#394253 0 57%,transparent 59%),
-    conic-gradient(from 220deg,#252b38 0 75%,#aad3db 76% 79%,#252b38 80%);
+    conic-gradient(from 220deg,#252b38 0 75%,#dbaac0 76% 79%,#252b38 80%);
   box-shadow:0 3px 7px #090d17,inset 0 0 0 2px #202634;
 }
 
@@ -452,7 +452,7 @@ h1{
   border:1px solid #aeb8c766;
   border-radius:8px;
   background:linear-gradient(145deg,#424a5a,#222837);
-  color:#d7ecf0;
+  color:#f0d7e1;
   font-size:9px;
   letter-spacing:.16em;
   text-align:center;
@@ -561,7 +561,7 @@ h1{
 }
 
 .yoke-logo{
-  fill:#c8eaf1;
+  fill:#f1c8d6;
   font-size:13px;
   font-weight:bold;
   text-anchor:middle;
@@ -601,11 +601,11 @@ h1{
 #resultScreen.active{display:flex}
 
 .result-icon{font-size:70px;margin-bottom:10px}
-.result-label{color:#7b9ba1;margin-top:25px}
+.result-label{color:#a17b8b;margin-top:25px}
 
 .result-value{
   font-size:clamp(30px,7vw,52px);
-  color:#6fbac9;
+  color:#c96f91;
   font-weight:bold;
   margin:15px 0 30px;
 }
@@ -816,7 +816,7 @@ h1{
 
       <text x="130" y="91" class="yoke-logo">PICKME</text>
       <path d="M115 101 Q130 107 145 101"
-        fill="none" stroke="#bde2e9" stroke-width="2"/>
+        fill="none" stroke="#e9bdcd" stroke-width="2"/>
 
       <!-- 中央軸心 -->
       <circle cx="130" cy="145" r="13"
@@ -1017,13 +1017,13 @@ yokeArea.addEventListener("lostpointercapture",releaseYoke);
 ========================= */
 
 const mapColors = [
-  "#b9e1e9","#c5b8df","#a9cbd8","#d9c49b","#c5d8b2",
+  "#e9b9c6","#c5b8df","#a9cbd8","#d9c49b","#c5d8b2",
   "#e9c9a5","#d9a9a9","#a8c4b8","#c8b2a2","#b8bdd9"
 ];
 
 const sealColors = [
-  "#6eb9c8","#9d81bb","#7da8b5","#d2a34f","#7eaa87",
-  "#d18d6c","#6eabb7","#8e9fbd","#a88d75","#91b6bd"
+  "#c86e78","#9d81bb","#7da8b5","#d2a34f","#7eaa87",
+  "#d18d6c","#b76e83","#8e9fbd","#a88d75","#91b6bd"
 ];
 
 function createMapSVG(seed){
@@ -1228,7 +1228,7 @@ function createIsland(x,y,z,size,isTarget=false){
     runway.position.set(0,6,0);
     group.add(runway);
 
-    const stripeMat=new THREE.MeshBasicMaterial({color:0x8ac5d1});
+    const stripeMat=new THREE.MeshBasicMaterial({color:0xd18aa1});
 
     for(let i=0;i<5;i++){
       const stripe=new THREE.Mesh(

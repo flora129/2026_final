@@ -20,7 +20,7 @@
 *{box-sizing:border-box}
 
 :root{
-  --pink:#63e5ff;
+  --pink:#ff63b8;
   --deep:#18234d;
   --light:#e8f7ff;
 }
@@ -203,7 +203,7 @@ button{font:inherit;cursor:pointer}
   border:0;
   border-radius:10px;
   color:#071327;
-  background:linear-gradient(100deg,#66edff,#9d8aff 55%,#7ae9ff);
+  background:linear-gradient(100deg,#66edff,#9d8aff 55%,#ff7ac5);
   font-size:16px;
   font-weight:900;
   box-shadow:0 5px 0 #5150a2;
@@ -365,7 +365,7 @@ const OPTIONS=[
 const COLOR_PALETTE=[
   0x4bd9ff,
   0x57e6b1,
-  0x67e6ff,
+  0xff67ba,
   0xffcf57,
   0xb18aff
 ];
@@ -488,7 +488,7 @@ function init3D(){
 
   scene.add(new THREE.AmbientLight(0xffffff,1.4));
 
-  const light1=new THREE.PointLight(0xa8f0ff,100,40);
+  const light1=new THREE.PointLight(0xffa8d0,100,40);
   light1.position.set(-7,5,8);
   scene.add(light1);
 
@@ -526,7 +526,7 @@ function createBackground(){
         0.025+Math.random()*0.055,12
       ),
       new THREE.MeshBasicMaterial({
-        color:[0xd7f8ff,0xcdb9ff,0xa9e5e3,0xffffff][i%4],
+        color:[0xffd7eb,0xcdb9ff,0xa9e5e3,0xffffff][i%4],
         transparent:true,
         opacity:0.7
       })
@@ -553,7 +553,7 @@ function createDecorations(){
     const ring=new THREE.Mesh(
       new THREE.TorusGeometry(1.5,0.055,12,64),
       new THREE.MeshBasicMaterial({
-        color:side===-1?0xa9f1ff:0xb7a5ff
+        color:side===-1?0xffa9d0:0xb7a5ff
       })
     );
 
@@ -582,7 +582,7 @@ function createDecorations(){
   const stars=new THREE.Points(
     geometry,
     new THREE.PointsMaterial({
-      color:0xd7f8ff,
+      color:0xffd7eb,
       size:0.07,
       transparent:true,
       opacity:0.75

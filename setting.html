@@ -96,7 +96,8 @@ button{font:inherit;cursor:pointer;color:inherit}
 @media(max-width:900px){body{padding:0;background:#20c6df}.screen{aspect-ratio:auto;min-height:100vh;min-height:100dvh;max-height:none;border:12px solid #20c6df;border-radius:0}.topbar{left:12px;right:12px;gap:9px}.workspace{inset:75px 10px 12px;grid-template-columns:112px minmax(180px,1fr);grid-template-rows:minmax(390px,1fr) auto;gap:10px}.index-book{grid-row:1 / 3;margin:10px 0;padding:17px 7px 12px 17px}.index-heading{font-size:14px}.bookmark{min-height:43px;padding:7px 4px 7px 7px;gap:4px}.bookmark .label{font-size:10px}.bookmark .num{font-size:8px}.center{min-height:390px}.info-paper{grid-column:2;margin:0 2px 8px;min-height:390px}.creature{width:min(75%,360px);height:82%}}
 @media(max-width:520px){.workspace{grid-template-columns:88px minmax(0,1fr);grid-template-rows:410px auto}.index-book{padding-left:15px}.index-heading{font-size:12px}.index-heading small{font-size:7px}.bookmark{min-height:41px}.bookmark .num{display:none}.bookmark .label{font-size:9px}.bookmark .symbol{font-size:10px}.center-heading{padding:0 3px}.center-heading strong{font-size:11px}.center-heading span{font-size:9px}.stage{border-radius:13px}.creature{width:90%;height:78%}.stage-bottom{left:7px;right:7px;font-size:8px}.stage-chip{padding:4px 6px}.info-paper{min-height:410px;padding:17px 11px 15px 18px}.paper-content{padding-left:10px}.name-line h1{font-size:20px}.radar{width:150px}.paper-stamp{font-size:8px}}
 @media(prefers-reduced-motion:reduce){.index-book,.info-paper,.creature,.summon-light,.summon-light:before,.summon-light:after{animation:none!important}.creature{opacity:1;scale:1}.summon-light{display:none}}
-</style></head>
+</style>  <link rel="stylesheet" href="site-home-logo.css">
+</head>
 <body>
 <div class="screen">
  <header class="topbar"><button class="back" id="backBtn">←　Back</button></header>
@@ -153,4 +154,5 @@ document.querySelectorAll('.bookmark').forEach(button=>{
 });
 $('backBtn').addEventListener('click',()=>setPage('summary'));
 const d=new Date();$('memoDate').textContent=`${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')}`;
-</script></body></html>
+</script>  <script src="site-home-logo.js"></script>
+</body></html>

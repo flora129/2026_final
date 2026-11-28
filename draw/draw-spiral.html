@@ -14,8 +14,8 @@
 }
 
 :root {
-    --pink: #b5e9f3;
-    --deep-pink: #7fc8d7;
+    --pink: #f3b5c9;
+    --deep-pink: #d77f9e;
     --dark: #536e73;
 }
 
@@ -27,7 +27,7 @@ body {
     padding: 0;
     overflow: hidden;
     font-family: Arial, "Microsoft JhengHei", sans-serif;
-    background: #e4f4f7;
+    background: #aed7dd;
     color: var(--dark);
 }
 
@@ -46,7 +46,7 @@ body {
     overflow: hidden;
     border: none;
     border-radius: 0;
-    background: #e4f4f7;
+    background: #aed7dd;
     box-shadow: none;
 }
 
@@ -81,7 +81,7 @@ body {
 .result-card {
     width: min(320px, 88vw);
     aspect-ratio: 1;
-    background: linear-gradient(145deg, #fafeff, #eafbff);
+    background: linear-gradient(145deg, #fafeff, #ffeaf1);
     border: 6px solid white;
     border-radius: 50%;
     padding: 30px;
@@ -89,7 +89,7 @@ body {
     align-items: center;
     justify-content: center;
     box-shadow:
-        0 10px 0 #a1d5e0,
+        0 10px 0 #e0a1b7,
         0 18px 35px rgba(40, 73, 80, 0.2);
     animation: popIn 0.4s ease;
     text-align: center;
@@ -97,7 +97,7 @@ body {
 
 .result-value {
     width: 100%;
-    color: #66aebd;
+    color: #bd6688;
     font-size: 45px;
     font-weight: bold;
     line-height: 1.35;
@@ -201,18 +201,18 @@ let assignments = [];
 ===================================== */
 
 const roadColors = [
-    "#afe8f3",
+    "#F3AFC4",
     "#D6B9EF",
     "#AFCFED",
     "#F4D28F",
     "#A9D8C5",
     "#F2B69F",
     "#D8B9E8",
-    "#afe4ef",
+    "#EFAFC5",
     "#A9D2E3",
     "#E9C5A1",
     "#B7D9A8",
-    "#afdee7",
+    "#E7AFCB",
     "#BDB9E6",
     "#F0C88F",
     "#9CCFC4",
@@ -221,13 +221,13 @@ const roadColors = [
     "#DDBAE3",
     "#E9C0A7",
     "#ADD7BB",
-    "#a9dbe5",
+    "#E5A9BF",
     "#C5B5E4",
     "#A8D0D3",
     "#F0D19A",
     "#E4B7A6",
     "#B7C8E8",
-    "#b8e0e8",
+    "#E8B8D0",
     "#B0D7CA",
     "#E7CB9A",
     "#CBB3E7"
@@ -240,8 +240,8 @@ const roadColors = [
 
 const scene = new THREE.Scene();
 
-scene.background = new THREE.Color("#e4f4f7");
-scene.fog = new THREE.Fog("#e4f4f7", 30, 75);
+scene.background = new THREE.Color("#aed7dd");
+scene.fog = new THREE.Fog("#aed7dd", 30, 75);
 
 const camera = new THREE.PerspectiveCamera(
     55,
@@ -274,7 +274,7 @@ renderer.toneMappingExposure = 1.15;
 
 const ambientLight = new THREE.HemisphereLight(
     0xffffff,
-    0xa9d8e2,
+    0xe2a9c1,
     2.1
 );
 
@@ -292,7 +292,7 @@ mainLight.shadow.mapSize.set(2048, 2048);
 scene.add(mainLight);
 
 const fillLight = new THREE.DirectionalLight(
-    0xd8f8ff,
+    0xffd8e7,
     1.5
 );
 
@@ -307,7 +307,7 @@ scene.add(fillLight);
 const ground = new THREE.Mesh(
     new THREE.CircleGeometry(30, 80),
     new THREE.MeshStandardMaterial({
-        color: "#dcf1f5",
+        color: "#f5dce7",
         roughness: 0.95
     })
 );
@@ -474,7 +474,7 @@ function createRail(tStart, tEnd, sideValue) {
     );
 
     const material = new THREE.MeshStandardMaterial({
-        color: "#f7feff",
+        color: "#fff7fa",
         roughness: 0.35,
         metalness: 0.1
     });
@@ -494,7 +494,7 @@ function createRail(tStart, tEnd, sideValue) {
 function createSupports() {
 
     const supportMaterial = new THREE.MeshStandardMaterial({
-        color: "#bde1e8",
+        color: "#e8bdce",
         roughness: 0.8
     });
 
@@ -551,7 +551,7 @@ function buildGarage() {
     createRoadSegment(
         START_PROGRESS,
         0,
-        "#d5f0f6"
+        "#f6d5e1"
     );
 
     for (let i = 0; i < SLOT_COUNT; i++) {
@@ -588,12 +588,12 @@ const ballGeometry = new THREE.SphereGeometry(
 );
 
 const ballMaterial = new THREE.MeshPhysicalMaterial({
-    color: "#82eaff",
+    color: "#FF82B5",
     roughness: 0.28,
     metalness: 0,
     clearcoat: 0.65,
     clearcoatRoughness: 0.2,
-    emissive: "#5fdef7",
+    emissive: "#F75F9D",
     emissiveIntensity: 0.04
 });
 

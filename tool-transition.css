@@ -2,27 +2,25 @@
 
 .pickme-tool-nav {
   position: fixed;
-  inset: 0 0 auto;
+  top: 1.48vh;
+  left: 2.29vw;
   z-index: 1000;
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  padding: 14px clamp(14px, 4vw, 42px);
+  display: block;
   pointer-events: none;
 }
 .pickme-tool-nav > * { pointer-events: auto; }
 .pickme-tool-logo img {
   display: block;
-  width: auto;
-  height: clamp(42px, 5vw, 64px);
-  object-fit: contain;
+  width: 24.32vw;
+  height: 18.43vh;
+  object-fit: fill;
   user-select: none;
   -webkit-user-drag: none;
-  filter: drop-shadow(0 3px 0 rgba(107, 58, 46, .12));
+  filter: drop-shadow(0 4px 0 rgba(107, 58, 46, .12));
 }
-@media (max-width: 460px) {
-  .pickme-tool-nav { padding: 10px 12px; }
-  .pickme-tool-logo img { height: 42px; }
+@media (max-width: 720px) {
+  .pickme-tool-nav { top: .83vw; left: 2.29vw; }
+  .pickme-tool-logo img { height: auto; }
 }
 
 .pickme-curtain-loader {
