@@ -52,6 +52,167 @@ body.homepage-redesign.is-night .coaster-motion {
   -webkit-user-drag: none;
 }
 
+.fireworks-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: none;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.firework-burst {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: firework-bloom 3.8s ease-out infinite;
+}
+
+.firework-burst path {
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-width: 4;
+}
+
+.firework-burst circle {
+  fill: currentColor;
+}
+
+.firework-burst .firework-ring {
+  fill: none;
+  stroke: currentColor;
+  stroke-dasharray: 3 8;
+  stroke-width: 2;
+}
+
+.firework-burst .firework-core {
+  fill: #fff8d9;
+  filter: drop-shadow(0 0 5px currentColor);
+}
+
+.firework-year {
+  font-family: Arial, sans-serif;
+  font-size: 60px;
+  font-weight: 900;
+  filter: drop-shadow(0 0 8px #ffd84a);
+}
+
+.firework-stars path {
+  fill: #fff4b0;
+  stroke: none;
+  filter: drop-shadow(0 0 5px currentColor);
+}
+
+.firework-burst--blue .firework-stars path {
+  fill: #e3fcff;
+}
+
+.firework-burst--violet .firework-stars path {
+  fill: #fff0a8;
+}
+
+.firework-petals path {
+  fill: #ff9fca;
+  fill-opacity: .95;
+  stroke: #ffe8f2;
+  stroke-width: 1.5;
+}
+
+.firework-burst .firework-core--pink {
+  fill: #fff1b8;
+}
+
+.firework-burst--gold {
+  color: #ffe978;
+  filter: drop-shadow(0 0 8px #ffc857);
+  animation-delay: 0s;
+}
+
+.firework-burst--pink {
+  color: #ff9fca;
+  filter: drop-shadow(0 0 8px #ff71b8);
+  animation-delay: 1.3s;
+}
+
+.firework-burst--blue {
+  color: #9af4ff;
+  filter: drop-shadow(0 0 8px #57d9ff);
+  animation-delay: 2.5s;
+}
+
+.firework-burst--violet {
+  color: #d7a4ff;
+  filter: drop-shadow(0 0 9px #ae72ff);
+  animation-delay: .6s;
+}
+
+.firework-burst--spin {
+  animation-name: firework-spin-bloom;
+  animation-duration: 4.2s;
+}
+
+.firework-burst--willow {
+  color: #ffbf78;
+  filter: drop-shadow(0 0 8px #ff8a43);
+  animation-delay: 1.8s;
+  animation-duration: 4.6s;
+}
+
+.firework-burst--willow path {
+  stroke-width: 3;
+}
+
+@keyframes firework-bloom {
+  0%, 100% {
+    opacity: 0;
+    transform: scale(.08);
+  }
+
+  12% {
+    opacity: 1;
+    transform: scale(.38);
+  }
+
+  52% {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  78% {
+    opacity: 0;
+    transform: scale(1.2);
+  }
+}
+
+@keyframes firework-spin-bloom {
+  0%, 100% {
+    opacity: 0;
+    transform: scale(.08) rotate(-35deg);
+  }
+
+  12% {
+    opacity: 1;
+    transform: scale(.38) rotate(-20deg);
+  }
+
+  52% {
+    opacity: 1;
+    transform: scale(1) rotate(15deg);
+  }
+
+  78% {
+    opacity: 0;
+    transform: scale(1.2) rotate(28deg);
+  }
+}
+
+body.homepage-redesign.is-night .fireworks-layer {
+  display: block;
+}
+
 .home-hotspots {
   position: absolute;
   inset: 0;
@@ -232,6 +393,12 @@ body.homepage-redesign.is-night .coaster-motion {
 @media (prefers-reduced-motion: reduce) {
   .hotspot {
     transition: none;
+  }
+
+  .firework-burst {
+    animation: none;
+    opacity: .8;
+    transform: none;
   }
 
   .coaster-motion .cart-cleanup,

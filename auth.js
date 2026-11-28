@@ -22,15 +22,63 @@
       email = norm(email);
       const users = read(K_USERS, {});
       if (users[email]) throw new Error('這個 Email 已經註冊過了，請直接登入。');
-      users[email] = { name: name.trim(), pw: await hash(pw) };
+      users[email] = { name: name.trim(), pw: await hash(pw), buddyName: '', bio: '' };
       localStorage.setItem(K_USERS, JSON.stringify(users));
-      localStorage.setItem(K_SESSION, JSON.stringify({ email, name: users[email].name }));
+      localStorage.setItem(K_SESSION, JSON.stringify({
+        email,
+        name: users[email].name,
+        buddyName: users[email].buddyName,
+        bio: users[email].bio,
+      }));
     },
     async login(email, pw) {
       email = norm(email);
       const rec = read(K_USERS, {})[email];
       if (!rec || rec.pw !== await hash(pw)) throw new Error('Email 或密碼不正確，請再檢查一次。');
-      localStorage.setItem(K_SESSION, JSON.stringify({ email, name: rec.name }));
+      localStorage.setItem(K_SESSION, JSON.stringify({
+        email,
+        name: rec.name,
+        buddyName: rec.buddyName || '',
+        bio: rec.bio || '',
+      }));
+    },
+    async updateProfile({ name, buddyName = '', bio = '', currentPassword = '', newPassword = '' } = {}) {
+      const session = this.user();
+      if (!session?.email) throw new Error('請先登入後再修改個人資料。');
+
+      const nextName = String(name || '').trim();
+      if (!nextName) throw new Error('使用者名稱不可空白。');
+
+      const users = read(K_USERS, {});
+      const account = users[session.email];
+      if (!account) throw new Error('找不到帳號資料，請重新登入。');
+
+      const nextAccount = {
+        ...account,
+        name: nextName,
+        buddyName: String(buddyName).trim(),
+        bio: String(bio).trim(),
+      };
+
+      if (currentPassword || newPassword) {
+        if (!currentPassword || !newPassword) {
+          throw new Error('變更密碼時，請同時輸入目前密碼與新密碼。');
+        }
+        if (newPassword.length < 6) throw new Error('新密碼至少要 6 個字元。');
+        if (account.pw !== await hash(currentPassword)) throw new Error('目前密碼不正確。');
+        nextAccount.pw = await hash(newPassword);
+      }
+
+      users[session.email] = nextAccount;
+      localStorage.setItem(K_USERS, JSON.stringify(users));
+      const nextSession = {
+        ...session,
+        name: nextAccount.name,
+        buddyName: nextAccount.buddyName,
+        bio: nextAccount.bio,
+      };
+      localStorage.setItem(K_SESSION, JSON.stringify(nextSession));
+      return nextSession;
     },
     logout: () => localStorage.removeItem(K_SESSION),
     favs() { const u = this.user(); return u ? read('pickme_favs:' + u.email, []) : []; },
