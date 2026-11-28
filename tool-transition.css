@@ -11,8 +11,8 @@
 .pickme-tool-nav > * { pointer-events: auto; }
 .pickme-tool-logo img {
   display: block;
-  width: 24.32vw;
-  height: 18.43vh;
+  width: 16.2133vw;
+  height: 12.2867vh;
   object-fit: fill;
   user-select: none;
   -webkit-user-drag: none;
