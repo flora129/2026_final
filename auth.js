@@ -46,12 +46,12 @@
       const session = this.user();
       if (!session?.email) throw new Error('請先登入後再修改個人資料。');
 
-      const nextName = String(name || '').trim();
-      if (!nextName) throw new Error('使用者名稱不可空白。');
-
       const users = read(K_USERS, {});
       const account = users[session.email];
       if (!account) throw new Error('找不到帳號資料，請重新登入。');
+
+      const nextName = String(name || '').trim() || String(account.name || session.name || '').trim();
+      if (!nextName) throw new Error('使用者名稱不可空白。');
 
       const nextAccount = {
         ...account,
