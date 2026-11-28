@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Pokémon Field Notebook</title>
+<title>PickooL｜設定</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Kalam:wght@400;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap');
 :root{--ink:#33334b;--muted:#85869d;--cyan:#20d5e8;--paper:#fffaff;--pink:#f7d8e7;--line:#dce8ef;--purple:#7469a4}
@@ -84,6 +84,9 @@ button{font:inherit;cursor:pointer;color:inherit}
 .profile-message[data-state="success"]{color:#43876a}
 .profile-save{border:0;border-radius:9px;background:#d9f0eb;padding:9px;color:#456d67;font-size:10px;font-weight:700;box-shadow:0 2px 0 #beded7}
 .profile-save:disabled{opacity:.55;cursor:not-allowed}
+.logout-button{position:absolute;z-index:20;left:22px;bottom:20px;min-width:88px;padding:10px 15px;border:2px solid #625c84;border-radius:12px;background:#f9e8f4;box-shadow:0 3px 0 #d6c5df;color:#625c84;font-size:12px;font-weight:700}
+.logout-button[hidden]{display:none}
+.logout-button:focus-visible{outline:3px dashed #625c84;outline-offset:3px}
 .favorite-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:12px 0}
 .favorite-tab{min-width:0;padding:7px 3px;border:2px solid #33334b;border-radius:999px;background:#fff;color:#33334b;font-family:inherit;font-size:10px;font-weight:700;cursor:pointer}
 .favorite-tab.is-active{background:#33334b;color:#fffaff}
@@ -139,7 +142,7 @@ button{font:inherit;cursor:pointer;color:inherit}
   </section>
   <aside class="info-paper"><div class="paper-clip"></div><div class="paper-content">
    <section class="tab-page active" id="summary">
-    <h2 class="subheading">個人資料</h2>
+    <h2 class="subheading">Profile</h2>
     <form class="profile-form" id="profileForm">
      <label class="profile-field">Email<input id="profileEmail" type="email" readonly autocomplete="email"></label>
      <fieldset class="profile-password">
@@ -160,10 +163,18 @@ button{font:inherit;cursor:pointer;color:inherit}
    <section class="tab-page" id="details"><h2 class="subheading">Favorite</h2><div id="favoriteContent"></div></section>
   </div></aside>
  </main>
+ <button class="logout-button" id="logoutButton" type="button" hidden>Logout</button>
 </div>
 <script src="auth.js"></script>
 <script>
 const $=id=>document.getElementById(id);
+const logoutButton=$('logoutButton');
+const profileUser=Auth.user();
+logoutButton.hidden=!profileUser?.email;
+logoutButton.addEventListener('click',()=>{
+  Auth.logout();
+  window.location.href='index.html';
+});
 function setPage(id){
   const target=document.getElementById(id);
   if(!target) return;
@@ -179,7 +190,6 @@ document.querySelectorAll('.bookmark').forEach(button=>{
 });
 const profileForm=$('profileForm');
 const profileMessage=$('profileMessage');
-const profileUser=Auth.user();
 if(profileUser?.email){
   $('profileEmail').value=profileUser.email;
   $('profileName').value=profileUser.name||'';
