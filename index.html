@@ -4,18 +4,69 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>PickMe｜幫我做選擇</title>
-
-  <!-- 字體：logo 用 Caveat 手寫體，中文用 Huninn 粉圓體（載入失敗會自動退回系統字體） -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Huninn&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="style2.css?v=login-icon">
-  <link rel="stylesheet" href="ghosts.css">
+  <link rel="stylesheet" href="homepage.css">
   <link rel="stylesheet" href="cursor.css">
 </head>
-<body class="loading">
+<body class="homepage-redesign">
+
+<main class="home-experience" aria-label="PickMe 首頁">
+  <div class="home-stage">
+    <img class="home-art" src="首頁png/首頁_20261127194800.PNG" alt="" draggable="false">
+
+    <nav class="home-hotspots" aria-label="主要導覽">
+      <a class="hotspot nav-hotspot" href="topics.html" aria-label="Topic 主題推薦" style="--x:63.1%;--y:3.3%;--w:10.1%;--h:9.7%"></a>
+      <a class="hotspot nav-hotspot" href="tool.html" aria-label="Tools 選擇工具" style="--x:75.5%;--y:3.3%;--w:10.1%;--h:9.7%"></a>
+      <a class="hotspot nav-hotspot" href="login.html" aria-label="Login 登入" style="--x:87.1%;--y:3.3%;--w:10.1%;--h:9.7%"></a>
+    </nav>
+
+    <nav class="home-hotspots" aria-label="選擇案件">
+      <a class="hotspot case-hotspot" href="select.html?category=gift" aria-label="禮物選什麼" title="禮物選什麼" style="--x:35.2%;--y:27.5%;--w:12.1%;--h:22.8%"></a>
+      <a class="hotspot case-hotspot" href="select.html?category=outfit" aria-label="出門穿什麼" title="出門穿什麼" style="--x:53%;--y:29.8%;--w:12.2%;--h:22.8%"></a>
+      <a class="hotspot case-hotspot" href="select.html?category=travel" aria-label="假日去哪裡玩" title="假日去哪裡玩" style="--x:22%;--y:47%;--w:12.2%;--h:22.8%"></a>
+      <a class="hotspot case-hotspot" href="select.html?category=food" aria-label="等會要吃什麼" title="等會要吃什麼" style="--x:64.8%;--y:48.6%;--w:12.2%;--h:22.8%"></a>
+      <a class="hotspot case-hotspot" href="select.html?category=draw" aria-label="畫畫沒靈感" title="畫畫沒靈感" style="--x:18.5%;--y:74.5%;--w:12.2%;--h:23%"></a>
+      <a class="hotspot case-hotspot" href="select.html?category=challenge" aria-label="社牛大挑戰" title="社牛大挑戰" style="--x:67.7%;--y:76.5%;--w:12.2%;--h:22.8%"></a>
+    </nav>
+
+    <svg class="coaster-motion" viewBox="0 0 1920 1080" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <clipPath id="cart-cleanup">
+          <rect x="112" y="448" width="82" height="66" rx="2"/>
+        </clipPath>
+        <clipPath id="cart-shape">
+          <path d="M-33 5C-33-4-29-12-21-15L-12-18C-9-27-3-30 3-27 8-25 10-21 11-16L26-15C31-15 33-11 33-6V17C33 24 29 28 22 28H-24C-30 28-33 24-33 18Z"/>
+        </clipPath>
+        <path id="coaster-route" d="M151 505C198 506 247 524 282 555 316 585 337 546 365 492 408 410 468 311 535 251 580 211 629 199 665 220 714 249 750 321 782 392 815 466 837 546 862 620 890 700 936 752 994 774 1048 793 1085 765 1121 724 1156 685 1190 650 1227 650 1273 650 1307 680 1342 711 1394 756 1454 743 1501 705 1547 666 1583 620 1605 563 1621 522 1608 480 1594 439 1577 385 1591 333 1635 300 1680 267 1736 263 1782 281 1829 300 1851 350 1864 402 1882 473 1865 555 1836 617 1805 684 1751 738 1697 775 1643 813 1640 891 1682 955 1724 1020 1814 1061 1935 1105"/>
+      </defs>
+      <g class="cart-cleanup">
+        <image href="首頁png/首頁_20261127194333.PNG" x="0" y="0" width="1920" height="1080" clip-path="url(#cart-cleanup)"/>
+        <image href="首頁png/首頁_20261127194340.PNG" x="0" y="0" width="1920" height="1080" clip-path="url(#cart-cleanup)"/>
+      </g>
+      <g class="moving-cart">
+        <animateMotion dur="13s" rotate="auto" repeatCount="indefinite">
+          <mpath href="#coaster-route"/>
+        </animateMotion>
+        <g clip-path="url(#cart-shape)" transform="translate(0 -25)">
+          <image href="首頁png/首頁_20261127194800.PNG" x="-151" y="-480" width="1920" height="1080"/>
+        </g>
+      </g>
+    </svg>
+  </div>
+
+  <nav class="mobile-nav" aria-label="主要導覽">
+    <a href="topics.html">Topic</a>
+    <a href="tool.html">Tools</a>
+    <a href="login.html">Login</a>
+  </nav>
+  <nav class="mobile-cases" aria-label="選擇案件">
+    <a href="select.html?category=gift">禮物選什麼？</a>
+    <a href="select.html?category=outfit">出門穿什麼？</a>
+    <a href="select.html?category=travel">假日去哪裡玩？</a>
+    <a href="select.html?category=food">等會要吃什麼？</a>
+    <a href="select.html?category=draw">畫畫沒靈感…</a>
+    <a href="select.html?category=challenge">社牛大挑戰？！</a>
+  </nav>
+</main>
 
 <!-- ===== 進場 Loading：工具們輪流跳 → 整塊往上拉開 ===== -->
 <div class="loader" id="loader" role="status" aria-live="polite">
@@ -330,9 +381,7 @@
   </div>
 </main>
 
-<script src="auth.js"></script>
 <script src="cursor.js"></script>
-<script src="script.js"></script>
-<script src="ghosts.js"></script>
+<script src="homepage.js"></script>
 </body>
 </html>

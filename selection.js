@@ -14,6 +14,7 @@
     travel: { name: '假日去哪逛', tools: ['wheel', 'card', 'gacha'] },
     food: { name: '三餐吃什麼', tools: ['wheel', 'gacha', 'claw'] },
     outfit: { name: '穿什麼', tools: ['slot', 'card', 'claw'] },
+    gift: { name: '禮物選什麼', tools: ['gacha', 'card', 'wheel'] },
   };
   const categoryId = new URLSearchParams(location.search).get('category');
   const category = categories[categoryId];
