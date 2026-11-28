@@ -15,7 +15,7 @@ body.homepage-redesign {
   font-family: Arial, "Noto Sans TC", "Microsoft JhengHei", sans-serif;
 }
 
-body.homepage-redesign > :not(.home-experience) {
+body.homepage-redesign > :not(.home-experience):not(.pm-fx):not(.pm-cur) {
   display: none !important;
 }
 
@@ -33,6 +33,142 @@ body.homepage-redesign.is-night .home-experience {
 
 body.homepage-redesign.is-night .coaster-motion {
   display: none;
+}
+
+.theme-toggle {
+  position: fixed;
+  right: clamp(16px, 2.4vw, 36px);
+  bottom: clamp(16px, 3vw, 34px);
+  z-index: 20;
+  width: clamp(66px, 7vw, 97px);
+  aspect-ratio: 194 / 86;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  cursor: pointer;
+  filter: drop-shadow(0 6px 10px rgba(25, 71, 91, .18));
+  -webkit-tap-highlight-color: transparent;
+}
+
+.theme-toggle-scene,
+.theme-toggle-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.theme-toggle-scene {
+  overflow: visible;
+}
+
+.theme-toggle-layer {
+  display: block;
+  object-fit: contain;
+  transition: opacity 100ms linear, transform 100ms linear;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.theme-toggle-sky-day,
+.theme-toggle-sky-night {
+  inset: 7.5% 1%;
+  width: 98%;
+  height: 85%;
+  object-fit: fill;
+}
+
+.theme-toggle-sky-day {
+  opacity: 1;
+}
+
+.theme-toggle-sky-night {
+  opacity: 0;
+}
+
+.theme-toggle-sun,
+.theme-toggle-moon {
+  top: 0;
+  width: 44%;
+  height: 100%;
+}
+
+.theme-toggle-sun {
+  left: 5%;
+  right: auto;
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.theme-toggle-moon {
+  left: auto;
+  right: 5%;
+  opacity: 0;
+  transform: translateX(-125%);
+}
+
+.theme-toggle-cloud-left,
+.theme-toggle-cloud-right {
+  top: auto;
+}
+
+.theme-toggle-cloud-left {
+  left: 1.03%;
+  right: auto;
+  bottom: 1.16%;
+  width: 43.81%;
+  height: 60.47%;
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.theme-toggle-cloud-right {
+  left: auto;
+  right: 0;
+  bottom: 0;
+  width: 44.9%;
+  height: 64.71%;
+  opacity: 0;
+  transform: translateX(-120%);
+}
+
+body.homepage-redesign.is-night .theme-toggle-sky-day {
+  opacity: 0;
+}
+
+body.homepage-redesign.is-night .theme-toggle-sky-night {
+  opacity: 1;
+}
+
+body.homepage-redesign.is-night .theme-toggle-sun {
+  opacity: 0;
+  transform: translateX(125%);
+}
+
+body.homepage-redesign.is-night .theme-toggle-moon {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+body.homepage-redesign.is-night .theme-toggle-cloud-left {
+  opacity: 0;
+  transform: translateX(120%);
+}
+
+body.homepage-redesign.is-night .theme-toggle-cloud-right {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.theme-toggle:focus-visible {
+  outline: 4px dashed #173d51;
+  outline-offset: 5px;
+}
+
+body.homepage-redesign.is-night .theme-toggle:focus-visible {
+  outline-color: #e9f5ff;
 }
 
 .home-stage {
@@ -391,6 +527,10 @@ body.homepage-redesign.is-night .fireworks-layer {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .theme-toggle-layer {
+    transition: none;
+  }
+
   .hotspot {
     transition: none;
   }
