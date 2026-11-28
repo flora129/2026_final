@@ -1,10 +1,10 @@
 
 :root {
-    --pink: #f47fa6;
-    --deep-pink: #cf527e;
-    --light-pink: #ffe5ed;
+    --pink: #7fe0f4;
+    --deep-pink: #52bacf;
+    --light-pink: #e5fbff;
     --cream: #fff8f2;
-    --dark: #573b4b;
+    --dark: #3b5257;
     --mint: #b9e6d8;
 }
 
@@ -23,7 +23,7 @@ body {
     background:
         radial-gradient(circle at 15% 20%, #ffffff 0 2px, transparent 3px),
         radial-gradient(circle at 80% 70%, #ffffff 0 2px, transparent 3px),
-        linear-gradient(135deg, #fff0f4, #fce0e9 55%, #fff4e9);
+        linear-gradient(135deg, #f0fcff, #e0f7fc 55%, #fff4e9);
     background-size: 55px 55px, 75px 75px, auto;
     color: var(--dark);
 }
@@ -35,10 +35,10 @@ body {
     padding: 15px;
     border: 5px solid #fff;
     border-radius: 34px;
-    background: linear-gradient(145deg, #ffb4cb, #f47fa6 55%, #e96c98);
+    background: linear-gradient(145deg, #b4f2ff, #7fe0f4 55%, #6cd4e9);
     box-shadow:
-        0 12px 0 #cf6489,
-        0 22px 35px rgba(164, 83, 116, .25),
+        0 12px 0 #64bdcf,
+        0 22px 35px rgba(83, 125, 164, 0.25),
         inset 0 3px 8px rgba(255,255,255,.8);
 }
 
@@ -50,8 +50,8 @@ body {
     text-align: center;
     border: 3px solid #fff;
     border-radius: 22px;
-    background: linear-gradient(180deg, #fff9fb, #ffe9f0);
-    box-shadow: inset 0 -4px 0 #f3c4d3;
+    background: linear-gradient(180deg, #f9feff, #e9fbff);
+    box-shadow: inset 0 -4px 0 #c4ebf3;
 }
 
 /* 燈泡 */
@@ -103,7 +103,7 @@ body {
     width: 230px;
     height: 145px;
     overflow: visible;
-    filter: drop-shadow(0 4px 3px rgba(180, 100, 130, .15));
+    filter: drop-shadow(0 4px 3px rgba(100, 167, 180, .15));
     animation: outfitFloat 2s ease-in-out infinite alternate;
 }
 
@@ -120,13 +120,13 @@ body {
 .showcase {
     position: relative;
     padding: 17px;
-    border: 5px solid #d98aa7;
+    border: 5px solid #8accd9;
     border-radius: 22px;
-    background: linear-gradient(145deg, #fffdfb, #ffeef3);
+    background: linear-gradient(145deg, #fffdfb, #eefcff);
     box-shadow:
         inset 0 0 0 3px #fff,
-        inset 0 0 18px rgba(201, 116, 149, .18),
-        0 5px 0 #c96d91;
+        inset 0 0 18px rgba(116, 187, 201, .18),
+        0 5px 0 #6dbac9;
 }
 
 .showcase-header {
@@ -137,7 +137,7 @@ body {
 }
 
 .showcase-header span {
-    color: #b75b7d;
+    color: #5ba8b7;
     font-size: 13px;
     font-weight: bold;
     letter-spacing: 1px;
@@ -176,7 +176,7 @@ body {
     font-size: 12px;
     font-weight: bold;
     background: #fff;
-    border: 1px solid #f1d3df;
+    border: 1px solid #d3ecf1;
     color: #8b7180;
 }
 
@@ -206,9 +206,9 @@ body {
     justify-content: center;
     position: relative;
     overflow: hidden;
-    border: 5px solid #e8bdcd;
+    border: 5px solid #bde1e8;
     border-radius: 16px;
-    background: linear-gradient(180deg, #59434f, #392c36);
+    background: linear-gradient(180deg, #435559, #392c36);
     box-shadow:
         inset 0 8px 15px rgba(0,0,0,.5),
         0 2px 0 #fff;
@@ -235,7 +235,7 @@ body {
 
 /* 等待文字 */
 .empty-message {
-    color: #d9b9c8;
+    color: #b9d4d9;
     font-size: 14px;
     letter-spacing: 2px;
 }
@@ -244,14 +244,14 @@ body {
 .drawing-message {
     position: absolute;
     z-index: 3;
-    color: #fff0f6;
+    color: #f0fcff;
     font-size: 20px;
     font-weight: bold;
     letter-spacing: 3px;
     text-shadow:
-        0 0 5px #ffb4d0,
-        0 0 12px #f47fa6,
-        0 0 20px #f47fa6;
+        0 0 5px #b4f2ff,
+        0 0 12px #7fe0f4,
+        0 0 20px #7fe0f4;
     display: none;
     pointer-events: none;
 }
@@ -347,11 +347,11 @@ body {
             rgba(255,255,255,.65) 18px 20px,
             transparent 21px 34px
         ),
-        linear-gradient(145deg, #f7b4ca, #d96f9c 50%, #a94e7d);
+        linear-gradient(145deg, #b4ecf7, #6fc7d9 50%, #4e9aa9);
 
     box-shadow:
         inset 0 0 0 7px rgba(255,255,255,.3),
-        inset 0 0 30px rgba(90,30,70,.2),
+        inset 0 0 30px rgba(30, 80, 90, .2),
         0 15px 35px rgba(0,0,0,.3);
 }
 
@@ -529,8 +529,8 @@ body {
     padding: 15px;
     border: 3px solid #fff;
     border-radius: 20px;
-    background: linear-gradient(145deg, #ffeaf1, #f8c8d9);
-    box-shadow: inset 0 -4px 0 rgba(190,92,130,.15);
+    background: linear-gradient(145deg, #eafbff, #c8f0f8);
+    box-shadow: inset 0 -4px 0 rgba(92, 174, 190, .15);
 }
 
 /* 抽卡按鈕 */
@@ -539,15 +539,15 @@ body {
     padding: 16px 12px;
     border: 3px solid #fff;
     border-radius: 15px;
-    background: linear-gradient(180deg, #a8e8d5, #6cc9ae);
-    color: #315f54;
+    background: linear-gradient(180deg, #a8c9e8, #6c97c9);
+    color: #31475f;
     font-size: 20px;
     font-weight: bold;
     letter-spacing: 2px;
     cursor: pointer;
     box-shadow:
-        0 6px 0 #4da88f,
-        0 8px 12px rgba(100,155,135,.2);
+        0 6px 0 #4d93a8,
+        0 8px 12px rgba(100, 119, 155, 0.2);
     transition: .15s;
 }
 
@@ -577,7 +577,7 @@ body {
     color: #fff;
     font-size: 11px;
     letter-spacing: 3px;
-    text-shadow: 0 1px 3px rgba(130,40,75,.3);
+    text-shadow: 0 1px 3px rgba(40, 115, 130, .3);
 }
 
 @media (max-width: 420px) {

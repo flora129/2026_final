@@ -24,20 +24,31 @@ const symbolNames = {
     star:"幸運星"
 };
 
+const defaultSlotOptions = ["選項一", "選項二", "選項三"];
+
 let customMode = false;
 let customSlotMode = 'matching';
 let customGroups = [];
 let currentCustomResults = [];
 
+function isDefaultRandomSetup(config) {
+    if (config.mode !== 'matching' || config.noReplacement || config.groups.length !== 1) {
+        return false;
+    }
+
+    const options = config.groups[0].options.map((option) => option.value.trim());
+    return options.length === defaultSlotOptions.length
+        && options.every((option, index) => option === defaultSlotOptions[index]);
+}
+
 window.PickMeIntroTool = {
     configure(config) {
-        customMode = true;
-        customSlotMode = config.mode;
         this.refresh(config);
         return true;
     },
     refresh(config) {
         customSlotMode = config.mode;
+        customMode = !isDefaultRandomSetup(config);
         customGroups = config.groups.map((group) =>
             group.options
                 .filter((option) => !config.noReplacement || !group.used.includes(option.id))
@@ -285,10 +296,15 @@ function spin() {
     msg.classList.remove("win");
 
     msg.innerText = "幸運旋轉中...";
-    msg.style.color = "#ed7295";
+    msg.style.color = "#72d8ed";
 
     const intervals = [];
     const results = [];
+    const finalResults = reels.map((_, index) =>
+        customMode
+            ? (currentCustomResults[index] || "—")
+            : randomSymbol(index)
+    );
 
     reels.forEach((reel,index) => {
 
@@ -308,9 +324,7 @@ function spin() {
             clearInterval(intervals[index]);
             reel.classList.add("stopped");
 
-            const finalSymbol = customMode
-                ? (currentCustomResults[index] || "—")
-                : randomSymbol(index);
+            const finalSymbol = finalResults[index];
 
             showSymbol(reel,finalSymbol);
 
@@ -353,10 +367,10 @@ function checkResult(results) {
             msg.innerText = matched
                 ? `連連看成功：${currentCustomResults[0]}！`
                 : `差一點點！結果是 ${currentCustomResults.join(" × ")}`;
-            msg.style.color = matched ? "#d9577b" : "#a77b90";
+            msg.style.color = matched ? "#57c3d9" : "#7ba0a7";
         } else {
             msg.innerText = currentCustomResults.join(" × ");
-            msg.style.color = "#d9577b";
+            msg.style.color = "#57c3d9";
         }
         window.PickMeIntroNotebook?.record(currentCustomResults.join(" × "));
         currentCustomResults = [];
@@ -370,7 +384,7 @@ function checkResult(results) {
     if (!isWin) {
 
         msg.innerText = "差一點點！再試一次吧";
-        msg.style.color = "#a77b90";
+        msg.style.color = "#7ba0a7";
 
         return;
     }
@@ -389,12 +403,12 @@ function checkResult(results) {
     ) {
 
         msg.innerText = `恭喜！${name}豪華連線！`;
-        msg.style.color = "#d9577b";
+        msg.style.color = "#57c3d9";
 
     } else {
 
         msg.innerText = `恭喜成功連線：${name}！`;
-        msg.style.color = "#75465c";
+        msg.style.color = "#466d75";
     }
 }
 

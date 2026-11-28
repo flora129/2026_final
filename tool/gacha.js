@@ -70,7 +70,7 @@ let tutorialResultClosed = false;
 let tutorialFirstDrawCompleted = false;
 
 const colors = [
-    '#F4A9C2',
+    '#a9e8f4',
     '#F7C5A5',
     '#F5D98E',
     '#B9DDB8',
@@ -362,7 +362,7 @@ class Ball {
         // 表情
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillStyle = '#a84e72';
+        ctx.fillStyle = '#4e99a8';
 
         ctx.font =
             `bold ${this.radius * 0.85}px "Microsoft JhengHei", sans-serif`;
@@ -397,7 +397,7 @@ class Ball {
             this.y
         );
 
-        ctx.strokeStyle = '#d98aa7';
+        ctx.strokeStyle = '#8accd9';
         ctx.lineWidth = 2;
         ctx.stroke();
 
@@ -412,7 +412,7 @@ class Ball {
             Math.PI * 2
         );
 
-        ctx.strokeStyle = 'rgba(198, 113, 146, .65)';
+        ctx.strokeStyle = 'rgba(113, 184, 198, .65)';
         ctx.lineWidth = 1.8;
         ctx.stroke();
 

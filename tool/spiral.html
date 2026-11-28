@@ -14,9 +14,9 @@
 }
 
 :root {
-    --pink: #f3b5c9;
-    --deep-pink: #d77f9e;
-    --dark: #735366;
+    --pink: #b5e9f3;
+    --deep-pink: #7fc8d7;
+    --dark: #536e73;
 }
 
 html,
@@ -27,7 +27,7 @@ body {
     padding: 0;
     overflow: hidden;
     font-family: Arial, "Microsoft JhengHei", sans-serif;
-    background: #f7e4ed;
+    background: #e4f4f7;
     color: var(--dark);
 }
 
@@ -46,7 +46,7 @@ body {
     overflow: hidden;
     border: none;
     border-radius: 0;
-    background: #f7e4ed;
+    background: #e4f4f7;
     box-shadow: none;
 }
 
@@ -63,7 +63,7 @@ body {
 .result-overlay {
     position: fixed;
     inset: 0;
-    background: rgba(91, 54, 75, 0.38);
+    background: rgba(54, 85, 91, 0.38);
     display: none;
     align-items: center;
     justify-content: center;
@@ -81,7 +81,7 @@ body {
 .result-card {
     width: min(320px, 88vw);
     aspect-ratio: 1;
-    background: linear-gradient(145deg, #fffafd, #ffeaf1);
+    background: linear-gradient(145deg, #fafeff, #eafbff);
     border: 6px solid white;
     border-radius: 50%;
     padding: 30px;
@@ -89,15 +89,15 @@ body {
     align-items: center;
     justify-content: center;
     box-shadow:
-        0 10px 0 #e0a1b7,
-        0 18px 35px rgba(80, 40, 60, 0.2);
+        0 10px 0 #a1d5e0,
+        0 18px 35px rgba(40, 73, 80, 0.2);
     animation: popIn 0.4s ease;
     text-align: center;
 }
 
 .result-value {
     width: 100%;
-    color: #bd6688;
+    color: #66aebd;
     font-size: 45px;
     font-weight: bold;
     line-height: 1.35;
@@ -132,9 +132,10 @@ body {
     }
 }
 </style>
+  <link rel="stylesheet" href="../blue-tool-theme.css">
 </head>
 
-<body>
+<body class="blue-tool-page">
 
 <div class="container">
     <div class="scene-wrapper" id="sceneWrapper">
@@ -200,18 +201,18 @@ let assignments = [];
 ===================================== */
 
 const roadColors = [
-    "#F3AFC4",
+    "#afe8f3",
     "#D6B9EF",
     "#AFCFED",
     "#F4D28F",
     "#A9D8C5",
     "#F2B69F",
     "#D8B9E8",
-    "#EFAFC5",
+    "#afe4ef",
     "#A9D2E3",
     "#E9C5A1",
     "#B7D9A8",
-    "#E7AFCB",
+    "#afdee7",
     "#BDB9E6",
     "#F0C88F",
     "#9CCFC4",
@@ -220,13 +221,13 @@ const roadColors = [
     "#DDBAE3",
     "#E9C0A7",
     "#ADD7BB",
-    "#E5A9BF",
+    "#a9dbe5",
     "#C5B5E4",
     "#A8D0D3",
     "#F0D19A",
     "#E4B7A6",
     "#B7C8E8",
-    "#E8B8D0",
+    "#b8e0e8",
     "#B0D7CA",
     "#E7CB9A",
     "#CBB3E7"
@@ -239,8 +240,8 @@ const roadColors = [
 
 const scene = new THREE.Scene();
 
-scene.background = new THREE.Color("#f7e4ed");
-scene.fog = new THREE.Fog("#f7e4ed", 30, 75);
+scene.background = new THREE.Color("#e4f4f7");
+scene.fog = new THREE.Fog("#e4f4f7", 30, 75);
 
 const camera = new THREE.PerspectiveCamera(
     55,
@@ -273,7 +274,7 @@ renderer.toneMappingExposure = 1.15;
 
 const ambientLight = new THREE.HemisphereLight(
     0xffffff,
-    0xe2a9c1,
+    0xa9d8e2,
     2.1
 );
 
@@ -291,7 +292,7 @@ mainLight.shadow.mapSize.set(2048, 2048);
 scene.add(mainLight);
 
 const fillLight = new THREE.DirectionalLight(
-    0xffd8e7,
+    0xd8f8ff,
     1.5
 );
 
@@ -306,7 +307,7 @@ scene.add(fillLight);
 const ground = new THREE.Mesh(
     new THREE.CircleGeometry(30, 80),
     new THREE.MeshStandardMaterial({
-        color: "#f5dce7",
+        color: "#dcf1f5",
         roughness: 0.95
     })
 );
@@ -473,7 +474,7 @@ function createRail(tStart, tEnd, sideValue) {
     );
 
     const material = new THREE.MeshStandardMaterial({
-        color: "#fff7fa",
+        color: "#f7feff",
         roughness: 0.35,
         metalness: 0.1
     });
@@ -493,7 +494,7 @@ function createRail(tStart, tEnd, sideValue) {
 function createSupports() {
 
     const supportMaterial = new THREE.MeshStandardMaterial({
-        color: "#e8bdce",
+        color: "#bde1e8",
         roughness: 0.8
     });
 
@@ -550,7 +551,7 @@ function buildGarage() {
     createRoadSegment(
         START_PROGRESS,
         0,
-        "#f6d5e1"
+        "#d5f0f6"
     );
 
     for (let i = 0; i < SLOT_COUNT; i++) {
@@ -587,12 +588,12 @@ const ballGeometry = new THREE.SphereGeometry(
 );
 
 const ballMaterial = new THREE.MeshPhysicalMaterial({
-    color: "#FF82B5",
+    color: "#82eaff",
     roughness: 0.28,
     metalness: 0,
     clearcoat: 0.65,
     clearcoatRoughness: 0.2,
-    emissive: "#F75F9D",
+    emissive: "#5fdef7",
     emissiveIntensity: 0.04
 });
 
@@ -625,22 +626,22 @@ const shadowGradient = shadowContext.createRadialGradient(
 
 shadowGradient.addColorStop(
     0,
-    "rgba(105, 65, 85, 0.42)"
+    "rgba(65, 98, 105, 0.42)"
 );
 
 shadowGradient.addColorStop(
     0.35,
-    "rgba(105, 65, 85, 0.25)"
+    "rgba(65, 98, 105, 0.25)"
 );
 
 shadowGradient.addColorStop(
     0.7,
-    "rgba(105, 65, 85, 0.08)"
+    "rgba(65, 98, 105, 0.08)"
 );
 
 shadowGradient.addColorStop(
     1,
-    "rgba(105, 65, 85, 0)"
+    "rgba(65, 98, 105, 0)"
 );
 
 shadowContext.fillStyle = shadowGradient;

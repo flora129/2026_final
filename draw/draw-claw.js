@@ -88,10 +88,10 @@ window.PickMePageData.accessories = accessories;
         {
             type: "angel",
             body: "#fff4d9",
-            shade: "#f5c9d8",
+            shade: "#c9eef5",
             wing: "#ffffff",
             accent: "#f3c66b",
-            cheek: "#f3a6b7"
+            cheek: "#a6e6f3"
         },
 
         {
@@ -100,7 +100,7 @@ window.PickMePageData.accessories = accessories;
             shade: "#c9c2f0",
             wing: "#fffaff",
             accent: "#b39be8",
-            cheek: "#e9a8c5"
+            cheek: "#a8dee9"
         },
 
         {
@@ -109,26 +109,26 @@ window.PickMePageData.accessories = accessories;
             shade: "#a9d9cf",
             wing: "#f8fffd",
             accent: "#e9bd68",
-            cheek: "#e9a8b7"
+            cheek: "#a8dee9"
         },
 
         {
             type: "angel",
-            body: "#f7e4ee",
-            shade: "#e8bfd5",
-            wing: "#fff8fc",
-            accent: "#d9a8c6",
-            cheek: "#ed9db7"
+            body: "#e4f4f7",
+            shade: "#bfe1e8",
+            wing: "#f8feff",
+            accent: "#a8d1d9",
+            cheek: "#9de0ed"
         },
 
         // 小惡魔
         {
             type: "devil",
-            body: "#ffc4ce",
-            shade: "#ed829b",
-            wing: "#c85b79",
-            accent: "#9c405f",
-            cheek: "#e87991"
+            body: "#c4f5ff",
+            shade: "#82dbed",
+            wing: "#5bb6c8",
+            accent: "#408d9c",
+            cheek: "#79d5e8"
         },
 
         {
@@ -137,7 +137,7 @@ window.PickMePageData.accessories = accessories;
             shade: "#a78bd3",
             wing: "#aa8bcf",
             accent: "#7656a8",
-            cheek: "#d98da9"
+            cheek: "#8dccd9"
         },
 
         {
@@ -145,7 +145,7 @@ window.PickMePageData.accessories = accessories;
             body: "#f6d0b5",
             shade: "#e9a17e",
             wing: "#d77f75",
-            accent: "#a95058",
+            accent: "#509aa9",
             cheek: "#e88e8e"
         },
 
@@ -155,7 +155,7 @@ window.PickMePageData.accessories = accessories;
             shade: "#91a9d7",
             wing: "#8398c9",
             accent: "#596fa8",
-            cheek: "#d98eaa"
+            cheek: "#8eccd9"
         }
     ];
 window.PickMePageData = window.PickMePageData || {};
@@ -371,7 +371,7 @@ window.PickMePageData.characterStyles = characterStyles;
             ctx.globalAlpha = 1;
 
             // 嘴巴
-            ctx.strokeStyle = "#76566b";
+            ctx.strokeStyle = "#567176";
             ctx.lineWidth = 1;
 
             ctx.beginPath();
@@ -872,12 +872,12 @@ window.PickMePageData.characterStyles = characterStyles;
 
     function drawBackground() {
 
-        ctx.fillStyle = "#fff0f3";
+        ctx.fillStyle = "#f0fcff";
 
         ctx.fillRect(0, 0, 400, 520);
 
         // 上方橫線
-        ctx.strokeStyle = "#ff6b8b";
+        ctx.strokeStyle = "#6be6ff";
         ctx.lineWidth = 5;
 
         ctx.beginPath();
@@ -888,7 +888,7 @@ window.PickMePageData.characterStyles = characterStyles;
         ctx.stroke();
 
         // 出貨口
-        ctx.fillStyle = "#e0a6b1";
+        ctx.fillStyle = "#a6d6e0";
 
         ctx.fillRect(15, 430, 65, 90);
 
@@ -896,7 +896,7 @@ window.PickMePageData.characterStyles = characterStyles;
 
         ctx.fillRect(20, 440, 55, 80);
 
-        ctx.fillStyle = "rgba(255, 182, 193, 0.6)";
+        ctx.fillStyle = "rgba(182, 243, 255, 0.6)";
 
         ctx.fillRect(80, 450, 6, 70);
     }
@@ -921,7 +921,7 @@ window.PickMePageData.characterStyles = characterStyles;
         ctx.stroke();
 
         // 夾爪中心
-        ctx.fillStyle = "#ff4d6d";
+        ctx.fillStyle = "#4de1ff";
 
         ctx.beginPath();
 
@@ -929,7 +929,7 @@ window.PickMePageData.characterStyles = characterStyles;
 
         ctx.fill();
 
-        ctx.strokeStyle = "#ff4d6d";
+        ctx.strokeStyle = "#4de1ff";
         ctx.lineWidth = 3.5;
         ctx.lineCap = "round";
 
@@ -996,7 +996,7 @@ window.PickMePageData.characterStyles = characterStyles;
         drawClaw();
 
         // 出貨數量
-        ctx.fillStyle = "#ff4d6d";
+        ctx.fillStyle = "#4de1ff";
         ctx.font = "bold 18px 'Microsoft JhengHei'";
         ctx.textAlign = "left";
 

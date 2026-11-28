@@ -1,0 +1,33 @@
+body.blue-tool-page {
+  background: #aed7dd !important;
+}
+
+.pickme-curtain-loader.pickme-tool-loader {
+  background: #aed7dd;
+}
+
+.pickme-curtain-loader.pickme-tool-loader .pickme-curtain-wave {
+  fill: #aed7dd;
+}
+
+.pickme-result-overlay {
+  background: rgba(59, 105, 115, .22);
+}
+
+.pickme-result-box {
+  background: linear-gradient(135deg, #fff, #e5f4f7);
+  border-color: #9dcbd2;
+  box-shadow: 0 0 0 6px rgba(255, 255, 255, .45), 0 12px 35px rgba(74, 133, 145, .25);
+}
+
+.pickme-result-box::before {
+  color: #62a8b7;
+}
+
+.pickme-result-title {
+  color: #568f9c;
+}
+
+.pickme-result-text {
+  color: #347b8a;
+}

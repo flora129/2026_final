@@ -14,14 +14,14 @@
 }
 
 :root {
-    --pink: #f3b5c9;
-    --deep-pink: #d77f9e;
-    --light-pink: #ffe6ee;
+    --pink: #b5e9f3;
+    --deep-pink: #7fc8d7;
+    --light-pink: #e6fbff;
     --purple: #d9c9ed;
     --yellow: #f7e1a9;
     --mint: #c5e6d8;
     --blue: #c9e1f3;
-    --text: #806477;
+    --text: #647b80;
 }
 
 body {
@@ -32,7 +32,7 @@ body {
     justify-content: center;
     align-items: center;
     font-family: Arial, "Microsoft JhengHei", sans-serif;
-    background: #ffeaf1;
+    background: #eafbff;
     color: var(--text);
 }
 
@@ -52,14 +52,14 @@ body {
 
 .gacha-box {
     position: relative;
-    background: #f3b5c9;
+    background: #b5e9f3;
     border: 7px solid #fff9f6;
     border-radius: 27px;
     padding: 20px 22px 27px;
     box-shadow:
-        0 12px 0 #d887a4,
-        0 17px 0 #c97896,
-        0 23px 30px rgba(164, 100, 127, .22);
+        0 12px 0 #87cad8,
+        0 17px 0 #78bbc9,
+        0 23px 30px rgba(100, 153, 164, .22);
 }
 
 /* 盒子上蓋 */
@@ -72,14 +72,14 @@ body {
     border-radius: 19px 19px 7px 7px;
     background: linear-gradient(
         to bottom,
-        #ffd8e4 0%,
-        #f6bfd0 75%,
-        #e99eb8 100%
+        #d8f8ff 0%,
+        #bfedf6 75%,
+        #9edce9 100%
     );
     border: 5px solid #fff9f6;
     box-shadow:
-        0 7px 0 #d989a5,
-        0 10px 12px rgba(151, 89, 116, .12);
+        0 7px 0 #89ccd9,
+        0 10px 12px rgba(89, 141, 151, .12);
 }
 
 .box-lid::before {
@@ -98,12 +98,12 @@ body {
 
 .grid-frame {
     background: #fff8f4;
-    border: 7px solid #eaa6bc;
+    border: 7px solid #a6dfea;
     border-radius: 20px;
     padding: 18px;
     box-shadow:
-        inset 0 4px 8px rgba(176, 116, 142, .12),
-        0 5px 0 #d88ca7;
+        inset 0 4px 8px rgba(116, 166, 176, .12),
+        0 5px 0 #8ccbd8;
 }
 
 .grid {
@@ -126,14 +126,14 @@ body {
     align-items: center;
     justify-content: center;
     box-shadow:
-        0 5px 0 rgba(151, 100, 130, .15),
+        0 5px 0 rgba(100, 142, 151, .15),
         inset 0 3px 5px rgba(255,255,255,.35);
     transition: transform .2s;
     -webkit-tap-highlight-color: transparent;
 }
 
 .hole:nth-child(4n+1) {
-    background: #f3b4c8;
+    background: #b4e8f3;
 }
 
 .hole:nth-child(4n+2) {
@@ -181,7 +181,7 @@ body {
     height: 100%;
     left: 43.5%;
     top: 0;
-    background: #e99ab4;
+    background: #9adce9;
 }
 
 .gift-ribbon {
@@ -210,9 +210,9 @@ body {
 /* 已戳開 */
 
 .hole.opened {
-    background: #e8dce2;
-    border: 4px dashed #c6aab9;
-    box-shadow: inset 0 4px 8px rgba(100, 70, 90, .15);
+    background: #dce6e8;
+    border: 4px dashed #aac1c6;
+    box-shadow: inset 0 4px 8px rgba(70, 95, 100, .15);
     cursor: default;
     transform: scale(.94);
 }
@@ -226,7 +226,7 @@ body {
     width: 48%;
     height: 48%;
     border-radius: 50%;
-    background: #d1bdc9;
+    background: #bdced1;
     box-shadow: inset 0 3px 7px rgba(90, 65, 85, .15);
 }
 
@@ -245,10 +245,10 @@ body {
     color: #fff;
     font-size: 15px;
     font-weight: bold;
-    background: #d98ba8;
+    background: #8bccd9;
     border-radius: 30px;
     padding: 10px 23px;
-    box-shadow: 0 4px 0 #c77c98;
+    box-shadow: 0 4px 0 #7cbbc7;
 }
 
 /* 重新開始 */
@@ -258,17 +258,17 @@ body {
     padding: 12px 32px;
     border: 3px solid white;
     border-radius: 30px;
-    background: #e9a3bb;
+    background: #a3dde9;
     color: white;
     font-size: 15px;
     cursor: pointer;
-    box-shadow: 0 5px 0 #cf829f;
+    box-shadow: 0 5px 0 #82c2cf;
     transition: .2s;
 }
 
 .reset:hover {
     transform: translateY(-2px);
-    background: #df91ad;
+    background: #91d2df;
 }
 
 /* 結果視窗 */
@@ -276,7 +276,7 @@ body {
 .overlay {
     position: fixed;
     inset: 0;
-    background: rgba(91,65,81,.4);
+    background: rgba(65, 87, 91, .4);
     display: none;
     align-items: center;
     justify-content: center;
@@ -301,8 +301,8 @@ body {
     border-radius: 25px;
     padding: 65px 25px 35px;
     box-shadow:
-        0 10px 0 #edc6d3,
-        0 15px 30px rgba(100,65,90,.2);
+        0 10px 0 #c6e6ed,
+        0 15px 30px rgba(65, 94, 100, .2);
     position: relative;
     display: flex;
     flex-direction: column;
@@ -321,11 +321,11 @@ body {
     height: 25px;
     top: 15px;
     left: calc(50% - 34px);
-    background: linear-gradient(135deg, #f6bfd0, #dc91ac);
-    border: 2px solid #d77f9e;
+    background: linear-gradient(135deg, #bfedf6, #91cfdc);
+    border: 2px solid #7fc8d7;
     border-radius: 85% 15% 75% 25%;
     transform: rotate(25deg);
-    box-shadow: 0 3px 4px rgba(150, 90, 115, .15);
+    box-shadow: 0 3px 4px rgba(90, 140, 150, .15);
 }
 
 /* 蝴蝶結右翅膀與中心 */
@@ -337,11 +337,11 @@ body {
     height: 25px;
     top: 15px;
     left: calc(50% + 3px);
-    background: linear-gradient(135deg, #ffdce6, #e9a3bb);
-    border: 2px solid #d77f9e;
+    background: linear-gradient(135deg, #dcf9ff, #a3dde9);
+    border: 2px solid #7fc8d7;
     border-radius: 15% 85% 25% 75%;
     transform: rotate(-25deg);
-    box-shadow: 0 3px 4px rgba(150, 90, 115, .15);
+    box-shadow: 0 3px 4px rgba(90, 140, 150, .15);
 }
 
 /* 結果文字 */
@@ -415,9 +415,10 @@ body {
     }
 }
 </style>
+  <link rel="stylesheet" href="../blue-tool-theme.css">
 </head>
 
-<body>
+<body class="blue-tool-page">
 
 <div class="container">
 

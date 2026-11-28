@@ -133,7 +133,7 @@ function spin() {
 
     msg.classList.remove("win");
     msg.innerText = "命運抽選中...";
-    msg.style.color = "#ed7295";
+    msg.style.color = "#72d8ed";
 
     const results = [null, null, null];
 
@@ -205,7 +205,7 @@ function showResult(results) {
         .map(part => `<span class="result-bounce">${part}</span>`)
         .join("");
 
-    msg.style.color = "#d9577b";
+    msg.style.color = "#57c3d9";
     msg.classList.add("win");
 
 }

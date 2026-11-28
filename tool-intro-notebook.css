@@ -142,7 +142,7 @@
   font-weight: 700;
   cursor: pointer;
 }
-.tool-notebook-tabs button.is-active { color: #2d7985; background: #fffaf1; }
+.tool-notebook-tabs button.is-active { color: #6a3e4c; background: #fffaf1; }
 .tool-notebook-content { grid-column: 2; min-height: 0; overflow: auto; }
 .tool-notebook-page { display: none; padding: 22px clamp(16px, 4vw, 32px); }
 .tool-notebook-page.is-active { display: block; animation: tool-notebook-page-in .36s ease both; transform-origin: left center; }

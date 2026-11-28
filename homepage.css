@@ -26,6 +26,15 @@ body.homepage-redesign > :not(.home-experience) {
   background: #abdadf;
 }
 
+body.homepage-redesign.is-night,
+body.homepage-redesign.is-night .home-experience {
+  background: #0e1424;
+}
+
+body.homepage-redesign.is-night .coaster-motion {
+  display: none;
+}
+
 .home-stage {
   position: absolute;
   inset: 0;
@@ -210,6 +219,13 @@ body.homepage-redesign > :not(.home-experience) {
     width: 100%;
     border-width: 2px;
     box-shadow: none;
+  }
+
+  body.homepage-redesign.is-night .mobile-nav a,
+  body.homepage-redesign.is-night .mobile-cases a {
+    border-color: #9ab9d4;
+    background: rgba(14, 20, 36, .92);
+    color: #eef5ff;
   }
 }
 
