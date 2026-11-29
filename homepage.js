@@ -1,10 +1,6 @@
 (() => {
   'use strict';
 
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    document.querySelectorAll('.moving-cart animateMotion').forEach((animation) => animation.remove());
-  }
-
   const homeArt = document.querySelector('.home-art');
   const themeToggle = document.getElementById('themeToggle');
   const THEME_STORAGE_KEY = 'pickme_theme';
