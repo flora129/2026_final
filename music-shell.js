@@ -8,7 +8,6 @@
   musicToggle.type = 'button';
   musicToggle.setAttribute('aria-label', '關閉音樂');
   musicToggle.setAttribute('aria-pressed', 'true');
-  musicToggle.title = '關閉音樂';
   musicToggle.hidden = true;
   const musicIcon = document.createElement('span');
   musicIcon.setAttribute('aria-hidden', 'true');
@@ -68,7 +67,6 @@
     musicToggle.classList.toggle('is-playing', isPlaying);
     musicToggle.setAttribute('aria-pressed', String(isPlaying));
     musicToggle.setAttribute('aria-label', label);
-    musicToggle.title = label;
     musicToggle.hidden = false;
   };
 

@@ -94,12 +94,12 @@
     }
   }
 
-  function clickFx(x, y) {
+  function clickFx(x, y, { showWord = true } = {}) {
     ring(x, y);
     if (reduce) return;
     burst(x, y, { count: 8, dist: [30, 76], kinds: ['star', 'heart', 'dot', 'star'] });
     const r = Math.random();
-    if (r < .2) word(x, y - 6);
+    if (r < .2 && showWord) word(x, y - 6);
     else if (r < .3) burst(x, y, { kinds: ['ghost'], count: 1, size: [22, 28], dist: [40, 70], angle: -Math.PI / 2, grav: -10, dur: [900, 1200], colors: [''] });
   }
 
@@ -107,7 +107,9 @@
 
   window.addEventListener('pointerdown', (e) => {
     if (e.button > 0) return;
-    clickFx(e.clientX, e.clientY);
+    const target = e.target instanceof Element ? e.target : null;
+    const showWord = !(target && target.closest('.case-hotspot, .mobile-cases a, .theme-toggle'));
+    clickFx(e.clientX, e.clientY, { showWord });
   }, { passive: true });
 
   /* ---------- 游標（只有滑鼠才有） ---------- */
