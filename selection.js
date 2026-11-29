@@ -2,19 +2,104 @@
   'use strict';
 
   const tools = {
-    slot: { name: '拉霸機', image: 'images/tool-slot.png' },
-    card: { name: '抽卡機', image: 'images/tool-card.png' },
-    claw: { name: '娃娃機', image: 'images/tool-claw.png' },
-    gacha: { name: '扭蛋機', image: 'images/tool-gacha.png' },
-    wheel: { name: '轉盤', image: 'images/tool-wheel.png' },
+    'challenge-dice': {
+      name: '骰子',
+      image: 'images/tool-wheel.png',
+      href: 'challenge/challenge-dice.html',
+    },
+    'challenge-house': {
+      name: '小黑屋',
+      image: 'images/ghost-b.png',
+      href: 'challenge/challenge-house.html',
+    },
+    'challenge-slot': {
+      name: '拉霸機',
+      image: 'images/tool-slot.png',
+      href: 'challenge/challenge-slot.html',
+    },
+    'draw-claw': {
+      name: '夾娃娃機',
+      image: 'images/tool-claw.png',
+      href: 'draw/draw-claw.html',
+    },
+    'draw-popsicle': {
+      name: '冰棒刮刮樂',
+      image: 'images/paint-palette.svg',
+      href: 'draw/draw-popsicle.html',
+    },
+    'draw-spiral': {
+      name: '螺旋球球',
+      image: 'images/tool-wheel.png',
+      href: 'draw/draw-spiral.html',
+    },
+    'food-catcher': {
+      name: '食材收集',
+      image: 'images/food-bowl.svg',
+      href: 'food/food-catcher.html',
+    },
+    'food-mole': {
+      name: '打地鼠',
+      image: 'images/food-bao.svg',
+      href: 'food/food-mole.html',
+    },
+    'food-sky': {
+      name: '飛行模擬器',
+      image: 'images/icon-travel.svg',
+      href: 'food/food-sky.html',
+    },
+    'gift-gachagacha': {
+      name: '福引機',
+      image: 'images/tool-gacha.png',
+      href: 'gift/gift-gachagacha.html',
+    },
+    'gift-teeth': {
+      name: '貓咪牙齒',
+      image: 'images/tool-card.png',
+      href: 'gift/gift-teeth.html',
+    },
+    'gift-wheel': {
+      name: '轉盤',
+      image: 'images/tool-wheel.png',
+      href: 'gift/gift-wheel.html',
+    },
+    'outfit-card': {
+      name: '抽卡機',
+      image: 'images/tool-card.png',
+      href: 'outfit/outfit-card.html',
+    },
+    'outfit-poke': {
+      name: '戳戳樂',
+      image: 'images/tool-gacha.png',
+      href: 'outfit/outfit-poke.html',
+    },
+    'outfit-rhythm': {
+      name: '音樂遊戲',
+      image: 'images/dance-person.svg',
+      href: 'outfit/outfit-rhythm.html',
+    },
+    'travel-flower': {
+      name: '剝花瓣',
+      image: 'images/icon-travel.svg',
+      href: 'travel/travel-flower.html',
+    },
+    'travel-gacha': {
+      name: '扭蛋機',
+      image: 'images/tool-gacha.png',
+      href: 'travel/travel-gacha.html',
+    },
+    'travel-maze': {
+      name: '迷宮',
+      image: 'images/icon-travel.svg',
+      href: 'travel/travel-maze.html',
+    },
   };
   const categories = {
-    draw: { name: '畫畫沒靈感', tools: ['slot', 'card', 'claw'] },
-    challenge: { name: '社牛大挑戰', tools: ['slot', 'card', 'gacha'] },
-    travel: { name: '假日去哪逛', tools: ['wheel', 'card', 'gacha'] },
-    food: { name: '三餐吃什麼', tools: ['wheel', 'gacha', 'claw'] },
-    outfit: { name: '穿什麼', tools: ['slot', 'card', 'claw'] },
-    gift: { name: '禮物選什麼', tools: ['gacha', 'card', 'wheel'] },
+    challenge: { name: '社牛大挑戰', tools: ['challenge-dice', 'challenge-slot', 'challenge-house'] },
+    draw: { name: '畫畫沒靈感', tools: ['draw-claw', 'draw-popsicle', 'draw-spiral'] },
+    food: { name: '等會要來吃什麼', tools: ['food-catcher', 'food-mole', 'food-sky'] },
+    gift: { name: '禮物選什麼', tools: ['gift-gachagacha', 'gift-teeth', 'gift-wheel'] },
+    outfit: { name: '出門穿什麼', tools: ['outfit-card', 'outfit-poke', 'outfit-rhythm'] },
+    travel: { name: '假日出去玩', tools: ['travel-flower', 'travel-gacha', 'travel-maze'] },
   };
   const categoryId = new URLSearchParams(location.search).get('category');
   const category = categories[categoryId];
@@ -37,7 +122,7 @@
     const tool = tools[toolId];
     const card = document.createElement('a');
     card.className = 'tool-select-card';
-    card.href = `tool/${toolId}.html?topic=${encodeURIComponent(categoryId)}`;
+    card.href = `${tool.href}?topic=${encodeURIComponent(categoryId)}`;
     card.setAttribute('aria-label', `選擇${tool.name}`);
 
     const image = document.createElement('img');

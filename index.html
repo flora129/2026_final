@@ -4,130 +4,23 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>PickooL｜幫我做選擇</title>
-  <link rel="stylesheet" href="homepage.css">
-  <link rel="stylesheet" href="cursor.css">
+  <link rel="stylesheet" href="music-shell.css">
+  <script>
+    if (window.self !== window.top) {
+      window.location.replace(`home.html${window.location.search}${window.location.hash}`);
+    }
+  </script>
 </head>
-<body class="homepage-redesign">
-
-<main class="home-experience" aria-label="PickooL 首頁">
-  <div class="home-stage">
-    <img class="home-art" src="首頁png/首頁_20261127194800.PNG" data-day-src="首頁png/首頁_20261127194800.PNG" data-auth-src="首頁png/homepage-auth.png" data-night-src="首頁黑夜png/首頁黑夜png/首頁-黑夜_20261128134355.PNG" data-night-auth-src="首頁黑夜png/首頁黑夜png/homepage-auth-night.png" alt="" draggable="false">
-    <button class="theme-toggle" id="themeToggle" type="button" aria-label="切換夜間模式" aria-pressed="false" title="切換日夜模式">
-      <span class="theme-toggle-scene" aria-hidden="true">
-        <img class="theme-toggle-layer theme-toggle-sky-day" src="images/theme-day-sky.png" alt="" draggable="false">
-        <img class="theme-toggle-layer theme-toggle-sky-night" src="images/theme-night-track.png" alt="" draggable="false">
-        <img class="theme-toggle-layer theme-toggle-sun" src="images/theme-day-sun.png" alt="" draggable="false">
-        <img class="theme-toggle-layer theme-toggle-moon" src="images/theme-night-moon.png" alt="" draggable="false">
-        <img class="theme-toggle-layer theme-toggle-cloud-left" src="images/theme-cloud-left.png" alt="" draggable="false">
-        <img class="theme-toggle-layer theme-toggle-cloud-right" src="images/theme-cloud-right.png" alt="" draggable="false">
-      </span>
-    </button>
-    <svg class="fireworks-layer" viewBox="0 0 1920 1080" preserveAspectRatio="none" aria-hidden="true">
-      <defs>
-        <pattern id="firework-year-dot-pattern" width="9" height="9" patternUnits="userSpaceOnUse">
-          <circle cx="4.5" cy="4.5" r="3.2" fill="#fff8c7"/>
-        </pattern>
-      </defs>
-      <g transform="translate(1500 350)">
-        <g class="firework-burst firework-burst--gold">
-          <text class="firework-year" x="0" y="0" text-anchor="middle" dominant-baseline="central" fill="url(#firework-year-dot-pattern)">2027</text>
-        </g>
-      </g>
-      <g transform="translate(250 300)">
-        <g class="firework-burst firework-burst--pink">
-          <path d="M0-12V-63 M0 12V63 M-12 0H-63 M12 0H63 M-9-9L-45-45 M9 9L45 45 M9-9L45-45 M-9 9L-45 45 M-5-11L-24-58 M5 11L24 58 M-11-5L-58-24 M11 5L58 24"/>
-          <circle cx="0" cy="-73" r="4"/><circle cx="0" cy="73" r="4"/><circle cx="-73" cy="0" r="4"/><circle cx="73" cy="0" r="4"/>
-          <circle cx="-52" cy="-52" r="3.5"/><circle cx="52" cy="52" r="3.5"/><circle cx="52" cy="-52" r="3.5"/><circle cx="-52" cy="52" r="3.5"/>
-          <g class="firework-petals">
-            <path d="M0-10C-18-24-18-42 0-56C18-42 18-24 0-10Z"/>
-            <path transform="rotate(45)" d="M0-10C-18-24-18-42 0-56C18-42 18-24 0-10Z"/>
-            <path transform="rotate(90)" d="M0-10C-18-24-18-42 0-56C18-42 18-24 0-10Z"/>
-            <path transform="rotate(135)" d="M0-10C-18-24-18-42 0-56C18-42 18-24 0-10Z"/>
-            <path transform="rotate(180)" d="M0-10C-18-24-18-42 0-56C18-42 18-24 0-10Z"/>
-            <path transform="rotate(225)" d="M0-10C-18-24-18-42 0-56C18-42 18-24 0-10Z"/>
-            <path transform="rotate(270)" d="M0-10C-18-24-18-42 0-56C18-42 18-24 0-10Z"/>
-            <path transform="rotate(315)" d="M0-10C-18-24-18-42 0-56C18-42 18-24 0-10Z"/>
-          </g>
-          <circle class="firework-core firework-core--pink" r="7"/>
-        </g>
-      </g>
-      <g transform="translate(1100 135)">
-        <g class="firework-burst firework-burst--blue">
-          <path d="M0-12V-68 M0 12V68 M-12 0H-68 M12 0H68 M-9-9L-49-49 M9 9L49 49 M9-9L49-49 M-9 9L-49 49 M-5-11L-26-63 M5 11L26 63 M-11-5L-63-26 M11 5L63 26"/>
-          <circle cx="0" cy="-78" r="4"/><circle cx="0" cy="78" r="4"/><circle cx="-78" cy="0" r="4"/><circle cx="78" cy="0" r="4"/>
-          <circle cx="-56" cy="-56" r="3.5"/><circle cx="56" cy="56" r="3.5"/><circle cx="56" cy="-56" r="3.5"/><circle cx="-56" cy="56" r="3.5"/>
-          <circle class="firework-ring" r="24"/><circle class="firework-ring" r="48"/>
-          <circle class="firework-core" r="5"/>
-          <g class="firework-stars">
-            <path transform="translate(0 -56)" d="M0-12 3.5-4 12-4 5 1 7 10 0 5-7 10-5 1-12-4-3.5-4Z"/>
-            <path transform="translate(56 0)" d="M0-12 3.5-4 12-4 5 1 7 10 0 5-7 10-5 1-12-4-3.5-4Z"/>
-            <path transform="translate(0 56)" d="M0-12 3.5-4 12-4 5 1 7 10 0 5-7 10-5 1-12-4-3.5-4Z"/>
-            <path transform="translate(-56 0)" d="M0-12 3.5-4 12-4 5 1 7 10 0 5-7 10-5 1-12-4-3.5-4Z"/>
-          </g>
-        </g>
-      </g>
-      <g transform="translate(725 135)">
-        <g class="firework-burst firework-burst--violet firework-burst--spin">
-          <circle class="firework-ring" r="45"/>
-          <path d="M0-12V-57 M0 12V57 M-12 0H-57 M12 0H57 M-9-9L-42-42 M9 9L42 42 M9-9L42-42 M-9 9L-42 42"/>
-          <g class="firework-stars">
-            <path transform="translate(0 -68)" d="M0-14 4-5 14-5 6 1 9 11 0 5-9 11-6 1-14-5-4-5Z"/>
-            <path transform="translate(68 0)" d="M0-14 4-5 14-5 6 1 9 11 0 5-9 11-6 1-14-5-4-5Z"/>
-            <path transform="translate(0 68)" d="M0-14 4-5 14-5 6 1 9 11 0 5-9 11-6 1-14-5-4-5Z"/>
-            <path transform="translate(-68 0)" d="M0-14 4-5 14-5 6 1 9 11 0 5-9 11-6 1-14-5-4-5Z"/>
-          </g>
-          <circle cx="0" cy="-70" r="3"/><circle cx="0" cy="70" r="3"/><circle cx="-70" cy="0" r="3"/><circle cx="70" cy="0" r="3"/>
-        </g>
-      </g>
-      <g transform="translate(975 135)">
-        <g class="firework-burst firework-burst--willow">
-          <path d="M0-8C-5-30-18-48-34-66 M0-8C4-34 3-51 8-76 M0-8C15-28 31-44 51-57 M8 0C31-6 49-18 68-32 M8 0C31 5 50 14 72 27 M0 8C16 29 28 48 39 70 M0 8C-4 32-9 50-18 73 M-8 0C-30 6-49 16-69 31 M-8 0C-30-7-49-17-66-35 M0-8C-15-29-28-47-43-64"/>
-          <circle cx="-34" cy="-66" r="4"/><circle cx="8" cy="-76" r="3.5"/><circle cx="51" cy="-57" r="4"/>
-          <circle cx="68" cy="-32" r="3.5"/><circle cx="72" cy="27" r="4"/><circle cx="39" cy="70" r="3.5"/>
-          <circle cx="-18" cy="73" r="4"/><circle cx="-69" cy="31" r="3.5"/><circle cx="-66" cy="-35" r="4"/>
-        </g>
-      </g>
-    </svg>
-
-    <nav class="home-hotspots" aria-label="主要導覽">
-      <a class="hotspot nav-hotspot" href="topics.html" aria-label="Topic 主題推薦" style="--x:63.1%;--y:3.3%;--w:10.1%;--h:9.7%"></a>
-      <a class="hotspot nav-hotspot" href="tool.html" aria-label="Tools 選擇工具" style="--x:75.5%;--y:3.3%;--w:10.1%;--h:9.7%"></a>
-      <a class="hotspot nav-hotspot account-hotspot" href="login.html" aria-label="登入" style="--x:87.1%;--y:3.3%;--w:10.1%;--h:9.7%">
-        <span class="account-avatar" hidden><img src="images/girl.png" alt=""></span>
-      </a>
-    </nav>
-
-    <nav class="home-hotspots" aria-label="選擇案件">
-      <a class="hotspot case-hotspot" href="select.html?category=gift" aria-label="禮物選什麼" style="--x:35.2%;--y:27.5%;--w:12.1%;--h:22.8%"></a>
-      <a class="hotspot case-hotspot" href="select.html?category=outfit" aria-label="出門穿什麼" style="--x:53%;--y:29.8%;--w:12.2%;--h:22.8%"></a>
-      <a class="hotspot case-hotspot" href="select.html?category=travel" aria-label="假日去哪裡玩" style="--x:22%;--y:47%;--w:12.2%;--h:22.8%"></a>
-      <a class="hotspot case-hotspot" href="select.html?category=food" aria-label="等會要吃什麼" style="--x:64.8%;--y:48.6%;--w:12.2%;--h:22.8%"></a>
-      <a class="hotspot case-hotspot" href="select.html?category=draw" aria-label="畫畫沒靈感" style="--x:18.5%;--y:74.5%;--w:12.2%;--h:23%"></a>
-      <a class="hotspot case-hotspot" href="select.html?category=challenge" aria-label="社牛大挑戰" style="--x:67.7%;--y:76.5%;--w:12.2%;--h:22.8%"></a>
-    </nav>
-
-  </div>
-
-  <nav class="mobile-nav" aria-label="主要導覽">
-    <a href="topics.html">Topic</a>
-    <a href="tool.html">Tools</a>
-    <a class="mobile-account-link" href="login.html" aria-label="登入">
-      <span class="mobile-login-label">Login</span>
-      <span class="account-avatar" hidden><img src="images/girl.png" alt=""></span>
-    </a>
-  </nav>
-  <nav class="mobile-cases" aria-label="選擇案件">
-    <a href="select.html?category=gift">禮物選什麼？</a>
-    <a href="select.html?category=outfit">出門穿什麼？</a>
-    <a href="select.html?category=travel">假日去哪裡玩？</a>
-    <a href="select.html?category=food">等會要吃什麼？</a>
-    <a href="select.html?category=draw">畫畫沒靈感…</a>
-    <a href="select.html?category=challenge">社牛大挑戰？！</a>
-  </nav>
-</main>
-
-<script src="auth.js"></script>
-<script src="cursor.js"></script>
-<script src="homepage.js"></script>
+<body class="music-shell">
+  <iframe
+    id="appContent"
+    name="pickme-app-content"
+    src="home.html"
+    title="PickooL 網站內容">
+  </iframe>
+  <audio id="dayMusic" src="daytimemusic.mp3" preload="none" loop></audio>
+  <audio id="nightMusic" src="nightmusic.mp3" preload="none" loop></audio>
+  <p class="sr-only" id="musicStatus" aria-live="polite"></p>
+  <script src="music-shell.js?v=20261129-home-only-music"></script>
 </body>
 </html>

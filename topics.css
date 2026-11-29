@@ -220,6 +220,11 @@
   .attraction-card:hover .attraction-pullout { max-height: 360px; opacity: 1; visibility: visible; transform: translateY(0); transition-delay: 0s; }
   .attraction-card:hover .attraction-photo img { transform: scale(1.04); }
 }
+.topics-page > .pickme-tool-nav {
+  position: absolute;
+  z-index: 1000;
+  transform: none;
+}
 .topics-page .top-ghost { position: fixed; }
 @media (prefers-reduced-motion: reduce) {
   .food-flip-inner, .attraction-photo img { transition: none; }

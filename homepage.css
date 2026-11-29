@@ -15,6 +15,59 @@ body.homepage-redesign {
   font-family: Arial, "Noto Sans TC", "Microsoft JhengHei", sans-serif;
 }
 
+.music-toggle {
+  position: fixed;
+  right: calc(clamp(16px, 2.4vw, 36px) + clamp(66px, 7vw, 97px) + 12px);
+  bottom: clamp(16px, 3vw, 34px);
+  z-index: 21;
+  display: grid;
+  width: clamp(46px, 4vw, 54px);
+  aspect-ratio: 1;
+  place-items: center;
+  padding: 0;
+  border: 2px solid #a9d8ff;
+  border-radius: 50%;
+  background: #244978;
+  color: #d7edff;
+  box-shadow: 0 4px 0 #163354;
+  cursor: pointer;
+  font: 700 30px/1 Georgia, serif;
+  transition: background-color .18s ease, color .18s ease, box-shadow .18s ease, transform .18s ease;
+}
+
+.music-toggle.is-playing {
+  border-color: #d5f0ff;
+  background: #55a9ed;
+  color: #102b4c;
+  box-shadow: 0 4px 0 #2878bc, 0 0 22px rgba(94, 186, 255, .9);
+  transform: translateY(-2px);
+}
+
+.music-toggle:focus-visible {
+  outline: 3px dashed #fff8c7;
+  outline-offset: 4px;
+}
+
+body.homepage-redesign.is-night .music-toggle {
+  border-color: #cfe5f6;
+  background: #20324f;
+  color: #f5dc8a;
+  box-shadow: 0 4px 0 #101b30, 0 0 14px rgba(207, 229, 246, .24);
+}
+
+body.homepage-redesign.is-night .music-toggle.is-playing {
+  border-color: #fff1ad;
+  background: #f3cf70;
+  color: #202b45;
+  box-shadow: 0 4px 0 #b88d3c, 0 0 20px rgba(255, 232, 150, .72);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .music-toggle {
+    transition: none;
+  }
+}
+
 .home-experience {
   position: fixed;
   inset: 0;
