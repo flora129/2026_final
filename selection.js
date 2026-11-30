@@ -39,7 +39,7 @@
     },
     'food-mole': {
       name: '打地鼠',
-      image: 'images/food-bao.svg',
+      image: 'images/tool-mole.png',
       href: 'food/food-mole.html',
     },
     'food-sky': {
