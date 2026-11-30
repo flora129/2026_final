@@ -4,7 +4,7 @@
   const tools = {
     'challenge-dice': {
       name: '骰子',
-      image: 'images/tool-wheel.png',
+      image: 'images/tool-dice.png',
       href: 'challenge/challenge-dice.html',
     },
     'challenge-house': {
@@ -79,7 +79,7 @@
     },
     'travel-flower': {
       name: '剝花瓣',
-      image: 'images/icon-travel.svg',
+      image: 'images/tool-flower.png',
       href: 'travel/travel-flower.html',
     },
     'travel-gacha': {
