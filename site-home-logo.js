@@ -14,6 +14,12 @@
     document.head.appendChild(stylesheet);
   }
 
+  if (!window.PickMeCursorLoaded && !document.querySelector('script[src$="cursor.js"]')) {
+    const cursorScript = document.createElement('script');
+    cursorScript.src = assetUrl('cursor.js');
+    document.body.appendChild(cursorScript);
+  }
+
   if (!isHomePage && !usesTransitionNav && !document.querySelector('.pickme-tool-nav')) {
     const nav = document.createElement('header');
     nav.className = 'pickme-tool-nav';

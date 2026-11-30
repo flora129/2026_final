@@ -4,25 +4,21 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>PickooL｜幫我做選擇</title>
-  <link rel="stylesheet" href="homepage.css">
+  <link rel="stylesheet" href="homepage.css?v=bag-sway-5">
   <link rel="stylesheet" href="cursor.css">
 </head>
 <body class="homepage-redesign">
 
 <main class="home-experience" aria-label="PickooL 首頁">
   <div class="home-stage">
-    <img class="home-art" src="首頁png/首頁_20261127194800.PNG" data-day-src="首頁png/首頁_20261127194800.PNG" data-auth-src="首頁png/homepage-auth.png" data-night-src="首頁黑夜png/首頁黑夜png/首頁-黑夜_20261128134355.PNG" data-night-auth-src="首頁黑夜png/首頁黑夜png/homepage-auth-night.png" alt="" draggable="false">
-    <button class="theme-toggle" id="themeToggle" type="button" aria-label="切換夜間模式" aria-pressed="false">
-      <span class="theme-toggle-scene" aria-hidden="true">
-        <img class="theme-toggle-layer theme-toggle-sky-day" src="images/theme-day-sky.png" alt="" draggable="false">
-        <img class="theme-toggle-layer theme-toggle-sky-night" src="images/theme-night-track.png" alt="" draggable="false">
-        <img class="theme-toggle-layer theme-toggle-sun" src="images/theme-day-sun.png" alt="" draggable="false">
-        <img class="theme-toggle-layer theme-toggle-moon" src="images/theme-night-moon.png" alt="" draggable="false">
-        <img class="theme-toggle-layer theme-toggle-cloud-left" src="images/theme-cloud-left.png" alt="" draggable="false">
-        <img class="theme-toggle-layer theme-toggle-cloud-right" src="images/theme-cloud-right.png" alt="" draggable="false">
-      </span>
-    </button>
-    <svg class="fireworks-layer" viewBox="0 0 1920 1080" preserveAspectRatio="none" aria-hidden="true">
+    <div class="home-scene-frame">
+      <img class="home-art" src="images/homepage/home-day-clean.png" data-day-src="images/homepage/home-day-clean.png" data-auth-src="images/homepage/home-day-clean.png" data-night-src="images/homepage/home-night-clean.png" data-night-auth-src="images/homepage/home-night-clean.png" alt="" draggable="false">
+      <img class="home-cleanup-patch home-cleanup-patch--day" src="images/homepage/cleanup-patch.png" alt="" aria-hidden="true" draggable="false">
+      <img class="home-cleanup-patch home-cleanup-patch--night" src="images/homepage/cleanup-patch-night.png" alt="" aria-hidden="true" draggable="false">
+      <div class="home-character-window">
+        <div class="home-character-preview" id="homeCharacterPreview" role="img" aria-label="使用者自訂人物"></div>
+      </div>
+      <svg class="fireworks-layer" viewBox="0 0 1920 1080" preserveAspectRatio="none" aria-hidden="true">
       <defs>
         <pattern id="firework-year-dot-pattern" width="9" height="9" patternUnits="userSpaceOnUse">
           <circle cx="4.5" cy="4.5" r="3.2" fill="#fff8c7"/>
@@ -87,24 +83,50 @@
           <circle cx="-18" cy="73" r="4"/><circle cx="-69" cy="31" r="3.5"/><circle cx="-66" cy="-35" r="4"/>
         </g>
       </g>
-    </svg>
+      </svg>
 
-    <nav class="home-hotspots" aria-label="主要導覽">
-      <a class="hotspot nav-hotspot" href="topics.html" aria-label="Topic 主題推薦" style="--x:63.1%;--y:3.3%;--w:10.1%;--h:9.7%"></a>
-      <a class="hotspot nav-hotspot" href="tool.html" aria-label="Tools 選擇工具" style="--x:75.5%;--y:3.3%;--w:10.1%;--h:9.7%"></a>
-      <a class="hotspot nav-hotspot account-hotspot" href="login.html" aria-label="登入" style="--x:87.1%;--y:3.3%;--w:10.1%;--h:9.7%">
-        <span class="account-avatar" hidden><img src="images/setting-character.svg" alt=""></span>
+      <nav class="home-hotspots" aria-label="選擇案件">
+      <a class="hotspot case-hotspot" href="select.html?category=gift" aria-label="禮物選什麼" style="--x:35.2%;--y:27.5%;--w:12.1%;--h:22.8%;--bag-pivot-x:43%;--bag-pivot-y:15%;--bag-delay:-.4s">
+        <img class="case-bag" src="images/homepage/bag-gift-day.png" data-day-src="images/homepage/bag-gift-day.png" data-night-src="images/homepage/bag-gift-night.png" alt="" aria-hidden="true" draggable="false">
+      </a>
+      <a class="hotspot case-hotspot" href="select.html?category=outfit" aria-label="出門穿什麼" style="--x:53%;--y:29.8%;--w:12.2%;--h:22.8%;--bag-pivot-x:48%;--bag-pivot-y:11%;--bag-delay:-1.6s">
+        <img class="case-bag" src="images/homepage/bag-outfit-day.png" data-day-src="images/homepage/bag-outfit-day.png" data-night-src="images/homepage/bag-outfit-night.png" alt="" aria-hidden="true" draggable="false">
+      </a>
+      <a class="hotspot case-hotspot" href="select.html?category=travel" aria-label="假日去哪裡玩" style="--x:22%;--y:47%;--w:12.2%;--h:22.8%;--bag-pivot-x:46%;--bag-pivot-y:10%;--bag-delay:-2.1s">
+        <img class="case-bag" src="images/homepage/bag-travel-day.png" data-day-src="images/homepage/bag-travel-day.png" data-night-src="images/homepage/bag-travel-night.png" alt="" aria-hidden="true" draggable="false">
+      </a>
+      <a class="hotspot case-hotspot" href="select.html?category=food" aria-label="等會要吃什麼" style="--x:64.8%;--y:48.6%;--w:12.2%;--h:22.8%;--bag-pivot-x:52%;--bag-pivot-y:12%;--bag-delay:-.9s">
+        <img class="case-bag" src="images/homepage/bag-food-day.png" data-day-src="images/homepage/bag-food-day.png" data-night-src="images/homepage/bag-food-night.png" alt="" aria-hidden="true" draggable="false">
+      </a>
+      <a class="hotspot case-hotspot" href="select.html?category=draw" aria-label="畫畫沒靈感" style="--x:18.5%;--y:74.5%;--w:12.2%;--h:23%;--bag-pivot-x:45%;--bag-pivot-y:9%;--bag-delay:-2.8s">
+        <img class="case-bag" src="images/homepage/bag-draw-day.png" data-day-src="images/homepage/bag-draw-day.png" data-night-src="images/homepage/bag-draw-night.png" alt="" aria-hidden="true" draggable="false">
+      </a>
+      <a class="hotspot case-hotspot" href="select.html?category=challenge" aria-label="社牛大挑戰" style="--x:67.7%;--y:76.5%;--w:12.2%;--h:22.8%;--bag-pivot-x:46%;--bag-pivot-y:9%;--bag-delay:-1.2s">
+        <img class="case-bag" src="images/homepage/bag-challenge-day.png" data-day-src="images/homepage/bag-challenge-day.png" data-night-src="images/homepage/bag-challenge-night.png" alt="" aria-hidden="true" draggable="false">
+      </a>
+      </nav>
+    </div>
+
+    <img class="home-logo" src="images/pickme-logo.png" alt="PickooL" draggable="false">
+    <nav class="home-nav" aria-label="主要導覽">
+      <img class="home-nav-sprite" src="images/homepage/nav-sprite.png" alt="" aria-hidden="true" draggable="false">
+      <a class="home-nav-link" href="topics.html" aria-label="Topic 主題推薦"></a>
+      <a class="home-nav-link" href="tool.html" aria-label="Tools 選擇工具"></a>
+      <a class="home-nav-link account-hotspot" href="login.html" aria-label="登入">
+        <span class="account-avatar" hidden><span class="account-avatar-character"></span></span>
       </a>
     </nav>
 
-    <nav class="home-hotspots" aria-label="選擇案件">
-      <a class="hotspot case-hotspot" href="select.html?category=gift" aria-label="禮物選什麼" style="--x:35.2%;--y:27.5%;--w:12.1%;--h:22.8%"></a>
-      <a class="hotspot case-hotspot" href="select.html?category=outfit" aria-label="出門穿什麼" style="--x:53%;--y:29.8%;--w:12.2%;--h:22.8%"></a>
-      <a class="hotspot case-hotspot" href="select.html?category=travel" aria-label="假日去哪裡玩" style="--x:22%;--y:47%;--w:12.2%;--h:22.8%"></a>
-      <a class="hotspot case-hotspot" href="select.html?category=food" aria-label="等會要吃什麼" style="--x:64.8%;--y:48.6%;--w:12.2%;--h:22.8%"></a>
-      <a class="hotspot case-hotspot" href="select.html?category=draw" aria-label="畫畫沒靈感" style="--x:18.5%;--y:74.5%;--w:12.2%;--h:23%"></a>
-      <a class="hotspot case-hotspot" href="select.html?category=challenge" aria-label="社牛大挑戰" style="--x:67.7%;--y:76.5%;--w:12.2%;--h:22.8%"></a>
-    </nav>
+    <button class="theme-toggle" id="themeToggle" type="button" aria-label="切換夜間模式" aria-pressed="false">
+      <span class="theme-toggle-scene" aria-hidden="true">
+        <img class="theme-toggle-layer theme-toggle-sky-day" src="images/theme-day-sky.png" alt="" draggable="false">
+        <img class="theme-toggle-layer theme-toggle-sky-night" src="images/theme-night-track.png" alt="" draggable="false">
+        <img class="theme-toggle-layer theme-toggle-sun" src="images/theme-day-sun.png" alt="" draggable="false">
+        <img class="theme-toggle-layer theme-toggle-moon" src="images/theme-night-moon.png" alt="" draggable="false">
+        <img class="theme-toggle-layer theme-toggle-cloud-left" src="images/theme-cloud-left.png" alt="" draggable="false">
+        <img class="theme-toggle-layer theme-toggle-cloud-right" src="images/theme-cloud-right.png" alt="" draggable="false">
+      </span>
+    </button>
 
   </div>
 
@@ -113,7 +135,7 @@
     <a href="tool.html">Tools</a>
     <a class="mobile-account-link" href="login.html" aria-label="登入">
       <span class="mobile-login-label">Login</span>
-      <span class="account-avatar" hidden><img src="images/setting-character.svg" alt=""></span>
+      <span class="account-avatar" hidden><span class="account-avatar-character"></span></span>
     </a>
   </nav>
   <nav class="mobile-cases" aria-label="選擇案件">
@@ -127,7 +149,9 @@
 </main>
 
 <script src="auth.js"></script>
+<script src="character-appearance.js"></script>
+<script src="homepage-character.js"></script>
 <script src="cursor.js"></script>
-<script src="homepage.js"></script>
+<script src="homepage.js?v=bag-sway-2"></script>
 </body>
 </html>

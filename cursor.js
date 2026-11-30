@@ -13,6 +13,12 @@
 
   const cursorScriptUrl = document.currentScript?.src || new URL('cursor.js', location.href).href;
   const assetUrl = (path) => new URL(path, cursorScriptUrl).href;
+  if (!document.querySelector('link[href*="cursor.css"]')) {
+    const stylesheet = document.createElement('link');
+    stylesheet.rel = 'stylesheet';
+    stylesheet.href = assetUrl('cursor.css');
+    document.head.appendChild(stylesheet);
+  }
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
   const root = document.documentElement;
@@ -115,6 +121,9 @@
   /* ---------- 游標（只有滑鼠才有） ---------- */
   if (!fine) return;
   root.classList.add('pm-cursor');
+  const PARTNER_STORAGE_KEY = 'pickme_selected_partner';
+  const DEFAULT_PARTNER_ID = 'penguin';
+  const PARTNER_IDS = new Set(['cat', 'penguin', 'pink', 'white', 'rabbit', 'bear', 'fox']);
 
   const cur = document.createElement('div');
   cur.className = 'pm-cur';
@@ -122,6 +131,7 @@
   cur.innerHTML = `
     <div class="pm-cur-ringpos"><i class="pm-cur-ring"></i></div>
     <div class="pm-cur-star"><div class="pm-cur-state">
+      <img class="pm-cur-partner" alt="" draggable="false">
       <svg viewBox="0 0 48 48" width="100%" height="100%" overflow="visible">
         <path d="m24 5 5.8 12 13.2 1.9-9.5 9.2 2.2 13L24 35l-11.7 6.1 2.2-13L5 18.9 18.2 17 24 5Z" fill="#fdd070" stroke="${INK}" stroke-width="3.4" stroke-linejoin="round"/>
         <path d="M14.4 20.3 18.6 19.6" stroke="#fff" stroke-opacity=".7" stroke-width="2" stroke-linecap="round" fill="none"/>
@@ -148,6 +158,30 @@
   const ringPos = cur.querySelector('.pm-cur-ringpos');
   const star = cur.querySelector('.pm-cur-star');
   const svg = cur.querySelector('svg');
+  const partnerImage = cur.querySelector('.pm-cur-partner');
+
+  function setPartnerCursor(partnerId) {
+    const selectedPartner = PARTNER_IDS.has(partnerId) ? partnerId : DEFAULT_PARTNER_ID;
+
+    partnerImage.onerror = () => {
+      root.classList.remove('pm-partner-cursor');
+      partnerImage.removeAttribute('src');
+    };
+    partnerImage.src = assetUrl(`images/partners/${selectedPartner}.png`);
+    root.classList.add('pm-partner-cursor');
+  }
+
+  try {
+    setPartnerCursor(localStorage.getItem(PARTNER_STORAGE_KEY));
+  } catch {
+    setPartnerCursor(null);
+  }
+  window.addEventListener('pickme:partner-change', (event) => {
+    setPartnerCursor(event.detail?.partnerId);
+  });
+  window.addEventListener('storage', (event) => {
+    if (event.key === PARTNER_STORAGE_KEY) setPartnerCursor(event.newValue);
+  });
 
   const INTERACTIVE = 'a, button, [role="button"], [role="tab"], summary, select, label[for], .cloud, .node, .node-btn, .fav, [tabindex]:not([tabindex="-1"])';
   const TEXT = 'input, textarea, [contenteditable="true"]';

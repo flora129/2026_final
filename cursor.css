@@ -49,6 +49,10 @@ html.pm-cursor input, html.pm-cursor textarea, html.pm-cursor [contenteditable="
   transition: transform .3s var(--pop, ease);
   animation: cur-bob 2.4s ease-in-out infinite alternate;
 }
+.pm-cur-partner { display: none; width: 100%; height: 100%; object-fit: contain; user-select: none; }
+html.pm-partner-cursor .pm-cur-star { width: 48px; height: 48px; margin: -24px 0 0 -24px; }
+html.pm-partner-cursor .pm-cur-partner { display: block; }
+html.pm-partner-cursor .pm-cur-star svg { display: none; }
 .pm-cur.is-hover .pm-cur-state { transform: scale(1.3); }
 .pm-cur.is-ghost .pm-cur-state { transform: scale(1.22); }
 .pm-cur.is-down .pm-cur-state { transform: scale(.78); }

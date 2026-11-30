@@ -25,6 +25,10 @@
 
       document.body.classList.toggle('is-night', isNight);
       if (source && homeArt.getAttribute('src') !== source) homeArt.src = source;
+      document.querySelectorAll('.case-bag').forEach((bag) => {
+        const bagSource = isNight ? bag.dataset.nightSrc : bag.dataset.daySrc;
+        if (bagSource && bag.getAttribute('src') !== bagSource) bag.src = bagSource;
+      });
       if (themeToggle) {
         themeToggle.setAttribute('aria-pressed', String(isNight));
         themeToggle.setAttribute('aria-label', isNight ? '切換日間模式' : '切換夜間模式');
@@ -62,6 +66,36 @@
   }
 
   updateHomepage(hasManualTheme ? window.localStorage.getItem(THEME_STORAGE_KEY) : undefined);
+
+  const homeStage = document.querySelector('.home-stage');
+  const caseBags = [...document.querySelectorAll('.case-hotspot')];
+  let pointerPosition = null;
+  let proximityFrame = 0;
+
+  homeStage?.addEventListener('pointermove', (event) => {
+    if (event.pointerType === 'touch') return;
+    pointerPosition = { x: event.clientX, y: event.clientY };
+    if (proximityFrame) return;
+
+    proximityFrame = window.requestAnimationFrame(() => {
+      proximityFrame = 0;
+      if (!pointerPosition) return;
+
+      const radius = Math.max(48, Math.min(80, window.innerWidth * .05));
+      caseBags.forEach((bag) => {
+        const rect = bag.getBoundingClientRect();
+        const dx = Math.max(rect.left - pointerPosition.x, 0, pointerPosition.x - rect.right);
+        const dy = Math.max(rect.top - pointerPosition.y, 0, pointerPosition.y - rect.bottom);
+        bag.classList.toggle('is-near', Math.hypot(dx, dy) <= radius);
+      });
+    });
+  });
+
+  homeStage?.addEventListener('pointerleave', () => {
+    pointerPosition = null;
+    caseBags.forEach((bag) => bag.classList.remove('is-near'));
+  });
+
   window.setInterval(() => {
     if (!window.localStorage.getItem(THEME_STORAGE_KEY)) updateHomepage();
   }, 60_000);
