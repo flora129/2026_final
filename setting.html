@@ -59,7 +59,7 @@ button{font:inherit;cursor:pointer;color:inherit}
 .center{position:relative;min-width:0;display:flex;flex-direction:column;padding:3px 2px 0}
 .stage{position:relative;flex:1;min-height:0;overflow:hidden;border-radius:20px;background:transparent}
 .creature{position:absolute;z-index:3;width:min(66%,430px);height:85%;left:50%;top:49%;transform:translate(-50%,-50%);animation:creature-emerge 1.15s cubic-bezier(.2,.8,.25,1) .65s both,float 3.5s ease-in-out 1.8s infinite;filter:drop-shadow(0 18px 13px #075f8b55);transition:opacity .22s}
-.creature svg{width:100%;height:100%;overflow:visible}@keyframes float{0%,100%{margin-top:0}50%{margin-top:-12px}}
+.creature img{display:block;width:100%;height:100%;object-fit:contain;overflow:visible}@keyframes float{0%,100%{margin-top:0}50%{margin-top:-12px}}
 @keyframes creature-emerge{0%{opacity:0;scale:.12;filter:brightness(2.4) drop-shadow(0 0 28px #fff)}55%{opacity:1;scale:1.08;filter:brightness(1.35) drop-shadow(0 0 18px #fff)}100%{opacity:1;scale:1;filter:drop-shadow(0 18px 13px #075f8b55)}}
 .sparkle{position:absolute;z-index:2;color:#fff;font-size:22px;text-shadow:0 0 12px #fff;animation:shine 1.9s ease-in-out infinite alternate}.sp1{left:15%;top:28%}.sp2{right:14%;top:42%;animation-delay:.7s}.sp3{left:28%;bottom:22%;animation-delay:1.1s}@keyframes shine{to{opacity:.25;transform:scale(.65) rotate(30deg)}}
 .stage-bottom{position:absolute;z-index:4;left:16px;right:16px;bottom:13px;display:flex;justify-content:space-between;align-items:center;font:11px 'Kalam',cursive;color:#087b99}.stage-chip{background:#ffffffc9;border:1px solid #fff;border-radius:20px;padding:5px 10px;box-shadow:0 2px 5px #168aa033}
@@ -126,17 +126,7 @@ button{font:inherit;cursor:pointer;color:inherit}
   <section class="center">
    <div class="stage"><span class="sparkle sp1">✦</span><span class="sparkle sp2">✧</span><span class="sparkle sp3">✦</span>
     <div class="creature" id="creature">
-     <!-- Original hand-drawn SVG creature; replaceable with custom artwork -->
-     <svg viewBox="0 0 440 500" role="img" aria-label="原創藍紫色飛龍">
-      <defs><linearGradient id="dragonBody" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#a9b8e8"/><stop offset=".5" stop-color="#7588bc"/><stop offset="1" stop-color="#455b91"/></linearGradient><linearGradient id="dragonWing" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#68d9ed"/><stop offset="1" stop-color="#168fc4"/></linearGradient><linearGradient id="dragonBelly" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#d9fbfa"/><stop offset="1" stop-color="#77d4e7"/></linearGradient></defs>
-      <!-- tail --> <path d="M254 337 Q315 350 321 410 Q329 450 370 432 Q345 408 365 382 Q309 370 293 319" fill="#526b9e" stroke="#354d7b" stroke-width="8"/><path d="M352 391 Q391 374 398 403 Q390 431 370 435 Q373 412 352 391" fill="#e8c9bd" stroke="#354d7b" stroke-width="6"/>
-      <!-- wings --> <path d="M174 184 Q100 101 23 125 Q61 143 77 193 Q46 176 17 207 Q81 218 151 284 L190 263Z" fill="url(#dragonWing)" stroke="#3c5b91" stroke-width="8"/><path d="M266 184 Q340 101 417 125 Q379 143 363 193 Q394 176 423 207 Q359 218 289 284 L250 263Z" fill="url(#dragonWing)" stroke="#3c5b91" stroke-width="8"/><path d="M167 194 Q103 153 49 151 M162 220 Q104 199 43 211 M273 194 Q337 153 391 151 M278 220 Q336 199 397 211" fill="none" stroke="#b8f7ff" stroke-width="5"/>
-      <!-- horns --> <path d="M155 111 Q119 37 145 16 Q177 52 184 112 M285 111 Q321 37 295 16 Q263 52 256 112" fill="#f0d8c8" stroke="#435987" stroke-width="7"/>
-      <!-- legs --> <path d="M159 332 Q145 386 142 425 Q141 443 178 439 L205 421 L197 367 M281 332 Q295 386 298 425 Q299 443 262 439 L235 421 L243 367" fill="#6579ad" stroke="#3f5689" stroke-width="8"/><path d="M145 420 Q166 409 185 426 L202 443 Q198 457 182 455 L134 449 Q120 442 145 420 M295 420 Q274 409 255 426 L238 443 Q242 457 258 455 L306 449 Q320 442 295 420" fill="#ead0c5" stroke="#3f5689" stroke-width="6"/>
-      <!-- arms --> <path d="M151 231 Q111 245 112 291 L91 316 Q83 333 101 338 L139 307 Q165 277 172 252 M289 231 Q329 245 328 291 L349 316 Q357 333 339 338 L301 307 Q275 277 268 252" fill="url(#dragonBody)" stroke="#40578a" stroke-width="8"/>
-      <!-- body --> <path d="M151 169 Q220 133 289 169 Q311 237 295 326 Q281 385 220 394 Q159 385 145 326 Q129 237 151 169Z" fill="url(#dragonBody)" stroke="#40578a" stroke-width="9"/><path d="M174 220 Q220 194 266 220 Q282 281 264 345 Q220 375 176 345 Q158 281 174 220Z" fill="url(#dragonBelly)" stroke="#6998b7" stroke-width="5"/>
-      <!-- head --> <path d="M132 130 Q128 66 220 64 Q312 66 308 130 L287 213 Q263 247 220 247 Q177 247 153 213Z" fill="url(#dragonBody)" stroke="#40578a" stroke-width="9"/><path d="M149 162 Q174 143 197 164 Q193 190 169 194 Q150 189 149 162 M243 164 Q266 143 291 162 Q290 189 271 194 Q247 190 243 164" fill="#fff" stroke="#40578a" stroke-width="4"/><ellipse cx="174" cy="173" rx="8" ry="13" fill="#273c69"/><ellipse cx="266" cy="173" rx="8" ry="13" fill="#273c69"/><circle cx="177" cy="169" r="3" fill="#fff"/><circle cx="269" cy="169" r="3" fill="#fff"/><path d="M199 212 Q220 226 241 212" fill="none" stroke="#354b78" stroke-width="5"/><path d="M153 204 Q137 211 145 224 M287 204 Q303 211 295 224" fill="none" stroke="#e9aeba" stroke-width="7" stroke-linecap="round"/>
-     </svg>
+     <img src="images/setting-character.svg" alt="藍紫色飛龍角色" draggable="false">
     </div>
    </div>
   </section>
