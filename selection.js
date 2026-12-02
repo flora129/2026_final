@@ -24,7 +24,7 @@
     },
     'draw-popsicle': {
       name: '冰棒刮刮樂',
-      image: 'images/paint-palette.svg',
+      image: 'images/tool-popsicle.png',
       href: 'draw/draw-popsicle.html',
     },
     'draw-spiral': {
@@ -34,7 +34,7 @@
     },
     'food-catcher': {
       name: '食材收集',
-      image: 'images/food-bowl.svg',
+      image: 'images/tool-catcher.png',
       href: 'food/food-catcher.html',
     },
     'food-mole': {
