@@ -41,15 +41,7 @@ const destinations = localDestinations.length
 window.PickMePageData = window.PickMePageData || {};
 window.PickMePageData.destinations = destinations;
 
-const BALL_COUNT = destinations.length;
-
-const canvas = document.getElementById('gachaCanvas');
-const ctx = canvas.getContext('2d');
-
-let balls = [];
-let isShaking = false;
 let isDrawing = false;
-let animationStarted = false;
 
 const colors = [
     '#F4A9C2',
@@ -68,350 +60,6 @@ const faces = [
     '˶ᵔ ᵕ ᵔ˶'
 ];
 
-/* 畫布尺寸 */
-function resizeCanvas() {
-    if (!canvas || !canvas.parentElement) return;
-
-    const rect = canvas.parentElement.getBoundingClientRect();
-
-    canvas.width = rect.width;
-    canvas.height = rect.height;
-}
-
-/* 扭蛋球 */
-class Ball {
-
-    constructor() {
-
-        // 球體大小
-        this.radius = Math.min(canvas.width, canvas.height) *
-            (0.065 + Math.random() * .025);
-
-        // 初始從展示窗上方落下
-        this.x = this.radius +
-            Math.random() * (canvas.width - this.radius * 2);
-
-        this.y = -Math.random() * canvas.height * 1.5;
-
-        this.color = colors[
-            Math.floor(Math.random() * colors.length)
-        ];
-
-        this.face = faces[
-            Math.floor(Math.random() * faces.length)
-        ];
-
-        this.vx = (Math.random() - 0.5) * 1.5;
-        this.vy = Math.random() * 1.5;
-
-        this.gravity = 0.22;
-        this.friction = 0.985;
-        this.restitution = 0.35;
-    }
-
-    update() {
-
-        // 重力：讓球體自然往下落
-        this.vy += this.gravity;
-
-        if (isShaking) {
-
-            // 搖動時增加隨機力量
-            this.vx += (Math.random() - 0.5) * 3.5;
-            this.vy += (Math.random() - 0.5) * 3.5;
-        }
-
-        // 限制速度
-        this.vx = Math.max(-10, Math.min(10, this.vx));
-        this.vy = Math.max(-10, Math.min(10, this.vy));
-
-        this.x += this.vx;
-        this.y += this.vy;
-
-        // 左側邊界
-        if (this.x - this.radius < 0) {
-            this.x = this.radius;
-            this.vx = Math.abs(this.vx) * this.restitution;
-        }
-
-        // 右側邊界
-        if (this.x + this.radius > canvas.width) {
-            this.x = canvas.width - this.radius;
-            this.vx = -Math.abs(this.vx) * this.restitution;
-        }
-
-        // 底部邊界
-        if (this.y + this.radius > canvas.height) {
-            this.y = canvas.height - this.radius;
-
-            if (Math.abs(this.vy) > 0.5) {
-                this.vy = -Math.abs(this.vy) * this.restitution;
-            } else {
-                this.vy = 0;
-            }
-
-            this.vx *= this.friction;
-        }
-
-        // 頂部邊界
-        if (this.y - this.radius < 0 && this.vy < 0) {
-            this.y = this.radius;
-            this.vy = Math.abs(this.vy) * this.restitution;
-        }
-    }
-
-    draw() {
-
-        ctx.save();
-
-        ctx.beginPath();
-
-        ctx.arc(
-            this.x,
-            this.y,
-            this.radius,
-            0,
-            Math.PI * 2
-        );
-
-        ctx.clip();
-
-        // 上半球
-        ctx.fillStyle = this.color;
-
-        ctx.fillRect(
-            this.x - this.radius,
-            this.y - this.radius,
-            this.radius * 2,
-            this.radius
-        );
-
-        // 下半球
-        ctx.fillStyle = '#fff8f2';
-
-        ctx.fillRect(
-            this.x - this.radius,
-            this.y,
-            this.radius * 2,
-            this.radius
-        );
-
-        // 表情
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillStyle = '#a84e72';
-
-        ctx.font =
-            `bold ${this.radius * 0.85}px "Microsoft JhengHei", sans-serif`;
-
-        const maxWidth = this.radius * 1.75;
-        const textWidth = ctx.measureText(this.face).width;
-        const scaleX = Math.min(1, maxWidth / textWidth);
-
-        ctx.save();
-
-        ctx.translate(
-            this.x,
-            this.y - this.radius * 0.35
-        );
-
-        ctx.scale(scaleX, 1);
-
-        ctx.fillText(
-            this.face,
-            0,
-            0
-        );
-
-        ctx.restore();
-
-        // 中間接縫
-        ctx.beginPath();
-
-        ctx.moveTo(
-            this.x - this.radius,
-            this.y
-        );
-
-        ctx.lineTo(
-            this.x + this.radius,
-            this.y
-        );
-
-        ctx.strokeStyle = '#d98aa7';
-        ctx.lineWidth = 2;
-        ctx.stroke();
-
-        // 外框
-        ctx.beginPath();
-
-        ctx.arc(
-            this.x,
-            this.y,
-            this.radius,
-            0,
-            Math.PI * 2
-        );
-
-        ctx.strokeStyle = 'rgba(113, 184, 198, .65)';
-        ctx.lineWidth = 1.8;
-        ctx.stroke();
-
-        // 反光
-        ctx.beginPath();
-
-        ctx.ellipse(
-            this.x - this.radius * .35,
-            this.y - this.radius * .55,
-            this.radius * .22,
-            this.radius * .1,
-            -.5,
-            0,
-            Math.PI * 2
-        );
-
-        ctx.fillStyle = 'rgba(255,255,255,.65)';
-        ctx.fill();
-
-        ctx.restore();
-    }
-}
-
-/* 球體彼此碰撞 */
-function resolveBallCollisions() {
-
-    for (let i = 0; i < balls.length; i++) {
-
-        for (let j = i + 1; j < balls.length; j++) {
-
-            const a = balls[i];
-            const b = balls[j];
-
-            const dx = b.x - a.x;
-            const dy = b.y - a.y;
-
-            const distance = Math.sqrt(dx * dx + dy * dy);
-            const minDistance = a.radius + b.radius;
-
-            if (distance === 0 || distance >= minDistance) {
-                continue;
-            }
-
-            const nx = dx / distance;
-            const ny = dy / distance;
-
-            // 球體重疊的距離
-            const overlap = minDistance - distance;
-
-            // 平均推開兩顆球
-            const push = overlap * 0.5;
-
-            a.x -= nx * push;
-            a.y -= ny * push;
-
-            b.x += nx * push;
-            b.y += ny * push;
-
-            // 相對速度
-            const relativeVX = b.vx - a.vx;
-            const relativeVY = b.vy - a.vy;
-
-            const velocityAlongNormal =
-                relativeVX * nx + relativeVY * ny;
-
-            // 已經分離時不再施加碰撞力
-            if (velocityAlongNormal > 0) {
-                continue;
-            }
-
-            // 碰撞反作用力
-            const restitution = 0.35;
-
-            const impulse =
-                -(1 + restitution) * velocityAlongNormal / 2;
-
-            const impulseX = impulse * nx;
-            const impulseY = impulse * ny;
-
-            a.vx -= impulseX;
-            a.vy -= impulseY;
-
-            b.vx += impulseX;
-            b.vy += impulseY;
-        }
-    }
-
-    // 碰撞後再次限制邊界
-    balls.forEach(ball => {
-
-        if (ball.x - ball.radius < 0) {
-            ball.x = ball.radius;
-        }
-
-        if (ball.x + ball.radius > canvas.width) {
-            ball.x = canvas.width - ball.radius;
-        }
-
-        if (ball.y + ball.radius > canvas.height) {
-            ball.y = canvas.height - ball.radius;
-        }
-    });
-}
-
-/* 動畫 */
-function animate() {
-
-    ctx.clearRect(
-        0,
-        0,
-        canvas.width,
-        canvas.height
-    );
-
-    balls.forEach(ball => {
-        ball.update();
-    });
-
-    // 多次碰撞檢查，讓堆疊更穩定
-    for (let i = 0; i < 3; i++) {
-        resolveBallCollisions();
-    }
-
-    balls.forEach(ball => {
-        ball.draw();
-    });
-
-    requestAnimationFrame(animate);
-}
-
-/* 建立 25 顆球 */
-function createBalls() {
-
-    balls = [];
-
-    for (let i = 0; i < BALL_COUNT; i++) {
-        balls.push(new Ball());
-    }
-}
-
-/* 初始化 */
-window.addEventListener('load', () => {
-
-    resizeCanvas();
-    createBalls();
-
-    if (!animationStarted) {
-        animationStarted = true;
-        animate();
-    }
-});
-
-window.addEventListener('resize', () => {
-
-    resizeCanvas();
-    createBalls();
-});
-
 /* =========================
    開始扭蛋
 ========================= */
@@ -424,8 +72,6 @@ function drawNumber() {
 
     const machine = document.getElementById('machine');
     const crank = document.getElementById('crank');
-    const windowBox = document.getElementById('window');
-
     const eggContainer = document.getElementById('eggContainer');
     const eggShell = document.getElementById('eggShell');
     const luckyCard = document.getElementById('luckyCard');
@@ -436,11 +82,7 @@ function drawNumber() {
     void crank.offsetWidth;
     crank.classList.add('rotate');
 
-    isShaking = true;
-
-    machine.className = 'gachapon-machine zoom-window';
-
-    windowBox.classList.add('shake-window');
+    machine.className = 'gachapon-machine shake-machine';
 
     // 清除上一輪結果
     luckyCard.classList.remove('show');
@@ -449,39 +91,31 @@ function drawNumber() {
     eggShell.className = 'egg-shell';
     eggContainer.className = 'gacha-drop-container';
 
-    // 1.2 秒後鏡頭移向出蛋口
+    // 2.2 秒後停止震動並讓扭蛋滾出
     setTimeout(() => {
 
-        machine.className = 'gachapon-machine zoom-exit';
-
-    }, 1200);
-
-    // 2.2 秒後扭蛋從下方滾出
-    setTimeout(() => {
-
-        isShaking = false;
-
-        windowBox.classList.remove('shake-window');
+        machine.classList.remove('shake-machine');
 
         const chosenDestination =
             destinations[
                 Math.floor(Math.random() * destinations.length)
             ];
 
-        const chosenFace =
-            faces[Math.floor(Math.random() * faces.length)];
-
-        const chosenColor =
-            colors[Math.floor(Math.random() * colors.length)];
-
-        document.getElementById('eggFace').innerText =
-            chosenFace;
+        const chosenFace = faces[Math.floor(Math.random() * faces.length)];
+        const chosenColor = colors[Math.floor(Math.random() * colors.length)];
 
         document.getElementById('cardNumber').innerText =
             chosenDestination;
 
-        document.getElementById('eggTop').style.background =
-            `linear-gradient(135deg, #fff, ${chosenColor} 40%, ${chosenColor})`;
+        window.PickMeGachaArt.drawBall(
+            eggShell.getContext('2d'),
+            eggShell.width / 2,
+            eggShell.height / 2,
+            eggShell.width * .42,
+            chosenColor,
+            chosenFace,
+            0
+        );
 
         eggShell.className = 'egg-shell';
 

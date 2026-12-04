@@ -1,0 +1,123 @@
+.gachapon-machine {
+    position: relative;
+    width: min(56vh, 85vw, 500px);
+    height: auto;
+    min-width: 0;
+    max-width: 85vw;
+    aspect-ratio: 2 / 3;
+    padding: 0;
+    overflow: visible;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+}
+
+.gacha-machine-art {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    pointer-events: none;
+    user-select: none;
+}
+
+.gachapon-machine > .machine-top,
+.gachapon-machine > .machine-bottom {
+    display: none;
+}
+
+.gachapon-machine.shake-machine {
+    animation: machineShake .12s infinite;
+}
+
+@keyframes machineShake {
+    0%, 100% { transform: translate(0, 0) rotate(0); }
+    25% { transform: translate(-4px, 1px) rotate(-1deg); }
+    50% { transform: translate(4px, -1px) rotate(1deg); }
+    75% { transform: translate(-2px, 2px) rotate(-.5deg); }
+}
+
+.control-panel {
+    position: absolute;
+    top: 64%;
+    left: 59%;
+    z-index: 2;
+    display: block;
+    width: 26%;
+    height: 20%;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+}
+
+.panel-ui,
+.crank {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.panel-ui {
+    display: block;
+}
+
+.crank {
+    margin: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    box-shadow: none;
+    opacity: .01;
+}
+
+.crank::after,
+.control-panel > .exit-hole {
+    display: none;
+}
+
+.crank:focus-visible {
+    opacity: .25;
+    outline: 3px dashed #087b99;
+    outline-offset: 3px;
+}
+
+.egg-shell.open {
+    animation: sample-ball-hide .3s ease forwards;
+}
+
+.egg-shell.wiggle {
+    animation: sample-ball-wiggle .18s ease-in-out infinite;
+}
+
+@keyframes sample-ball-wiggle {
+    0%, 100% { transform: translateX(0) rotate(0deg); }
+    25% { transform: translateX(-8px) rotate(-8deg); }
+    75% { transform: translateX(8px) rotate(8deg); }
+}
+
+@keyframes sample-ball-hide {
+    to { opacity: 0; transform: scale(.2) rotate(180deg); }
+}
+
+@keyframes rollOut {
+    0% { top: 76%; transform: translate(-50%, -50%) scale(.15) rotate(0deg); }
+    40% { top: 62%; transform: translate(-50%, -50%) scale(1.5) rotate(180deg); }
+    75%, 100% { top: 50%; transform: translate(-50%, -50%) scale(2.5) rotate(360deg); }
+}
+
+@media (max-width: 420px) {
+    .gachapon-machine {
+        width: min(70vw, 56vh);
+        height: auto;
+    }
+}

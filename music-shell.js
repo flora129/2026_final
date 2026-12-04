@@ -21,11 +21,17 @@
   const MUSIC_STORAGE_KEY = 'pickme_music_enabled';
   const HOME_PAGE_PATH = /(?:^|\/)home\.html$/i;
   let activeMusic = null;
-  let musicEnabled = window.localStorage.getItem(MUSIC_STORAGE_KEY) !== 'false';
+  let musicEnabled = true;
+  try {
+    musicEnabled = window.localStorage.getItem(MUSIC_STORAGE_KEY) !== 'false';
+  } catch (error) {
+    console.warn('Unable to read the music preference.', error);
+  }
 
   const isHomePage = () => {
     try {
-      return HOME_PAGE_PATH.test(frame.contentWindow.location.pathname);
+      const pathname = frame.contentWindow.location.pathname;
+      return HOME_PAGE_PATH.test(pathname);
     } catch (error) {
       console.warn('Unable to determine the embedded page; disabling site music.', error);
       return false;
@@ -33,14 +39,20 @@
   };
 
   const stopSiteMusic = () => {
-    dayMusic.pause();
-    nightMusic.pause();
+    if (dayMusic) dayMusic.pause();
+    if (nightMusic) nightMusic.pause();
+    activeMusic = null;
     musicToggle.remove();
     if (musicStatus) musicStatus.textContent = '';
   };
 
   const getIsNight = () => {
-    const savedTheme = window.localStorage.getItem(THEME_STORAGE_KEY);
+    let savedTheme = null;
+    try {
+      savedTheme = window.localStorage.getItem(THEME_STORAGE_KEY);
+    } catch (error) {
+      console.warn('Unable to read the theme preference.', error);
+    }
     if (savedTheme === 'day' || savedTheme === 'night') return savedTheme === 'night';
 
     try {
@@ -93,6 +105,12 @@
   };
 
   const updateTheme = () => {
+    if (!dayMusic || !nightMusic) {
+      stopSiteMusic();
+      if (musicStatus) musicStatus.textContent = '音樂元件載入失敗。';
+      return;
+    }
+
     const nextMusic = getIsNight() ? nightMusic : dayMusic;
     document.body.classList.toggle('is-night', nextMusic === nightMusic);
 
@@ -115,7 +133,11 @@
 
     if (!activeMusic.paused) {
       musicEnabled = false;
-      window.localStorage.setItem(MUSIC_STORAGE_KEY, 'false');
+      try {
+        window.localStorage.setItem(MUSIC_STORAGE_KEY, 'false');
+      } catch (error) {
+        console.warn('Unable to save the music preference.', error);
+      }
       activeMusic.pause();
       if (musicStatus) musicStatus.textContent = '音樂已關閉。';
       updateMusicControl();
@@ -123,7 +145,11 @@
     }
 
     musicEnabled = true;
-    window.localStorage.setItem(MUSIC_STORAGE_KEY, 'true');
+    try {
+      window.localStorage.setItem(MUSIC_STORAGE_KEY, 'true');
+    } catch (error) {
+      console.warn('Unable to save the music preference.', error);
+    }
     playActiveMusic();
     updateMusicControl();
   });
@@ -151,6 +177,8 @@
 
     try {
       const embeddedDocument = frame.contentDocument;
+      if (!embeddedDocument) return;
+
       const themeToggle = embeddedDocument.getElementById('themeToggle');
       if (themeToggle) themeToggle.addEventListener('click', () => window.setTimeout(updateTheme, 0));
       embeddedDocument.addEventListener('click', (event) => {

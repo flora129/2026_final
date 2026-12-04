@@ -119,16 +119,6 @@ h1 {
     z-index: 2;
 }
 
-.gachapon-machine.zoom-window {
-    transform: scale(2.2);
-    transform-origin: center 30%;
-}
-
-.gachapon-machine.zoom-exit {
-    transform: scale(2.2);
-    transform-origin: center 88%;
-}
-
 /* 機臺頂部 */
 .machine-top {
     width: 90%;
@@ -177,38 +167,6 @@ h1 {
     font-weight: bold;
     letter-spacing: 3px;
     margin-bottom: 8px;
-}
-
-/* 扭蛋展示窗 */
-.gachapon-window {
-    width: 85%;
-    height: 48%;
-    min-height: 180px;
-    background: linear-gradient(145deg, #fffdfb, #ffeef3);
-    border: 5px solid #d98aa7;
-    border-radius: 22px;
-    overflow: hidden;
-    position: relative;
-    box-shadow:
-        inset 0 0 0 3px #fff,
-        inset 0 0 18px rgba(116, 187, 201, .18),
-        0 5px 0 #c96d91;
-}
-
-#gachaCanvas {
-    width: 100%;
-    height: 100%;
-    display: block;
-}
-
-.shake-window {
-    animation: shakeAnim .15s infinite;
-}
-
-@keyframes shakeAnim {
-    0%, 100% { transform: translate(0,0); }
-    25% { transform: translate(-3px,2px); }
-    50% { transform: translate(3px,-2px); }
 }
 
 /* 控制面板 */
@@ -546,17 +504,8 @@ h1 {
         width: 88vw;
     }
 
-    .gachapon-window {
-        height: 45%;
-    }
-
     .control-panel {
         height: 35%;
-    }
-
-    .gachapon-machine.zoom-window,
-    .gachapon-machine.zoom-exit {
-        transform: scale(1.8);
     }
 
     .gacha-drop-container {

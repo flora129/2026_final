@@ -5,7 +5,6 @@
   const assetUrl = (path) => new URL(path, scriptUrl).href;
   const pageName = location.pathname.split('/').pop().toLowerCase();
   const isHomePage = pageName === 'index.html';
-  const usesTransitionNav = /(?:^|-)(?:house|sky|maze|rhythm|spiral)\.html$/.test(pageName);
 
   if (!document.querySelector('link[href*="site-home-logo.css"]')) {
     const stylesheet = document.createElement('link');
@@ -20,7 +19,7 @@
     document.body.appendChild(cursorScript);
   }
 
-  if (!isHomePage && !usesTransitionNav && !document.querySelector('.pickme-tool-nav')) {
+  if (!isHomePage && !document.querySelector('.pickme-tool-nav')) {
     const nav = document.createElement('header');
     nav.className = 'pickme-tool-nav';
     nav.setAttribute('aria-label', 'PickMe 首頁連結');

@@ -45,18 +45,29 @@
     preview.replaceChildren(...appearance.getLayers(state).map(imageLayer));
   }
 
-  function makeChoice(key, value, label) {
+  function makeChoice(key, value, label, previewFile) {
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'character-choice';
     button.dataset.characterKey = key;
     button.dataset.value = String(value);
     button.setAttribute('aria-pressed', String(state[key] === value));
-    button.textContent = label;
+
+    if (previewFile) {
+      const image = document.createElement('img');
+      image.src = `images/character/${encodeURIComponent(previewFile)}`;
+      image.alt = '';
+      image.draggable = false;
+      button.appendChild(image);
+    }
+
+    const name = document.createElement('span');
+    name.textContent = label;
+    button.appendChild(name);
     return button;
   }
 
-  function addChoiceGroup(title, key, values, labelPrefix, getLabel) {
+  function addChoiceGroup(title, key, values, labelPrefix, getLabel, getPreview) {
     const group = document.createElement('section');
     group.className = 'character-option-group';
     const heading = document.createElement('h3');
@@ -68,7 +79,8 @@
       const label = getLabel
         ? getLabel(value)
         : value === 0 ? '不配戴' : `${labelPrefix} ${value}`;
-      buttons.appendChild(makeChoice(key, value, label));
+      const previewFile = getPreview ? getPreview(value) : null;
+      buttons.appendChild(makeChoice(key, value, label, previewFile));
     });
     group.append(heading, buttons);
     panel.appendChild(group);
@@ -83,15 +95,52 @@
     panel.replaceChildren();
 
     if (activeCategory === 'expression') {
-      addChoiceGroup('選擇表情', 'expression', choices.expression, '表情');
+      addChoiceGroup(
+        '選擇表情',
+        'expression',
+        choices.expression,
+        '表情',
+        null,
+        (value) => `表情${['', '一', '二', '三', '四'][value]}.PNG`
+      );
     } else if (activeCategory === 'hair') {
-      addChoiceGroup('選擇髮型', 'hair', choices.hair, '髮型');
+      addChoiceGroup(
+        '選擇髮型',
+        'hair',
+        choices.hair,
+        '髮型',
+        null,
+        (value) => `髮型${['', '一', '二', '三', '四'][value]}.PNG`
+      );
     } else if (activeCategory === 'accessory') {
-      addChoiceGroup('選擇配飾', 'accessory', choices.accessory, '配飾');
+      addChoiceGroup(
+        '選擇配飾',
+        'accessory',
+        choices.accessory,
+        '配飾',
+        null,
+        (value) => value === 0
+          ? null
+          : `配飾${['', '一', '二', '三', '四'][value]}.PNG`
+      );
     } else {
-      addChoiceGroup('上衣', 'top', choices.top, '款式');
+      addChoiceGroup(
+        '上衣',
+        'top',
+        choices.top,
+        '款式',
+        null,
+        (value) => `上衣${['', '一', '二', '三', '四'][value]}.PNG`
+      );
       if (state.top <= 2) {
-        addChoiceGroup('下衣', 'bottom', choices.bottom, '款式');
+        addChoiceGroup(
+          '下衣',
+          'bottom',
+          choices.bottom,
+          '款式',
+          null,
+          (value) => `下衣${['', '一', '二'][value]}.PNG`
+        );
       } else {
         const note = document.createElement('p');
         note.className = 'character-note';
@@ -100,7 +149,7 @@
       }
       addChoiceGroup('鞋子', 'shoes', choices.shoes, '', (value) => (
         value === 0 ? '不穿鞋' : '穿鞋'
-      ));
+      ), (value) => value === 0 ? null : '鞋子.PNG');
     }
   }
 
