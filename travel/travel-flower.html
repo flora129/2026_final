@@ -316,17 +316,25 @@ body {
 
 </div>
 
+<script src="../auth.js"></script>
+<script src="../topics-data.js"></script>
+<script src="../travel-location.js"></script>
 <script>
 
-// 五種食物
-
-const foods = [
+const defaultFoods = [
     "火鍋",
     "拉麵",
     "壽司",
     "義大利麵",
     "韓式料理"
 ];
+const travelLocation = window.PickMeTravelLocation.getPreference();
+const localFoods = travelLocation
+    ? window.PickMeTravelLocation.getFoods(travelLocation.city)
+        .map(food => food.name)
+        .filter(Boolean)
+    : [];
+const foods = localFoods.length ? [...new Set(localFoods)] : defaultFoods;
 
 let totalPetals = 0;
 let removedPetals = 0;

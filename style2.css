@@ -62,7 +62,7 @@ body.loading .pin * { animation-play-state: paused !important; }
 }
 .fav-panel[hidden] { display: none; }
 .fp-h { font-size: 20px; margin-bottom: 12px; }
-.fp-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+.fp-tabs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px; }
 .fp-tab { padding: 7px 3px; border: 2px solid var(--ink); border-radius: 999px; color: var(--ink); background: #fff; font: inherit; font-size: 13px; cursor: pointer; }
 .fp-tab.is-active { color: var(--paper); background: var(--ink); }
 .fp-tab:focus-visible { outline: 3px dashed var(--ink); outline-offset: 2px; }

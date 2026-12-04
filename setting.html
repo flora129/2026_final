@@ -83,15 +83,18 @@ button{font:inherit;cursor:pointer;color:inherit}
 .profile-field textarea{min-height:64px;resize:vertical;line-height:1.5}
 .profile-password{display:grid;gap:7px;margin:0;padding:8px;border:1px dashed #e6d9e5;border-radius:8px}
 .profile-password legend{padding:0 4px;color:#756b91;font-size:10px;font-weight:700}
+.profile-location{display:grid;gap:7px;margin:0;padding:8px;border:1px dashed #e6d9e5;border-radius:8px}
+.profile-location legend{padding:0 4px;color:#756b91;font-size:10px;font-weight:700}
+.profile-location .profile-hint a{color:inherit}
 .profile-hint,.profile-message{margin:0;color:#93899b;font-size:9px;line-height:1.5}
 .profile-message[data-state="error"]{color:#b85469}
 .profile-message[data-state="success"]{color:#43876a}
 .profile-save{border:0;border-radius:9px;background:#d9f0eb;padding:9px;color:#456d67;font-size:10px;font-weight:700;box-shadow:0 2px 0 #beded7}
-.profile-save:disabled{opacity:.55;cursor:not-allowed}
-.logout-button{position:absolute;z-index:20;left:22px;bottom:20px;min-width:88px;padding:10px 15px;border:2px solid #625c84;border-radius:12px;background:#f9e8f4;box-shadow:0 3px 0 #d6c5df;color:#625c84;font-size:12px;font-weight:700}
+.profile-save:disabled{opacity:.55;cursor:not-allowed;}
+.logout-button{width:100%;padding:9px;border:2px solid #625c84;border-radius:9px;background:#f9e8f4;box-shadow:0 3px 0 #d6c5df;color:#625c84;font-size:10px;font-weight:700;margin-top:10px;}
 .logout-button[hidden]{display:none}
 .logout-button:focus-visible{outline:3px dashed #625c84;outline-offset:3px}
-.favorite-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:12px 0}
+.favorite-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin:12px 0}
 .favorite-tab{min-width:0;padding:7px 3px;border:2px solid #33334b;border-radius:999px;background:#fff;color:#33334b;font-family:inherit;font-size:10px;font-weight:700;cursor:pointer}
 .favorite-tab.is-active{background:#33334b;color:#fffaff}
 .favorite-tab:focus-visible,.favorite-action:focus-visible{outline:3px dashed #33334b;outline-offset:2px}
@@ -170,13 +173,20 @@ button{font:inherit;cursor:pointer;color:inherit}
      <label class="profile-field">使用者名稱<input id="profileName" type="text" autocomplete="nickname" maxlength="20"></label>
      <label class="profile-field">小夥伴名稱<input id="profileBuddyName" type="text" maxlength="20"></label>
      <label class="profile-field">自我介紹<textarea id="profileBio" maxlength="240"></textarea></label>
+     <fieldset class="profile-location">
+      <legend>位置</legend>
+      <p class="profile-hint" id="profileLocation">尚未設定縣市／區域。</p>
+      <button class="profile-save" id="locationButton" type="button">使用裝置定位</button>
+      <p class="profile-hint">按下後會詢問裝置定位權限，並將座標傳送至 <a href="https://nominatim.openstreetmap.org/" target="_blank" rel="noopener noreferrer">OpenStreetMap Nominatim</a> 查詢縣市。資料來源：<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a>（ODbL 1.0）。只儲存縣市與區域，不儲存精確座標。</p>
+      <p class="profile-message" id="locationMessage" role="status" aria-live="polite"></p>
+     </fieldset>
      <p class="profile-message" id="profileMessage" role="status" aria-live="polite"></p>
-     <button class="profile-save" id="profileSave" type="submit">儲存資料</button>
+     <button class="profile-save" id="profileSave" type="submit">儲存</button>
+    <button class="logout-button" id="logoutButton" type="button" hidden>Logout</button>
     </form>
    </section>
    <section class="tab-page" id="stats">
     <h2 class="subheading">Character</h2>
-    <p class="subnote">選擇喜歡的造型，看看角色的新模樣。</p>
     <div class="character-customizer" id="characterCustomizer">
      <nav class="character-categories" aria-label="角色配件分類">
       <button class="character-category is-active" type="button" data-character-category="expression" aria-pressed="true">表情</button>
@@ -188,17 +198,18 @@ button{font:inherit;cursor:pointer;color:inherit}
      <div class="character-footer">
       <p class="character-status" id="characterStatus" role="status" aria-live="polite"></p>
       <button class="character-reset" id="characterReset" type="button">還原預設</button>
-      <button class="character-save" id="characterSave" type="button">儲存造型</button>
+      <button class="character-save" id="characterSave" type="button">儲存</button>
      </div>
     </div>
    </section>
-   <section class="tab-page" id="moves"><h2 class="subheading">Partner</h2><p class="partner-intro">選擇一位小夥伴，牠就會成為你的滑鼠游標。</p><div id="partnerContent"></div><p class="partner-status" id="partnerStatus" role="status" aria-live="polite"></p></section>
+   <section class="tab-page" id="moves"><h2 class="subheading">Partner</h2><div id="partnerContent"></div><p class="partner-status" id="partnerStatus" role="status" aria-live="polite"></p></section>
    <section class="tab-page" id="details"><h2 class="subheading">Favorite</h2><div id="favoriteContent"></div></section>
   </div></aside>
  </main>
- <button class="logout-button" id="logoutButton" type="button" hidden>Logout</button>
 </div>
 <script src="auth.js"></script>
+<script src="topics-data.js"></script>
+<script src="travel-location.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 const logoutButton=$('logoutButton');
@@ -226,6 +237,10 @@ document.querySelectorAll('.bookmark').forEach(button=>{
 });
 const profileForm=$('profileForm');
 const profileMessage=$('profileMessage');
+const profileLocation=$('profileLocation');
+const locationButton=$('locationButton');
+const locationMessage=$('locationMessage');
+let lastGeocoderRequestAt=0;
 if(profileUser?.email){
   $('profileEmail').value=profileUser.email;
   $('profileName').value=profileUser.name||'';
@@ -234,6 +249,85 @@ if(profileUser?.email){
 }else{
   profileForm.querySelectorAll('input,textarea,button').forEach(field=>field.disabled=true);
 }
+function renderProfileLocation(user=Auth.user()){
+  const location=window.PickMeTravelLocation.getPreference(user);
+  profileLocation.textContent=location
+    ? `${location.region}｜${location.city}`
+    : '尚未設定縣市／區域。';
+}
+renderProfileLocation(profileUser);
+locationButton.addEventListener('click',async()=>{
+  locationMessage.textContent='';
+  locationMessage.dataset.state='';
+  if(!window.isSecureContext){
+    locationMessage.dataset.state='error';
+    locationMessage.textContent='裝置定位需要 HTTPS 或 localhost，請改用安全連線開啟網站。';
+    return;
+  }
+  if(!navigator.geolocation){
+    locationMessage.dataset.state='error';
+    locationMessage.textContent='此瀏覽器不支援裝置定位。';
+    return;
+  }
+
+  locationButton.disabled=true;
+  locationButton.textContent='正在取得位置…';
+  try{
+    const position=await new Promise((resolve,reject)=>{
+      navigator.geolocation.getCurrentPosition(resolve,reject,{
+        enableHighAccuracy:false,
+        maximumAge:300000,
+        timeout:60000
+      });
+    });
+    const url=new URL('https://nominatim.openstreetmap.org/reverse');
+    url.searchParams.set('format','jsonv2');
+    url.searchParams.set('addressdetails','1');
+    url.searchParams.set('accept-language','zh-TW');
+    url.searchParams.set('lat',String(position.coords.latitude));
+    url.searchParams.set('lon',String(position.coords.longitude));
+    if(Date.now()-lastGeocoderRequestAt<1000){
+      throw new Error('請稍候片刻再重新查詢位置。');
+    }
+    lastGeocoderRequestAt=Date.now();
+    const response=await fetch(url);
+    if(!response.ok) throw new Error('反向地理編碼服務目前無法回應，請稍後再試。');
+    let result;
+    try{
+      result=await response.json();
+    }catch{
+      throw new Error('地理編碼服務回傳資料無法讀取，請稍後再試。');
+    }
+    const location=window.PickMeTravelLocation.resolveAddress(result.address);
+    if(!location) throw new Error('無法從目前定位確認臺灣縣市，請至主題頁手動選擇。');
+
+    const updated=Auth.updateLocation(location);
+    renderProfileLocation(updated);
+    locationMessage.dataset.state='success';
+    locationMessage.textContent=`已儲存${location.region}・${location.city}。`;
+  }catch(error){
+    locationMessage.dataset.state='error';
+    if(typeof error?.code==='number'){
+      const messages={
+        1:'定位權限遭拒，請在瀏覽器設定中允許此網站使用位置。',
+        2:'目前無法取得裝置位置，請確認裝置定位已開啟後重試。',
+        3:window.location.protocol==='file:'
+          ? '取得位置逾時。請確認系統定位服務與瀏覽器位置權限已開啟；若以 file:// 開啟，請改用 Live Server（localhost）或 HTTPS 後重試。'
+          : '取得位置逾時。請確認系統定位服務與瀏覽器位置權限已開啟後重試。'
+      };
+      locationMessage.textContent=messages[error.code]||'取得裝置位置失敗，請稍後再試。';
+    }else if(error instanceof TypeError){
+      locationMessage.textContent='無法連線至地理編碼服務，請檢查網路後重試。';
+    }else{
+      locationMessage.textContent=error instanceof Error
+        ? error.message
+        : '定位失敗，請稍後再試。';
+    }
+  }finally{
+    locationButton.disabled=false;
+    locationButton.textContent='使用裝置定位';
+  }
+});
 profileForm.addEventListener('submit',async event=>{
   event.preventDefault();
   profileMessage.textContent='';
@@ -259,7 +353,6 @@ profileForm.addEventListener('submit',async event=>{
     profileMessage.textContent=error instanceof Error?error.message:'無法儲存個人資料，請稍後再試。';
   }
 });
-const d=new Date();$('memoDate').textContent=`${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')}`;
 const favoriteContent=$('favoriteContent');
 const favoriteTools=[
   {id:'gacha',name:'扭蛋機',image:'images/tool-gacha.png',bg:'#ffd9d4'},
@@ -277,7 +370,7 @@ const favoriteTopics=[
   {id:'category-challenge',name:'社牛大挑戰',href:'select.html?category=challenge',image:'images/tool-claw.png',bg:'#ffe5ed'},
   {id:'category-outfit',name:'穿什麼',href:'select.html?category=outfit',image:'images/tool-slot.png',bg:'#e8eefc'}
 ];
-let favoriteCategory='custom';
+let favoriteCategory='tools';
 function makeFavoriteAction(text,className,action,value){
   const button=document.createElement('button');
   button.type='button';
@@ -291,7 +384,7 @@ function renderFavoriteCollection(){
   const tabs=document.createElement('nav');
   tabs.className='favorite-tabs';
   tabs.setAttribute('aria-label','收藏分類');
-  [['custom','自訂收藏'],['tools','工具收藏'],['topics','主題收藏']].forEach(([category,label])=>{
+  [['tools','工具收藏'],['topics','主題收藏']].forEach(([category,label])=>{
     const tab=document.createElement('button');
     tab.type='button';
     tab.className=`favorite-tab${favoriteCategory===category?' is-active':''}`;
@@ -306,17 +399,16 @@ function renderFavoriteCollection(){
   if(!user) return;
   let items=[];
   let emptyMessage='';
-  if(favoriteCategory==='custom'){
+  if(favoriteCategory==='tools'){
+    const favorites=Auth.favs();
     const toolsById=new Map(favoriteTools.map(tool=>[tool.id,tool]));
-    items=Auth.customFavorites().filter(config=>toolsById.has(config.tool)).map(config=>{
+    const customItems=Auth.customFavorites().filter(config=>toolsById.has(config.tool)).map(config=>{
       const tool=toolsById.get(config.tool);
       return {...tool,id:config.id,name:config.name||`${tool.name}自訂設定`,type:'custom'};
     });
-    emptyMessage='尚無自訂收藏，可在工具自訂筆記本儲存設定。';
-  }else if(favoriteCategory==='tools'){
-    const favorites=Auth.favs();
-    items=favoriteTools.filter(tool=>favorites.includes(tool.id)).map(tool=>({...tool,type:'tool'}));
-    emptyMessage='尚無工具收藏，可從工具介紹頁收藏喜歡的工具。';
+    const toolItems=favoriteTools.filter(tool=>favorites.includes(tool.id)).map(tool=>({...tool,type:'tool'}));
+    items=[...customItems,...toolItems];
+    emptyMessage='尚無工具收藏，可從工具介紹頁或工具自訂筆記本收藏。';
   }else{
     const favorites=Auth.favs();
     items=favoriteTopics.filter(topic=>favorites.includes(`topic:${topic.id}`)).map(topic=>({...topic,type:'topic'}));
@@ -361,7 +453,7 @@ function renderFavoriteCollection(){
       go.textContent='查看';
       actions.appendChild(go);
     }
-    actions.appendChild(makeFavoriteAction('移除','favorite-remove','removeFavorite',item.id));
+    actions.appendChild(makeFavoriteAction('移除','favorite-remove',item.type==='custom'?'removeCustomFavorite':'removeFavorite',item.id));
     card.appendChild(actions);
     list.appendChild(card);
   });
@@ -384,15 +476,17 @@ favoriteContent.addEventListener('click',event=>{
     location.href=`tool/${encodeURIComponent(config.tool)}.html?favorite=${encodeURIComponent(config.id)}&curtain=open`;
     return;
   }
+  const removeCustom=event.target.closest('[data-remove-custom-favorite]');
+  if(removeCustom){
+    Auth.removeCustomFavorite(removeCustom.dataset.removeCustomFavorite);
+    renderFavoriteCollection();
+    return;
+  }
   const remove=event.target.closest('[data-remove-favorite]');
   if(!remove) return;
-  if(favoriteCategory==='custom'){
-    Auth.removeCustomFavorite(remove.dataset.removeFavorite);
-  }else{
-    Auth.toggleFav(favoriteCategory==='tools'
-      ? remove.dataset.removeFavorite
-      : `topic:${remove.dataset.removeFavorite}`);
-  }
+  Auth.toggleFav(favoriteCategory==='tools'
+    ? remove.dataset.removeFavorite
+    : `topic:${remove.dataset.removeFavorite}`);
   renderFavoriteCollection();
 });
 document.querySelector('[data-page="details"]').addEventListener('click',renderFavoriteCollection);

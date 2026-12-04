@@ -1,7 +1,7 @@
 @import url('cursor.css');
 
 .pickme-tool-nav {
-  position: fixed;
+  position: absolute;
   top: 1.48vh;
   left: 2.29vw;
   z-index: 1000;
@@ -50,6 +50,10 @@
 .pickme-curtain-loader.done { pointer-events: none; }
 .pickme-curtain-pending body { visibility: hidden; }
 .pickme-curtain-revealing body { visibility: visible; }
+.pickme-curtain-pending .pickme-tool-nav,
+.pickme-curtain-revealing .pickme-tool-nav,
+.pickme-curtain-pending .auth-top,
+.pickme-curtain-revealing .auth-top { visibility: hidden; }
 @keyframes pickme-logo-pop { from { opacity: 0; scale: .5; rotate: -8deg; } }
 @keyframes pickme-bob { 0%, 100% { translate: 0 0; } 50% { translate: 0 -8px; } }
 @keyframes pickme-load-hop { 0%, 60%, 100% { transform: translateY(0); } 30% { transform: translateY(-18px) rotate(-6deg); } }

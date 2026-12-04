@@ -22,13 +22,15 @@
       email = norm(email);
       const users = read(K_USERS, {});
       if (users[email]) throw new Error('這個 Email 已經註冊過了，請直接登入。');
-      users[email] = { name: name.trim(), pw: await hash(pw), buddyName: '', bio: '' };
+      users[email] = { name: name.trim(), pw: await hash(pw), buddyName: '', bio: '', city: '', region: '' };
       localStorage.setItem(K_USERS, JSON.stringify(users));
       localStorage.setItem(K_SESSION, JSON.stringify({
         email,
         name: users[email].name,
         buddyName: users[email].buddyName,
         bio: users[email].bio,
+        city: users[email].city,
+        region: users[email].region,
       }));
     },
     async login(email, pw) {
@@ -40,6 +42,8 @@
         name: rec.name,
         buddyName: rec.buddyName || '',
         bio: rec.bio || '',
+        city: rec.city || '',
+        region: rec.region || '',
       }));
     },
     async updateProfile({ name, buddyName = '', bio = '', currentPassword = '', newPassword = '' } = {}) {
@@ -76,7 +80,29 @@
         name: nextAccount.name,
         buddyName: nextAccount.buddyName,
         bio: nextAccount.bio,
+        city: nextAccount.city || '',
+        region: nextAccount.region || '',
       };
+      localStorage.setItem(K_SESSION, JSON.stringify(nextSession));
+      return nextSession;
+    },
+    updateLocation({ city, region } = {}) {
+      const session = this.user();
+      if (!session?.email) throw new Error('請先登入後再儲存位置。');
+
+      const users = read(K_USERS, {});
+      const account = users[session.email];
+      if (!account) throw new Error('找不到帳號資料，請重新登入。');
+
+      const nextCity = String(city || '').trim();
+      const nextRegion = String(region || '').trim();
+      if (!nextCity || !nextRegion) throw new Error('無法辨識完整的縣市與區域。');
+
+      const nextAccount = { ...account, city: nextCity, region: nextRegion };
+      users[session.email] = nextAccount;
+      localStorage.setItem(K_USERS, JSON.stringify(users));
+
+      const nextSession = { ...session, city: nextCity, region: nextRegion };
       localStorage.setItem(K_SESSION, JSON.stringify(nextSession));
       return nextSession;
     },

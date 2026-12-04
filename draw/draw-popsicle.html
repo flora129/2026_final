@@ -22,6 +22,10 @@
 body{
     margin:0;
     min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
     background:
         radial-gradient(ellipse at 50% 0%,#fff8fa 0%,transparent 65%),
         linear-gradient(135deg,#f9e1e9,#f5d1df);
@@ -50,7 +54,7 @@ header p{
 
 .screen{
     width:min(1150px,96%);
-    margin:0 auto 40px;
+    margin:0 auto;
 }
 
 .hidden{display:none!important}
@@ -378,34 +382,11 @@ header p{
     background:#ffffff22;
 }
 
-.fridge-footer{
-    text-align:center;
-    margin-top:18px;
-}
-
-.count{
-    font-size:14px;
-    color:#a77c8e;
-    margin-bottom:12px;
-}
-
 /* =================================
    抽取畫面
 ================================= */
 
 #drawScreen{text-align:center}
-
-.draw-title{
-    color:#bd7791;
-    font-size:21px;
-    margin-bottom:5px;
-}
-
-.draw-subtitle{
-    font-size:14px;
-    color:#aa8392;
-    margin-bottom:15px;
-}
 
 .stage{
     width:360px;
@@ -506,30 +487,12 @@ header p{
     border-left:1px dashed #d78ba7;
 }
 
-.wrapper-label{
-    position:absolute;
-    top:150px;
-    left:50%;
-    transform:translateX(-50%);
-    color:#bb6988;
-    background:#ffffffdd;
-    border-radius:20px;
-    padding:10px 20px;
-    font-size:14px;
-    font-weight:bold;
-    white-space:nowrap;
-}
-
 .wrapper.peel .film.left{
     animation:peelLeft .8s forwards;
 }
 
 .wrapper.peel .film.right{
     animation:peelRight .8s forwards;
-}
-
-.wrapper.peel .wrapper-label{
-    animation:labelFade .4s forwards;
 }
 
 @keyframes peelLeft{
@@ -546,22 +509,7 @@ header p{
     }
 }
 
-@keyframes labelFade{
-    to{opacity:0}
-}
-
 /* 擦拭 */
-
-.scratch-info{
-    margin:0 auto 15px;
-    width:fit-content;
-    background:#fff9fc;
-    border:1px solid #edc4d3;
-    padding:10px 20px;
-    border-radius:25px;
-    color:#ad7189;
-    font-size:14px;
-}
 
 .progress-wrap{
     width:min(320px,90%);
@@ -587,12 +535,7 @@ header p{
     margin-top:12px;
 }
 
-.status{
-    color:#ae748c;
-    font-size:14px;
-    min-height:22px;
-    margin:8px;
-}
+
 
 @media(max-width:850px){
     .fridge-scene{
@@ -678,18 +621,9 @@ header p{
 
     </div>
 
-    <div class="fridge-footer">
-        <div class="count" id="countText">剩餘 50 支冰棒</div>
-        <button class="primary-btn" onclick="newGame()">重新開始</button>
-    </div>
-
 </main>
 
 <main id="drawScreen" class="screen hidden">
-
-    <div class="draw-title" id="drawTitle">你的冰棒</div>
-
-    <div class="draw-subtitle">包裝正在自動撕開……</div>
 
     <div class="stage">
 
@@ -702,20 +636,13 @@ header p{
         <div class="wrapper" id="wrapper">
             <div class="film left"></div>
             <div class="film right"></div>
-            <div class="wrapper-label">正在撕開包裝</div>
         </div>
 
-    </div>
-
-    <div class="scratch-info" id="scratchInfo">
-        等待包裝撕開……
     </div>
 
     <div class="progress-wrap">
         <div class="progress" id="progress"></div>
     </div>
-
-    <div class="status" id="status">請稍候</div>
 
     <div class="draw-buttons">
 
@@ -737,7 +664,6 @@ const TOTAL=50;
 let assignment={};
 let used=new Set();
 
-let selectedId=null;
 let selectedOption=null;
 
 let scratchEnabled=false;
@@ -784,7 +710,6 @@ function newGame(){
 
     used.clear();
 
-    selectedId=null;
     selectedOption=null;
 
     renderFridge();
@@ -839,16 +764,12 @@ function renderFridge(){
 
         grid.appendChild(shelf);
     }
-
-    document.getElementById("countText").textContent=
-        `剩餘 ${TOTAL-used.size} 支冰棒`;
 }
 
 function pickPopsicle(id){
 
     if(used.has(id))return;
 
-    selectedId=id;
     selectedOption=assignment[id];
 
     used.add(id);
@@ -856,16 +777,8 @@ function pickPopsicle(id){
     document.getElementById("fridgeScreen").classList.add("hidden");
     document.getElementById("drawScreen").classList.remove("hidden");
 
-    document.getElementById("drawTitle").textContent=
-        `你選擇了冰棒 ${id}`;
-
     document.getElementById("stickLabel").textContent=
         `選項 ${selectedOption}`;
-
-    document.getElementById("scratchInfo").textContent=
-        "等待包裝撕開……";
-
-    document.getElementById("status").textContent="請稍候";
 
     document.getElementById("progress").style.width="0%";
 
@@ -891,12 +804,6 @@ function pickPopsicle(id){
         wrapper.style.display="none";
 
         scratchEnabled=true;
-
-        document.getElementById("scratchInfo").textContent=
-            "用滑鼠或手指大口擦掉冰棒上的冰體";
-
-        document.getElementById("status").textContent=
-            "開始擦拭冰棒！";
 
     },900);
 }
@@ -1052,6 +959,38 @@ canvas.addEventListener("pointercancel",()=>{
     scratching=false;
 });
 
+function isStickLabelRevealed(){
+
+    const labelRect=document.getElementById("stickLabel").getBoundingClientRect();
+    const canvasRect=canvas.getBoundingClientRect();
+
+    const left=Math.max(0,Math.floor(
+        (labelRect.left-canvasRect.left)*canvas.width/canvasRect.width
+    ));
+    const top=Math.max(0,Math.floor(
+        (labelRect.top-canvasRect.top)*canvas.height/canvasRect.height
+    ));
+    const right=Math.min(canvas.width,Math.ceil(
+        (labelRect.right-canvasRect.left)*canvas.width/canvasRect.width
+    ));
+    const bottom=Math.min(canvas.height,Math.ceil(
+        (labelRect.bottom-canvasRect.top)*canvas.height/canvasRect.height
+    ));
+
+    if(right<=left||bottom<=top)return false;
+
+    const data=ctx.getImageData(
+        left,top,right-left,bottom-top
+    ).data;
+    let remaining=0;
+
+    for(let i=3;i<data.length;i+=4){
+        if(data[i]>20)remaining++;
+    }
+
+    return remaining/(data.length/4)<=.15;
+}
+
 function checkScratchProgress(){
 
     if(revealed)return;
@@ -1065,10 +1004,7 @@ function checkScratchProgress(){
     document.getElementById("progress").style.width=
         percentage+"%";
 
-    document.getElementById("status").textContent=
-        `冰體擦除進度：${percentage}%`;
-
-    if(percentage>=92){
+    if(isStickLabelRevealed()||percentage>=92){
         revealResult();
     }
 }
@@ -1083,12 +1019,6 @@ function revealResult(){
     ctx.clearRect(0,0,canvas.width,canvas.height);
 
     document.getElementById("progress").style.width="100%";
-
-    document.getElementById("scratchInfo").textContent=
-        "冰體已完全消失！";
-
-    document.getElementById("status").textContent=
-        `恭喜！你抽到了選項 ${selectedOption}`;
 
     document.getElementById("continueBtn").disabled=false;
 }

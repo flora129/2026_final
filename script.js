@@ -34,7 +34,7 @@
   const favCount  = $('#favCount');
   const loginLink = $('#loginLink');
   const toast     = $('#toast');
-  let favoriteCategory = 'custom';
+  let favoriteCategory = 'tools';
   const hasIntro  = Boolean(track && toolsBox && footerPage && footerTop && topicButton && favButton && favPanel && favCount && loginLink && toast && window.Auth);
 
   /* ---------- 設計座標（要和 CSS 的 .scene / .girl 一致） ---------- */
@@ -448,7 +448,6 @@
     const tabs = make('nav', 'fp-tabs');
     tabs.setAttribute('aria-label', '收藏分類');
     [
-      ['custom', '自訂收藏'],
       ['tools', '工具收藏'],
       ['topics', '主題收藏'],
     ].forEach(([category, label]) => {
@@ -461,12 +460,9 @@
     favPanel.appendChild(tabs);
 
     const favorites = Auth.user() ? Auth.favs() : [];
-    if (favoriteCategory === 'custom') {
+    if (favoriteCategory === 'tools') {
       const saved = Auth.user() ? Auth.customFavorites() : [];
-      if (!saved.length) {
-        favPanel.appendChild(make('p', 'fp-empty', '尚無自訂收藏，可在工具自訂筆記本儲存設定。'));
-        return;
-      }
+      let itemCount = 0;
       saved.forEach((config) => {
         const tool = TOOLS.find((item) => item.id === config.tool);
         if (!tool) return;
@@ -481,19 +477,13 @@
         go.dataset.goFavorite = config.id;
         const remove = make('button', 'fp-rm', '移除');
         remove.type = 'button';
-        remove.dataset.removeFavorite = config.id;
+        remove.dataset.removeCustomFavorite = config.id;
         item.append(image, name, go, remove);
         favPanel.appendChild(item);
+        itemCount += 1;
       });
-      return;
-    }
 
-    if (favoriteCategory === 'tools') {
       const savedTools = TOOLS.filter((tool) => favorites.includes(tool.id));
-      if (!savedTools.length) {
-        favPanel.appendChild(make('p', 'fp-empty', '尚無工具收藏，可從工具介紹頁收藏喜歡的工具。'));
-        return;
-      }
       savedTools.forEach((tool) => {
         const item = make('div', 'fp-item');
         item.style.setProperty('--nbg', tool.bg);
@@ -509,7 +499,11 @@
         remove.dataset.removeTool = tool.id;
         item.append(image, name, go, remove);
         favPanel.appendChild(item);
+        itemCount += 1;
       });
+      if (!itemCount) {
+        favPanel.appendChild(make('p', 'fp-empty', '尚無工具收藏，可從工具介紹頁或工具自訂筆記本收藏。'));
+      }
       return;
     }
 
@@ -608,6 +602,13 @@
     const removeFavorite = event.target.closest('[data-remove-favorite]');
     if (removeFavorite) {
       Auth.removeCustomFavorite(removeFavorite.dataset.removeFavorite);
+      renderFavorites();
+      refreshFavoriteButtons();
+      return;
+    }
+    const removeCustomFavorite = event.target.closest('[data-remove-custom-favorite]');
+    if (removeCustomFavorite) {
+      Auth.removeCustomFavorite(removeCustomFavorite.dataset.removeCustomFavorite);
       renderFavorites();
       refreshFavoriteButtons();
       return;

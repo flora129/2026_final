@@ -1,5 +1,5 @@
 .pickme-tool-nav {
-  position: fixed;
+  position: absolute;
   top: 1.48vh;
   left: 2.29vw;
   z-index: 1000;
@@ -9,6 +9,10 @@
 
 .pickme-tool-nav > * {
   pointer-events: auto;
+}
+
+.tool-select-page.loading .pickme-tool-nav {
+  visibility: hidden;
 }
 
 .pickme-tool-logo {

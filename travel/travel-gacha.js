@@ -1,7 +1,7 @@
 
 
-/* 25 個景點 */
-const destinations = [
+/* Default destination pool */
+const defaultDestinations = [
     "臺北101",
     "國父紀念館",
     "中正紀念堂",
@@ -28,6 +28,16 @@ const destinations = [
     "士林夜市",
     "寧夏夜市"
 ];
+const travelLocation = window.PickMeTravelLocation.getPreference();
+const localDestinations = travelLocation
+    ? window.PickMeTravelLocation.getAttractions(travelLocation.city)
+        .map(place => place.name)
+        .filter(Boolean)
+    : [];
+const destinations = localDestinations.length
+    ? localDestinations.slice(0, defaultDestinations.length)
+    : defaultDestinations;
+
 window.PickMePageData = window.PickMePageData || {};
 window.PickMePageData.destinations = destinations;
 
