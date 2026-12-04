@@ -4,30 +4,24 @@
   const STORAGE_KEY = 'pickme_selected_partner';
   const DEFAULT_PARTNER_ID = 'penguin';
   const PARTNERS = [
-    { id: 'cat', name: '小灰貓' },
+    { id: 'cat', name: '卯咪' },
     { id: 'penguin', name: '企鵝' },
-    { id: 'pink', name: '粉紅夥伴' },
-    { id: 'white', name: '白糰子' },
-    { id: 'rabbit', name: '小白兔' },
+    { id: 'pink', name: '狗勾' },
+    { id: 'white', name: '小鳥' },
+    { id: 'rabbit', name: '白兔' },
     { id: 'bear', name: '棕熊' },
-    { id: 'fox', name: '小狐狸' },
+    { id: 'fox', name: '狐狸' },
   ];
   const partnerIds = new Set(PARTNERS.map(({ id }) => id));
   const container = document.getElementById('partnerContent');
-  const status = document.getElementById('partnerStatus');
   const preview = document.getElementById('partnerPreview');
   const saveButton = document.getElementById('partnerSave');
 
-  if (!container || !status || !preview || !saveButton) return;
+  if (!container || !preview || !saveButton) return;
 
   let selectedPartner = DEFAULT_PARTNER_ID;
   let savedPartner = DEFAULT_PARTNER_ID;
   let dirty = false;
-
-  function showStatus(message, isError = false) {
-    status.textContent = message;
-    status.dataset.state = isError ? 'error' : 'success';
-  }
 
   function readSelection(value) {
     return partnerIds.has(value) ? value : DEFAULT_PARTNER_ID;
@@ -75,8 +69,6 @@
     selectedPartner = partnerId;
     dirty = selectedPartner !== savedPartner;
     render();
-    const partner = PARTNERS.find(({ id }) => id === partnerId);
-    showStatus(`預覽已更新為${partner.name}，儲存後會套用。`);
   });
 
   saveButton.addEventListener('click', () => {
@@ -85,13 +77,11 @@
       savedPartner = selectedPartner;
       dirty = false;
       saveButton.disabled = true;
-      const partner = PARTNERS.find(({ id }) => id === selectedPartner);
-      showStatus(`已選擇${partner.name}，滑鼠游標已更新。`);
       window.dispatchEvent(new CustomEvent('pickme:partner-change', {
         detail: { partnerId: selectedPartner },
       }));
-    } catch {
-      showStatus('無法儲存夥伴選擇，請檢查瀏覽器儲存空間設定。', true);
+    } catch (error) {
+      console.error('無法儲存夥伴選擇。', error);
     }
   });
 
@@ -101,8 +91,6 @@
     savedPartner = selectedPartner;
     dirty = false;
     render();
-    const partner = PARTNERS.find(({ id }) => id === selectedPartner);
-    showStatus(`已選擇${partner.name}。`);
   });
 
   try {
@@ -112,13 +100,9 @@
     if (savedValue !== savedPartner) {
       localStorage.setItem(STORAGE_KEY, savedPartner);
     }
-  } catch {
+  } catch (error) {
     selectedPartner = DEFAULT_PARTNER_ID;
-    showStatus('無法讀取夥伴選擇，請檢查瀏覽器儲存空間設定。', true);
+    console.error('無法讀取夥伴選擇。', error);
   }
   render();
-  if (status.dataset.state !== 'error') {
-    const partner = PARTNERS.find(({ id }) => id === selectedPartner);
-    showStatus(`已選擇${partner.name}。`);
-  }
 })();

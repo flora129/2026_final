@@ -83,8 +83,8 @@ button{font:inherit;cursor:pointer;color:inherit}
 .profile-field textarea{min-height:64px;resize:vertical;line-height:1.5}
 .profile-password{display:grid;gap:7px;margin:0;padding:8px;border:1px dashed #e6d9e5;border-radius:8px}
 .profile-password legend{padding:0 4px;color:#756b91;font-size:10px;font-weight:700}
-.profile-location{display:grid;gap:7px;margin:0;padding:8px;border:1px dashed #e6d9e5;border-radius:8px}
-.profile-location legend{padding:0 4px;color:#756b91;font-size:10px;font-weight:700}
+.profile-location{display:grid;gap:7px;margin:0;padding:0;border:0}
+.profile-location legend{padding:0 0 4px;color:#756b91;font-size:10px;font-weight:700}
 .profile-location .profile-hint a{color:inherit}
 .profile-hint,.profile-message{margin:0;color:#93899b;font-size:9px;line-height:1.5}
 .profile-message[data-state="error"]{color:#b85469}
@@ -136,9 +136,8 @@ button{font:inherit;cursor:pointer;color:inherit}
 /* changing pages */
 .tab-page{display:none;animation:pageIn .28s ease}.tab-page.active{display:block}@keyframes pageIn{from{opacity:0;transform:translateX(9px)}to{opacity:1;transform:none}}
 .subheading{font:700 19px 'Kalam','Noto Sans TC',cursive;color:#625a7b;margin:8px 0 4px}.subnote{font:10px 'Kalam',sans-serif;color:#9d91a2;margin:0 0 13px}.move{display:flex;gap:9px;align-items:center;padding:9px 7px;margin:8px 0;background:#fff8fc;border:1px dashed #e5d4e2;border-radius:10px}.move-icon{width:34px;height:34px;flex:0 0 34px;border-radius:10px;background:#f7dfeb;display:grid;place-items:center;font-size:17px}.move:nth-of-type(3) .move-icon{background:#def2ed}.move:nth-of-type(4) .move-icon{background:#e9e3f6}.move b{display:block;font-size:10px;color:#55516b}.move small{display:block;font-size:8px;color:#9a91a1;margin-top:3px}.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}.detail{padding:9px 8px;background:#fff8fc;border:1px dashed #e6d9e5;border-radius:8px;font-size:8px;color:#95899a}.detail b{display:block;font:700 13px 'Kalam',cursive;color:#5d5874;margin-top:4px}.memo{padding:12px 10px;background:#fff9ed;border-left:3px solid #e8b7c9;color:#746d83;font:13px/2 'Kalam','Noto Sans TC',cursive;min-height:175px;box-shadow:2px 3px 8px #cdb8c322}.memo-meta{margin-top:12px;font-size:9px;color:#93899b}
-.partner-intro{font-size:10px;line-height:1.7;color:#91869a;margin:0 0 11px}.partner-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}.partner-choice{min-width:0;min-height:83px;padding:7px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:#fff8fc;border:1px solid #eadce9;border-radius:10px;box-shadow:0 2px 0 #f0e5ed;transition:transform .15s,background .15s,border-color .15s}.partner-choice:hover{transform:translateY(-2px)}.partner-choice[aria-pressed="true"]{background:#edf8f5;border:2px solid #79c7ad;box-shadow:0 2px 0 #c5e7db}.partner-choice img{display:block;width:52px;height:52px;object-fit:contain;pointer-events:none}.partner-choice span{font-size:9px;font-weight:700;color:#6d667d;white-space:nowrap}.partner-status{min-height:16px;margin:9px 0 0;color:#7a9a8b;font-size:9px;line-height:1.6}.partner-status[data-state="error"]{color:#bd6d7f}
+.partner-intro{font-size:10px;line-height:1.7;color:#91869a;margin:0 0 11px}.partner-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}.partner-choice{min-width:0;min-height:83px;padding:7px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:#fff8fc;border:1px solid #eadce9;border-radius:10px;box-shadow:0 2px 0 #f0e5ed;transition:transform .15s,background .15s,border-color .15s}.partner-choice:hover{transform:translateY(-2px)}.partner-choice[aria-pressed="true"]{background:#edf8f5;border:2px solid #79c7ad;box-shadow:0 2px 0 #c5e7db}.partner-choice img{display:block;width:52px;height:52px;object-fit:contain;pointer-events:none}.partner-choice span{font-size:9px;font-weight:700;color:#6d667d;white-space:nowrap}
 .partner-footer{display:grid;grid-template-columns:1fr auto;gap:5px;align-items:center;border-top:1px dashed #d6c8d8;padding-top:7px}
-.partner-footer .partner-status{grid-column:1/-1;margin:0}
 .partner-save{min-height:34px;padding:9px 14px;border:0;border-radius:8px;background:#d9f0eb;color:#456d67;font-size:11px;font-weight:700;box-shadow:0 2px 0 #beded7}
 .partner-save:disabled{opacity:.55;cursor:not-allowed}
 @media(max-width:900px){body{padding:0;background:#20c6df}.screen{aspect-ratio:auto;min-height:100vh;min-height:100dvh;max-height:none;border:12px solid #20c6df;border-radius:0}.topbar{left:12px;right:12px;gap:9px}.workspace{inset:75px 10px 12px;grid-template-columns:112px minmax(180px,1fr);grid-template-rows:minmax(390px,1fr) auto;gap:10px}.index-book{grid-row:1 / 3;margin:max(10px,calc(.83vw + 12.2867vh - 59px)) 0 20px;padding:17px 7px 12px 17px}.index-heading{font-size:14px}.bookmark{min-height:43px;padding:7px 4px 7px 7px;gap:4px}.bookmark .label{font-size:10px}.bookmark .num{font-size:8px}.center{min-height:390px}.info-paper{grid-column:2;margin:0 2px 8px;min-height:390px}}
@@ -178,12 +177,11 @@ button{font:inherit;cursor:pointer;color:inherit}
      </fieldset>
      <label class="profile-field">使用者名稱<input id="profileName" type="text" autocomplete="nickname" maxlength="20"></label>
      <label class="profile-field">小夥伴名稱<input id="profileBuddyName" type="text" maxlength="20"></label>
-     <label class="profile-field">自我介紹<textarea id="profileBio" maxlength="240"></textarea></label>
+     <label class="profile-field">簡介<textarea id="profileBio" maxlength="240"></textarea></label>
      <fieldset class="profile-location">
       <legend>位置</legend>
-      <p class="profile-hint" id="profileLocation">尚未設定縣市／區域。</p>
-      <button class="profile-save" id="locationButton" type="button">使用裝置定位</button>
-      <p class="profile-hint">按下後會詢問裝置定位權限，並將座標傳送至 <a href="https://nominatim.openstreetmap.org/" target="_blank" rel="noopener noreferrer">OpenStreetMap Nominatim</a> 查詢縣市。資料來源：<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a>（ODbL 1.0）。只儲存縣市與區域，不儲存精確座標。</p>
+       <label class="profile-field"><input id="profileLocation" type="text" readonly placeholder="尚未設定縣市"></label>
+      <button class="profile-save" id="locationButton" type="button" hidden>使用裝置定位</button>
       <p class="profile-message" id="locationMessage" role="status" aria-live="polite"></p>
      </fieldset>
      <p class="profile-message" id="profileMessage" role="status" aria-live="polite"></p>
@@ -205,26 +203,16 @@ button{font:inherit;cursor:pointer;color:inherit}
       <p class="character-status" id="characterStatus" role="status" aria-live="polite"></p>
       <button class="character-save" id="characterSave" type="button">儲存</button>
       <button class="character-reset" id="characterReset" type="button">還原預設</button>
-<<<<<<< HEAD
-      <button class="character-save" id="characterSave" type="button">儲存</button>
-     </div>
-    </div>
-   </section>
-   <section class="tab-page" id="moves"><h2 class="subheading">Partner</h2><div id="partnerContent"></div><p class="partner-status" id="partnerStatus" role="status" aria-live="polite"></p></section>
-=======
      </div>
     </div>
    </section>
    <section class="tab-page" id="moves">
     <h2 class="subheading">Partner</h2>
-    <p class="partner-intro">選擇一位小夥伴，牠就會成為你的滑鼠游標。</p>
     <div id="partnerContent"></div>
     <div class="partner-footer">
-     <p class="partner-status" id="partnerStatus" role="status" aria-live="polite"></p>
-     <button class="partner-save" id="partnerSave" type="button" disabled>儲存夥伴</button>
+     <button class="partner-save" id="partnerSave" type="button" disabled>儲存</button>
     </div>
    </section>
->>>>>>> 515849a (寫下這次改了什麼)
    <section class="tab-page" id="details"><h2 class="subheading">Favorite</h2><div id="favoriteContent"></div></section>
   </div></aside>
  </main>
@@ -273,12 +261,10 @@ if(profileUser?.email){
 }
 function renderProfileLocation(user=Auth.user()){
   const location=window.PickMeTravelLocation.getPreference(user);
-  profileLocation.textContent=location
-    ? `${location.region}｜${location.city}`
-    : '尚未設定縣市／區域。';
+  profileLocation.value=location?.city||'';
 }
 renderProfileLocation(profileUser);
-locationButton.addEventListener('click',async()=>{
+async function requestLocation(){
   locationMessage.textContent='';
   locationMessage.dataset.state='';
   if(!window.isSecureContext){
@@ -325,8 +311,6 @@ locationButton.addEventListener('click',async()=>{
 
     const updated=Auth.updateLocation(location);
     renderProfileLocation(updated);
-    locationMessage.dataset.state='success';
-    locationMessage.textContent=`已儲存${location.region}・${location.city}。`;
   }catch(error){
     locationMessage.dataset.state='error';
     if(typeof error?.code==='number'){
@@ -349,7 +333,47 @@ locationButton.addEventListener('click',async()=>{
     locationButton.disabled=false;
     locationButton.textContent='使用裝置定位';
   }
-});
+}
+locationButton.addEventListener('click',requestLocation);
+
+locationButton.hidden=true;
+
+if(profileUser?.email&&!window.PickMeTravelLocation.getPreference(profileUser)){
+  let locationRequested=false;
+  let grantedLocationStarted=false;
+
+  const requestLocationOnce=()=>{
+    if(locationRequested) return;
+    locationRequested=true;
+    grantedLocationStarted=true;
+    document.removeEventListener('pointerdown',requestLocationOnce);
+    document.removeEventListener('keydown',requestLocationOnce);
+    requestLocation();
+  };
+
+  if(navigator.permissions&&typeof navigator.permissions.query==='function'){
+    navigator.permissions.query({name:'geolocation'}).then(permission=>{
+      if(permission.state==='granted'){
+        requestLocationOnce();
+      }else{
+        document.addEventListener('pointerdown',requestLocationOnce,{once:true});
+        document.addEventListener('keydown',requestLocationOnce,{once:true});
+      }
+      permission.addEventListener('change',()=>{
+        if(permission.state==='granted'&&!grantedLocationStarted){
+          grantedLocationStarted=true;
+          requestLocationOnce();
+        }
+      });
+    }).catch(()=>{
+      document.addEventListener('pointerdown',requestLocationOnce,{once:true});
+      document.addEventListener('keydown',requestLocationOnce,{once:true});
+    });
+  }else{
+    document.addEventListener('pointerdown',requestLocationOnce,{once:true});
+    document.addEventListener('keydown',requestLocationOnce,{once:true});
+  }
+}
 profileForm.addEventListener('submit',async event=>{
   event.preventDefault();
   profileMessage.textContent='';
