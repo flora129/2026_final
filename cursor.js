@@ -155,6 +155,18 @@
       </svg>
     </div></div>`;
   document.body.appendChild(cur);
+  const embeddedFrame = document.getElementById('appContent');
+  if (embeddedFrame) {
+    embeddedFrame.addEventListener('pointerenter', () => cur.classList.remove('on'));
+    embeddedFrame.addEventListener('pointerleave', (event) => {
+      px = event.clientX;
+      py = event.clientY;
+      rx = ox = px;
+      ry = oy = py;
+      seen = true;
+      cur.classList.add('on');
+    });
+  }
   const ringPos = cur.querySelector('.pm-cur-ringpos');
   const star = cur.querySelector('.pm-cur-star');
   const svg = cur.querySelector('svg');
