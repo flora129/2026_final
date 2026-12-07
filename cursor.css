@@ -27,6 +27,12 @@ html.pm-cursor input, html.pm-cursor textarea, html.pm-cursor [contenteditable="
 .pm-cur { position: fixed; left: 0; top: 0; z-index: 2147483647; pointer-events: none; opacity: 0; transition: opacity .2s; }
 .pm-cur.on { opacity: 1; }
 .pm-cur.is-text { opacity: 0; }
+.pm-cur:not(.on) .pm-cur-ring,
+.pm-cur:not(.on) .pm-cur-state,
+.pm-cur:not(.on) .f-idle .eye,
+.pm-cur.is-text .pm-cur-ring,
+.pm-cur.is-text .pm-cur-state,
+.pm-cur.is-text .f-idle .eye { animation-play-state: paused; }
 
 .pm-cur-ringpos { position: absolute; left: 0; top: 0; will-change: transform; }
 .pm-cur-ring {

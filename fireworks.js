@@ -1,0 +1,502 @@
+(() => {
+  'use strict';
+
+  const canvas = document.querySelector('.fireworks-layer');
+  if (!canvas) return;
+
+  const WIDTH = 1920;
+  const HEIGHT = 1080;
+  const GROUND = 1000;
+  const FRAME_INTERVAL = 1000 / 30;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) throw new Error('Unable to initialize the homepage fireworks canvas.');
+  canvas.width = WIDTH / 2;
+  canvas.height = HEIGHT / 2;
+  ctx.scale(0.5, 0.5);
+
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const random = (min, max) => min + Math.random() * (max - min);
+  const choose = (items) => items[Math.floor(Math.random() * items.length)];
+  const palette = ['#ff5b6e', '#ffd23f', '#ff9ec4', '#41d9c0', '#5fc8ff', '#b98cff', '#ffa23a'];
+  const effects = {
+    kiku: { count: 78, drag: 1.6, gravity: 34, trail: 7, life: 3.2 },
+    henka: { count: 80, drag: 1.6, gravity: 34, trail: 6, life: 3.2, changeColor: true },
+    botan: { count: 68, drag: 1.8, gravity: 29, trail: 1, life: 2.8 },
+    shin: { count: 76, drag: 1.6, gravity: 34, trail: 6, life: 3.3, inner: 0.45 },
+    yae: { count: 80, drag: 1.6, gravity: 34, trail: 6, life: 3.4, inner: 0.5, inner2: 0.25 },
+    nishiki: { count: 82, drag: 1.2, gravity: 56, trail: 15, life: 5.2, glitter: true },
+    yanagi: { count: 52, drag: 2.1, gravity: 80, trail: 15, life: 4.7 },
+    wa: { count: 64, drag: 1.8, gravity: 18, trail: 2, life: 3, shape: 'ring' },
+    heart: { count: 62, drag: 1.9, gravity: 15, trail: 2, life: 3, shape: 'heart' },
+    penguin: { count: 80, drag: 1.9, gravity: 18, trail: 3, life: 3.4, shape: 'penguin' },
+    year: { count: 110, drag: 1.8, gravity: 18, trail: 2, life: 3.6, shape: 'year' },
+    text: { count: 110, drag: 1.8, gravity: 18, trail: 2, life: 3.6, shape: 'text' },
+    script: { count: 120, drag: 1.8, gravity: 18, trail: 2, life: 3.8, shape: 'script' },
+    senrin: { count: 14, drag: 2, gravity: 18, trail: 2, life: 1.3, senrin: true },
+    tiny: { count: 16, drag: 2.6, gravity: 14, trail: 1, life: 1.2 },
+  };
+  const types = Object.keys(effects).filter((type) => type !== 'tiny');
+  const clickStyles = Object.keys(effects);
+
+  let shells = [];
+  let bursts = [];
+  let smokes = [];
+  let frame = 0;
+  let launchTimer = 0;
+  let lastFrame = 0;
+  let active = false;
+  let flash = 0;
+  let flashColor = '#fff';
+  let lastDraw = 0;
+  let clickStyleIndex = 0;
+  let lastClickAt = -Infinity;
+  let textShapes;
+  let scheduledSeeds = [];
+
+  function spherePoints(count) {
+    const points = [];
+    const goldenAngle = Math.PI * (3 - Math.sqrt(5));
+
+    for (let i = 0; i < count; i += 1) {
+      const y = 1 - ((i + 0.5) / count) * 2;
+      const radius = Math.sqrt(1 - y * y);
+      const angle = i * goldenAngle;
+      points.push([Math.cos(angle) * radius, y]);
+    }
+
+    return points;
+  }
+
+  function shapePoints(shape, color) {
+    if (shape === 'year' || shape === 'text' || shape === 'script') {
+      if (!textShapes) textShapes = makeTextShapes();
+      if (shape === 'text') return textShapes.year;
+      return textShapes[shape];
+    }
+
+    if (shape === 'penguin') {
+      const points = [];
+      for (let i = 0; i < 64; i += 1) {
+        const angle = (i / 64) * Math.PI * 2;
+        const y = Math.sin(angle) * 0.88;
+        const headWidth = y < 0 ? 0.66 + y * 0.12 : 0.56;
+        points.push([Math.cos(angle) * headWidth, y, '#55d6e5']);
+      }
+      points.push([-0.2, -0.22, '#25263b'], [0.2, -0.22, '#25263b']);
+      points.push([-0.47, 0.02, '#ff9ec4'], [0.47, 0.02, '#ff9ec4']);
+      points.push([0, -0.02, '#ffd23f']);
+      for (let i = 0; i < 32; i += 1) {
+        const angle = i * Math.PI * (3 - Math.sqrt(5));
+        const radius = Math.sqrt((i + 0.5) / 32);
+        points.push([Math.cos(angle) * radius * 0.34, 0.3 + Math.sin(angle) * radius * 0.48, '#effcff']);
+      }
+      return points;
+    }
+
+    if (shape === 'ring') {
+      return Array.from({ length: 60 }, (_, i) => {
+        const angle = (i / 60) * Math.PI * 2;
+        return [Math.cos(angle), Math.sin(angle) * 0.62, color];
+      });
+    }
+
+    if (shape === 'heart') {
+      return Array.from({ length: 58 }, (_, i) => {
+        const angle = (i / 58) * Math.PI * 2;
+        const x = Math.sin(angle) ** 3;
+        const y = -(13 * Math.cos(angle) - 5 * Math.cos(2 * angle)
+          - 2 * Math.cos(3 * angle) - Math.cos(4 * angle)) / 16;
+        return [x, y, '#ff637d'];
+      });
+    }
+
+    return spherePoints(effects[shape].count).map(([x, y]) => [x, y, color]);
+  }
+
+  function makeTextShapes() {
+    const scratch = document.createElement('canvas');
+    scratch.width = 560;
+    scratch.height = 180;
+    const textContext = scratch.getContext('2d', { willReadFrequently: true });
+    if (!textContext) throw new Error('Unable to prepare text-shaped fireworks.');
+
+    const shapes = {};
+    for (const [shape, text, font, baseColor] of [
+      ['year', '2027', 'bold 142px sans-serif', '#ffd23f'],
+      ['script', 'PickooL', 'italic bold 118px cursive', '#5fc8ff'],
+    ]) {
+      textContext.clearRect(0, 0, scratch.width, scratch.height);
+      textContext.font = font;
+      textContext.textAlign = 'center';
+      textContext.textBaseline = 'middle';
+      textContext.fillStyle = '#fff';
+      textContext.fillText(text, scratch.width / 2, scratch.height / 2);
+
+      const image = textContext.getImageData(0, 0, scratch.width, scratch.height);
+      const textWidth = textContext.measureText(text).width;
+      const firstCharacterX = (scratch.width - textWidth) / 2;
+      const points = [];
+      for (let y = 16; y < scratch.height - 16; y += 12) {
+        for (let x = 16; x < scratch.width - 16; x += 12) {
+          if (image.data[(y * scratch.width + x) * 4 + 3] < 128) continue;
+          const character = Math.floor((x - firstCharacterX) / (textWidth / text.length));
+          const color = shape === 'year' && character % 2
+            ? '#ff9ec4'
+            : baseColor;
+          points.push([(x - scratch.width / 2) / 190, (y - scratch.height / 2) / 190, color]);
+        }
+      }
+      shapes[shape] = points;
+    }
+    return shapes;
+  }
+
+  function addParticle(particles, x, y, radius, point, color, color2 = point[2] || color) {
+    const speed = radius * random(1.45, 1.7);
+    particles.push({
+      x,
+      y,
+      vx: point[0] * speed,
+      vy: point[1] * speed,
+      color: point[2] || color,
+      color2,
+      history: [],
+    });
+  }
+
+  function burst(x, y, type, radius) {
+    const effect = effects[type];
+    let color = type === 'nishiki' ? '#ffcf5a' : choose(palette);
+    let secondColor = color;
+    if (type === 'kiku') color = secondColor = choose(['#ff7a2f', '#ffc94a']);
+    if (type === 'yanagi') color = secondColor = choose(['#c48cff', '#ffb43a', '#9ff0c8']);
+    if (effect.changeColor) {
+      [color, secondColor] = choose([
+        ['#ff4b4b', '#3ff0a0'],
+        ['#ffc94a', '#ff4b4b'],
+        ['#eef2ff', '#5f8cff'],
+      ]);
+    }
+    const points = shapePoints(effect.shape || type, color);
+    const particles = [];
+
+    points.forEach((point) => {
+      const particleColor = point[2] || color;
+      addParticle(particles, x, y, radius, point, particleColor, effect.changeColor ? secondColor : particleColor);
+    });
+    if (effect.inner) {
+      spherePoints(30).forEach((point) => {
+        addParticle(particles, x, y, radius * effect.inner, [...point, '#fff2b0'], '#fff2b0');
+      });
+    }
+    if (effect.inner2) {
+      spherePoints(16).forEach((point) => {
+        addParticle(particles, x, y, radius * effect.inner2, [...point, '#ff9ec4'], '#ff9ec4');
+      });
+    }
+
+    bursts.push({ x, y, effect, particles, age: 0 });
+    if (bursts.length > 4) bursts.shift();
+    flash = Math.min(1, flash + radius / 240);
+    flashColor = color;
+    smokes.push({ x, y, size: radius * 0.45, age: 0 });
+    if (smokes.length > 16) smokes.shift();
+  }
+
+  function burstRadius(type) {
+    return type === 'script' ? 250
+      : type === 'penguin' ? 110
+        : type === 'heart' ? 120
+          : type === 'text' || type === 'year' ? 180
+            : type === 'tiny' ? random(20, 32)
+              : random(90, 156);
+  }
+
+  function launch(x = random(160, WIDTH - 160), y = random(230, 565), type = choose(types)) {
+    if (shells.length >= 4) return;
+    shells.push({
+      x,
+      y,
+      launchX: x + random(-150, 150),
+      launchY: GROUND,
+      radius: burstRadius(type),
+      type,
+      age: 0,
+      flight: random(1.05, 1.4),
+      history: [],
+    });
+  }
+
+  function drawCrayonTrail(history, color, alpha, width) {
+    if (history.length < 2) return;
+
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
+    ctx.lineCap = 'round';
+    ctx.globalAlpha = alpha * 0.55;
+    ctx.beginPath();
+    ctx.moveTo(history[0][0], history[0][1]);
+    for (let i = 1; i < history.length; i += 1) ctx.lineTo(history[i][0], history[i][1]);
+    ctx.stroke();
+
+    const [startX, startY] = history[history.length - 2];
+    const [endX, endY] = history[history.length - 1];
+    const specks = Math.max(2, Math.ceil(Math.hypot(endX - startX, endY - startY) / 2));
+    ctx.fillStyle = color;
+    for (let i = 0; i < specks; i += 1) {
+      const ratio = Math.random();
+      ctx.globalAlpha = alpha * random(0.25, 0.8);
+      ctx.fillRect(
+        startX + (endX - startX) * ratio + random(-width, width),
+        startY + (endY - startY) * ratio + random(-width, width),
+        random(1, width),
+        random(1, width),
+      );
+    }
+  }
+
+  function drawStaticBurst(x, y, radius, color, type) {
+    const effect = effects[type];
+    const layers = [{
+      radius,
+      points: shapePoints(effect.shape || type, color),
+    }];
+    if (effect.inner) {
+      layers.push({
+        radius: radius * effect.inner,
+        points: spherePoints(30).map(([px, py]) => [px, py, '#fff2b0']),
+      });
+    }
+    if (effect.inner2) {
+      layers.push({
+        radius: radius * effect.inner2,
+        points: spherePoints(16).map(([px, py]) => [px, py, '#ff9ec4']),
+      });
+    }
+
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalAlpha = 0.75;
+
+    layers.forEach((layer) => {
+      layer.points.forEach((point) => {
+        ctx.fillStyle = point[2] || color;
+        ctx.beginPath();
+        ctx.arc(x + point[0] * layer.radius, y + point[1] * layer.radius, 2.6, 0, Math.PI * 2);
+        ctx.fill();
+      });
+    });
+
+    ctx.restore();
+
+    if (effect.senrin) {
+      spherePoints(effect.count).forEach((point, index) => {
+        if (index % 2 === 0) drawStaticBurst(x + point[0] * radius, y + point[1] * radius, radius * 0.12, color, 'tiny');
+      });
+    }
+  }
+
+  function drawReducedMotionScene() {
+    ctx.clearRect(0, 0, WIDTH, HEIGHT);
+    drawStaticBurst(330, 410, 112, '#ff9ec4', 'kiku');
+    drawStaticBurst(760, 300, 100, '#5fc8ff', 'wa');
+    drawStaticBurst(1190, 390, 118, '#b98cff', 'yanagi');
+    drawStaticBurst(1580, 310, 95, '#ffd23f', 'heart');
+  }
+
+  function draw(now) {
+    if (now - lastDraw < FRAME_INTERVAL) {
+      frame = window.requestAnimationFrame(draw);
+      return;
+    }
+    const delta = Math.min(0.05, (now - lastFrame) / 1000);
+    lastDraw = now;
+    lastFrame = now;
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.globalAlpha = 1;
+    ctx.clearRect(0, 0, WIDTH, HEIGHT);
+
+    smokes = smokes.filter((smoke) => {
+      smoke.age += delta;
+      smoke.x += delta * 9;
+      smoke.y -= delta * 4;
+      if (smoke.age > 8) return false;
+      const progress = smoke.age / 8;
+      const radius = smoke.size * (1 + progress * 1.5);
+      const gradient = ctx.createRadialGradient(smoke.x, smoke.y, 0, smoke.x, smoke.y, radius);
+      gradient.addColorStop(0, `rgba(205, 210, 230, ${0.08 * (1 - progress)})`);
+      gradient.addColorStop(1, 'rgba(205, 210, 230, 0)');
+      ctx.fillStyle = gradient;
+      ctx.fillRect(smoke.x - radius, smoke.y - radius, radius * 2, radius * 2);
+      return true;
+    });
+
+    ctx.globalCompositeOperation = 'lighter';
+    if (flash > 0.01) {
+      ctx.globalAlpha = flash * 0.055;
+      ctx.fillStyle = flashColor;
+      ctx.fillRect(0, 0, WIDTH, HEIGHT);
+      flash *= Math.exp(-3 * delta);
+    }
+
+    shells = shells.filter((shell) => {
+      shell.age += delta;
+      const progress = Math.min(1, shell.age / shell.flight);
+      const ease = 1 - (1 - progress) ** 2.2;
+      const x = shell.launchX + (shell.x - shell.launchX) * ease + Math.sin(shell.age * 25) * 2;
+      const y = shell.launchY + (shell.y - shell.launchY) * ease;
+      shell.history.push([x, y]);
+      if (shell.history.length > 9) shell.history.shift();
+      drawCrayonTrail(shell.history, '#ffd890', 0.9, 2.2);
+      ctx.fillStyle = '#fff0bd';
+      ctx.globalAlpha = 0.9;
+      ctx.fillRect(x - 2, y - 2, 4, 4);
+
+      if (progress >= 1) {
+        burst(shell.x, shell.y, shell.type, shell.radius);
+        return false;
+      }
+      return true;
+    });
+
+    bursts = bursts.filter((current) => {
+      current.age += delta;
+      const { effect } = current;
+      if (current.age >= effect.life) {
+        if (effect.senrin) {
+          current.particles.forEach((particle, index) => {
+            scheduledSeeds.push({
+              x: particle.x,
+              y: particle.y,
+              at: now + index * 90,
+            });
+          });
+          if (scheduledSeeds.length > 32) scheduledSeeds = scheduledSeeds.slice(-32);
+        }
+        return false;
+      }
+      const fade = Math.max(0, 1 - Math.max(0, current.age - effect.life * 0.45) / (effect.life * 0.55));
+      const drag = Math.exp(-effect.drag * delta);
+      const recording = Math.floor(current.age * 14) !== Math.floor((current.age - delta) * 14);
+
+      if (current.age < 0.3) {
+        const radius = 85;
+        const glow = ctx.createRadialGradient(current.x, current.y, 0, current.x, current.y, radius);
+        glow.addColorStop(0, 'rgba(255, 250, 230, 0.65)');
+        glow.addColorStop(1, 'rgba(255, 250, 230, 0)');
+        ctx.globalAlpha = 1 - current.age / 0.3;
+        ctx.fillStyle = glow;
+        ctx.fillRect(current.x - radius, current.y - radius, radius * 2, radius * 2);
+      }
+
+      current.particles.forEach((particle) => {
+        particle.vx *= drag;
+        particle.vy = particle.vy * drag + effect.gravity * delta;
+        particle.x += particle.vx * delta;
+        particle.y += particle.vy * delta;
+        if (recording) {
+          particle.history.push([particle.x, particle.y]);
+          if (particle.history.length > effect.trail + 1) particle.history.shift();
+        }
+
+        const alpha = fade * (effect.glitter && Math.random() < 0.2 ? 0.28 : 1);
+        const color = current.age > effect.life * 0.5 ? particle.color2 : particle.color;
+        drawCrayonTrail(particle.history, color, alpha * 0.85, 2.8);
+        ctx.fillStyle = color;
+        ctx.globalAlpha = alpha * 0.18;
+        ctx.beginPath();
+        ctx.arc(particle.x, particle.y, 8, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalAlpha = alpha;
+        ctx.beginPath();
+        ctx.arc(particle.x, particle.y, 2.5, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      return true;
+    });
+
+    let spawnedSeeds = 0;
+    scheduledSeeds = scheduledSeeds.filter((seed) => {
+      if (seed.at > now || spawnedSeeds >= 2) return true;
+      burst(seed.x, seed.y, 'tiny', random(24, 36));
+      spawnedSeeds += 1;
+      return false;
+    });
+
+    frame = window.requestAnimationFrame(draw);
+  }
+
+  function scheduleLaunch() {
+    if (!active || document.hidden) return;
+    launchTimer = window.setTimeout(() => {
+      launch();
+      scheduleLaunch();
+    }, random(1250, 1950));
+  }
+
+  function activate() {
+    if (active || !document.body.classList.contains('is-night') || document.hidden) return;
+    active = true;
+    canvas.style.display = 'block';
+    if (reducedMotion) {
+      drawReducedMotionScene();
+      return;
+    }
+    lastFrame = performance.now();
+    lastDraw = 0;
+    launch();
+    frame = window.requestAnimationFrame(draw);
+    scheduleLaunch();
+  }
+
+  function deactivate() {
+    if (!active) return;
+    active = false;
+    window.cancelAnimationFrame(frame);
+    window.clearTimeout(launchTimer);
+    shells = [];
+    bursts = [];
+    smokes = [];
+    scheduledSeeds = [];
+    ctx.clearRect(0, 0, WIDTH, HEIGHT);
+    canvas.style.display = '';
+  }
+
+  function syncTheme() {
+    if (document.body.classList.contains('is-night') && !document.hidden) activate();
+    else deactivate();
+  }
+
+  document.querySelector('.home-stage')?.addEventListener('pointerdown', (event) => {
+    if (event.button !== 0 || !document.body.classList.contains('is-night')) return;
+    if (event.target instanceof Element && event.target.closest('a, button, .home-character-window')) return;
+    if (performance.now() - lastClickAt < 350) return;
+
+    const bounds = canvas.getBoundingClientRect();
+    if (
+      event.clientX < bounds.left ||
+      event.clientX > bounds.right ||
+      event.clientY < bounds.top ||
+      event.clientY > bounds.bottom
+    ) return;
+
+    const x = ((event.clientX - bounds.left) / bounds.width) * WIDTH;
+    const y = ((event.clientY - bounds.top) / bounds.height) * HEIGHT;
+    if (y > GROUND - 250) return;
+
+    const type = clickStyles[clickStyleIndex % clickStyles.length];
+    if (!reducedMotion && shells.length >= 4) return;
+    lastClickAt = performance.now();
+    clickStyleIndex += 1;
+    if (reducedMotion) {
+      ctx.clearRect(0, 0, WIDTH, HEIGHT);
+      drawStaticBurst(x, y, burstRadius(type), '#ffd23f', type);
+      return;
+    }
+    launch(x, y, type);
+  });
+
+  new MutationObserver(syncTheme).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+  document.addEventListener('visibilitychange', syncTheme);
+  syncTheme();
+})();

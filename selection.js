@@ -74,7 +74,7 @@
     },
     'outfit-rhythm': {
       name: '音樂遊戲',
-      image: 'images/dance-person.svg',
+      image: 'images/tool-rhythm.png',
       href: 'outfit/outfit-rhythm.html',
     },
     'travel-flower': {
@@ -89,7 +89,7 @@
     },
     'travel-maze': {
       name: '迷宮',
-      image: 'images/icon-travel.svg',
+      image: 'images/tool-maze.png',
       href: 'travel/travel-maze.html',
     },
   };

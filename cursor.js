@@ -170,6 +170,7 @@
       ry = oy = py;
       seen = true;
       cur.classList.add('on');
+      scheduleCursorFrame();
     });
   }
   const ringPos = cur.querySelector('.pm-cur-ringpos');
@@ -270,6 +271,13 @@
 
   let px = -100, py = -100, rx = -100, ry = -100, ox = -100, oy = -100;
   let tilt = 0, sv = 0, seen = false, lastTrail = { x: 0, y: 0 };
+  let cursorFrame = 0;
+
+  function scheduleCursorFrame() {
+    if (!cursorFrame && seen && !document.hidden) {
+      cursorFrame = requestAnimationFrame(loop);
+    }
+  }
 
   window.addEventListener('pointermove', (e) => {
     if (e.pointerType === 'touch') return;
@@ -288,27 +296,61 @@
         });
       }
     }
+    scheduleCursorFrame();
   }, { passive: true });
   window.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'touch') cur.classList.add('is-down'); }, { passive: true });
   window.addEventListener('pointerup', () => cur.classList.remove('is-down'), { passive: true });
   window.addEventListener('pointercancel', () => cur.classList.remove('is-down'), { passive: true });
-  document.addEventListener('mouseleave', () => cur.classList.remove('on'));
-  document.addEventListener('mouseenter', () => { if (seen) cur.classList.add('on'); });
+  document.addEventListener('mouseleave', () => {
+    cur.classList.remove('on');
+    if (cursorFrame) window.cancelAnimationFrame(cursorFrame);
+    cursorFrame = 0;
+  });
+  document.addEventListener('mouseenter', () => {
+    if (seen) {
+      cur.classList.add('on');
+      scheduleCursorFrame();
+    }
+  });
   window.addEventListener('blur', () => cur.classList.remove('is-down'));
 
   function loop() {
-    requestAnimationFrame(loop);
-    cur.classList.toggle('is-ghost', root.classList.contains('pm-over-ghost'));
+    cursorFrame = 0;
+    if (!seen || document.hidden) return;
+
     const vx = px - ox, vy = py - oy;
     ox = px; oy = py;
     sv += (Math.hypot(vx, vy) - sv) * .25;
     star.style.transform = `translate3d(${px.toFixed(1)}px,${py.toFixed(1)}px,0)`;
     rx += (px - rx) * .17; ry += (py - ry) * .17;
     ringPos.style.transform = `translate3d(${rx.toFixed(1)}px,${ry.toFixed(1)}px,0)`;
-    if (reduce) return;
+    if (reduce) {
+      if (Math.abs(px - rx) > 0.5 || Math.abs(py - ry) > 0.5) scheduleCursorFrame();
+      return;
+    }
     tilt += (clamp(vx * 1.1, -22, 22) - tilt) * .2;
     const s = clamp(sv * .011, 0, .28), ang = Math.atan2(vy, vx);
     svg.style.transform = `rotate(${tilt.toFixed(1)}deg) rotate(${ang.toFixed(3)}rad) scale(${(1 + s).toFixed(3)},${(1 - s * .55).toFixed(3)}) rotate(${(-ang).toFixed(3)}rad)`;
+    if (
+      Math.abs(px - rx) > 0.5 ||
+      Math.abs(py - ry) > 0.5 ||
+      Math.abs(tilt) > 0.1 ||
+      sv > 0.1
+    ) {
+      scheduleCursorFrame();
+    }
   }
-  requestAnimationFrame(loop);
+
+  new MutationObserver(() => {
+    cur.classList.toggle('is-ghost', root.classList.contains('pm-over-ghost'));
+  }).observe(root, { attributes: true, attributeFilter: ['class'] });
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && cursorFrame) {
+      window.cancelAnimationFrame(cursorFrame);
+      cursorFrame = 0;
+    } else {
+      scheduleCursorFrame();
+    }
+  });
 })();
