@@ -1091,6 +1091,7 @@ function revealResult(){
         `恭喜！你抽到了選項 ${selectedOption}`;
 
     document.getElementById("continueBtn").disabled=false;
+    window.PickMeWallet.awardToolCompletion("draw-popsicle");
 }
 
 function backToFridge(){
@@ -1107,6 +1108,7 @@ newGame();
 
 </script>
 
+  <script src="../token-economy.js"></script>
   <script src="../site-home-logo.js"></script>
 </body>
 </html>

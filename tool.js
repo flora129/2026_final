@@ -58,6 +58,7 @@
     error.textContent = '';
     resultText.textContent = choices[Math.floor(Math.random() * choices.length)];
     result.hidden = false;
+    window.PickMeWallet.awardToolCompletion('generic-choice');
     app.classList.remove('play');
     void image.offsetWidth;
     app.classList.add('play');

@@ -1216,6 +1216,7 @@ function finishGame(){
     total===0?"沒有找到數字":option;
 
   document.getElementById("result").classList.remove("hidden");
+  window.PickMeWallet.awardToolCompletion("challenge-house");
 }
 
 /* =========================
@@ -1299,6 +1300,7 @@ window.addEventListener("resize",()=>{
 });
 </script>
 <script src="../cursor.js"></script>
+<script src="../token-economy.js"></script>
 <script src="../site-home-logo.js"></script>
 </body>
 </html>

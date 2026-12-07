@@ -9,7 +9,7 @@
     },
     'challenge-house': {
       name: '小黑屋',
-      image: 'images/ghost-b.png',
+      image: 'images/tool-house.png',
       href: 'challenge/challenge-house.html',
     },
     'challenge-slot': {
@@ -29,7 +29,7 @@
     },
     'draw-spiral': {
       name: '螺旋球球',
-      image: 'images/tool-wheel.png',
+      image: 'images/tool-spiral.png',
       href: 'draw/draw-spiral.html',
     },
     'food-catcher': {
@@ -44,7 +44,7 @@
     },
     'food-sky': {
       name: '飛行模擬器',
-      image: 'images/icon-travel.svg',
+      image: 'images/tool-flight.png',
       href: 'food/food-sky.html',
     },
     'gift-gachagacha': {
@@ -69,7 +69,7 @@
     },
     'outfit-poke': {
       name: '戳戳樂',
-      image: 'images/tool-gacha.png',
+      image: 'images/tool-poke.png',
       href: 'outfit/outfit-poke.html',
     },
     'outfit-rhythm': {

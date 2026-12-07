@@ -1158,6 +1158,7 @@ function endGame(){
 function showResults(){
 
     document.getElementById("result-screen").style.display="block";
+    window.PickMeWallet.awardToolCompletion("food-catcher");
 
     document.getElementById("result-summary").textContent=
         "總共收集到 "+collected.size+" 種不同食材";
@@ -1291,6 +1292,7 @@ window.addEventListener("resize",()=>{
 
 </script>
 
+  <script src="../token-economy.js"></script>
   <script src="../site-home-logo.js"></script>
 </body>
 </html>

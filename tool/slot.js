@@ -360,6 +360,7 @@ function spin() {
 function checkResult(results) {
 
     spinning = false;
+    window.PickMeWallet.awardToolCompletion("challenge-slot");
 
     if (customMode) {
         if (customSlotMode === 'matching') {

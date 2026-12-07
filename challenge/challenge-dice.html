@@ -1112,6 +1112,7 @@ document.getElementById("finalOption").textContent=
   document.getElementById("resultBox").classList.remove("hidden");
 
   document.getElementById("status").textContent="擲骰完成！";
+  window.PickMeWallet.awardToolCompletion("challenge-dice");
 
 
   const btn=document.getElementById("rollBtn");
@@ -1125,6 +1126,7 @@ document.getElementById("finalOption").textContent=
 
 </script>
 
+  <script src="../token-economy.js"></script>
   <script src="../site-home-logo.js"></script>
 </body>
 </html>

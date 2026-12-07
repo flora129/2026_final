@@ -202,6 +202,7 @@ window.PickMePageData.destinations = destinations;
           setTimeout(() => {
             luckyCard.classList.add("show");
             resultOverlay.classList.add("show");
+            window.PickMeWallet.awardToolCompletion("travel-gacha");
           }, 300);
         }, 1000);
       };

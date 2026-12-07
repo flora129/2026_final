@@ -380,6 +380,7 @@ function stopRotateWheel() {
     resultText.textContent = finalResult;
     resultBox.style.background = colors[selectedIndex % colors.length];
     resultOverlay.classList.add('show');
+    window.PickMeWallet.awardToolCompletion('gift-wheel');
 
     spinBtn.disabled = false;
 

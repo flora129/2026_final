@@ -515,6 +515,7 @@ async function draw() {
     /* 等待翻轉動畫完成 */
 
     await wait(950);
+    window.PickMeWallet.awardToolCompletion("outfit-card");
 
     /* 開放點擊收卡 */
 

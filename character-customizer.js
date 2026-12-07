@@ -8,11 +8,48 @@
   const resetButton = document.getElementById('characterReset');
   const categoryButtons = [...document.querySelectorAll('[data-character-category]')];
   const appearance = window.PickMeCharacter;
+  const wallet = window.PickMeWallet;
   const { defaults, choices } = appearance;
   const storageKey = appearance.storageKey();
+  const previewViewBoxes = Object.freeze({
+    expression: Object.freeze({
+      1: '153 141 145 96',
+      2: '153 141 145 94',
+      3: '153 140 145 102',
+      4: '153 144 145 99'
+    }),
+    hair: Object.freeze({
+      1: '100 30 251 280',
+      2: '106 31 237 264',
+      3: '106 28 242 316',
+      4: '67 24 321 364'
+    }),
+    accessory: Object.freeze({
+      1: '118 0 184 156',
+      2: '116 11 226 316',
+      3: '148 148 160 76',
+      4: '118 140 198 102'
+    }),
+    top: Object.freeze({
+      1: '76 230 285 223',
+      2: '68 236 302 240',
+      3: '75 235 290 283',
+      4: '71 232 298 358'
+    }),
+    bottom: Object.freeze({
+      1: '118 394 210 139',
+      2: '139 382 169 112'
+    }),
+    shoes: Object.freeze({
+      1: '157 526 135 44'
+    })
+  });
+  const svgNamespace = 'http://www.w3.org/2000/svg';
   let state = { ...defaults };
+  let savedState = { ...defaults };
   let activeCategory = 'expression';
   let dirty = false;
+  let characterPageActive = document.getElementById('stats')?.classList.contains('active') ?? false;
 
   function setStatus(message, kind = '') {
     status.textContent = message;
@@ -41,11 +78,36 @@
     return image;
   }
 
-  function renderPreview() {
-    preview.replaceChildren(...appearance.getLayers(state).map(imageLayer));
+  function choicePreview(fileNames, key, value) {
+    const thumbnail = document.createElementNS(svgNamespace, 'svg');
+    thumbnail.setAttribute('viewBox', previewViewBoxes[key][value]);
+    thumbnail.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+    thumbnail.setAttribute('aria-hidden', 'true');
+    thumbnail.setAttribute('focusable', 'false');
+
+    fileNames.forEach((fileName) => {
+      const layer = document.createElementNS(svgNamespace, 'image');
+      layer.setAttribute('href', `images/character/${encodeURIComponent(fileName)}`);
+      layer.setAttribute('width', '440');
+      layer.setAttribute('height', '590');
+      layer.addEventListener('error', () => {
+        setStatus(`角色配件預覽圖載入失敗：${fileName}`, 'error');
+      }, { once: true });
+      thumbnail.appendChild(layer);
+    });
+    return thumbnail;
   }
 
-  function makeChoice(key, value, label, previewFile) {
+  function renderPreview(appearanceState) {
+    preview.replaceChildren(...appearance.getLayers(appearanceState).map(imageLayer));
+  }
+
+  function makeChoice(key, value, label, previewFiles) {
+    const itemId = `character:${key}:${value}`;
+    const price = wallet.getItemPrice(itemId);
+    const owned = wallet.isOwned(itemId);
+    const option = document.createElement('div');
+    option.className = 'character-option';
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'character-choice';
@@ -53,18 +115,43 @@
     button.dataset.value = String(value);
     button.setAttribute('aria-pressed', String(state[key] === value));
 
-    if (previewFile) {
-      const image = document.createElement('img');
-      image.src = `images/character/${encodeURIComponent(previewFile)}`;
-      image.alt = '';
-      image.draggable = false;
-      button.appendChild(image);
+    if (previewFiles) {
+      button.appendChild(choicePreview(previewFiles, key, value));
     }
 
     const name = document.createElement('span');
     name.textContent = label;
     button.appendChild(name);
-    return button;
+
+    if (price > 0) {
+      const ownership = document.createElement('small');
+      ownership.className = 'character-choice-ownership';
+      ownership.textContent = owned ? '已解鎖' : `未解鎖・${price} 枚`;
+      button.appendChild(ownership);
+    }
+
+    option.appendChild(button);
+    if (price > 0 && !owned) {
+      const purchase = document.createElement('button');
+      purchase.type = 'button';
+      purchase.className = 'character-purchase';
+      purchase.dataset.itemId = itemId;
+      purchase.setAttribute('aria-label', `購買${label}，${price}枚代幣`);
+      if (wallet.currentEmail()) {
+        const icon = document.createElement('img');
+        icon.className = 'token-cost-icon';
+        icon.src = 'images/token.png';
+        icon.alt = '';
+        icon.setAttribute('aria-hidden', 'true');
+        const amount = document.createElement('span');
+        amount.textContent = `${price} 枚`;
+        purchase.append(icon, amount);
+      } else {
+        purchase.textContent = '登入後購買';
+      }
+      option.appendChild(purchase);
+    }
+    return option;
   }
 
   function addChoiceGroup(title, key, values, labelPrefix, getLabel, getPreview) {
@@ -79,8 +166,8 @@
       const label = getLabel
         ? getLabel(value)
         : value === 0 ? '不配戴' : `${labelPrefix} ${value}`;
-      const previewFile = getPreview ? getPreview(value) : null;
-      buttons.appendChild(makeChoice(key, value, label, previewFile));
+      const previewFiles = getPreview ? getPreview(value) : null;
+      buttons.appendChild(makeChoice(key, value, label, previewFiles));
     });
     group.append(heading, buttons);
     panel.appendChild(group);
@@ -100,8 +187,11 @@
         'expression',
         choices.expression,
         '表情',
-        null,
-        (value) => `表情${['', '一', '二', '三', '四'][value]}.PNG`
+        (value) => `表情${['', '一', '二', '三', '四'][value]}`,
+        (value) => [
+          `表情色${['', '一', '二', '三', '四'][value]}.PNG`,
+          `表情${['', '一', '二', '三', '四'][value]}.PNG`
+        ]
       );
     } else if (activeCategory === 'hair') {
       addChoiceGroup(
@@ -109,8 +199,13 @@
         'hair',
         choices.hair,
         '髮型',
-        null,
-        (value) => `髮型${['', '一', '二', '三', '四'][value]}.PNG`
+        (value) => `髮型${['', '一', '二', '三', '四'][value]}`,
+        (value) => [
+          ...(value === 1 || value === 4 ? ['一、四後髮.PNG'] : []),
+          `髮色${['', '一', '二', '三', '四'][value]}.PNG`,
+          '頭髮陰影.PNG',
+          `髮型${['', '一', '二', '三', '四'][value]}.PNG`
+        ]
       );
     } else if (activeCategory === 'accessory') {
       addChoiceGroup(
@@ -118,10 +213,13 @@
         'accessory',
         choices.accessory,
         '配飾',
-        null,
+        (value) => value === 0 ? '不配戴' : `配飾${['', '一', '二', '三', '四'][value]}`,
         (value) => value === 0
           ? null
-          : `配飾${['', '一', '二', '三', '四'][value]}.PNG`
+          : [
+            ...(value <= 3 ? [`配飾色${['', '一', '二', '三', '四'][value]}.PNG`] : []),
+            `配飾${['', '一', '二', '三', '四'][value]}.PNG`
+          ]
       );
     } else {
       addChoiceGroup(
@@ -129,8 +227,11 @@
         'top',
         choices.top,
         '款式',
-        null,
-        (value) => `上衣${['', '一', '二', '三', '四'][value]}.PNG`
+        (value) => `衣服${['', '一', '二', '三', '四'][value]}`,
+        (value) => [
+          `上衣色${['', '一', '二', '三', '四'][value]}.PNG`,
+          `上衣${['', '一', '二', '三', '四'][value]}.PNG`
+        ]
       );
       if (state.top <= 2) {
         addChoiceGroup(
@@ -138,8 +239,11 @@
           'bottom',
           choices.bottom,
           '款式',
-          null,
-          (value) => `下衣${['', '一', '二'][value]}.PNG`
+          (value) => `下衣${['', '一', '二'][value]}`,
+          (value) => [
+            `下衣色${['', '一', '二'][value]}.PNG`,
+            `下衣${['', '一', '二'][value]}.PNG`
+          ]
         );
       } else {
         const note = document.createElement('p');
@@ -149,14 +253,17 @@
       }
       addChoiceGroup('鞋子', 'shoes', choices.shoes, '', (value) => (
         value === 0 ? '不穿鞋' : '穿鞋'
-      ), (value) => value === 0 ? null : '鞋子.PNG');
+      ), (value) => value === 0 ? null : ['鞋子色.PNG', '鞋子.PNG']);
     }
   }
 
   function updateView() {
-    renderPreview();
+    renderPreview(characterPageActive ? state : savedState);
     renderControls();
-    saveButton.disabled = !dirty;
+    const hasLockedSelection = Object.entries(state).some(
+      ([key, value]) => !wallet.isOwned(`character:${key}:${value}`)
+    );
+    saveButton.disabled = !dirty || hasLockedSelection;
   }
 
   categoryButtons.forEach((button) => {
@@ -166,20 +273,57 @@
     });
   });
 
+  window.addEventListener('pickme:setting-page-change', (event) => {
+    characterPageActive = event.detail?.page === 'stats';
+    renderPreview(characterPageActive ? state : savedState);
+  });
+
   panel.addEventListener('click', (event) => {
     const choice = event.target.closest('.character-choice');
     if (choice) {
       const key = choice.dataset.characterKey;
       state[key] = Number(choice.dataset.value);
       dirty = true;
-      setStatus('預覽已更新，儲存後會保留這次造型。');
+      setStatus(
+        wallet.isOwned(`character:${key}:${state[key]}`)
+          ? '預覽已更新，儲存後會保留這次造型。'
+          : '預覽中；此品項需先購買，才能儲存使用。'
+      );
       updateView();
+      return;
+    }
+
+    const purchase = event.target.closest('.character-purchase');
+    if (purchase) {
+      if (!wallet.currentEmail()) {
+        window.location.href = 'login.html?next=setting.html';
+        return;
+      }
+      try {
+        const result = wallet.purchaseItem(purchase.dataset.itemId);
+        setStatus(
+          result.alreadyOwned ? '此品項已解鎖。' : '購買成功，選擇後即可儲存使用。',
+          'success'
+        );
+        updateView();
+      } catch (error) {
+        setStatus(error instanceof Error ? error.message : '購買失敗，請稍後再試。', 'error');
+      }
     }
   });
 
   saveButton.addEventListener('click', () => {
+    const lockedItem = Object.entries(state).find(
+      ([key, value]) => !wallet.isOwned(`character:${key}:${value}`)
+    );
+    if (lockedItem) {
+      setStatus('此造型包含未解鎖品項，購買後才能儲存使用。', 'error');
+      return;
+    }
     try {
-      localStorage.setItem(storageKey, JSON.stringify(state));
+      const nextSavedState = { ...state };
+      localStorage.setItem(storageKey, JSON.stringify(nextSavedState));
+      savedState = nextSavedState;
       dirty = false;
       saveButton.disabled = true;
       setStatus('角色造型已儲存。', 'success');
@@ -201,6 +345,7 @@
       state = event.newValue
         ? appearance.normalizeState(JSON.parse(event.newValue))
         : { ...defaults };
+      savedState = { ...state };
       dirty = false;
       setStatus('角色造型已從其他分頁更新。', 'success');
     } catch {
@@ -210,5 +355,13 @@
   });
 
   state = readSavedState();
+  savedState = { ...state };
   updateView();
+  if (Object.entries(state).some(([key, value]) => !wallet.isOwned(`character:${key}:${value}`))) {
+    setStatus('目前造型包含尚未解鎖的品項，購買後才能儲存使用。', 'error');
+  }
+  window.addEventListener('pickme:wallet-change', updateView);
+  window.addEventListener('storage', (event) => {
+    if (event.key?.startsWith('pickme_wallet:')) updateView();
+  });
 })();

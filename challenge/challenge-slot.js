@@ -207,6 +207,7 @@ function showResult(results) {
 
     msg.style.color = "#d9577b";
     msg.classList.add("win");
+    window.PickMeWallet.awardToolCompletion("challenge-slot");
 
 }
 

@@ -805,6 +805,7 @@ window.PickMePageData.characterStyles = characterStyles;
 
                         resultBox.textContent =
                             "沒有抓到娃娃，請再試一次！";
+                        window.PickMeWallet.awardToolCompletion("draw-claw");
                     }
                 }
 
@@ -852,6 +853,7 @@ window.PickMePageData.characterStyles = characterStyles;
                         }
 
                         resultBox.textContent = result;
+                        window.PickMeWallet.awardToolCompletion("draw-claw");
 
                         claw.x = 220;
                         claw.y = 220;

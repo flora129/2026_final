@@ -319,6 +319,7 @@ function drawNumber() {
                     luckyCard.classList.add('show');
 
                     resultOverlay.classList.add('show');
+                    window.PickMeWallet.awardToolCompletion('gift-gachagacha');
                     if (customMode) window.PickMeIntroNotebook?.record(chosenDestination);
 
                     // 第一次扭蛋動畫完整結束，結果卡片顯示後才進入下一階段

@@ -1104,6 +1104,7 @@ function endGame(){
         : "每個並列選項成功擊中 "+maxCount+" 次";
 
     document.getElementById("resultOverlay").classList.add("active");
+    window.PickMeWallet.awardToolCompletion("food-mole");
 
 }
 
@@ -1141,6 +1142,7 @@ function closeResult(){
 
 </script>
 
+  <script src="../token-economy.js"></script>
   <script src="../site-home-logo.js"></script>
 </body>
 </html>

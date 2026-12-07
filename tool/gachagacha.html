@@ -866,6 +866,7 @@ function showResult(){
   resultText.textContent=selected.option;
 
   resultView.classList.add("show");
+  window.PickMeWallet.awardToolCompletion("gift-gachagacha");
 
   requestAnimationFrame(()=>{
     requestAnimationFrame(()=>{
@@ -917,6 +918,7 @@ requestAnimationFrame(animate);
 
 </script>
 
+  <script src="../token-economy.js"></script>
   <script src="../site-home-logo.js"></script>
 </body>
 </html>

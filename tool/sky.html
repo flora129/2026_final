@@ -1776,6 +1776,7 @@ function showResult(){
 
   document.getElementById("resultValue").textContent=lockedOption;
   document.getElementById("resultScreen").classList.add("active");
+  window.PickMeWallet.awardToolCompletion("food-sky");
 }
 
 /* =========================
@@ -1839,6 +1840,7 @@ window.addEventListener("resize",()=>{
 </script>
 
 <script src="../cursor.js"></script>
+<script src="../token-economy.js"></script>
 <script src="../site-home-logo.js"></script>
 </body>
 </html>

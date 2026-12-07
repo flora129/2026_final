@@ -122,8 +122,13 @@
   if (!fine) return;
   root.classList.add('pm-cursor');
   const PARTNER_STORAGE_KEY = 'pickme_selected_partner';
+  const PARTNER_STORAGE_PREFIX = `${PARTNER_STORAGE_KEY}:`;
   const DEFAULT_PARTNER_ID = 'penguin';
   const PARTNER_IDS = new Set(['cat', 'penguin', 'pink', 'white', 'rabbit', 'bear', 'fox']);
+  const PAID_PARTNERS = new Set(['cat', 'pink', 'white', 'rabbit', 'bear', 'fox']);
+  let previewPartnerId = PARTNER_IDS.has(root.dataset.pickmePartnerPreview)
+    ? root.dataset.pickmePartnerPreview
+    : null;
 
   const cur = document.createElement('div');
   cur.className = 'pm-cur';
@@ -172,8 +177,31 @@
   const svg = cur.querySelector('svg');
   const partnerImage = cur.querySelector('.pm-cur-partner');
 
-  function setPartnerCursor(partnerId) {
-    const selectedPartner = PARTNER_IDS.has(partnerId) ? partnerId : DEFAULT_PARTNER_ID;
+  function currentPartnerStorageKey() {
+    const session = JSON.parse(localStorage.getItem('pickme_session') || 'null');
+    const email = typeof session?.email === 'string' ? session.email.trim().toLowerCase() : '';
+    return email ? `${PARTNER_STORAGE_PREFIX}${email}` : PARTNER_STORAGE_KEY;
+  }
+
+  function canUsePartner(partnerId) {
+    if (!PAID_PARTNERS.has(partnerId)) return true;
+    try {
+      const session = JSON.parse(localStorage.getItem('pickme_session') || 'null');
+      const email = typeof session?.email === 'string' ? session.email.trim().toLowerCase() : '';
+      if (!email) return false;
+      const wallet = JSON.parse(localStorage.getItem(`pickme_wallet:${email}`) || 'null');
+      return Array.isArray(wallet?.unlocked) && wallet.unlocked.includes(`partner:${partnerId}`);
+    } catch (error) {
+      console.error('無法確認小夥伴是否已解鎖。', error);
+      return false;
+    }
+  }
+
+  function setPartnerCursor(partnerId, allowLockedPreview = false) {
+    const selectedPartner = PARTNER_IDS.has(partnerId) &&
+      (allowLockedPreview || canUsePartner(partnerId))
+      ? partnerId
+      : DEFAULT_PARTNER_ID;
 
     partnerImage.onerror = () => {
       root.classList.remove('pm-partner-cursor');
@@ -183,16 +211,58 @@
     root.classList.add('pm-partner-cursor');
   }
 
+  function refreshPartnerCursor() {
+    const partnerId = previewPartnerId ?? localStorage.getItem(currentPartnerStorageKey());
+    setPartnerCursor(partnerId, previewPartnerId !== null);
+  }
+
   try {
-    setPartnerCursor(localStorage.getItem(PARTNER_STORAGE_KEY));
-  } catch {
+    refreshPartnerCursor();
+  } catch (error) {
+    console.error('無法讀取已儲存的小夥伴。', error);
     setPartnerCursor(null);
   }
-  window.addEventListener('pickme:partner-change', (event) => {
-    setPartnerCursor(event.detail?.partnerId);
+  window.addEventListener('pickme:partner-change', () => {
+    try {
+      refreshPartnerCursor();
+    } catch (error) {
+      console.error('無法更新已儲存的小夥伴。', error);
+      setPartnerCursor(null);
+    }
+  });
+  window.addEventListener('pickme:partner-preview', (event) => {
+    const partnerId = event.detail?.partnerId;
+    previewPartnerId = PARTNER_IDS.has(partnerId) ? partnerId : null;
+    root.dataset.pickmePartnerPreview = previewPartnerId || '';
+    try {
+      refreshPartnerCursor();
+    } catch (error) {
+      console.error('無法更新小夥伴預覽。', error);
+      setPartnerCursor(null);
+    }
   });
   window.addEventListener('storage', (event) => {
-    if (event.key === PARTNER_STORAGE_KEY) setPartnerCursor(event.newValue);
+    if (
+      event.key === PARTNER_STORAGE_KEY ||
+      event.key?.startsWith(PARTNER_STORAGE_PREFIX) ||
+      event.key === 'pickme_session' ||
+      event.key?.startsWith('pickme_wallet:')
+    ) {
+      try {
+        refreshPartnerCursor();
+      } catch (error) {
+        console.error('無法更新已儲存的小夥伴。', error);
+        setPartnerCursor(null);
+      }
+    }
+  });
+  window.addEventListener('pickme:wallet-change', () => {
+    try {
+      refreshPartnerCursor();
+    } catch (error) {
+      console.error('無法更新已儲存的小夥伴。', error);
+      setPartnerCursor(null);
+    }
   });
 
   const INTERACTIVE = 'a, button, [role="button"], [role="tab"], summary, select, label[for], .cloud, .node, .node-btn, .fav, [tabindex]:not([tabindex="-1"])';

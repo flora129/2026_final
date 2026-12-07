@@ -404,6 +404,7 @@ async function draw() {
     cardOutput.classList.add("ready");
 
     cardShowing = true;
+    window.PickMeWallet.awardToolCompletion("outfit-card");
 
     drawButton.disabled = false;
 

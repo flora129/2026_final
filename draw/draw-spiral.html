@@ -1107,6 +1107,7 @@ function finishGame(index) {
     resultValue.textContent = selectedOption;
 
     resultOverlay.classList.add("show");
+    window.PickMeWallet.awardToolCompletion("draw-spiral");
 }
 
 
@@ -1218,6 +1219,7 @@ render();
 </script>
 
 <script src="../cursor.js"></script>
+<script src="../token-economy.js"></script>
 <script src="../site-home-logo.js"></script>
 </body>
 </html>

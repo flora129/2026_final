@@ -2332,6 +2332,7 @@ function showResult(exit){
   $("resultPlace").textContent=exit.place.name;
   $("resultDesc").textContent=exit.place.desc;
   $("resultOverlay").style.display="flex";
+  window.PickMeWallet.awardToolCompletion("travel-maze");
 }
 
 /* =========================
@@ -2501,6 +2502,7 @@ window.addEventListener("resize",()=>{
 });
 </script>
 <script src="../cursor.js"></script>
+<script src="../token-economy.js"></script>
 <script src="../site-home-logo.js"></script>
 </body>
 </html>
