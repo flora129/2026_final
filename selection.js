@@ -54,7 +54,7 @@
     },
     'gift-puzzle': {
       name: '拼圖',
-      image: 'images/tool-selection-card.png',
+      image: 'images/tool-puzzle.png',
       href: 'gift/gift-puzzle.html',
     },
     'gift-wheel': {
