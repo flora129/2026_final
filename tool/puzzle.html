@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>PickooL｜拼圖</title>
+<link rel="stylesheet" href="../extended-notebook.css">
+<script src="../extended-notebook.js"></script>
+<style>
+:root{
+  --bg1:#f3eef2; --bg2:#e8eff0; --ink:#554e5c; --soft:#8d8695;
+  --board:#ece4ea; --accent:#a99bc4; --accent2:#c9bfdc;
+  --b:min(92vw, calc(100dvh - 64px), 720px);
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg1:#2b2832; --bg2:#262c30; --ink:#e6e0ec; --soft:#a49dae; --board:#37333f; --accent:#a99bc4; --accent2:#7d7198}
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{
+  min-height:100dvh; display:flex; flex-direction:column; align-items:center; justify-content:center;
+  gap:0; padding:16px 0;
+  background:linear-gradient(160deg,var(--bg1),var(--bg2));
+  color:var(--ink);
+  font-family:"PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;
+  -webkit-user-select:none; user-select:none; -webkit-tap-highlight-color:transparent;
+  overscroll-behavior:none;
+}
+.board{
+  position:relative; width:var(--b); height:var(--b); border-radius:28px;
+  background:var(--board); box-shadow:inset 0 2px 10px rgba(80,60,100,.12), 0 14px 34px rgba(80,60,100,.12);
+  touch-action:none;
+}
+.board.flip{perspective:1800px}
+.board.done{cursor:pointer}
+.board.done .piece{pointer-events:none; transform:translateZ(0)!important}
+#group{position:absolute; inset:0; transform-style:preserve-3d; transition:transform 1.6s cubic-bezier(.45,.05,.25,1)}
+.piece{
+  position:absolute; aspect-ratio:1; transform-style:preserve-3d;
+  touch-action:none; cursor:grab;
+}
+.piece.drag{cursor:grabbing}
+.face{
+  position:absolute; inset:0; width:100%; height:100%; overflow:visible;
+  backface-visibility:hidden; -webkit-backface-visibility:hidden;
+  pointer-events:none; filter:drop-shadow(0 1px 2px rgba(60,40,80,.28));
+}
+.board.done .piece .face{filter:none}
+.board.done .piece .seam{display:none}
+.piece.drag .face{filter:drop-shadow(0 6px 9px rgba(60,40,80,.32))}
+.face g.hit{pointer-events:auto}
+.back{transform:rotateY(180deg)}
+
+@media (prefers-reduced-motion:reduce){#group{transition-duration:.01s}}
+</style>
+</head>
+<body>
+<div class="board" id="board"><div id="group"></div></div>
+
+<script>
+(() => {
+  const N = 4, K = 0.17, M = 0.22, SZ = 1 + 2 * M, TOL = 0.18 * K;
+  const NS = 'http://www.w3.org/2000/svg';
+  const FONT = '"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif';
+  const OPTIONS = ['選項一','選項二','選項三','選項四','選項五','選項六','選項七','選項八','選項九','選項十','選項十一','選項十二','選項十三','選項十四','選項十五'];
+  const PARTNERS = ['cat','penguin','pink','white','rabbit','bear','fox'];
+  const PALETTE = [['#fde3dc','#f8c9d4'],['#dcecf7','#c7d8f4'],['#e4f1dc','#c9e6d3'],['#fff0cf','#fbd9c0'],['#e9defa','#d3d0f5'],['#d8f1ef','#c3e3ee']];
+  const DEFAULT_SCENE = {
+    sky: ['#c9d3f2','#f9dccb','#ffeedd'], sun: '#fff3c8', mountain: '#b7b5dc',
+    hill: '#a9d3b5', water: '#9ec9e0', foreground: '#7fb89a', trees: ['#5e9c86','#6aa992'],
+    decor: ''
+  };
+  const PARTNER_SCENES = {
+    cat: {
+      sky: ['#c8d9f3','#e6dcf4','#fff0d6'], sun: '#ffe9a8', mountain: '#9eb6d2',
+      hill: '#a9d7c7', water: '#80bfd1', foreground: '#76b4a0', trees: ['#508d86','#68a99a'],
+      decor: `<g fill="#f5a8a2" opacity=".85"><path d="M40 166q18-17 36 0-18 17-36 0zm36 0-10-10v20z"/><path d="M324 205q16-15 32 0-16 15-32 0zm32 0-9-9v18z"/></g><g fill="#fff" opacity=".8"><circle cx="48" cy="188" r="3"/><circle cx="354" cy="226" r="4"/></g>`
+    },
+    penguin: {
+      sky: ['#a9d8ed','#d5f0f3','#f4fcff'], sun: '#fff', mountain: '#a9cbdc',
+      hill: '#d3ebed', water: '#8ec7dc', foreground: '#c0e4e6', trees: ['#729c9b','#8bb7b5'],
+      decor: `<g fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".9"><path d="M55 135v22m-11-11h22m-19-8 16 16m0-16-16 16"/><path d="M341 150v20m-10-10h20m-17-7 14 14m0-14-14 14"/><path d="M300 92v16m-8-8h16m-14-6 12 12m0-12-12 12"/></g><path d="M0 300l42-46 42 46zm316 2 38-42 46 42z" fill="#eefaff" opacity=".9"/>`
+    },
+    pink: {
+      sky: ['#f2c5dc','#f9d9e8','#fff0e7'], sun: '#ffe4b9', mountain: '#d6b6d9',
+      hill: '#f0bfd0', water: '#a9d5df', foreground: '#dc9fba', trees: ['#a77d9a','#c28eab'],
+      decor: `<g fill="#f49bbb" opacity=".85"><circle cx="42" cy="143" r="8"/><circle cx="56" cy="152" r="6"/><circle cx="345" cy="128" r="9"/><circle cx="330" cy="140" r="6"/><circle cx="302" cy="187" r="7"/><circle cx="88" cy="203" r="6"/></g><g fill="#fff" opacity=".9"><circle cx="43" cy="143" r="2"/><circle cx="345" cy="128" r="2"/></g>`
+    },
+    white: {
+      sky: ['#b9d8f1','#d9e9f4','#fff0dc'], sun: '#fff1be', mountain: '#abbcda',
+      hill: '#b5d8d0', water: '#9bcbdc', foreground: '#88bda9', trees: ['#659b91','#7cb5a2'],
+      decor: `<g fill="none" stroke-linecap="round" opacity=".72"><path d="M84 220a116 88 0 0 1 232 0" stroke="#f49aaa" stroke-width="10"/><path d="M98 220a102 76 0 0 1 204 0" stroke="#f8c77d" stroke-width="9"/><path d="M112 220a88 64 0 0 1 176 0" stroke="#a8d7b6" stroke-width="9"/><path d="M126 220a74 52 0 0 1 148 0" stroke="#9fc9e7" stroke-width="8"/></g>`
+    },
+    rabbit: {
+      sky: ['#c9e6d9','#e9edcf','#fff1d6'], sun: '#ffe6a1', mountain: '#a9c9a8',
+      hill: '#a6d68d', water: '#9dcfda', foreground: '#78bd82', trees: ['#4f9b68','#68b778'],
+      decor: `<g><path d="M45 286l12-38 12 38z" fill="#f39a72"/><path d="M57 249l-5-14 11 8 10-10-3 17" fill="#67aa72"/><path d="M334 282l11-35 12 35z" fill="#f39a72"/><path d="M345 247l-4-13 10 8 10-9-3 16" fill="#67aa72"/></g><g fill="#fff4b7"><circle cx="84" cy="271" r="5"/><circle cx="302" cy="260" r="5"/></g>`
+    },
+    bear: {
+      sky: ['#d7c9ae','#ead8bc','#fff0d4'], sun: '#ffe29b', mountain: '#a6a886',
+      hill: '#9fb88a', water: '#91b9b2', foreground: '#799d6f', trees: ['#547b58','#6d9465'],
+      decor: `<g fill="#f4c65e" stroke="#fff1bd" stroke-width="3" opacity=".9"><path d="M54 132l12-7 12 7v14l-12 7-12-7z"/><path d="M316 158l12-7 12 7v14l-12 7-12-7z"/><path d="M82 187l9-5 9 5v10l-9 5-9-5z"/></g><g fill="#fff" opacity=".75"><circle cx="340" cy="208" r="4"/><circle cx="48" cy="219" r="3"/></g>`
+    },
+    fox: {
+      sky: ['#f0c4a3','#f6d5bd','#fff0d8'], sun: '#ffe0a0', mountain: '#bd9aaf',
+      hill: '#c4b486', water: '#9ac2ce', foreground: '#9bab75', trees: ['#96775e','#b58b63'],
+      decor: `<g fill="#e99355" opacity=".9"><path d="M53 133q13 5 17 20-15-2-22-15l-9 5 4-15-5-11 13 5 11-7z"/><path d="M328 178q12 4 16 18-14-2-20-14l-9 4 4-14-4-10 12 4 10-7z"/><path d="M289 119q10 4 13 15-12-1-17-12l-8 3 3-11-3-9 10 4 8-5z"/></g><g fill="#f4bf72" opacity=".8"><circle cx="87" cy="171" r="5"/><circle cx="350" cy="137" r="4"/></g>`
+    }
+  };
+
+  const board = document.getElementById('board');
+  const group = document.getElementById('group');
+  let P = [], order = [], locked = false, resultShown = false, currentOption = '', drag = null, urls = [];
+
+  const rnd = n => Math.floor(Math.random() * n);
+  const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const blobUrl = svg => { const u = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' })); urls.push(u); return u; };
+
+  /* ---------- 正面圖片 ---------- */
+  function frontSVG(id, design) {
+    if (design === 'logo') {
+      return `<rect width="400" height="400" fill="#dcecf7"/><image href="../images/pickme-logo.png" x="0" y="0" width="400" height="400" preserveAspectRatio="xMidYMid meet"/>`;
+    }
+    const gradientId = `scene-gradient-${id}`;
+    const scene = PARTNER_SCENES[design] || DEFAULT_SCENE;
+    const [skyTop, skyMiddle, skyBottom] = scene.sky;
+    const artwork = `<image href="../images/partners/${design}.png" x="122" y="164" width="156" height="190" preserveAspectRatio="xMidYMid meet"/>`;
+    const trees = [[40,330,1],[68,342,.8],[300,335,1.1],[335,325,.9],[365,345,.8],[215,352,.7]]
+      .map(([x,y,s], i) => `<path d="M${x} ${y-46*s}L${x-17*s} ${y}L${x+17*s} ${y}Z" fill="${scene.trees[i % 2]}"/><path d="M${x} ${y-62*s}L${x-12*s} ${y-26*s}L${x+12*s} ${y-26*s}Z" fill="${scene.trees[(i + 1) % 2]}"/><rect x="${x-2*s}" y="${y}" width="${4*s}" height="${10*s}" fill="#8a7468"/>`).join('');
+    const dots = Array.from({length:26},(_,i)=>`<circle cx="${(i*47+13)%400}" cy="${372+(i*29)%24}" r="${2.4+(i%3)}" fill="${['#f7b6c6','#ffe39a','#fff','#c9b8ef'][i%4]}"/>`).join('');
+    return `<defs>
+<linearGradient id="${gradientId}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${skyTop}"/><stop offset=".55" stop-color="${skyMiddle}"/><stop offset="1" stop-color="${skyBottom}"/></linearGradient></defs>
+<rect width="400" height="400" fill="url(#${gradientId})"/>
+<circle cx="275" cy="150" r="86" fill="#fff6dc" opacity=".35"/><circle cx="275" cy="150" r="46" fill="${scene.sun}"/>
+<g fill="#fff" opacity=".85"><ellipse cx="90" cy="70" rx="46" ry="12"/><ellipse cx="120" cy="60" rx="30" ry="11"/><ellipse cx="330" cy="62" rx="40" ry="10"/><ellipse cx="170" cy="118" rx="34" ry="8"/></g>
+<g fill="none" stroke="#8f86ad" stroke-width="2.4" stroke-linecap="round"><path d="M180 90q8-9 16 0q8-9 16 0"/><path d="M220 62q6-7 12 0q6-7 12 0"/></g>
+<polygon points="0,255 70,170 130,228 205,135 285,238 345,182 400,245 400,400 0,400" fill="${scene.mountain}"/>
+<polygon points="205,135 180,170 198,164 208,178 222,162 236,172" fill="#f4f2ff"/><polygon points="70,170 52,193 66,188 74,198 88,186" fill="#f4f2ff"/>
+<path d="M0 292Q100 238 200 285T400 268V400H0Z" fill="${scene.hill}"/>
+<rect y="302" width="400" height="60" fill="${scene.water}"/>
+<g stroke="#d9eef7" stroke-width="3" stroke-linecap="round" opacity=".9"><path d="M120 316h60"/><path d="M200 330h90"/><path d="M80 342h50"/><path d="M250 312h40"/></g>
+<path d="M0 362Q120 316 240 360T400 342V400H0Z" fill="${scene.foreground}"/>
+<rect x="104" y="322" width="46" height="34" fill="#f5d7c4"/><polygon points="98,324 127,298 156,324" fill="#d98e86"/><rect x="120" y="336" width="14" height="20" fill="#9a7a82"/><rect x="108" y="330" width="9" height="9" fill="#cfe6f2"/>
+${trees}${dots}${scene.decor}${artwork}`;
+  }
+
+  /* ---------- 背面：隨機選項 ---------- */
+  function backSVG(opt) {
+    const [c1, c2] = PALETTE[rnd(PALETTE.length)];
+    const size = Math.min(84, 260 / opt.length);
+    return `<svg xmlns="${NS}" viewBox="0 0 400 400"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs>
+<rect width="400" height="400" fill="#f4ecdf"/>
+<rect x="12" y="12" width="376" height="376" rx="30" fill="url(#g)" stroke="#fff" stroke-width="8"/>
+<rect x="29" y="29" width="342" height="342" rx="22" fill="none" stroke="#fff" stroke-width="2" opacity=".8"/>
+<circle cx="66" cy="66" r="22" fill="#fff" opacity=".25"/><circle cx="334" cy="334" r="28" fill="#fff" opacity=".22"/>
+<path d="M200 52l7 14 15 2-11 10 3 15-14-7-14 7 3-15-11-10 15-2z" fill="#fff" opacity=".75"/>
+<text x="200" y="173" text-anchor="middle" font-family='${FONT}' font-size="25" letter-spacing="5" fill="#6c6078">就決定是</text>
+<rect x="48" y="194" width="304" height="92" rx="22" fill="#fff" opacity=".68" stroke="#fff" stroke-width="2"/>
+<text x="200" y="240" text-anchor="middle" dominant-baseline="middle" font-family='${FONT}' font-weight="700" font-size="${size}" fill="#4d4457">${opt}</text>
+<circle cx="64" cy="335" r="5" fill="#fff" opacity=".8"/><circle cx="336" cy="65" r="5" fill="#fff" opacity=".8"/></svg>`;
+  }
+
+  /* ---------- 拼圖形狀（半圓凸起與凹槽） ---------- */
+  const f = n => +n.toFixed(4);
+  function edge(ax, ay, dx, dy, s) {
+    const R = 0.15, bx = ax + dx, by = ay + dy;
+    if (!s) return `L${bx} ${by}`;
+    return `L${f(ax + dx * (.5 - R))} ${f(ay + dy * (.5 - R))}A${R} ${R} 0 0 ${s > 0 ? 1 : 0} ${f(ax + dx * (.5 + R))} ${f(ay + dy * (.5 + R))}L${bx} ${by}`;
+  }
+  const shape = (t, r, b, l) => `M0 0${edge(0,0,1,0,t)}${edge(1,0,0,1,r)}${edge(1,1,-1,0,b)}${edge(0,1,0,-1,l)}Z`;
+
+  /* ---------- 建立遊戲 ---------- */
+  function build() {
+    urls.forEach(URL.revokeObjectURL); urls = [];
+    group.innerHTML = ''; P = []; order = [];
+    const opt = OPTIONS[rnd(OPTIONS.length)];
+    currentOption = opt;
+    const design = rnd(2) === 0 ? 'logo' : PARTNERS[rnd(PARTNERS.length)];
+    const bu = blobUrl(backSVG(opt));
+    const rt = [], bt = [];
+    for (let r = 0; r < N; r++) { rt[r] = []; bt[r] = []; for (let c = 0; c < N; c++) { rt[r][c] = Math.random() < .5 ? 1 : -1; bt[r][c] = Math.random() < .5 ? 1 : -1; } }
+
+    const slots = shuffle(Array.from({ length: N * N }, (_, i) => i));
+    const span = (1 - K) / (N - 1);
+    let id = 0;
+    for (let r = 0; r < N; r++) for (let c = 0; c < N; c++, id++) {
+      const t = r > 0 ? -bt[r-1][c] : 0, rr = c < N-1 ? rt[r][c] : 0;
+      const b = r < N-1 ? bt[r][c] : 0, l = c > 0 ? -rt[r][c-1] : 0;
+      const d = shape(t, rr, b, l);
+      const s = slots[id], jit = () => (Math.random() - .5) * 0.07;
+      const p = { id, c, r,
+        x: Math.min(1 - K, Math.max(0, (s % N) * span + jit())),
+        y: Math.min(1 - K, Math.max(0, Math.floor(s / N) * span + jit())) };
+      const el = document.createElement('div');
+      el.className = 'piece';
+      el.style.width = SZ * K * 100 + '%';
+      el.innerHTML =
+        `<svg class="face front" viewBox="${-M} ${-M} ${SZ} ${SZ}"><defs><clipPath id="cf${id}"><path d="${d}"/></clipPath></defs>
+<g class="hit" clip-path="url(#cf${id})"><svg x="${-c}" y="${-r}" width="${N}" height="${N}" viewBox="0 0 400 400" preserveAspectRatio="none">${frontSVG(id, design)}</svg></g>
+<path class="seam" d="${d}" fill="none" stroke="rgba(255,255,255,.6)" stroke-width=".014"/></svg>
+<svg class="face back" viewBox="${-M} ${-M} ${SZ} ${SZ}"><defs><clipPath id="cb${id}"><path transform="translate(1 0) scale(-1 1)" d="${d}"/></clipPath></defs>
+<g class="hit" clip-path="url(#cb${id})"><image href="${bu}" x="${-(N-1-c)}" y="${-r}" width="${N}" height="${N}"/></g>
+<path class="seam" transform="translate(1 0) scale(-1 1)" d="${d}" fill="none" stroke="rgba(255,255,255,.6)" stroke-width=".014"/></svg>`;
+      p.el = el;
+      el.addEventListener('pointerdown', e => down(e, p));
+      el.addEventListener('pointermove', move);
+      el.addEventListener('pointerup', up);
+      el.addEventListener('pointercancel', up);
+      group.appendChild(el); P.push(p); order.push(p); place(p);
+    }
+    order = shuffle(order); applyZ(); progress();
+  }
+
+  function place(p) {
+    p.el.style.left = (p.x - M * K) * 100 + '%';
+    p.el.style.top = (p.y - M * K) * 100 + '%';
+  }
+  function applyZ() { order.forEach((p, k) => { p.el.style.transform = `translateZ(${k * 0.25}px)`; }); }
+
+  /* ---------- 拖曳 ---------- */
+  function frac(e) {
+    const b = board.getBoundingClientRect();
+    return [(e.clientX - b.left) / b.width, (e.clientY - b.top) / b.height];
+  }
+  function down(e, p) {
+    if (locked || drag) return;
+    e.preventDefault();
+    p.el.setPointerCapture(e.pointerId);
+    const [fx, fy] = frac(e);
+    drag = { p, id: e.pointerId, dx: fx - p.x, dy: fy - p.y };
+    order.splice(order.indexOf(p), 1); order.push(p); applyZ();
+    p.el.classList.add('drag');
+  }
+  function move(e) {
+    if (!drag || e.pointerId !== drag.id) return;
+    const p = drag.p, [fx, fy] = frac(e);
+    p.x = Math.min(1 - K, Math.max(0, fx - drag.dx));
+    p.y = Math.min(1 - K, Math.max(0, fy - drag.dy));
+    place(p);
+  }
+  function up(e) {
+    if (!drag || e.pointerId !== drag.id) return;
+    drag.p.el.classList.remove('drag');
+    drag = null;
+    const m = progress();
+    if (m.best === N * N) finish(m.members);
+  }
+
+  /* ---------- 以相對位置判定 ---------- */
+  function progress() {
+    let best = 0, members = [];
+    for (const a of P) {
+      const ax = a.x - a.c * K, ay = a.y - a.r * K;
+      const m = P.filter(b => Math.abs(b.x - b.c * K - ax) < TOL && Math.abs(b.y - b.r * K - ay) < TOL);
+      if (m.length > best) { best = m.length; members = m; }
+    }
+    return { best, members };
+  }
+
+  /* ---------- 完成後整組 3D 翻面 ---------- */
+  function finish(ms) {
+    locked = true; resultShown = false; board.classList.add('done');
+    const originalOption = currentOption;
+    const selectedOption = window.PickMePuzzleNotebook?.choose(originalOption);
+    if (typeof selectedOption === 'string' && selectedOption && selectedOption !== originalOption) {
+      currentOption = selectedOption;
+      const backUrl = blobUrl(backSVG(currentOption));
+      group.querySelectorAll('.face.back .hit image').forEach(image => image.setAttribute('href', backUrl));
+    }
+    const ox = ms.reduce((s, p) => s + p.x - p.c * K, 0) / ms.length;
+    const oy = ms.reduce((s, p) => s + p.y - p.r * K, 0) / ms.length;
+    ms.forEach(p => {
+      p.x = ox + p.c * K;
+      p.y = oy + p.r * K;
+      place(p);
+    });
+    const o = `${(ox + N * K / 2) * 100}% ${(oy + N * K / 2) * 100}%`;
+    group.style.transformOrigin = o;
+    board.style.perspectiveOrigin = o;
+    board.classList.add('flip');
+    const showResult = e => {
+      if (e.target !== group || e.propertyName !== 'transform') return;
+      resultShown = true;
+      window.PickMePuzzleNotebook?.record(currentOption);
+      group.removeEventListener('transitionend', showResult);
+    };
+    group.addEventListener('transitionend', showResult);
+    setTimeout(() => { group.style.transform = 'rotateY(180deg)'; }, 450);
+  }
+
+  function restart() {
+    drag = null; locked = false; resultShown = false;
+    group.style.transition = 'none';
+    group.style.transform = 'none';
+    board.classList.remove('flip', 'done');
+    build();
+    void group.offsetWidth;
+    group.style.transition = '';
+  }
+
+  document.addEventListener('click', event => {
+    if (!resultShown) return;
+    if (event.target instanceof Element && event.target.closest('.extended-page-actions, .extended-notebook-overlay')) return;
+    restart();
+  });
+  window.addEventListener('pickme-puzzle-options-changed', restart);
+  board.addEventListener('contextmenu', e => e.preventDefault());
+  build();
+})();
+</script>
+</body>
+</html>

@@ -11,6 +11,7 @@
     mole: '打地鼠',
     popsicle: '冰棒抽選',
     poke: '敲敲樂',
+    puzzle: '拼圖',
     rhythm: '節奏挑戰',
     sky: '天空冒險',
     spiral: '螺旋抽選',
@@ -28,7 +29,7 @@
     challenge: ['dice', 'house'],
     draw: ['popsicle', 'spiral'],
     food: ['catcher', 'mole', 'sky'],
-    gift: ['gachagacha', 'teeth'],
+    gift: ['gachagacha', 'puzzle'],
     travel: ['flower', 'maze'],
     outfit: ['poke', 'rhythm'],
   };
@@ -50,8 +51,8 @@
   const path = location.pathname;
   const scriptUrl = document.currentScript.src;
   const assetUrl = (asset) => new URL(asset, scriptUrl).href;
-  const toolMatch = path.match(/\/tool\/(catcher|dice|flower|gachagacha|house|maze|mole|popsicle|poke|rhythm|sky|spiral|teeth)\.html$/);
-  const topicMatch = path.match(/\/(challenge|draw|food|gift|travel|outfit)\/\1-(catcher|dice|flower|gachagacha|house|maze|mole|popsicle|poke|rhythm|sky|spiral|teeth)\.html$/);
+  const toolMatch = path.match(/\/tool\/(catcher|dice|flower|gachagacha|house|maze|mole|popsicle|poke|puzzle|rhythm|sky|spiral|teeth)\.html$/);
+  const topicMatch = path.match(/\/(challenge|draw|food|gift|travel|outfit)\/\1-(catcher|dice|flower|gachagacha|house|maze|mole|popsicle|poke|puzzle|rhythm|sky|spiral|teeth)\.html$/);
   const tool = toolMatch?.[1] || topicMatch?.[2];
   const topicFromQuery = toolMatch ? new URLSearchParams(location.search).get('topic') : null;
   const topic = topicMatch?.[1]
@@ -233,6 +234,7 @@
       setStatus(state.options.length
         ? `已儲存 ${state.options.length} 個自訂結果。`
         : '已清除自訂選項，將沿用遊戲原有結果。');
+      if (tool === 'puzzle') window.dispatchEvent(new Event('pickme-puzzle-options-changed'));
     });
     dialog.querySelector('.extended-notebook-clear').addEventListener('click', () => {
       state.records = [];
@@ -381,6 +383,10 @@
     loadState();
     createNotebook();
     createButton();
+    if (tool === 'puzzle') {
+      window.PickMePuzzleNotebook = { choose: chooseOption, record: recordResult };
+      return;
+    }
     observeResults();
   }
 

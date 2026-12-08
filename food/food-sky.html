@@ -6,6 +6,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="stylesheet" href="../extended-notebook.css">
 <script src="../extended-notebook.js"></script>
+<script src="../auth.js"></script>
+<script src="../topics-data.js"></script>
+<script src="../travel-location.js"></script>
 <title>PickooL｜天空飛行選擇器</title>
 
 <script type="importmap">
@@ -604,10 +607,13 @@ h1{
 .result-label{color:#a17b8b;margin-top:25px}
 
 .result-value{
+  max-width:100%;
   font-size:clamp(30px,7vw,52px);
   color:#c96f91;
   font-weight:bold;
   margin:15px 0 30px;
+  overflow-wrap:anywhere;
+  text-align:center;
 }
 
 #landingButton{
@@ -673,7 +679,7 @@ h1{
     </p>
 
     <div class="rule-list">
-      ✦ 內建 30 個隱藏選項<br>
+      ✦ <span id="optionDescription">內建 30 個隱藏選項</span><br>
       ✦ 每次遊戲都會重新隨機排列<br>
       ✦ 選擇地圖後才會鎖定目的地<br>
       ✦ 飛行途中不會顯示選項<br>
@@ -688,7 +694,7 @@ h1{
 <div id="mapScreen" class="screen">
   <div class="panel map-panel">
     <h1>選擇你的神祕地圖</h1>
-    <p class="subtitle">30 張地圖中，選擇一張作為這次的飛行目的地。</p>
+    <p class="subtitle" id="mapSubtitle">30 張地圖中，選擇一張作為這次的飛行目的地。</p>
 
     <div class="map-grid" id="mapGrid"></div>
 
@@ -891,7 +897,19 @@ const chineseNumbers = [
   "二十一","二十二","二十三","二十四","二十五","二十六","二十七","二十八","二十九","三十"
 ];
 
-const options = chineseNumbers.map(n=>"選項"+n);
+const locationPreference = window.PickMeTravelLocation.getPreference();
+const localFoods = locationPreference
+  ? window.PickMeTravelLocation.getFoods(locationPreference.city)
+  : [];
+const options = localFoods.length
+  ? localFoods.map(food => food.name)
+  : chineseNumbers.map(n => "選項"+n);
+
+document.getElementById("optionDescription").textContent = localFoods.length
+  ? `${locationPreference.city}在地美食，共 ${options.length} 項`
+  : `內建 ${options.length} 個隱藏選項`;
+document.getElementById("mapSubtitle").textContent =
+  `${options.length} 張地圖中，選擇一張作為這次的飛行目的地。`;
 
 let maps = [];
 let selectedMap = null;

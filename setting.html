@@ -67,7 +67,7 @@ button{font:inherit;cursor:pointer;color:inherit}
 .character-preview{display:block;position:absolute;z-index:3;left:50%;top:49%;width:min(88%,440px);height:85%;transform:translate(-50%,-50%);filter:drop-shadow(0 14px 12px #075f8b44);animation:character-float 3.5s ease-in-out infinite}
 .character-preview img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;user-select:none}
 .partner-preview{display:none;position:absolute;z-index:4;right:clamp(7%,calc(50% - 240px),50%);bottom:9%;width:clamp(72px,20%,128px);height:clamp(72px,20%,128px);object-fit:contain;filter:drop-shadow(0 5px 5px #075f8b44);pointer-events:none;animation:character-float 3.5s ease-in-out infinite}
-.stage.is-profile .partner-preview,.stage.is-partner .partner-preview{display:block}
+.stage.is-profile .partner-preview,.stage.is-partner .partner-preview,.stage.is-favorite .partner-preview{display:block}
 .stage.is-partner .character-preview{display:none}
 .stage.is-partner .partner-preview{left:50%;top:50%;right:auto;bottom:auto;width:min(58%,360px);height:min(64%,360px);transform:translate(-50%,-50%)}
 @keyframes character-float{0%,100%{translate:0 0}50%{translate:0 -8px}}
@@ -249,6 +249,7 @@ function setPage(id){
   const stage=document.querySelector('.stage');
   stage.classList.toggle('is-profile',id==='summary');
   stage.classList.toggle('is-partner',id==='moves');
+  stage.classList.toggle('is-favorite',id==='details');
   window.dispatchEvent(new CustomEvent('pickme:setting-page-change',{detail:{page:id}}));
   document.querySelectorAll('.bookmark').forEach(button=>{
     button.classList.toggle('active',button.dataset.page===id);
