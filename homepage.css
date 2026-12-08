@@ -220,26 +220,22 @@ body.homepage-redesign.is-night .theme-toggle:focus-visible {
   position: absolute;
   inset: 0;
   overflow: hidden;
-  background-color: #abdadf;
-  background-image:
-    repeating-linear-gradient(45deg, transparent 0 55px, rgba(255, 255, 255, .12) 55px 56px, transparent 56px 112px),
-    repeating-linear-gradient(-45deg, transparent 0 55px, rgba(255, 255, 255, .12) 55px 56px, transparent 56px 112px);
+  background-image: url("images/homepage/home-day-bg.png");
+  background-position: center;
+  background-size: cover;
 }
 
 body.homepage-redesign.is-night .home-stage {
-  background-color: #0e1424;
-  background-image:
-    repeating-linear-gradient(45deg, transparent 0 55px, rgba(77, 97, 132, .18) 55px 56px, transparent 56px 112px),
-    repeating-linear-gradient(-45deg, transparent 0 55px, rgba(77, 97, 132, .18) 55px 56px, transparent 56px 112px);
+  background-image: url("images/homepage/home-night-bg.png");
 }
 
 .home-scene-frame {
   position: absolute;
-  bottom: 0;
+  top: 50%;
   left: 50%;
-  width: min(100vw, 177.7778vh);
+  width: max(100vw, 177.7778vh);
   aspect-ratio: 16 / 9;
-  transform: translateX(-50%);
+  transform: translate(-50%, -50%);
   pointer-events: none;
 }
 
@@ -265,11 +261,11 @@ body.homepage-redesign.is-night .home-stage {
   height: 100%;
   border: 0;
   background: transparent;
-  pointer-events: auto;
+  pointer-events: none;
 }
 
-/* 首頁前景（摩天輪、雲、按鈕、logo）：疊在雲霄飛車上方，與原圖同位置 */
-.home-art-front {
+/* 原始前景素材拆分成獨立圖層，維持同一畫布座標。 */
+.home-art-layer {
   position: absolute;
   inset: 0;
   z-index: 1;
@@ -283,15 +279,46 @@ body.homepage-redesign.is-night .home-stage {
   -webkit-user-drag: none;
 }
 
-.home-art-front-night {
+.home-art-layer-night {
   display: none;
 }
 
-body.homepage-redesign.is-night .home-art-front-day {
+body.homepage-redesign.is-night .home-art-layer-day {
   display: none;
 }
 
-body.homepage-redesign.is-night .home-art-front-night {
+body.homepage-redesign.is-night .home-art-layer-night {
+  display: block;
+}
+
+.home-art-wheel-object {
+  position: absolute;
+  z-index: 1;
+  display: block;
+  height: auto;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.home-art-wheel-day {
+  top: 27.3148%;
+  left: 23.75%;
+  width: 51.875%;
+}
+
+.home-art-wheel-night {
+  display: none;
+  top: 24.8148%;
+  left: 22.9167%;
+  width: 53.3854%;
+}
+
+body.homepage-redesign.is-night .home-art-wheel-day {
+  display: none;
+}
+
+body.homepage-redesign.is-night .home-art-wheel-night {
   display: block;
 }
 
@@ -363,49 +390,68 @@ body.homepage-redesign.is-night .home-roller-coaster-night {
 
 .home-logo {
   position: absolute;
-  top: clamp(8px, 1.5vh, 16px);
-  left: clamp(16px, 2.3vw, 44px);
+  top: clamp(8px, .65vh, 12px);
+  left: clamp(12px, 1.04vw, 20px);
   z-index: 4;
   display: block;
-  width: clamp(130px, 18vw, 340px);
+  width: clamp(50px, 15.235vw, 292.5px);
   height: auto;
   pointer-events: none;
   user-select: none;
   -webkit-user-drag: none;
 }
 
+.home-logo-night {
+  display: none;
+}
+
+body.homepage-redesign.is-night .home-logo-day {
+  display: none;
+}
+
+body.homepage-redesign.is-night .home-logo-night {
+  display: block;
+}
+
 .home-nav {
   position: absolute;
-  top: 3.3333%;
-  left: 63.2292%;
+  top: clamp(12px, 3.333vh, 36px);
+  right: clamp(12px, 2.865vw, 55px);
   z-index: 4;
-  width: 33.8542%;
-  aspect-ratio: 650 / 104;
+  display: flex;
+  align-items: flex-start;
+  gap: clamp(8px, 1.85vw, 36px);
   pointer-events: none;
 }
 
 .home-nav-link {
-  position: absolute;
-  top: 0;
-  z-index: 1;
+  position: relative;
   display: block;
-  width: 30%;
-  height: 100%;
+  flex: 0 0 clamp(60px, 10vw, 120px);
   border-radius: 18%;
   background: transparent;
   pointer-events: auto;
 }
 
-.home-nav-link:nth-child(1) {
-  left: 0;
+.home-nav-art {
+  display: block;
+  width: 100%;
+  height: auto;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
 }
 
-.home-nav-link:nth-child(2) {
-  left: 35.8%;
+.home-nav-art-night {
+  display: none;
 }
 
-.home-nav-link:nth-child(3) {
-  left: 70.3%;
+body.homepage-redesign.is-night .home-nav-art-day {
+  display: none;
+}
+
+body.homepage-redesign.is-night .home-nav-art-night {
+  display: block;
 }
 
 .home-nav-link:focus-visible {
@@ -584,11 +630,17 @@ body.homepage-redesign.is-night .account-hotspot.is-authenticated::before {
   }
 
   .home-logo {
-    width: clamp(100px, 30vw, 124px);
+    width: clamp(170px, 16vw, 200px);
   }
 
   .home-nav {
-    display: none;
+    top: clamp(12px, 1.8vh, 20px);
+    right: clamp(12px, 2vw, 20px);
+    gap: clamp(6px, 1.5vw, 10px);
+  }
+
+  .home-nav-link {
+    flex-basis: clamp(65px, 16vw, 100px);
   }
 
   .home-hotspots {

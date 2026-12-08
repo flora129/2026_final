@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>PickooL｜幫我做選擇</title>
-  <link rel="stylesheet" href="homepage.css?v=bag-sway-5">
+  <link rel="stylesheet" href="homepage.css?v=bag-sway-8">
   <link rel="stylesheet" href="cursor.css">
 </head>
 <body class="homepage-redesign">
@@ -12,18 +12,13 @@
 <main class="home-experience" aria-label="PickooL 首頁">
   <div class="home-stage">
     <div class="home-scene-frame">
-      <iframe class="home-roller-coaster home-roller-coaster-day" src="roller-coaster-day.html" title="雲霄飛車" tabindex="-1"></iframe>
-      <iframe class="home-roller-coaster home-roller-coaster-night" src="roller-coaster-night.html" title="雲霄飛車（夜間）" tabindex="-1"></iframe>
+      <iframe class="home-roller-coaster home-roller-coaster-day" src="roller-coaster-day.html" title="雲霄飛車" tabindex="-1" aria-hidden="true"></iframe>
+      <iframe class="home-roller-coaster home-roller-coaster-night" src="roller-coaster-night.html" title="雲霄飛車（夜間）" tabindex="-1" aria-hidden="true"></iframe>
       <img class="home-art" src="images/homepage/home-day-bg.png" data-day-src="images/homepage/home-day-bg.png" data-auth-src="images/homepage/home-day-bg.png" data-night-src="images/homepage/home-night-bg.png" data-night-auth-src="images/homepage/home-night-bg.png" alt="" draggable="false">
-      <img class="home-art-front home-art-front-day" src="images/homepage/home-day-front.png" alt="" draggable="false">
-      <img class="home-art-front home-art-front-night" src="images/homepage/home-night-front.png" alt="" draggable="false">
-      <nav class="home-nav" aria-label="主要導覽">
-        <a class="home-nav-link" href="topics.html" aria-label="Topic 主題推薦"></a>
-        <a class="home-nav-link" href="tool.html" aria-label="Tools 選擇工具"></a>
-        <a class="home-nav-link account-hotspot" href="login.html" aria-label="登入">
-          <span class="account-avatar" hidden><span class="account-avatar-character"></span></span>
-        </a>
-      </nav>
+      <img class="home-art-layer home-art-decoration home-art-layer-day" src="images/homepage/home-day-decoration.png" alt="" draggable="false">
+      <img class="home-art-layer home-art-decoration home-art-layer-night" src="images/homepage/home-night-decoration.png" alt="" draggable="false">
+      <img class="home-art-wheel-object home-art-wheel-day" src="images/homepage/home-day-wheel-object.png" alt="" draggable="false">
+      <img class="home-art-wheel-object home-art-wheel-night" src="images/homepage/home-night-wheel-object.png" alt="" draggable="false">
       <div class="home-character-window">
         <div class="home-character-preview" id="homeCharacterPreview" role="img" aria-label="使用者自訂人物"></div>
       </div>
@@ -50,6 +45,23 @@
       </a>
       </nav>
     </div>
+    <img class="home-logo home-logo-day" src="images/homepage/home-day-logo-object.png" alt="" draggable="false">
+    <img class="home-logo home-logo-night" src="images/homepage/home-night-logo-object.png" alt="" draggable="false">
+    <nav class="home-nav" aria-label="主要導覽">
+      <a class="home-nav-link" href="topics.html" aria-label="Topic 主題推薦">
+        <img class="home-nav-art home-nav-art-day" src="images/homepage/home-day-button-topic.png" alt="" draggable="false">
+        <img class="home-nav-art home-nav-art-night" src="images/homepage/home-night-button-topic.png" alt="" draggable="false">
+      </a>
+      <a class="home-nav-link" href="tool.html" aria-label="Tools 選擇工具">
+        <img class="home-nav-art home-nav-art-day" src="images/homepage/home-day-button-tools.png" alt="" draggable="false">
+        <img class="home-nav-art home-nav-art-night" src="images/homepage/home-night-button-tools.png" alt="" draggable="false">
+      </a>
+      <a class="home-nav-link account-hotspot" href="login.html" aria-label="登入">
+        <img class="home-nav-art home-nav-art-day" src="images/homepage/home-day-button-login.png" alt="" draggable="false">
+        <img class="home-nav-art home-nav-art-night" src="images/homepage/home-night-button-login.png" alt="" draggable="false">
+        <span class="account-avatar" hidden><span class="account-avatar-character"></span></span>
+      </a>
+    </nav>
 
     <button class="theme-toggle" id="themeToggle" type="button" aria-label="切換夜間模式" aria-pressed="false">
       <span class="theme-toggle-scene" aria-hidden="true">

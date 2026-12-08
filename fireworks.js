@@ -212,14 +212,67 @@
               : random(90, 156);
   }
 
-  function launch(x = random(160, WIDTH - 160), y = random(230, 565), type = choose(types)) {
+  function visibleBounds() {
+    const rect = canvas.getBoundingClientRect();
+    const left = Math.max(0, rect.left);
+    const right = Math.min(window.innerWidth, rect.right);
+    const top = Math.max(0, rect.top);
+    const bottom = Math.min(window.innerHeight, rect.bottom);
+
+    return {
+      left: ((left - rect.left) / rect.width) * WIDTH,
+      right: ((right - rect.left) / rect.width) * WIDTH,
+      top: ((top - rect.top) / rect.height) * HEIGHT,
+      bottom: ((bottom - rect.top) / rect.height) * HEIGHT,
+    };
+  }
+
+  function burstHorizontalExtent(type) {
+    return type === 'script' ? 1.5 : 1;
+  }
+
+  function fitBurstRadius(radius, bounds, type) {
+    const maxRadius = Math.max(20, Math.min(
+      250,
+      ((bounds.right - bounds.left) / 2 - 8) / burstHorizontalExtent(type),
+      (bounds.bottom - bounds.top) / 2 - 8,
+    ));
+    return Math.min(radius, maxRadius);
+  }
+
+  function safePosition(bounds, radius, xRatio, yRatio, type) {
+    const horizontalMargin = radius * burstHorizontalExtent(type);
+    const left = bounds.left + horizontalMargin;
+    const right = bounds.right - horizontalMargin;
+    const top = bounds.top + radius;
+    const bottom = bounds.bottom - radius;
+    return [
+      left + Math.max(0, right - left) * xRatio,
+      top + Math.max(0, bottom - top) * yRatio,
+    ];
+  }
+
+  function launch(x, y, type = choose(types)) {
     if (shells.length >= 4) return;
+    const bounds = visibleBounds();
+    const radius = fitBurstRadius(burstRadius(type), bounds, type);
+    const [safeLeft, safeTop] = safePosition(bounds, radius, 0, 0, type);
+    const [safeRight, safeBottom] = safePosition(bounds, radius, 1, 1, type);
+    const minY = Math.max(230, safeTop);
+    const maxY = Math.min(565, safeBottom);
+    const targetX = Number.isFinite(x)
+      ? Math.min(safeRight, Math.max(safeLeft, x))
+      : random(safeLeft, safeRight);
+    const targetY = Number.isFinite(y)
+      ? Math.min(safeBottom, Math.max(safeTop, y))
+      : random(minY <= maxY ? minY : safeTop, minY <= maxY ? maxY : safeBottom);
+
     shells.push({
-      x,
-      y,
-      launchX: x + random(-150, 150),
+      x: targetX,
+      y: targetY,
+      launchX: Math.min(bounds.right - 4, Math.max(bounds.left + 4, targetX + random(-150, 150))),
       launchY: GROUND,
-      radius: burstRadius(type),
+      radius,
       type,
       age: 0,
       flight: random(1.05, 1.4),
@@ -298,10 +351,17 @@
 
   function drawReducedMotionScene() {
     ctx.clearRect(0, 0, WIDTH, HEIGHT);
-    drawStaticBurst(330, 410, 112, '#ff9ec4', 'kiku');
-    drawStaticBurst(760, 300, 100, '#5fc8ff', 'wa');
-    drawStaticBurst(1190, 390, 118, '#b98cff', 'yanagi');
-    drawStaticBurst(1580, 310, 95, '#ffd23f', 'heart');
+    const bounds = visibleBounds();
+    [
+      ['kiku', 112, '#ff9ec4', 0.12, 0.64],
+      ['wa', 100, '#5fc8ff', 0.38, 0.38],
+      ['yanagi', 118, '#b98cff', 0.64, 0.58],
+      ['heart', 95, '#ffd23f', 0.88, 0.42],
+    ].forEach(([type, size, color, xRatio, yRatio]) => {
+      const radius = fitBurstRadius(size, bounds, type);
+      const [x, y] = safePosition(bounds, radius, xRatio, yRatio, type);
+      drawStaticBurst(x, y, radius, color, type);
+    });
   }
 
   function draw(now) {
@@ -490,12 +550,25 @@
     clickStyleIndex += 1;
     if (reducedMotion) {
       ctx.clearRect(0, 0, WIDTH, HEIGHT);
-      drawStaticBurst(x, y, burstRadius(type), '#ffd23f', type);
+      const bounds = visibleBounds();
+      const radius = fitBurstRadius(burstRadius(type), bounds, type);
+      const [safeLeft, safeTop] = safePosition(bounds, radius, 0, 0, type);
+      const [safeRight, safeBottom] = safePosition(bounds, radius, 1, 1, type);
+      drawStaticBurst(
+        Math.min(safeRight, Math.max(safeLeft, x)),
+        Math.min(safeBottom, Math.max(safeTop, y)),
+        radius,
+        '#ffd23f',
+        type,
+      );
       return;
     }
     launch(x, y, type);
   });
 
+  window.addEventListener('resize', () => {
+    if (active && reducedMotion) drawReducedMotionScene();
+  });
   new MutationObserver(syncTheme).observe(document.body, { attributes: true, attributeFilter: ['class'] });
   document.addEventListener('visibilitychange', syncTheme);
   syncTheme();

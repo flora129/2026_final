@@ -270,7 +270,7 @@
   const TEXT = 'input, textarea, [contenteditable="true"]';
 
   let px = -100, py = -100, rx = -100, ry = -100, ox = -100, oy = -100;
-  let tilt = 0, sv = 0, seen = false, lastTrail = { x: 0, y: 0 };
+  let tilt = 0, sv = 0, seen = false;
   let cursorFrame = 0;
 
   function scheduleCursorFrame() {
@@ -283,19 +283,13 @@
     if (e.pointerType === 'touch') return;
     px = e.clientX; py = e.clientY;
     if (!seen) { seen = true; rx = ox = px; ry = oy = py; cur.classList.add('on'); }
+    star.style.transform = `translate3d(${px.toFixed(1)}px,${py.toFixed(1)}px,0)`;
+    rx = px;
+    ry = py;
+    ringPos.style.transform = `translate3d(${rx.toFixed(1)}px,${ry.toFixed(1)}px,0)`;
     const t = e.target instanceof Element ? e.target : null;
     cur.classList.toggle('is-hover', !!(t && t.closest(INTERACTIVE) && !t.closest(TEXT)));
     cur.classList.toggle('is-text', !!(t && t.closest(TEXT)));
-    if (!reduce) {
-      const dx = px - lastTrail.x, dy = py - lastTrail.y;
-      if (dx * dx + dy * dy > 1500) {
-        lastTrail = { x: px, y: py };
-        burst(px + rnd(-6, 6), py + rnd(-6, 6), {
-          kinds: ['star', 'dot', 'star'], count: 1, size: [6, 11], dist: [8, 22], dur: [520, 820], grav: 18,
-          colors: ['#fdd070', '#ffe7a3', '#ff8fa3', '#8cc8ff'],
-        });
-      }
-    }
     scheduleCursorFrame();
   }, { passive: true });
   window.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'touch') cur.classList.add('is-down'); }, { passive: true });
@@ -322,7 +316,7 @@
     ox = px; oy = py;
     sv += (Math.hypot(vx, vy) - sv) * .25;
     star.style.transform = `translate3d(${px.toFixed(1)}px,${py.toFixed(1)}px,0)`;
-    rx += (px - rx) * .17; ry += (py - ry) * .17;
+    rx = px; ry = py;
     ringPos.style.transform = `translate3d(${rx.toFixed(1)}px,${ry.toFixed(1)}px,0)`;
     if (reduce) {
       if (Math.abs(px - rx) > 0.5 || Math.abs(py - ry) > 0.5) scheduleCursorFrame();
