@@ -47,10 +47,10 @@
       image: 'images/tool-flight.png',
       href: 'food/food-sky.html',
     },
-    'gift-gachagacha': {
-      name: '福引機',
-      image: 'images/tool-gacha.png',
-      href: 'gift/gift-gachagacha.html',
+    'gift-fish': {
+      name: '捕魚',
+      image: 'images/tool-catcher.png',
+      href: 'gift/gift-fish.html',
     },
     'gift-puzzle': {
       name: '拼圖',
@@ -97,7 +97,7 @@
     challenge: { name: '社牛大挑戰', tools: ['challenge-dice', 'challenge-slot', 'challenge-house'] },
     draw: { name: '畫畫沒靈感', tools: ['draw-claw', 'draw-popsicle', 'draw-spiral'] },
     food: { name: '等會要來吃什麼', tools: ['food-catcher', 'food-mole', 'food-sky'] },
-    gift: { name: '禮物選什麼', tools: ['gift-gachagacha', 'gift-puzzle', 'gift-wheel'] },
+    gift: { name: '禮物選什麼', tools: ['gift-fish', 'gift-puzzle', 'gift-wheel'] },
     outfit: { name: '出門穿什麼', tools: ['outfit-card', 'outfit-poke', 'outfit-rhythm'] },
     travel: { name: '假日出去玩', tools: ['travel-flower', 'travel-gacha', 'travel-maze'] },
   };

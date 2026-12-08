@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><title>PickooL｜捕魚</title>
+<meta name="claude:search" content="第一人稱 3D 海底魚叉捕魚遊戲，也是一個 20 選項的隨機選擇器。在魚群中游泳、瞄準並射擊，捕到第一隻帶淡淡金色光暈的魚就會揭曉對應的選項。類似抽籤、轉盤的遊戲化版本。">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#06324a;font-family:system-ui,"Noto Sans TC",sans-serif;color:#e8f6ff}
+#stage,canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+.panel{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(3,25,40,.82);z-index:5}
+.card{background:#0b3a56;border:1px solid #3d8bb3;border-radius:14px;padding:22px;max-width:440px;width:88%;text-align:center}
+button{margin-top:12px;background:#f0b93a;color:#3a2800;border:0;border-radius:8px;padding:10px 26px;font-size:16px;font-weight:700;cursor:pointer}
+small{opacity:.75;line-height:1.6;display:block;margin-top:8px}
+#hud{position:fixed;left:0;right:0;top:12px;text-align:center;pointer-events:none;font-size:14px;z-index:2}
+#hint{display:none}
+#cross{position:fixed;left:50%;top:50%;width:22px;height:22px;margin:-11px;pointer-events:none;z-index:2;opacity:.85}
+#cross:before,#cross:after{content:"";position:absolute;background:#fff}
+#cross:before{left:10px;top:0;width:2px;height:22px}#cross:after{top:10px;left:0;height:2px;width:22px}
+#toast{position:fixed;left:50%;bottom:16%;transform:translateX(-50%);background:rgba(0,0,0,.5);padding:6px 14px;border-radius:8px;opacity:0;transition:opacity .4s;z-index:2;pointer-events:none}
+#res{font-size:34px;font-weight:800;color:#ffd466;margin:10px 0;word-break:break-all}
+</style></head><body>
+<div id="stage"></div><div id="cross"></div>
+<div id="hud"><div id="hint"></div></div>
+<div id="toast"></div>
+<div class="panel" id="start"><div class="card">
+<h2 style="margin:0 0 8px">🐟 捕魚</h2>
+<small>內建 20 個選項。<br>WASD 移動・Space 上浮・Shift 下潛・滑鼠轉向・左鍵射擊<br>先游滿 30 公尺，金色魚才會出現。捕獲第一隻金色魚即揭曉結果。</small>
+<button id="go">開始</button></div></div>
+<div class="panel" id="end" style="display:none"><div class="card">
+<div>🎯 捕獲金色魚！</div><div id="res"></div><button id="again">再玩一次</button></div></div>
+<script src="../token-economy.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const $=id=>document.getElementById(id), R=Math.random, rr=(a,b)=>a+R()*(b-a), V=(x,y,z)=>new THREE.Vector3(x,y,z);
+const OPTION_COUNT=20;
+const BUILT_IN_OPTIONS=Array.from({length:OPTION_COUNT},(_,i)=>'選項 '+(i+1));
+let opts=[],bag=[],playing=false,dist=0,armed=false,nextSpawn=0,gold=null,T=0,lastShot=0,recoil=0;
+const BX=48,YMIN=-30,YMAX=-2;
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x06324a);scene.fog=new THREE.FogExp2(0x06324a,0.036);
+const cam=new THREE.PerspectiveCamera(70,innerWidth/innerHeight,.1,200);cam.rotation.order='YXZ';scene.add(cam);
+const ren=new THREE.WebGLRenderer({antialias:true});ren.setSize(innerWidth,innerHeight);ren.setPixelRatio(Math.min(devicePixelRatio,2));$('stage').appendChild(ren.domElement);
+scene.add(new THREE.AmbientLight(0x6fa8c8,.9));const sun=new THREE.DirectionalLight(0xbfe8ff,.8);sun.position.set(10,50,5);scene.add(sun);
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(260,260),new THREE.MeshLambertMaterial({color:0x2d4a4f}));floor.rotation.x=-Math.PI/2;floor.position.y=-32;scene.add(floor);
+for(let i=0;i<45;i++){const r=new THREE.Mesh(new THREE.DodecahedronGeometry(rr(1,4)),new THREE.MeshLambertMaterial({color:0x3b5a5e}));r.position.set(rr(-70,70),-32,rr(-70,70));scene.add(r)}
+const surf=new THREE.Mesh(new THREE.PlaneGeometry(260,260),new THREE.MeshBasicMaterial({color:0x4fb4dc,transparent:true,opacity:.35,side:2}));surf.rotation.x=Math.PI/2;surf.position.y=0;scene.add(surf);
+// harpoon in hand
+const hand=new THREE.Group(),shaft=new THREE.Mesh(new THREE.CylinderGeometry(.015,.015,1.4,6),new THREE.MeshLambertMaterial({color:0xcfd8dc}));shaft.rotation.x=Math.PI/2;
+const tip=new THREE.Mesh(new THREE.ConeGeometry(.04,.2,6),new THREE.MeshLambertMaterial({color:0xeeeeee}));tip.rotation.x=-Math.PI/2;tip.position.z=-.8;
+hand.add(shaft,tip);hand.position.set(.32,-.26,-.7);hand.rotation.set(0,.06,0);cam.add(hand);
+// fish
+const SP={
+reef:{L:1,h:.5,w:.2,dl:.7,dh:.5,tl:.55,th:.45,tail:'fork',sp:2.6,s:[.5,.8]},
+angel:{L:.65,h:.8,w:.1,dl:.6,dh:.9,ah:.7,tl:.35,th:.35,tail:'fork',stripes:3,sp:1.6,s:[.6,.9]},
+tuna:{L:1.7,h:.42,w:.3,dl:.35,dh:.3,tl:.5,th:.8,tail:'lunate',sp:5,s:[.8,1.3]},
+slim:{L:1.9,h:.17,w:.14,dl:.4,dh:.15,tl:.3,th:.25,tail:'fork',stripes:9,sp:4,s:[.5,.8]},
+puffer:{L:.55,h:.55,w:.5,dl:.2,dh:.2,tl:.25,th:.3,tail:'round',sp:1.2,s:[.6,1],spots:1},
+marlin:{L:2.1,h:.3,w:.22,dl:.9,dh:.55,tl:.45,th:.7,tail:'lunate',bill:1,sp:5.5,s:[.7,1]},
+shark:{L:2.6,h:.55,w:.42,dl:.9,dh:.9,tl:.7,th:1.1,tail:'lunate',sp:3.2,s:[1,1.6]},
+jelly:{jelly:1,L:.8,h:.6,w:.8,tl:.1,th:.01,tail:'whip',sp:.6,s:[.7,1.6],alpha:.7},
+turtle:{flap:1,turtle:1,L:.9,h:.3,w:.6,tl:.2,th:.05,tail:'whip',sp:1.4,s:[1,1.5],spots:1},
+ray:{flap:1,ray:1,L:.8,h:.12,w:.4,tl:1.8,th:.05,tail:'whip',sp:2,s:[1.6,2.4]}};
+const shp=pts=>{const s=new THREE.Shape();pts.forEach((p,i)=>i?s.lineTo(p[0],p[1]):s.moveTo(p[0],p[1]));return new THREE.ShapeGeometry(s)};
+function merge(parts){const P=[],N=[],C=[];parts.forEach(([g,c])=>{g=g.index?g.toNonIndexed():g;const p=g.attributes.position,n=g.attributes.normal;
+ for(let i=0;i<p.count;i++){P.push(p.getX(i),p.getY(i),p.getZ(i));N.push(n.getX(i),n.getY(i),n.getZ(i));const v=typeof c==='function'?c(p.getX(i),p.getY(i),p.getZ(i)):c;C.push(v,v,v)}});
+ const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(P,3));G.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));G.setAttribute('color',new THREE.Float32BufferAttribute(C,3));return G}
+const GEO={};
+function species(k){if(GEO[k])return GEO[k];const o=SP[k],{L,h,w}=o,parts=[];
+ if(o.jelly){const b=new THREE.SphereGeometry(1,14,8,0,Math.PI*2,0,Math.PI/2);b.scale(w,h,w);parts.push([b,(x,y)=>.75+.25*y/h]);
+  for(let i=0;i<9;i++){const a=i/9*6.28,g=new THREE.ConeGeometry(.04,1.5,4);g.rotateX(Math.PI);g.translate(Math.cos(a)*.5,-.75,Math.sin(a)*.5);parts.push([g,.9])}}
+ else{const b=new THREE.SphereGeometry(1,16,12);b.scale(w,h,L);
+  parts.push([b,(x,y,z)=>{let v=.78-.22*y/h;if(o.stripes&&Math.sin(z/L*Math.PI*o.stripes)>.55)v*=.3;if(o.spots&&Math.sin(x*30+z*17)*Math.sin(y*25+z*13)>.5)v*=.45;return v}]);
+  if(o.ray){for(const m of[1,-1]){const g=shp([[0,.5],[2.1,-.3],[1.3,-.6],[0,-.5]]);g.rotateX(Math.PI/2);g.scale(m,1,1);parts.push([g,.7])}}
+  else if(o.turtle){const hd=new THREE.SphereGeometry(.22,8,6);hd.translate(0,.02,L+.12);parts.push([hd,.8]);
+   for(const m of[1,-1]){let g=shp([[0,.3],[1.1,-.2],[.9,-.45],[0,-.2]]);g.rotateX(Math.PI/2);g.scale(m,1,1);g.translate(m*w*.8,-.05,L*.4);parts.push([g,.8]);
+    g=shp([[0,.2],[.5,-.15],[0,-.2]]);g.rotateX(Math.PI/2);g.scale(m,1,1);g.translate(m*w*.6,-.05,-L*.6);parts.push([g,.8])}}
+  else{const dz=L*.45,ah=o.ah||o.dh*.5;
+   let d=shp([[dz,0],[dz-o.dl*.3,o.dh],[dz-o.dl,0]]);d.rotateY(-Math.PI/2);d.translate(0,h*.8,0);parts.push([d,.75]);
+   let a=shp([[L*.1,0],[L*.1-o.dl*.3,-ah],[L*.1-o.dl*.6,0]]);a.rotateY(-Math.PI/2);a.translate(0,-h*.8,0);parts.push([a,.75]);
+   for(const m of[1,-1]){const s=h*.8,g=shp([[0,0],[s,-s*.9],[0,-s*.5]]);g.rotateX(Math.PI/2);g.scale(m,1,1);g.translate(m*w*.9,-h*.25,L*.35);parts.push([g,.85])}
+   if(o.bill){const g=new THREE.ConeGeometry(.05,L*.7,6);g.rotateX(Math.PI/2);g.translate(0,0,L+L*.3);parts.push([g,.5])}}
+  if(!o.turtle)for(const m of[1,-1]){const e=new THREE.SphereGeometry(Math.max(.04,h*.2),8,6);e.translate(m*w*.82,h*.2,L*.68);parts.push([e,.06])}}
+ const t=o.tl,th=o.th,pts=o.tail==='fork'?[[0,0],[-t,th],[-t*.7,0],[-t,-th]]:o.tail==='lunate'?[[0,.05],[-t*.5,th*.55],[-t*.85,th],[-t*.6,0],[-t*.85,-th],[-t*.5,-th*.55],[0,-.05]]:o.tail==='round'?[[0,0],[-t*.8,th*.6],[-t,0],[-t*.8,-th*.6]]:[[0,.03],[-t,.01],[-t,-.01],[0,-.03]];
+ const tg=shp(pts);tg.rotateY(-Math.PI/2);return GEO[k]={body:merge(parts),tail:merge([[tg,.85]]),o}}
+function makeFish(k,color,s,emis){const S=species(k),o=S.o,m=new THREE.MeshLambertMaterial({color,emissive:emis||0,vertexColors:true,side:2,transparent:!!o.alpha,opacity:o.alpha||1}),g=new THREE.Group(),inner=new THREE.Group(),piv=new THREE.Group();
+ inner.add(new THREE.Mesh(S.body,m));piv.position.z=-o.L*.9;piv.add(new THREE.Mesh(S.tail,m));inner.add(piv);g.add(inner);g.scale.setScalar(s);
+ g.userData={v:V(0,0,1),sp:o.sp,ph:rr(0,6),off:rr(-.4,.4),r:Math.max(.9,o.L*s*.9),body:inner,tail:piv,ray:o.flap,jelly:o.jelly,nohost:o.flap||o.jelly};return g}
+const COL={reef:()=>[rr(0,1),.8,.55],angel:()=>[R()<.5?.14:.57,.8,.6],tuna:()=>[.58,.4,.6],slim:()=>[.52,.25,.78],puffer:()=>[.09,.55,.68],marlin:()=>[.6,.5,.45],shark:()=>[.58,.12,.5],jelly:()=>[R()<.5?.85:.5,.6,.7],turtle:()=>[.28,.45,.4],ray:()=>[.62,.3,.4]};
+const schools=[],fishes=[];
+[['reef',10,25],['angel',5,12],['tuna',4,16],['slim',5,20],['puffer',4,8],['marlin',2,4],['shark',2,1],['jelly',5,8],['turtle',3,1],['ray',2,2]].forEach(([k,c,n])=>{for(let j=0;j<c;j++)schools.push({a:rr(0,6.28),k,n,hsl:COL[k](),c:V(rr(-BX,BX),rr(YMIN+3,YMAX-3),rr(-BX,BX)),spd:rr(.85,1.15)})});
+schools.forEach(sc=>{for(let i=0;i<sc.n;i++){const g=makeFish(sc.k,new THREE.Color().setHSL(sc.hsl[0],sc.hsl[1],Math.max(.2,sc.hsl[2]+rr(-.05,.05))),rr(...SP[sc.k].s));
+ g.position.set(sc.c.x+rr(-7,7),sc.c.y+rr(-2.5,2.5),sc.c.z+rr(-7,7));g.userData.sc=sc;g.userData.sp*=sc.spd;scene.add(g);fishes.push(g)}});
+// seabed life
+const U={value:0},DM=new THREE.Object3D(),PC=Array.from({length:34},()=>[rr(-BX-15,BX+15),rr(-BX-15,BX+15)]),near=(i,r)=>{const c=PC[i%34];return[c[0]+rr(-r,r),c[1]+rr(-r,r)]};
+function swayMat(amp){const m=new THREE.MeshLambertMaterial({side:2,vertexColors:true});m.onBeforeCompile=sh=>{sh.uniforms.uT=U;sh.vertexShader='uniform float uT;\n'+sh.vertexShader.replace('#include <begin_vertex>','vec3 transformed=vec3(position);float hh=max(position.y,0.);float ph=instanceMatrix[3].x*.7+instanceMatrix[3].z*.5;transformed.x+=sin(uT*1.5+hh*2.+ph)*hh*hh*'+amp+';transformed.z+=cos(uT*1.2+hh*1.6+ph)*hh*hh*'+amp+'*.7;')};return m}
+const SM=()=>new THREE.MeshLambertMaterial({vertexColors:true,side:2}),hue=(a,b)=>new THREE.Color().setHSL(rr(a,b),.65,rr(.5,.62)),pickH=a=>a[(R()*a.length)|0];
+function inst(geo,mat,n,place){const m=new THREE.InstancedMesh(geo,mat,n);for(let i=0;i<n;i++){const c=place(i);DM.position.copy(c.p);DM.rotation.copy(c.r);DM.scale.copy(c.s);DM.updateMatrix();m.setMatrixAt(i,DM.matrix);m.setColorAt(i,c.c)}m.instanceMatrix.needsUpdate=true;m.instanceColor.needsUpdate=true;m.frustumCulled=false;scene.add(m)}
+const E=(a,b,c)=>new THREE.Euler(a,b,c);
+const kg=new THREE.PlaneGeometry(.45,1,1,8);kg.translate(0,.5,0);{const p=kg.attributes.position,c=[];for(let i=0;i<p.count;i++){const y=p.getY(i);p.setX(i,p.getX(i)*(1-.7*y));const v=.4+.6*y;c.push(v,v,v)}kg.setAttribute('color',new THREE.Float32BufferAttribute(c,3))}
+inst(kg,swayMat('.9'),700,i=>{const[x,z]=near(i,3.5);return{p:V(x,-32,z),r:E(rr(-.12,.12),rr(0,6.28),rr(-.12,.12)),s:V(rr(.8,1.4),rr(4,11),1),c:new THREE.Color().setHSL(rr(.22,.4),.55,rr(.3,.45))}});
+const ap=[[new THREE.CylinderGeometry(.35,.42,.22,10).translate(0,.11,0),.55]];
+for(let i=0;i<30;i++){const a=rr(0,6.28),r=rr(.02,.3),g=new THREE.ConeGeometry(.045,.6,4);g.translate(0,.3,0);g.rotateZ(r*2.2);g.rotateY(a);g.translate(Math.cos(a)*r,.18,Math.sin(a)*r);ap.push([g,(x,y)=>.6+.5*y])}
+inst(merge(ap),swayMat('.35'),90,i=>{const[x,z]=near(i*3,4),k=rr(.8,1.8);return{p:V(x,-32,z),r:E(0,rr(0,6.28),0),s:V(k,k,k),c:hue(...pickH([[.9,1],[0,.08],[.75,.85],[.45,.55]]))}});
+const cp=[];for(let j=0;j<7;j++){const t=rr(.25,.8),ln=rr(.8,1.6),a=j/7*6.28+rr(-.3,.3),mk=g=>{g.rotateZ(t);g.rotateY(a);g.translate(0,.2,0);return g};
+ cp.push([mk(new THREE.CylinderGeometry(.06,.11,ln,6).translate(0,ln/2,0)),(x,y)=>.65+.35*y/1.5]);cp.push([mk(new THREE.SphereGeometry(.12,6,5).translate(0,ln,0)),1])}
+inst(merge(cp),SM(),80,i=>{const[x,z]=near(i*5+1,5),k=rr(.9,2);return{p:V(x,-32,z),r:E(0,rr(0,6.28),0),s:V(k,k,k),c:hue(...pickH([[0,.06],[.06,.1],[.85,.95],[.72,.78],[.5,.55]]))}});
+const tp=[];for(let i=0;i<5;i++){const hg=rr(.6,1.6),a=i/5*6.28,g=new THREE.CylinderGeometry(.16,.2,hg,8,1,true);g.translate(Math.cos(a)*.3,hg/2,Math.sin(a)*.3);tp.push([g,.85])}
+inst(merge(tp),SM(),55,i=>{const[x,z]=near(i*7+2,5),k=rr(.8,1.6);return{p:V(x,-32,z),r:E(0,rr(0,6.28),0),s:V(k,k,k),c:hue(...pickH([[.12,.16],[.75,.8],[.05,.08]]))}});
+function haloTex(){const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),g=x.createRadialGradient(32,32,2,32,32,32);
+ g.addColorStop(0,'rgba(255,215,100,.55)');g.addColorStop(1,'rgba(255,215,100,0)');x.fillStyle=g;x.fillRect(0,0,64,64);return new THREE.CanvasTexture(c)}
+const HT=haloTex();
+function steer(g,dt){const u=g.userData,p=g.position,sc=u.sc;
+ if(u.own)sc.a+=rr(-.8,.8)*dt;
+ u.off=Math.max(-.5,Math.min(.5,u.off+rr(-1,1)*dt*.5));
+ if(Math.max(Math.abs(p.x),Math.abs(p.z))>BX*.8){const ta=Math.atan2(-p.x,-p.z);sc.a+=Math.atan2(Math.sin(ta-sc.a),Math.cos(ta-sc.a))*dt*.9}
+ const a=sc.a+u.off;
+ if(u.jelly){const pl=Math.sin(T*1.8+u.ph);p.x+=Math.sin(a)*u.sp*dt;p.z+=Math.cos(a)*u.sp*dt;p.y=Math.max(YMIN+1,Math.min(YMAX-1,p.y+(pl+.2)*.5*dt));u.body.scale.set(1+pl*.1,1-pl*.14,1+pl*.1);return}
+ const d=V(Math.sin(a),Math.sin(T*.4+u.ph)*.18,Math.cos(a)).multiplyScalar(u.sp);
+ if(p.y>YMAX-1)d.y=-1.2;if(p.y<YMIN+1)d.y=1.2;
+ u.v.lerp(d,Math.min(1,dt*1.5));p.addScaledVector(u.v,dt);
+ g.lookAt(p.x+u.v.x,p.y+u.v.y,p.z+u.v.z);
+ const w=Math.sin(T*u.sp*2.4+u.ph);
+ if(u.ray)u.body.rotation.z=w*.18;else{u.body.rotation.y=w*.1;u.tail.rotation.y=w*.55}}
+// player
+const P={pos:V(0,-12,0),yaw:0,pitch:0,vel:V(0,0,0)},keys={};
+addEventListener('keydown',e=>{keys[e.code]=1;if(e.code==='Space')e.preventDefault()});addEventListener('keyup',e=>keys[e.code]=0);
+let locked=false,dragMode=false,drag=false,moved=0;const cv=ren.domElement;
+document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockElement===cv;hint()});
+document.addEventListener('pointerlockerror',()=>{dragMode=true;hint()});
+function hint(){$('hint').textContent=!playing?'':locked?'':dragMode?'按住拖曳轉向，輕點射擊':'點擊畫面以鎖定滑鼠'}
+cv.addEventListener('mousedown',e=>{if(!playing)return;if(locked)shoot();else if(dragMode){drag=true;moved=0}else{try{const r=cv.requestPointerLock();if(r&&r.catch)r.catch(()=>{dragMode=true;hint()})}catch(_){dragMode=true;hint()}}});
+addEventListener('mouseup',()=>{if(drag&&moved<4)shoot();drag=false});
+addEventListener('mousemove',e=>{if(!playing||!(locked||drag))return;moved+=Math.abs(e.movementX)+Math.abs(e.movementY);
+ P.yaw-=e.movementX*.0024;P.pitch=Math.max(-1.45,Math.min(1.45,P.pitch-e.movementY*.0024))});
+// spears
+const spears=[],sg=new THREE.CylinderGeometry(.03,.03,1.6,6),sm=new THREE.MeshLambertMaterial({color:0xffffff,emissive:0x444444});
+function shoot(){if(!playing||T-lastShot<.7)return;lastShot=T;recoil=1;const dir=V(0,0,-1).applyQuaternion(cam.quaternion);
+ const m=new THREE.Group(),c=new THREE.Mesh(sg,sm);c.rotation.x=Math.PI/2;m.add(c);const st=cam.position.clone().addScaledVector(dir,.8);st.y-=.15;m.position.copy(st);m.lookAt(st.clone().add(dir));scene.add(m);
+ spears.push({m,dir,prev:st.clone(),d:0})}
+function segDist(a,b,c){const ab=b.clone().sub(a),l=ab.lengthSq()||1e-6,t=Math.max(0,Math.min(1,c.clone().sub(a).dot(ab)/l));return a.clone().addScaledVector(ab,t).distanceTo(c)}
+function toast(t){const e=$('toast');e.textContent=t;e.style.opacity=1;clearTimeout(toast.h);toast.h=setTimeout(()=>e.style.opacity=0,1200)}
+// golden fish
+function pickHost(){const fw=V(0,0,-1).applyQuaternion(cam.quaternion);let best=null,bs=-1e9;
+ for(let i=0;i<250;i++){const c=fishes[(R()*fishes.length)|0];if(c.userData.nohost)continue;const d=c.position.clone().sub(P.pos),l=d.length();if(l<10||l>36)continue;const q=d.dot(fw)/l*8-Math.abs(l-20)*.15+R();if(q>bs){bs=q;best=c}}
+ return best||fishes.find(c=>!c.userData.nohost)}
+function spawnGold(){if(!bag.length)bag=[...Array(OPTION_COUNT).keys()].sort(()=>R()-.5);const id=bag.pop(),host=pickHost(),sc=host.userData.sc,o=SP[sc.k],s=(o.s[0]+o.s[1])/2*1.15;
+ const g=makeFish(sc.k,0xe8b730,s,0x3d2a00),h=new THREE.Sprite(new THREE.SpriteMaterial({map:HT,transparent:true,opacity:.35,blending:THREE.AdditiveBlending,depthWrite:false})),hs=(2+1.6*o.L)/s;
+ h.scale.set(hs,hs,1);g.add(h);g.position.copy(host.position).add(V(rr(-1.5,1.5),rr(-.6,.6),rr(-1.5,1.5)));
+ Object.assign(g.userData,{sc,sp:host.userData.sp,v:host.userData.v.clone(),r:Math.max(1,o.L*s*1.1),id,life:25});scene.add(g);gold=g}
+function dropGold(){scene.remove(gold);gold=null;nextSpawn=T+rr(3,12)}
+function finish(id){playing=false;window.PickMeWallet?.awardToolCompletion('sea');if(document.exitPointerLock)document.exitPointerLock();$('res').textContent=opts[id];$('end').style.display='flex';$('hint').textContent=''}
+function reset(){dist=0;armed=false;if(gold){scene.remove(gold);gold=null}spears.splice(0).forEach(s=>scene.remove(s.m));bag=[...Array(OPTION_COUNT).keys()].sort(()=>R()-.5);
+ P.pos.set(0,-12,0);P.yaw=P.pitch=0;P.vel.set(0,0,0)}
+$('go').onclick=()=>{opts=BUILT_IN_OPTIONS.slice();reset();$('start').style.display='none';playing=true;hint()};
+$('again').onclick=()=>{$('end').style.display='none';$('start').style.display='flex'};
+// loop
+const clock=new THREE.Clock();
+function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.05);T+=dt;U.value=T;
+ schools.forEach(s=>s.a+=rr(-.5,.5)*dt);fishes.forEach(g=>steer(g,dt));
+ if(playing){
+  cam.rotation.set(P.pitch,P.yaw,0);const f=V(0,0,-1).applyQuaternion(cam.quaternion),r=V(1,0,0).applyQuaternion(cam.quaternion),w=V();
+  if(keys.KeyW)w.add(f);if(keys.KeyS)w.sub(f);if(keys.KeyD)w.add(r);if(keys.KeyA)w.sub(r);if(keys.Space)w.y+=1;if(keys.ShiftLeft||keys.ShiftRight)w.y-=1;
+  if(w.lengthSq())w.normalize().multiplyScalar(4.5);P.vel.lerp(w,Math.min(1,dt*6));
+  const old=P.pos.clone();P.pos.addScaledVector(P.vel,dt);P.pos.x=Math.max(-BX,Math.min(BX,P.pos.x));P.pos.z=Math.max(-BX,Math.min(BX,P.pos.z));P.pos.y=Math.max(YMIN,Math.min(-1,P.pos.y));
+  dist+=P.pos.distanceTo(old);
+  if(!armed&&dist>=30){armed=true;nextSpawn=T+rr(3,12);$('hint').textContent='海裡似乎有什麼在閃光…';setTimeout(()=>{if(playing&&!locked&&!dragMode)hint();else if(playing)$('hint').textContent=''},3000)}
+  if(armed){if(!gold&&T>=nextSpawn)spawnGold();else if(gold){steer(gold,dt);gold.userData.life-=dt;if(gold.userData.life<=0)dropGold()}}
+  for(let i=spears.length-1;i>=0;i--){const s=spears[i],step=48*dt,np=s.prev.clone().addScaledVector(s.dir,step);let hit=null;
+   if(gold&&segDist(s.prev,np,gold.position)<gold.userData.r)hit=gold;
+   else for(const g of fishes){if(segDist(s.prev,np,g.position)<g.userData.r){hit=g;break}}
+   s.m.position.copy(np);s.prev.copy(np);s.d+=step;
+   if(hit){scene.remove(s.m);spears.splice(i,1);
+    if(hit===gold){const id=gold.userData.id;dropGold();finish(id);break}
+    hit.position.set(rr(-BX,BX),rr(YMIN,YMAX),rr(-BX,BX));toast('只是普通魚…')}
+   else if(s.d>50){scene.remove(s.m);spears.splice(i,1)}}
+ }
+ cam.position.copy(P.pos);cam.rotation.set(P.pitch,P.yaw,0);
+ recoil=Math.max(0,recoil-dt*4);hand.position.z=-.7+recoil*.25;hand.position.y=-.26+Math.sin(T*2)*.01;
+ ren.render(scene,cam)}
+addEventListener('resize',()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();ren.setSize(innerWidth,innerHeight)});
+loop();
+</script></body></html>
