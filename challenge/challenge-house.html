@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="stylesheet" href="../extended-notebook.css">
 <script src="../extended-notebook.js"></script>
-<title>PickooL｜黑暗小屋</title>
+<title>PickooL｜小黑屋</title>
 
 <style>
 *{box-sizing:border-box}
@@ -62,6 +62,7 @@ button{
 }
 button:hover{background:#ffc3d6}
 .hidden{display:none!important}
+body.house-game-active .pickme-tool-nav{display:none}
 #foundList{
   max-height:130px;overflow:auto;text-align:left;
   font-size:13px;color:#f5d9e3;margin:12px 0;line-height:1.9;
@@ -79,7 +80,7 @@ button:hover{background:#ffc3d6}
 <div id="hud">
   <div class="panel">
     <div class="small-label">剩餘時間</div>
-    <div id="timer">60</div>
+    <div id="timer">40</div>
   </div>
   <div class="panel">
     <div class="small-label">已蒐集人數</div>
@@ -95,11 +96,11 @@ button:hover{background:#ffc3d6}
     <h1>黑暗小屋</h1>
     <p>
       你來到一棟三層樓的住宅。<br>
-      三層樓各有 5 位、共 15 位正在移動的人物。<br><br>
+      三層樓共 10 位正在移動的人物。<br><br>
       使用手電筒尋找人物身上的數字。<br>
       <b style="color:#aed7dd">照到數字後，必須靠近並碰觸人物</b><br>
       才能取得號碼，每個人物只能計算一次。<br><br>
-      <b style="color:#aed7dd;font-size:19px">60 秒探索時間</b>
+      <b style="color:#aed7dd;font-size:19px">40秒探索時間</b>
     </p>
     <p>W A S D：移動<br>滑鼠：控制方向<br>ESC：暫停</p>
     <button id="startBtn">進入黑暗小屋</button>
@@ -141,8 +142,8 @@ const floorEl=document.getElementById("floor");
 
 const FLOOR_HEIGHT=3.5;
 const ROOM_SIZE=12;
-const GAME_TIME=60;
-const PEOPLE_COUNT=15;
+const GAME_TIME=40;
+const PEOPLE_COUNT=10;
 
 const PLAYER_RADIUS=0.27;
 const PLAYER_HEIGHT=1.65;
@@ -165,8 +166,61 @@ const STAIR_BASE_OFFSET=0.12;
 const STAIR_STEPS=14;
 
 const options=[
-  "吃火鍋","吃拉麵","吃壽司","喝飲料",
-  "看電影","逛街","吃披薩","回家休息"
+        "喊巴啦啦小魔仙，變身",
+        "單膝下跪，送陌生人玫瑰",
+        "對陌生人比出大愛心",
+        "隔街向路人熱情揮手",
+        "下車前向整車乘客告別",
+        "遲到進門大喊：報告長官",
+        "突然特務式轉身貼牆",
+        "詢問路人：我們穿越了嗎",
+        "請路人幫拍狗仔偷拍照",
+        "高舉雙手徵求陌生人擊掌",
+        "假裝腳底被黏住，掙扎一分鐘",
+        "問路人：黃金還是銀色寶特瓶？",
+        "詢問店員：有賣勇氣嗎？",
+        "結帳時稱讚店員的髮型",
+        "問路人：黃金還是銀色寶特瓶？",
+        "問阿姨：哪瓶飲料最有初戀感",
+        "拿白紙問路人地址怎麼走",
+        "擦肩而過時突然找同學擊掌",
+        "倒著走路，向路人微笑點頭",
+        "對面紅燈時向行人大力揮手",
+        "問路人霍格華茲列車在哪搭",
+        "蹲下跟流浪貓約定見面時間",
+        "在電梯裡面向乘客微笑",
+        "點飲料時詢問有沒有初戀口味",
+        "在捷運上假裝自己正在衝浪",
+        "問服務生牛肉生前是否快樂",
+        "指著天空大喊：你看",
+        "買咖啡時自稱帥到分手",
+        "在電扶梯上與對向路人深情對視",
+        "問路人現在是西元幾年",
+        "幫隔壁桌陌生人烤肉",
+        "問男士哪支口紅是斬男色",
+        "問路人能否拍被狗仔偷拍照",
+        "問路人能否借拍一張合照",
+        "詢問霍格華茲九又四分之三月臺在哪",
+        "在步行街假裝腳底被黏住",
+        "紅燈時舉辦一場即興歌友會",
+        "帶朋友參觀人行道，假裝導遊",
+        "對手錶說：計畫必須提前",
+        "問店員有沒有賣有錢人的東西",
+        "對鏡子整理儀容並鞠躬",
+        "用播報員語氣轉播現場",
+        "假裝接到組織的神祕電話",
+        "對餐點舉杯感謝它的犧牲",
+        "走路時假裝自己是電影主角",
+        "問朋友：我變鴨子你還認得我嗎？",
+        "對空氣拍手三下後離開",
+        "用拍賣會語氣介紹普通物品",
+        "看到三角錐說：目標確認",
+        "告訴朋友：我討厭你，假的",
+        "接飲料時像領獎一樣雙手捧著",
+        "對路人大喊：「終於找到你了！組織派我來的！」",
+        "對陌生人單膝下跪：「陛下，臣來遲了！」",
+        "蹲地抱頭大喊：「不要開槍！我只是來買飲料的！」",
+        "對垃圾桶深情告白：「我們的愛不被世俗接受！」"
 ];
 
 let scene,camera,renderer,clock;
@@ -728,7 +782,7 @@ function canPlayerOccupy(x,z,y){
 function createPeople(){
   people=[];
   numberMeshes=[];
-  const floorAssignments=[0,0,0,0,0,1,1,1,1,1,2,2,2,2,2];
+  const floorAssignments=[0,0,0,0,1,1,1,2,2,2];
 
   for(let i=floorAssignments.length-1;i>0;i--){
     const j=Math.floor(Math.random()*(i+1));
@@ -1168,6 +1222,7 @@ function startGame(){
   timeLeft=GAME_TIME;
   ended=false;
   running=true;
+  document.body.classList.add("house-game-active");
   yaw=0;
   pitch=0;
 
@@ -1199,6 +1254,7 @@ function finishGame(){
 
   ended=true;
   running=false;
+  document.body.classList.remove("house-game-active");
   cancelAnimationFrame(animationId);
 
   if(document.pointerLockElement)document.exitPointerLock();
@@ -1252,6 +1308,7 @@ document.addEventListener("keydown",e=>{
 
   if(e.code==="Escape"&&running){
     running=false;
+    document.body.classList.remove("house-game-active");
     cancelAnimationFrame(animationId);
     document.getElementById("pause").classList.remove("hidden");
 
@@ -1282,6 +1339,7 @@ document.getElementById("againBtn").onclick=startGame;
 
 document.getElementById("resumeBtn").onclick=()=>{
   running=true;
+  document.body.classList.add("house-game-active");
   document.getElementById("pause").classList.add("hidden");
   renderer.domElement.requestPointerLock();
   clock.getDelta();

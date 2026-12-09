@@ -404,11 +404,11 @@ header p{
 .stick{
     position:absolute;
     z-index:1;
-    top:275px;
+    top:125px;
     left:50%;
     transform:translateX(-50%);
     width:57px;
-    height:210px;
+    height:360px;
     border-radius:29px;
     background:linear-gradient(
         90deg,
@@ -423,13 +423,13 @@ header p{
 
 .stick-label{
     position:absolute;
-    top:12px;
+    top:30px;
     left:50%;
     transform:translateX(-50%);
     writing-mode:vertical-rl;
     text-orientation:upright;
     white-space:nowrap;
-    font-size:12px;
+    font-size:20px;
     font-weight:bold;
     color:#775033;
     opacity:1;
@@ -659,7 +659,10 @@ header p{
 
 <script>
 
-const TOTAL=50;
+const species=["狗","貓","人","鳥"];
+const colors=["紅色","黃色","綠色","藍色","紫色"];
+const accessories=["翅膀","角","鱗片"];
+const TOTAL=species.length*colors.length*accessories.length;
 
 let assignment={};
 let used=new Set();
@@ -675,7 +678,7 @@ const ctx=canvas.getContext("2d",{willReadFrequently:true});
 
 let initialPixels=0;
 
-const colors=[
+const wrapperColors=[
     ["#f4a9c1","#f9d5e0","#d981a2"],
     ["#e9b6cf","#f9dfeb","#c985aa"],
     ["#b8cbe9","#e0e9fa","#8fa9d3"],
@@ -699,7 +702,13 @@ function shuffle(array){
 function newGame(){
 
     const options=shuffle(
-        Array.from({length:TOTAL},(_,i)=>i+1)
+        species.flatMap(animal=>
+            colors.flatMap(color=>
+                accessories.map(accessory=>
+                    `${animal}・${color}・${accessory}`
+                )
+            )
+        )
     );
 
     assignment={};
@@ -724,7 +733,7 @@ function renderFridge(){
 
     grid.innerHTML="";
 
-    for(let row=0;row<5;row++){
+    for(let row=0;row<Math.ceil(TOTAL/10);row++){
 
         const shelf=document.createElement("div");
         shelf.className="shelf-row";
@@ -732,7 +741,7 @@ function renderFridge(){
         for(let col=0;col<10;col++){
 
             const i=row*10+col+1;
-            const color=colors[(i-1)%colors.length];
+            const color=wrapperColors[(i-1)%wrapperColors.length];
 
             const button=document.createElement("button");
             button.className="pop-card";
@@ -777,8 +786,7 @@ function pickPopsicle(id){
     document.getElementById("fridgeScreen").classList.add("hidden");
     document.getElementById("drawScreen").classList.remove("hidden");
 
-    document.getElementById("stickLabel").textContent=
-        `選項 ${selectedOption}`;
+    document.getElementById("stickLabel").textContent=selectedOption;
 
     document.getElementById("progress").style.width="0%";
 

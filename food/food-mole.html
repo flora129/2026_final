@@ -254,16 +254,19 @@ button{font-family:inherit}
 
 /* 遊戲進行中：滑鼠變成槌子 */
 
+.game-active .pm-cur{display:none!important}
+.game-active .game-panel,
 .game-active .hole-grid,
 .game-active .hole,
 .game-active .mole{
-    cursor:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'><g transform='rotate(-30 24 24)' stroke='%233b2410' stroke-width='2' stroke-linejoin='round'><rect x='21' y='20' width='6' height='27' rx='2' fill='%23c8913f'/><rect x='6' y='6' width='36' height='18' rx='4' fill='%23d9a04a'/><rect x='12' y='6' width='5' height='18' fill='%236b4420'/><rect x='31' y='6' width='5' height='18' fill='%236b4420'/><polygon points='24.5,9 26,13 30,13 27,15.5 28,19.5 24.5,17 21,19.5 22,15.5 19,13 23,13' fill='%23f5d90f' stroke-width='1'/></g></svg>") 20 16, pointer;
+    cursor:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'><g transform='rotate(-30 24 24)' stroke='%233b2410' stroke-width='2' stroke-linejoin='round'><rect x='21' y='20' width='6' height='27' rx='2' fill='%23c8913f'/><rect x='6' y='6' width='36' height='18' rx='4' fill='%23d9a04a'/><rect x='12' y='6' width='5' height='18' fill='%236b4420'/><rect x='31' y='6' width='5' height='18' fill='%236b4420'/><polygon points='24.5,9 26,13 30,13 27,15.5 28,19.5 24.5,17 21,19.5 22,15.5 19,13 23,13' fill='%23f5d90f' stroke-width='1'/></g></svg>") 20 16, pointer !important;
 }
 
+.game-active .game-panel:active,
 .game-active .hole-grid:active,
 .game-active .hole:active,
 .game-active .mole:active{
-    cursor:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'><g transform='rotate(-65 24 24)' stroke='%233b2410' stroke-width='2' stroke-linejoin='round'><rect x='21' y='20' width='6' height='27' rx='2' fill='%23c8913f'/><rect x='6' y='6' width='36' height='18' rx='4' fill='%23d9a04a'/><rect x='12' y='6' width='5' height='18' fill='%236b4420'/><rect x='31' y='6' width='5' height='18' fill='%236b4420'/><polygon points='24.5,9 26,13 30,13 27,15.5 28,19.5 24.5,17 21,19.5 22,15.5 19,13 23,13' fill='%23f5d90f' stroke-width='1'/></g></svg>") 14 14, pointer;
+    cursor:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'><g transform='rotate(-65 24 24)' stroke='%233b2410' stroke-width='2' stroke-linejoin='round'><rect x='21' y='20' width='6' height='27' rx='2' fill='%23c8913f'/><rect x='6' y='6' width='36' height='18' rx='4' fill='%23d9a04a'/><rect x='12' y='6' width='5' height='18' fill='%236b4420'/><rect x='31' y='6' width='5' height='18' fill='%236b4420'/><polygon points='24.5,9 26,13 30,13 27,15.5 28,19.5 24.5,17 21,19.5 22,15.5 19,13 23,13' fill='%23f5d90f' stroke-width='1'/></g></svg>") 14 14, pointer !important;
 }
 
 /* 控制按鈕 */
@@ -448,11 +451,6 @@ button{font-family:inherit}
 
 <div class="page">
 
-    <header class="header">
-        <h1>♡ 可愛打地鼠 ♡</h1>
-        <p>快來打地鼠，看看今天命運會選出什麼！</p>
-    </header>
-
     <section class="info">
 
         <div class="info-card">
@@ -472,7 +470,6 @@ button{font-family:inherit}
     </section>
 
     <main class="game-panel">
-
 
         <div class="hole-grid" id="holeGrid"></div>
 
@@ -772,9 +769,6 @@ function startGame(){
     document.getElementById("score").textContent = score;
     document.getElementById("time").textContent = timeLeft;
 
-    document.getElementById("tip").textContent =
-        "地鼠出現了！快點擊牠們！";
-
     document.getElementById("startBtn").disabled = true;
     document.getElementById("startBtn").textContent = "遊戲進行中...";
 
@@ -1000,9 +994,6 @@ function endGame(){
     document.getElementById("startBtn").disabled = false;
 
     document.getElementById("startBtn").textContent = "重新開始 ♡";
-
-    document.getElementById("tip").textContent =
-        "遊戲結束！你的命運已經決定。";
 
     // 找出最高次數
     const maxCount = Math.max(...counts);

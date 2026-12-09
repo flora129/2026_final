@@ -18,7 +18,11 @@ const locations = [
     "十字路口",
     "服飾店",
     "地下街",
-    "公車上"
+    "公車上",
+    "操場",
+    "捷運站",
+    "便利商店",
+    "洗手間"
 ];
 window.PickMePageData = window.PickMePageData || {};
 window.PickMePageData.locations = locations;
@@ -26,18 +30,21 @@ window.PickMePageData.locations = locations;
 const activities = [
     "跳減肥操",
     "學狼叫",
-    "大喊今天辛苦了",
+    "喊今天辛苦了",
     "稱讚陌生人",
     "唱歌",
     "伏地挺身",
-    "大喊我威力彩中兩億",
+    "喊我威力彩中兩億",
     "跳太空步",
     "護送陌生人",
     "拿香蕉當電話",
     "狗熊哆嗦毛",
-    "大喊歐爸撒浪嘿",
+    "喊歐爸撒浪嘿",
     "閃身步",
     "浪子踢球",
+    "跳BAD",
+    "翻拍迷因",
+    "假裝成藝人",
 ];
 window.PickMePageData = window.PickMePageData || {};
 window.PickMePageData.activities = activities;
