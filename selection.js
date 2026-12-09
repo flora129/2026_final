@@ -97,7 +97,7 @@
     challenge: { name: '社牛大挑戰', tools: ['challenge-dice', 'challenge-slot', 'challenge-house'] },
     draw: { name: '畫畫沒靈感', tools: ['draw-claw', 'draw-popsicle', 'draw-spiral'] },
     food: { name: '等會要來吃什麼', tools: ['food-catcher', 'food-mole', 'food-sky'] },
-    gift: { name: '禮物選什麼', tools: ['gift-fish', 'gift-puzzle', 'gift-wheel'] },
+    gift: { name: '禮物選什麼', tools: ['gift-wheel', 'gift-puzzle', 'gift-fish'] },
     outfit: { name: '出門穿什麼', tools: ['outfit-card', 'outfit-poke', 'outfit-rhythm'] },
     travel: { name: '假日出去玩', tools: ['travel-flower', 'travel-gacha', 'travel-maze'] },
   };
