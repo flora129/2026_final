@@ -49,7 +49,7 @@
     },
     'gift-fish': {
       name: '捕魚',
-      image: 'images/tool-catcher.png',
+      image: 'images/tool-fish.png',
       href: 'gift/gift-fish.html',
     },
     'gift-puzzle': {
