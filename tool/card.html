@@ -1,311 +1,735 @@
-
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PickooL｜抽卡機</title>
+<title>PickooL｜穿什麼抽卡</title>
 <link rel="stylesheet" href="../tool-transition.css">
 <script src="../tool-transition.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&display=swap">
 
-<link rel="stylesheet" href="card.css">
+<style>
+:root{
+  --ink:#14101a;
+  --font:"Gaegu","Microsoft JhengHei","PingFang TC",sans-serif;
+}
+*{box-sizing:border-box}
+
+body.blue-tool-page, body{ 
+  margin:0;min-height:100vh;display:flex;justify-content:center;align-items:center;
+  padding:16px 12px;font-family:var(--font);color:var(--ink);
+  background:#fff !important;
+}
+
+/* ===== 機臺（整張圖以 498×746 座標繪製） ===== */
+.stage{
+  position:relative;width:min(100%,498px);aspect-ratio:498/746;
+  container-type:inline-size;
+}
+.stage > svg.art{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+
+.mini{transform-box:fill-box;transform-origin:center}
+.stage.shuffling .mini{animation:shake .32s infinite alternate}
+.stage.shuffling .mini:nth-child(2n){animation-delay:.1s}
+.stage.shuffling .mini:nth-child(3n){animation-delay:.18s}
+@keyframes shake{from{transform:translateY(-3px) rotate(-3deg)}to{transform:translateY(3px) rotate(3deg)}}
+
+/* 出卡口：隱形，疊在展示窗上，作為卡片掉落的定位點 */
+.dispenser{
+  position:absolute;left:15.7%;top:12.3%;width:68.7%;height:48%;
+  display:flex;align-items:center;justify-content:center;pointer-events:none;
+}
+.drawing-message{display:none}
+
+/* PUSH 區保留為機臺裝飾，不負責抽卡 */
+.push-button-art{
+  position:absolute;left:18.8%;top:79.9%;width:35.7%;height:12.9%;
+  pointer-events:none;
+  background:#a99fb1;border:.9cqw solid var(--ink);
+  border-radius:12px 16px 12px 15px / 15px 12px 16px 12px;
+  box-shadow:inset 0 0 0 .6cqw rgba(255,255,255,.12);
+}
+.push-button-art::before{
+  content:"▼";position:absolute;left:0;right:0;top:9%;text-align:center;
+  font-size:4.6cqw;line-height:1;color:#4b4256;
+}
+.push-button-art::after{
+  content:"PUSH";position:absolute;left:0;right:0;top:30%;text-align:center;
+  font-size:7.6cqw;font-weight:700;letter-spacing:.3cqw;line-height:1;color:#6a6076;
+  text-shadow:0 0 1px rgba(0,0,0,.35);
+}
+
+/* 白色圓形按鈕：位置對齊機臺插畫中的旋鈕 */
+.draw-button{
+  position:absolute;left:67.5%;top:77.75%;width:22.5%;height:15%;
+  z-index:2;padding:0;border:0;border-radius:50%;
+  appearance:none;-webkit-appearance:none;
+  background:transparent;color:transparent;font-size:0;
+  cursor:pointer;-webkit-tap-highlight-color:transparent;
+  transition:transform .12s;
+}
+.draw-button:hover,.draw-button:active,.draw-button:disabled{
+  background:transparent;box-shadow:none;
+}
+.draw-button:active{transform:scale(.94)}
+.draw-button:focus-visible{outline:3px dashed var(--ink);outline-offset:3px}
+.draw-button:disabled{cursor:not-allowed;transform:none}
+
+/* ===== 全螢幕卡片 ===== */
+.card{
+  position:fixed;z-index:9999;left:50%;top:50%;
+  width:min(78vw,300px);height:min(115vw,430px);max-height:75vh;perspective:1200px;
+  transform:translate(-50%,-50%) scale(.65);
+  opacity:0;visibility:hidden;pointer-events:none;
+  transition:left .8s cubic-bezier(.2,1.25,.4,1),top .8s cubic-bezier(.2,1.25,.4,1),transform .8s cubic-bezier(.2,1.25,.4,1),opacity .3s ease;
+  cursor:pointer;-webkit-tap-highlight-color:transparent;
+}
+.card.drop{transform:translate(-50%,-50%) scale(1);opacity:1;visibility:visible}
+.card-inner{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .9s cubic-bezier(.2,.75,.25,1)}
+.card.flipped .card-inner{transform:rotateY(180deg)}
+.card-front,.card-back{
+  position:absolute;inset:0;width:100%;height:100%;border-radius:14px;overflow:hidden;
+  backface-visibility:hidden;-webkit-backface-visibility:hidden;border:6px solid var(--ink);
+}
+.card-front{
+  --fc:#a89a1a;--sf:#fffbe0;
+  display:flex;align-items:center;justify-content:center;background:#8dbbd0;
+  box-shadow:0 15px 35px rgba(0,0,0,.45);
+}
+.card.SSR .card-front{background:#e9cf2a;--fc:#fff4b0;--sf:#fff7c8}
+.card.SR  .card-front{background:#a98bf5;--fc:#c9b200;--sf:#fffbe0}
+.card.R   .card-front{background:#8dbbd0;--fc:#a89a1a;--sf:#fffbe0}
+.card-front svg{position:absolute;inset:8px;width:calc(100% - 16px);height:calc(100% - 16px)}
+.card-back{
+  --back-light:#dcecf1;--back-mid:#8dbbd0;--back-deep:#557d8e;
+  --back-ink:#2b4754;--back-trim:#f5fbfd;
+  transform:rotateY(180deg);display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:18px;padding:30px;
+  background:
+    radial-gradient(ellipse at 50% 18%,rgba(255,255,255,.42),transparent 56%),
+    linear-gradient(145deg,var(--back-light),var(--back-mid) 55%,var(--back-deep));
+  box-shadow:0 15px 35px rgba(0,0,0,.45);
+}
+.back-decoration{
+  position:absolute;inset:14px;border:2px solid var(--back-trim);
+  border-radius:10px;
+  pointer-events:none;
+}
+.back-star{
+  position:relative;z-index:2;
+  color:var(--back-trim);font-size:28px;line-height:1;
+  text-shadow:0 2px 6px rgba(0,0,0,.16);
+}
+.card-back-name{
+  position:relative;z-index:2;width:100%;color:var(--back-ink);
+  font-size:clamp(30px,8vw,44px);font-weight:900;line-height:1.3;
+  text-align:center;overflow-wrap:anywhere;
+  text-shadow:0 1px 0 rgba(255,255,255,.55);
+}
+.card.SSR .card-back{
+  --back-light:#fff2a8;--back-mid:#e9cf2a;--back-deep:#b98216;
+  --back-ink:#654713;--back-trim:#fff7d1;
+}
+.card.SR .card-back{
+  --back-light:#e4d8ff;--back-mid:#a98bf5;--back-deep:#7155b9;
+  --back-ink:#3e2d68;--back-trim:#f4eeff;
+}
+.card.SSR .card-front,.card.SSR .card-back{box-shadow:0 0 18px rgba(255,214,60,.9),0 0 40px rgba(255,214,60,.55),0 15px 35px rgba(0,0,0,.4)}
+.card.SR .card-front,.card.SR .card-back{box-shadow:0 0 18px rgba(169,139,245,.9),0 0 38px rgba(169,139,245,.5),0 15px 35px rgba(0,0,0,.4)}
+.card.R .card-front,.card.R .card-back{box-shadow:0 0 14px rgba(143,191,208,.8),0 0 30px rgba(143,191,208,.4),0 15px 35px rgba(0,0,0,.4)}
+.card.ready{pointer-events:auto}
+
+@media (max-width:420px){.card{width:min(78vw,280px);height:min(112vw,400px)}}
+@media (prefers-reduced-motion:reduce){.stage.shuffling .mini{animation:none}}
+</style>
   <link rel="stylesheet" href="../blue-tool-theme.css">
   <link rel="stylesheet" href="../site-home-logo.css">
 </head>
 
 <body class="blue-tool-page">
 
-<div class="machine" id="machine">
+<div class="stage" id="stage">
 
-    <div class="machine-top">
+<svg class="art" viewBox="0 0 498 746" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="2027 穿搭抽卡機">
+  <defs>
+    <radialGradient id="cardglow"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+    <clipPath id="bodyClip"><rect x="8" y="42" width="456" height="696" rx="26"/></clipPath>
 
-        <div class="lights">
-            <span class="light"></span>
-            <span class="light"></span>
-            <span class="light"></span>
-            <span class="light"></span>
-            <span class="light"></span>
-            <span class="light"></span>
-            <span class="light"></span>
-            <span class="light"></span>
-        </div>
+    <!-- 卡背：羅盤星圖樣（顏色由 --fc / --sf 決定） -->
+    <symbol id="cb" viewBox="0 0 64 90">
+      <g fill="none" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--fc)">
+        <circle cx="32" cy="45" r="30" stroke="none" fill="url(#cardglow)"/>
+        <!-- 外框與內框 -->
+        <rect x="3.5" y="3.5" width="57" height="83" rx="7" stroke-width="1.9"/>
+        <rect x="6.5" y="6.5" width="51" height="77" rx="5" stroke-width=".8"/>
+        <!-- 角落弧飾 -->
+        <path d="M6.5 17Q6.5 6.5 17 6.5M47 6.5Q57.5 6.5 57.5 17M57.5 73Q57.5 83.5 47 83.5M17 83.5Q6.5 83.5 6.5 73" stroke-width="1.4"/>
+        <path d="M10 22Q10 10 22 10M42 10Q54 10 54 22M54 68Q54 80 42 80M22 80Q10 80 10 68" stroke-width=".7" opacity=".8"/>
+        <g stroke="none" style="fill:var(--fc)"><circle cx="14" cy="11.5" r=".6"/><circle cx="14" cy="78.5" r=".6"/><circle cx="20" cy="11.5" r=".6"/><circle cx="20" cy="78.5" r=".6"/><circle cx="26" cy="11.5" r=".6"/><circle cx="26" cy="78.5" r=".6"/><circle cx="32" cy="11.5" r=".6"/><circle cx="32" cy="78.5" r=".6"/><circle cx="38" cy="11.5" r=".6"/><circle cx="38" cy="78.5" r=".6"/><circle cx="44" cy="11.5" r=".6"/><circle cx="44" cy="78.5" r=".6"/><circle cx="50" cy="11.5" r=".6"/><circle cx="50" cy="78.5" r=".6"/><circle cx="11.5" cy="20" r=".6"/><circle cx="52.5" cy="20" r=".6"/><circle cx="11.5" cy="26" r=".6"/><circle cx="52.5" cy="26" r=".6"/><circle cx="11.5" cy="32" r=".6"/><circle cx="52.5" cy="32" r=".6"/><circle cx="11.5" cy="38" r=".6"/><circle cx="52.5" cy="38" r=".6"/><circle cx="11.5" cy="44" r=".6"/><circle cx="52.5" cy="44" r=".6"/><circle cx="11.5" cy="50" r=".6"/><circle cx="52.5" cy="50" r=".6"/><circle cx="11.5" cy="56" r=".6"/><circle cx="52.5" cy="56" r=".6"/><circle cx="11.5" cy="62" r=".6"/><circle cx="52.5" cy="62" r=".6"/><circle cx="11.5" cy="68" r=".6"/><circle cx="52.5" cy="68" r=".6"/></g>
+        <path d="M15 16.4Q15 19 17.6 19Q15 19 15 21.6Q15 19 12.4 19Q15 19 15 16.4Z" stroke-width=".7" style="fill:var(--sf)"/><path d="M49 16.4Q49 19 51.6 19Q49 19 49 21.6Q49 19 46.4 19Q49 19 49 16.4Z" stroke-width=".7" style="fill:var(--sf)"/><path d="M15 68.4Q15 71 17.6 71Q15 71 15 73.6Q15 71 12.4 71Q15 71 15 68.4Z" stroke-width=".7" style="fill:var(--sf)"/><path d="M49 68.4Q49 71 51.6 71Q49 71 49 73.6Q49 71 46.4 71Q49 71 49 68.4Z" stroke-width=".7" style="fill:var(--sf)"/>
+        <!-- 上下裝飾 -->
+        <path d="M32 11.5L34 15L32 18.5L30 15Z M32 71.5L34 75L32 78.5L30 75Z" stroke-width=".8" style="fill:var(--sf)"/>
+        <path d="M24 14.5Q32 9 40 14.5M24 75.5Q32 81 40 75.5" stroke-width=".8"/>
+        <!-- 中央羅盤 -->
+        <circle cx="32" cy="45" r="25.5" stroke-width="1.1"/>
+        <circle cx="32" cy="45" r="23.5" stroke-width=".6" stroke-dasharray="1 2.2"/>
+        <circle cx="32" cy="45" r="19" stroke-width="1.3"/>
+        <path d="M32.00 15.00L34.49 38.99L43.31 33.69L38.01 42.51L54.00 45.00L38.01 47.49L43.31 56.31L34.49 51.01L32.00 75.00L29.51 51.01L20.69 56.31L25.99 47.49L10.00 45.00L25.99 42.51L20.69 33.69L29.51 38.99Z" stroke-width="1.7" style="fill:var(--sf);fill-opacity:.38"/>
+        <path d="M37.74 31.14L38.01 38.99L45.86 39.26L40.50 45.00L45.86 50.74L38.01 51.01L37.74 58.86L32.00 53.50L26.26 58.86L25.99 51.01L18.14 50.74L23.50 45.00L18.14 39.26L25.99 38.99L26.26 31.14L32.00 36.50Z" stroke-width="1.1" style="fill:var(--sf);fill-opacity:.55"/>
+        <g stroke-width=".8" style="fill:var(--sf);fill-opacity:.5"><path d="M0 -13 Q4.2 -16.5 0 -21 Q-4.2 -16.5 0 -13Z" transform="translate(32 45) rotate(0)"/><path d="M0 -13 Q4.2 -16.5 0 -21 Q-4.2 -16.5 0 -13Z" transform="translate(32 45) rotate(45)"/><path d="M0 -13 Q4.2 -16.5 0 -21 Q-4.2 -16.5 0 -13Z" transform="translate(32 45) rotate(90)"/><path d="M0 -13 Q4.2 -16.5 0 -21 Q-4.2 -16.5 0 -13Z" transform="translate(32 45) rotate(135)"/><path d="M0 -13 Q4.2 -16.5 0 -21 Q-4.2 -16.5 0 -13Z" transform="translate(32 45) rotate(180)"/><path d="M0 -13 Q4.2 -16.5 0 -21 Q-4.2 -16.5 0 -13Z" transform="translate(32 45) rotate(225)"/><path d="M0 -13 Q4.2 -16.5 0 -21 Q-4.2 -16.5 0 -13Z" transform="translate(32 45) rotate(270)"/><path d="M0 -13 Q4.2 -16.5 0 -21 Q-4.2 -16.5 0 -13Z" transform="translate(32 45) rotate(315)"/></g>
+        <circle cx="32" cy="45" r="9.5" stroke-width="1.2" style="fill:var(--fc);fill-opacity:.12"/>
+        <path d="M39.78 37.22L36.20 45.00L39.78 52.78L32.00 49.20L24.22 52.78L27.80 45.00L24.22 37.22L32.00 40.80Z" stroke-width=".9" style="fill:var(--sf);fill-opacity:.9"/>
+        <circle cx="32" cy="45" r="2.3" stroke="none" style="fill:var(--fc)"/>
+        <circle cx="32" cy="45" r="1" stroke="none" style="fill:var(--sf)"/>
+        <!-- 斜向光芒 -->
+        <path d="M13.5 26.5L20 33M50.5 26.5L44 33M13.5 63.5L20 57M50.5 63.5L44 57" stroke-width="1"/>
+      </g>
+    </symbol>
+  </defs>
 
-        <!-- 男孩與女孩插畫 -->
+  <g>
 
-        <div class="art-illustrations">
+    <!-- 機身：正面 -->
+    <rect x="8" y="42" width="456" height="696" rx="26" fill="#5a3774" stroke="#14101a" stroke-width="6.5"/>
+    <!-- 機身：頂蓋，底角接在正面圓角弧線中點 -->
+    <path d="M15.615 49.615 L58 10 H418 L456.385 49.615 Z" fill="#43285d" stroke="#14101a" stroke-width="6" stroke-linejoin="miter"/>
 
-            <!-- 男孩 -->
-            <svg viewBox="0 0 120 120" aria-label="可愛男孩">
+    <!-- 煙火 -->
+    <g clip-path="url(#bodyClip)"><path d="M343.9 469.9L381.5 475.2M342.1 475.1L359.1 485.2M338.4 479.2L361.3 509.5M333.5 481.6L338.5 500.7M328.1 481.9L322.8 519.5M322.9 480.1L312.8 497.1M318.8 476.4L288.5 499.3M316.4 471.5L297.3 476.5M316.1 466.1L278.5 460.8M317.9 460.9L300.9 450.8M321.6 456.8L298.7 426.5M326.5 454.4L321.5 435.3M331.9 454.1L337.2 416.5M337.1 455.9L347.2 438.9M341.2 459.6L371.5 436.7M343.6 464.5L362.7 459.5" fill="none" stroke="#e8863a" stroke-width="4" stroke-linecap="round" stroke-dasharray="8 5" opacity="0.55"/><path d="M338.0 468.0L352.0 468.0M336.5 472.7L341.6 476.4M332.5 475.6L336.8 488.9M327.5 475.6L325.6 481.6M323.5 472.7L312.2 480.9M322.0 468.0L315.7 468.0M323.5 463.3L312.2 455.1M327.5 460.4L325.6 454.4M332.5 460.4L336.8 447.1M336.5 463.3L341.6 459.6" fill="none" stroke="#f6d27a" stroke-width="3" stroke-linecap="round" stroke-dasharray="3 5" opacity="0.5"/><path d="M442.0 72.0L482.0 72.0M440.1 77.9L460.3 92.6M435.1 81.5L447.5 119.6M428.9 81.5L421.2 105.3M423.9 77.9L391.5 101.4M422.0 72.0L397.0 72.0M423.9 66.1L391.5 42.6M428.9 62.5L421.2 38.7M435.1 62.5L447.5 24.4M440.1 66.1L460.3 51.4" fill="none" stroke="#eab83a" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="12 5" opacity="1"/><path d="M437.7 73.9L452.9 78.8M435.5 76.9L440.4 83.6M432.0 78.0L432.0 94.0M428.5 76.9L423.6 83.6M426.3 73.9L411.1 78.8M426.3 70.1L418.4 67.6M428.5 67.1L419.1 54.2M432.0 66.0L432.0 57.7M435.5 67.1L444.9 54.2M437.7 70.1L445.6 67.6" fill="none" stroke="#ff9fb8" stroke-width="3" stroke-linecap="round" stroke-dasharray="2 6" opacity="0.9"/><ellipse cx="42" cy="82" rx="30" ry="26" fill="#2b5c70" opacity=".55"/><ellipse cx="42" cy="82" rx="28" ry="24" fill="none" stroke="#5fd9e6" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="1 7"/><ellipse cx="44" cy="82" rx="15" ry="13" fill="none" stroke="#5fd9e6" stroke-width="3" stroke-linecap="round" stroke-dasharray="1 6"/><path d="M477.8 323.7L511.3 329.6M475.7 328.4L488.2 339.0M471.4 331.4L483.0 363.3M466.3 331.8L463.4 348.0M461.6 329.7L439.7 355.7M458.6 325.4L443.2 331.0M458.2 320.3L424.7 314.4M460.3 315.6L447.8 305.0M464.6 312.6L453.0 280.7M469.7 312.2L472.6 296.0M474.4 314.3L496.3 288.3M477.4 318.6L492.8 313.0" fill="none" stroke="#ff6a9a" stroke-width="4" stroke-linecap="round" stroke-dasharray="10 5" opacity="1"/><path d="M473.4 324.5L495.2 334.7M471.4 326.9L479.2 338.0M468.5 328.0L470.6 351.9M465.5 327.4L459.8 339.7M463.1 325.4L443.4 339.2M462.0 322.5L448.6 323.7M462.6 319.5L440.8 309.3M464.6 317.1L456.8 306.0M467.5 316.0L465.4 292.1M470.5 316.6L476.2 304.3M472.9 318.6L492.6 304.8M474.0 321.5L487.4 320.3" fill="none" stroke="#6fe0ee" stroke-width="3" stroke-linecap="round" stroke-dasharray="3 6" opacity="0.95"/><path d="M52.0 393.0L103.8 397.6M50.3 398.1L73.0 411.6M46.6 402.0L75.4 445.3M41.6 403.9L45.2 430.0M36.3 403.4L20.4 452.9M31.7 400.7L13.5 419.8M28.8 396.2L-19.9 414.6M28.0 391.0L1.7 388.7M29.7 385.9L-15.0 359.3M33.4 382.0L18.8 360.0M38.4 380.1L31.3 328.6M43.7 380.6L51.8 355.4M48.3 383.3L84.1 345.6M51.2 387.8L75.9 378.4" fill="none" stroke="#d9a43a" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="12 6" opacity="0.85"/><path d="M45.7 393.9L64.7 400.0M44.3 396.1L52.2 403.7M42.1 397.6L49.1 416.3M39.5 398.0L38.5 408.8M36.9 397.2L26.7 414.3M35.0 395.3L25.9 401.3M34.1 392.8L14.2 395.5M34.3 390.1L23.9 386.8M35.7 387.9L21.2 374.0M37.9 386.4L34.1 376.2M40.5 386.0L42.3 366.1M43.1 386.8L48.7 377.5M45.0 388.7L61.7 377.7M45.9 391.2L56.7 389.7" fill="none" stroke="#ffe58a" stroke-width="3" stroke-linecap="round" stroke-dasharray="2 6" opacity="0.8"/><circle cx="48" cy="690" r="34" fill="none" stroke="#ff5a78" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="1 7"/><circle cx="48" cy="690" r="20" fill="none" stroke="#ffb0c4" stroke-width="3" stroke-linecap="round" stroke-dasharray="1 6"/><path d="M54.0 690.0L66.0 690.0M52.2 694.2L56.3 698.3M48.0 696.0L48.0 708.0M43.8 694.2L39.7 698.3M42.0 690.0L30.0 690.0M43.8 685.8L39.7 681.7M48.0 684.0L48.0 672.0M52.2 685.8L56.3 681.7" fill="none" stroke="#ff8aa6" stroke-width="3" stroke-linecap="round" stroke-dasharray="8 4" opacity="0.9"/><path d="M462.0 566.7L507.9 569.9M460.7 571.0L481.2 582.7M457.7 574.2L483.8 612.1M453.5 575.9L457.2 599.2M449.1 575.6L435.8 619.6M445.2 573.4L429.3 590.7M442.7 569.7L400.0 586.7M442.0 565.3L418.5 563.7M443.3 561.0L403.4 538.2M446.3 557.8L432.9 538.3M450.5 556.1L443.4 510.7M454.9 556.4L461.7 533.8M458.8 558.6L489.9 524.8M461.3 562.3L483.2 553.6" fill="none" stroke="#c9a6ff" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="12 5" opacity="0.95"/><path d="M457.8 567.6L477.1 572.7M456.5 569.9L464.8 577.0M454.4 571.5L462.4 589.8M451.8 572.0L451.4 582.9M449.2 571.3L439.9 589.0M447.2 569.6L438.4 576.0M446.1 567.1L426.5 570.8M446.2 564.4L435.7 561.6M447.5 562.1L432.3 549.0M449.6 560.5L445.2 550.5M452.2 560.0L453.0 540.0M454.8 560.7L459.9 551.1M456.8 562.4L472.9 550.6M457.9 564.9L468.6 562.9" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="2 6" opacity="0.7"/><path d="M425.8 701.7L457.1 708.3M423.9 705.4L435.8 716.1M420.5 707.6L430.4 738.0M416.3 707.8L413.0 723.5M412.6 705.9L391.2 729.7M410.4 702.5L395.2 707.4M410.2 698.3L378.9 691.7M412.1 694.6L400.2 683.9M415.5 692.4L405.6 662.0M419.7 692.2L423.0 676.5M423.4 694.1L444.8 670.3M425.6 697.5L440.8 692.6" fill="none" stroke="#b78cf0" stroke-width="4" stroke-linecap="round" stroke-dasharray="10 5" opacity="0.85"/></g>
 
-                <!-- 身體 -->
-                <path d="M25 112 Q27 78 60 77 Q93 78 95 112Z"
-                      fill="#9CCFC5"
-                      stroke="#6BAE9F"
-                      stroke-width="3"/>
+    <!-- 2027 -->
+    <text x="248" y="84" text-anchor="middle" font-family="Gaegu,'Microsoft JhengHei',sans-serif" font-size="42" font-weight="700" letter-spacing="7"
+          fill="#f0d3dc" stroke="#9c80ab" stroke-width="2.4" paint-order="stroke fill" opacity=".95">2027</text>
+    <text x="248" y="84" text-anchor="middle" font-family="Gaegu,'Microsoft JhengHei',sans-serif" font-size="42" font-weight="700" letter-spacing="7"
+          fill="none" stroke="#fff" stroke-width="1" stroke-dasharray="1 5" stroke-linecap="round" opacity=".6">2027</text>
 
-                <!-- 脖子 -->
-                <path d="M49 73 L49 88 Q60 98 71 88 L71 73Z"
-                      fill="#FFD7BD"/>
+    <!-- 展示窗 -->
+    <rect x="78" y="92" width="342" height="360" rx="24" fill="#f1f1f1" stroke="#14101a" stroke-width="6.5"/>
+    <rect x="86" y="100" width="326" height="344" rx="18" fill="none" stroke="#d6d6d6" stroke-width="6"/>
+    <g id="cardsGroup"><g class="mini"><rect x="125" y="116" width="64" height="90" rx="5" fill="#e9cf2a" stroke="#14101a" stroke-width="4.5"/><use href="#cb" x="125" y="116" width="64" height="90" style="--fc:#fff4b0;--sf:#fff7c8"/></g><g class="mini"><rect x="217" y="116" width="64" height="90" rx="5" fill="#e9cf2a" stroke="#14101a" stroke-width="4.5"/><use href="#cb" x="217" y="116" width="64" height="90" style="--fc:#fff4b0;--sf:#fff7c8"/></g><g class="mini"><rect x="309" y="116" width="64" height="90" rx="5" fill="#e9cf2a" stroke="#14101a" stroke-width="4.5"/><use href="#cb" x="309" y="116" width="64" height="90" style="--fc:#fff4b0;--sf:#fff7c8"/></g><g class="mini"><rect x="125" y="226" width="64" height="90" rx="5" fill="#a98bf5" stroke="#14101a" stroke-width="4.5"/><use href="#cb" x="125" y="226" width="64" height="90" style="--fc:#c9b200;--sf:#fffbe0"/></g><g class="mini"><rect x="217" y="226" width="64" height="90" rx="5" fill="#a98bf5" stroke="#14101a" stroke-width="4.5"/><use href="#cb" x="217" y="226" width="64" height="90" style="--fc:#c9b200;--sf:#fffbe0"/></g><g class="mini"><rect x="309" y="226" width="64" height="90" rx="5" fill="#a98bf5" stroke="#14101a" stroke-width="4.5"/><use href="#cb" x="309" y="226" width="64" height="90" style="--fc:#c9b200;--sf:#fffbe0"/></g><g class="mini"><rect x="125" y="334" width="64" height="90" rx="5" fill="#8dbbd0" stroke="#14101a" stroke-width="4.5"/><use href="#cb" x="125" y="334" width="64" height="90" style="--fc:#a89a1a;--sf:#fffbe0"/></g><g class="mini"><rect x="217" y="334" width="64" height="90" rx="5" fill="#8dbbd0" stroke="#14101a" stroke-width="4.5"/><use href="#cb" x="217" y="334" width="64" height="90" style="--fc:#a89a1a;--sf:#fffbe0"/></g><g class="mini"><rect x="309" y="334" width="64" height="90" rx="5" fill="#8dbbd0" stroke="#14101a" stroke-width="4.5"/><use href="#cb" x="309" y="334" width="64" height="90" style="--fc:#a89a1a;--sf:#fffbe0"/></g></g>
 
-                <!-- 耳朵 -->
-                <ellipse cx="30" cy="55" rx="9" ry="12"
-                         fill="#FFD7BD"/>
-                <ellipse cx="90" cy="55" rx="9" ry="12"
-                         fill="#FFD7BD"/>
+    <!-- 機率面板 -->
+    <rect x="80" y="478" width="268" height="68" rx="17" fill="#d6eef0" stroke="#14101a" stroke-width="5"/>
+    <path d="M168 488V536M255 488V536" stroke="#14101a" stroke-width="3" stroke-linecap="round"/>
+    <g font-family="Gaegu,'Microsoft JhengHei',sans-serif" font-weight="700" text-anchor="middle">
+      <text x="124" y="509" font-size="27" fill="#f1cf3a" stroke="#d9b92a" stroke-width=".6">SSR</text>
+      <text x="211" y="509" font-size="27" fill="#a98bf5" stroke="#8f70e0" stroke-width=".6">SR</text>
+      <text x="299" y="509" font-size="27" fill="#6f9cb2" stroke="#5c8aa0" stroke-width=".6">R</text>
+      <text x="124" y="538" font-size="24" fill="#4a4a55" letter-spacing="2">5 %</text>
+      <text x="211" y="538" font-size="24" fill="#4a4a55" letter-spacing="2">20 %</text>
+      <text x="299" y="538" font-size="24" fill="#4a4a55" letter-spacing="2">75 %</text>
+    </g>
 
-                <!-- 頭部 -->
-                <ellipse cx="60" cy="54" rx="34" ry="39"
-                         fill="#FFE0C9"
-                         stroke="#D99A83"
-                         stroke-width="2.5"/>
+    <!-- 投幣孔 -->
+    <circle cx="402" cy="517" r="27" fill="#b8b8b8" stroke="#14101a" stroke-width="5"/>
+    <circle cx="402" cy="517" r="20" fill="#8e8e8e" stroke="#d0d0d0" stroke-width="3"/>
+    <rect x="397" y="504" width="10" height="26" rx="4" fill="#14101a"/>
 
-                <!-- 頭髮 -->
-                <path d="M27 49
-                         Q20 14 54 15
-                         Q83 5 94 34
-                         Q99 46 91 55
-                         Q86 43 78 38
-                         Q67 45 52 39
-                         Q39 36 30 49Z"
-                      fill="#59434B"
-                      stroke="#49343D"
-                      stroke-width="2.5"/>
+    <!-- PUSH 外框 -->
+    <rect x="80" y="582" width="204" height="124" rx="24" fill="#d9cdf0" stroke="#14101a" stroke-width="5.5"/>
+    <rect x="88" y="590" width="188" height="108" rx="17" fill="#ece4fa" stroke="#bfaee0" stroke-width="3"/>
+    <rect x="90" y="594" width="184" height="100" rx="14" fill="#a99fb1" stroke="#14101a" stroke-width="5"/>
 
-                <!-- 瀏海 -->
-                <path d="M29 43
-                         Q39 22 51 29
-                         Q62 16 72 29
-                         Q83 22 92 42
-                         Q79 38 72 43
-                         Q61 35 51 43
-                         Q39 36 29 49Z"
-                      fill="#59434B"/>
+    <!-- 圓形旋鈕 -->
+    <circle cx="392" cy="636" r="56" fill="#d9cdf0" stroke="#14101a" stroke-width="6"/>
+    <circle cx="392" cy="636" r="44" fill="#f4eefc" stroke="#bfaee0" stroke-width="3"/>
+    <circle cx="392" cy="636" r="36" fill="#fff" stroke="#14101a" stroke-width="3.5"/>
+  </g>
+</svg>
 
-                <!-- 眼睛 -->
-                <ellipse cx="46" cy="56" rx="3.2" ry="4.5"
-                         fill="#49343D"/>
-                <ellipse cx="74" cy="56" rx="3.2" ry="4.5"
-                         fill="#49343D"/>
+<!-- 出卡口（隱形，位於展示窗中央） -->
+<div class="dispenser" id="dispenser">
+    <div class="drawing-message" id="drawing-message" aria-hidden="true"></div>
+</div>
 
-                <!-- 眼睛高光 -->
-                <circle cx="47" cy="54" r="1.2" fill="#fff"/>
-                <circle cx="75" cy="54" r="1.2" fill="#fff"/>
-
-                <!-- 腮紅 -->
-                <ellipse cx="38" cy="68" rx="6" ry="3"
-                         fill="#F4A0A9" opacity=".65"/>
-                <ellipse cx="82" cy="68" rx="6" ry="3"
-                         fill="#F4A0A9" opacity=".65"/>
-
-                <!-- 嘴巴 -->
-                <path d="M55 72 Q60 77 65 72"
-                      fill="none"
-                      stroke="#79bac7"
-                      stroke-width="2"
-                      stroke-linecap="round"/>
-
-                <!-- 衣領 -->
-                <path d="M48 85 L60 96 L72 85"
-                      fill="#FFF5E9"
-                      stroke="#6BAE9F"
-                      stroke-width="2"/>
-
-                <!-- 衣服裝飾 -->
-                <circle cx="60" cy="104" r="3"
-                        fill="#FFF5E9"/>
-
-            </svg>
-
-            <!-- 女孩 -->
-            <svg viewBox="0 0 120 120" aria-label="可愛女孩">
-
-                <!-- 長頭髮後側 -->
-                <path d="M26 46
-                         Q19 15 53 13
-                         Q89 8 96 43
-                         L94 96
-                         Q86 107 78 96
-                         L78 69
-                         L42 69
-                         L42 96
-                         Q31 107 25 94Z"
-                      fill="#76505B"
-                      stroke="#65424E"
-                      stroke-width="2.5"/>
-
-                <!-- 耳朵 -->
-                <ellipse cx="29" cy="56" rx="8" ry="11"
-                         fill="#FFDCCB"/>
-                <ellipse cx="91" cy="56" rx="8" ry="11"
-                         fill="#FFDCCB"/>
-
-                <!-- 頭部 -->
-                <ellipse cx="60" cy="54" rx="33" ry="39"
-                         fill="#FFE2D2"
-                         stroke="#D99A83"
-                         stroke-width="2.5"/>
-
-                <!-- 頭頂頭髮 -->
-                <path d="M27 47
-                         Q21 15 52 14
-                         Q84 8 94 39
-                         Q87 33 81 35
-                         Q72 20 61 31
-                         Q48 20 39 37
-                         Q32 37 27 47Z"
-                      fill="#76505B"/>
-
-                <!-- 瀏海 -->
-                <path d="M29 43
-                         Q36 27 48 29
-                         Q58 19 68 29
-                         Q82 24 92 43
-                         Q78 39 72 45
-                         Q61 37 51 44
-                         Q39 37 29 49Z"
-                      fill="#76505B"/>
-
-                <!-- 蝴蝶結 -->
-                <path d="M83 25 Q70 10 76 7 Q86 8 89 18
-                         Q99 8 105 15 Q108 25 92 30Z"
-                      fill="#F5A8C0"
-                      stroke="#D77D9F"
-                      stroke-width="2"/>
-
-                <circle cx="89" cy="22" r="4"
-                        fill="#FFE7EE"/>
-
-                <!-- 眼睛 -->
-                <ellipse cx="46" cy="56" rx="3.2" ry="4.5"
-                         fill="#49343D"/>
-                <ellipse cx="74" cy="56" rx="3.2" ry="4.5"
-                         fill="#49343D"/>
-
-                <!-- 眼睛高光 -->
-                <circle cx="47" cy="54" r="1.2" fill="#fff"/>
-                <circle cx="75" cy="54" r="1.2" fill="#fff"/>
-
-                <!-- 腮紅 -->
-                <ellipse cx="38" cy="68" rx="6" ry="3"
-                         fill="#F39AAE" opacity=".7"/>
-                <ellipse cx="82" cy="68" rx="6" ry="3"
-                         fill="#F39AAE" opacity=".7"/>
-
-                <!-- 嘴巴 -->
-                <path d="M55 72 Q60 77 65 72"
-                      fill="none"
-                      stroke="#79bac7"
-                      stroke-width="2"
-                      stroke-linecap="round"/>
-
-                <!-- 衣領 -->
-                <path d="M48 85 L60 96 L72 85"
-                      fill="#FFF5F5"
-                      stroke="#D77D9F"
-                      stroke-width="2"/>
-
-                <!-- 衣服蝴蝶結 -->
-                <path d="M60 96 L52 101 L60 105 L68 101Z"
-                      fill="#FFF0F4"
-                      stroke="#D77D9F"
-                      stroke-width="1.5"/>
-
-            </svg>
-
-        </div>
-    </div>
-
-    <!-- 展示櫥窗 -->
-
-    <div class="showcase">
-
-        <div class="showcase-header">
-            <span>CHARACTER COLLECTION</span>
-            <span class="status-light">機臺運作中</span>
-        </div>
-
-        <div class="rates">
-            <div class="rate-item ssr">
-                <strong>SSR</strong>
-                5%
-            </div>
-
-            <div class="rate-item sr">
-                <strong>SR</strong>
-                20%
-            </div>
-
-            <div class="rate-item r">
-                <strong>R</strong>
-                75%
-            </div>
-        </div>
-
-        <div class="dispenser" id="dispenser">
-
-            <div class="empty-message" id="empty-message">
-                等待卡片掉落
-            </div>
-
-            <div class="drawing-message" id="drawing-message">
-                正在抽選……
-            </div>
-
-        </div>
-    </div>
-
-    <!-- 控制面板 -->
-
-    <div class="control-panel">
-
-        <button id="draw-button" class="draw-button">
-            就決定是你了
-        </button>
-
-    </div>
-
-    <div class="machine-bottom">
-        <span>✧</span>
-        <span>LET'S GO</span>
-        <span>✧</span>
-    </div>
+<div class="push-button-art" aria-hidden="true"></div>
+<button id="draw-button" class="draw-button" aria-label="白色圓形按鈕：抽卡">抽卡</button>
 
 </div>
 
-<!-- 卡片 -->
-
+<!-- 全螢幕卡片 -->
 <div id="card-output" class="card">
-
     <div class="card-inner">
 
+        <!-- 卡片正面 -->
         <div class="card-front">
-            <div class="totem-frame"></div>
-
-            <span class="corner tl">✦</span>
-            <span class="corner tr">✧</span>
-            <span class="corner bl">✧</span>
-            <span class="corner br">✦</span>
-
-            <div class="totem-symbol">✧</div>
+            <svg viewBox="0 0 64 90" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><use href="#cb"/></svg>
         </div>
 
+        <!-- 卡片背面 -->
         <div class="card-back">
             <div class="back-decoration"></div>
-            <div class="back-star">✦ ✧ ✦</div>
-
-            <div id="card-rarity" class="card-back-rarity">
-                SSR CHARACTER
-            </div>
-
-            <div id="card-name" class="card-back-name">
-                選項一
-            </div>
+            <div class="back-star" aria-hidden="true">✦</div>
+            <div class="card-back-name" id="card-name"></div>
         </div>
 
     </div>
 </div>
 
-<script src="card.js"></script>
+<script>
+
+
+/* ================================
+   選項卡池
+================================ */
+
+const cardPool = {
+
+    SSR: [
+        "選項一",
+        "選項二"
+    ],
+
+    SR: [
+        "選項三",
+        "選項四",
+        "選項五",
+        "選項六"
+    ],
+
+    R: [
+        "選項七",
+        "選項八",
+        "選項九",
+        "選項十",
+        "選項十一",
+        "選項十二",
+        "選項十三"
+    ]
+
+};
+window.PickMePageData = window.PickMePageData || {};
+window.PickMePageData.cardPool = cardPool;
+
+
+let isDrawing = false;
+let cardShowing = false;
+let audioContext = null;
+
+
+/* ================================
+   音效
+================================ */
+
+function playBeep(freq, type, duration) {
+
+    try {
+
+        if (!audioContext) {
+
+            audioContext = new (
+                window.AudioContext ||
+                window.webkitAudioContext
+            )();
+
+        }
+
+        if (audioContext.state === "suspended") {
+            audioContext.resume();
+        }
+
+        const osc = audioContext.createOscillator();
+        const gain = audioContext.createGain();
+
+        osc.type = type;
+        osc.frequency.value = freq;
+
+        gain.gain.setValueAtTime(
+            0.09,
+            audioContext.currentTime
+        );
+
+        gain.gain.exponentialRampToValueAtTime(
+            0.0001,
+            audioContext.currentTime + duration
+        );
+
+        osc.connect(gain);
+        gain.connect(audioContext.destination);
+
+        osc.start();
+        osc.stop(audioContext.currentTime + duration);
+
+    } catch (error) {
+
+        console.log("音效無法播放：", error);
+
+    }
+
+}
+
+
+/* 啟動音效 */
+function playStartSound() {
+
+    playBeep(587.33, "sine", 0.15);
+
+    setTimeout(() => {
+        playBeep(880, "sine", 0.2);
+    }, 100);
+
+}
+
+
+/* 稀有度音效 */
+function playRaritySound(rarity) {
+
+    if (rarity === "SSR") {
+
+        playBeep(1046, "sine", 0.2);
+
+        setTimeout(() => {
+            playBeep(1318, "sine", 0.25);
+        }, 120);
+
+    } else if (rarity === "SR") {
+
+        playBeep(784, "triangle", 0.25);
+
+    } else {
+
+        playBeep(523, "triangle", 0.2);
+
+    }
+
+}
+
+
+/* ================================
+   抽卡邏輯
+================================ */
+
+// SSR 5%、SR 20%、R 75%
+function getRarity() {
+
+    const roll = Math.random();
+
+    if (roll < 0.05) {
+        return "SSR";
+    }
+
+    if (roll < 0.25) {
+        return "SR";
+    }
+
+    return "R";
+
+}
+
+
+// 隨機取得選項
+function getRandomOption(rarity) {
+
+    const list = cardPool[rarity];
+
+    const index = Math.floor(
+        Math.random() * list.length
+    );
+
+    return list[index];
+
+}
+
+
+// 等待時間
+function wait(ms) {
+
+    return new Promise(resolve => setTimeout(resolve, ms));
+
+}
+
+
+/* ================================
+   卡片位置：出卡口
+================================ */
+
+function positionCardAtDispenser() {
+
+    const dispenser =
+        document.getElementById("dispenser");
+
+    const cardOutput =
+        document.getElementById("card-output");
+
+    const rect = dispenser.getBoundingClientRect();
+
+    cardOutput.style.left =
+        (rect.left + rect.width / 2) + "px";
+
+    cardOutput.style.top =
+        (rect.top + rect.height / 2) + "px";
+
+}
+
+function positionCardAtPush() {
+
+    const pushArea =
+        document.querySelector(".push-button-art");
+
+    const cardOutput =
+        document.getElementById("card-output");
+
+    const rect = pushArea.getBoundingClientRect();
+
+    cardOutput.style.left =
+        (rect.left + rect.width / 2) + "px";
+
+    cardOutput.style.top =
+        (rect.top + rect.height / 2) + "px";
+
+}
+
+
+/* ================================
+   收回卡片
+================================ */
+
+function hideCard() {
+
+    if (!cardShowing) return;
+
+    const cardOutput =
+        document.getElementById("card-output");
+
+    const drawButton =
+        document.getElementById("draw-button");
+
+    cardOutput.classList.remove(
+        "ready",
+        "flipped",
+        "drop"
+    );
+
+    cardOutput.style.pointerEvents = "none";
+
+    cardShowing = false;
+
+    drawButton.innerText = "抽卡";
+
+    setTimeout(() => {
+
+        cardOutput.className = "card";
+
+        cardOutput.style.visibility = "hidden";
+        cardOutput.style.opacity = "0";
+
+    }, 400);
+
+}
+
+
+/* ================================
+   抽卡主程式
+================================ */
+
+async function draw() {
+
+    if (isDrawing) return;
+
+    // 如果卡片已經顯示，按鈕可收回卡片
+    if (cardShowing) {
+
+        hideCard();
+
+        return;
+
+    }
+
+    isDrawing = true;
+
+    const cardOutput =
+        document.getElementById("card-output");
+
+    const cardName =
+        document.getElementById("card-name");
+
+    const drawingMessage =
+        document.getElementById("drawing-message");
+
+    const drawButton =
+        document.getElementById("draw-button");
+
+
+    // 1. 重設卡片
+    cardOutput.className = "card";
+
+    cardOutput.style.visibility = "hidden";
+    cardOutput.style.opacity = "0";
+    cardOutput.style.pointerEvents = "none";
+
+    // 2. 鎖定按鈕
+    drawButton.disabled = true;
+
+
+    // 3. 顯示抽選文字
+    drawingMessage.classList.add("show");
+
+    playStartSound();
+
+
+    // 4. 等待抽選
+    await wait(1200);
+
+    drawingMessage.classList.remove("show");
+
+
+    // 5. 決定稀有度
+    const rarity = getRarity();
+
+
+    // 6. 抽取穿搭風格
+    const optionName = getRandomOption(rarity);
+
+
+    console.log("抽中稀有度：", rarity);
+    console.log("抽中選項：", optionName);
+    cardName.textContent = optionName;
+
+
+    // 8. 設定卡片稀有度
+    cardOutput.className = `card ${rarity}`;
+
+
+    // 10. 將卡片放在 PUSH 區作為掉出起點
+    cardOutput.style.transition = "none";
+    positionCardAtPush();
+
+    cardOutput.style.visibility = "visible";
+    cardOutput.style.opacity = "1";
+
+
+    // 11. 強制套用初始位置
+    void cardOutput.offsetWidth;
+    cardOutput.style.transition = "";
+
+
+    // 12. 卡片從 PUSH 區移至展示窗
+    requestAnimationFrame(() => {
+
+        positionCardAtDispenser();
+        cardOutput.classList.add("drop");
+
+    });
+
+
+    // 13. 播放稀有度音效
+    playRaritySound(rarity);
+
+
+    // 14. 等待掉落動畫
+    await wait(850);
+
+
+    // 15. 正面停留
+    await wait(550);
+
+
+    // 16. 自動翻面
+    cardOutput.classList.add("flipped");
+
+
+    // 17. 等待翻面完成
+    await wait(950);
+
+
+    // 18. 開放卡片點擊
+    cardOutput.classList.add("ready");
+
+    cardShowing = true;
+    window.PickMeWallet.awardToolCompletion("outfit-card");
+
+    drawButton.disabled = false;
+
+    drawButton.innerText = "點擊卡片抽下一張";
+
+    isDrawing = false;
+
+}
+
+
+/* ================================
+   點擊卡片：收回並抽下一張
+================================ */
+
+function handleCardClick() {
+
+    if (isDrawing) return;
+
+    const cardOutput =
+        document.getElementById("card-output");
+
+    if (!cardShowing) return;
+
+    hideCard();
+
+}
+
+
+/* ================================
+   卡片點擊事件
+================================ */
+
+document.getElementById("card-output").addEventListener(
+    "click",
+    handleCardClick
+);
+
+
+/* ================================
+   點擊卡片以外的位置收回
+================================ */
+
+document.addEventListener("click", function(event) {
+
+    if (!cardShowing) return;
+
+    const cardOutput =
+        document.getElementById("card-output");
+
+    const drawButton =
+        document.getElementById("draw-button");
+
+    // 點擊卡片本身不執行這裡的收回
+    if (cardOutput.contains(event.target)) return;
+
+    // 點擊按鈕由按鈕事件處理
+    if (drawButton.contains(event.target)) return;
+
+    hideCard();
+
+});
+
+
+/* ================================
+   視窗大小改變時重新定位
+================================ */
+
+window.addEventListener("resize", function() {
+
+    if (cardShowing || isDrawing) {
+
+        positionCardAtDispenser();
+
+    }
+
+});
+
+document.getElementById("draw-button").addEventListener("click", draw);
+
+</script>
+
+  
+<script>
+/* 抽選時讓櫥窗裡的卡片跟著晃動 */
+(function(){
+    const msg = document.getElementById("drawing-message");
+    const stage = document.getElementById("stage");
+    new MutationObserver(() => {
+        stage.classList.toggle("shuffling", msg.classList.contains("show"));
+    }).observe(msg, { attributes: true, attributeFilter: ["class"] });
+})();
+</script>
 
   <script src="../token-economy.js"></script>
   <script src="../site-home-logo.js"></script>
