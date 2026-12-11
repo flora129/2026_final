@@ -422,7 +422,7 @@ body.homepage-redesign.is-night .home-roller-coaster-night {
 
 .home-logo {
   position: absolute;
-  top: clamp(8px, .65vh, 12px);
+  top: clamp(12px, 3.333vh, 36px);
   left: clamp(12px, 1.04vw, 20px);
   z-index: 4;
   display: block;

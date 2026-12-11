@@ -1,6 +1,26 @@
 (() => {
   'use strict';
 
+  const THEME_STORAGE_KEY = 'pickme_theme';
+  const updateTheme = () => {
+    const savedTheme = window.localStorage.getItem(THEME_STORAGE_KEY);
+    const hour = new Date().getHours();
+    const isNight = savedTheme === 'night' || (savedTheme !== 'day' && (hour >= 18 || hour < 6));
+    document.body.classList.toggle('is-night', isNight);
+  };
+
+  updateTheme();
+  window.addEventListener('storage', (event) => {
+    if (event.key === THEME_STORAGE_KEY || event.key === null) updateTheme();
+  });
+  window.addEventListener('pageshow', updateTheme);
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) updateTheme();
+  });
+  window.setInterval(() => {
+    if (!window.localStorage.getItem(THEME_STORAGE_KEY)) updateTheme();
+  }, 60_000);
+
   const tools = {
     'challenge-dice': {
       name: '骰子',

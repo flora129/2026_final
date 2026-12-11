@@ -465,9 +465,10 @@ body.loading .pin * { animation-play-state: paused !important; }
 .tool-select-page {
   min-height: 100vh; min-height: 100svh; display: grid; place-items: center;
   padding: 120px 24px 60px; overflow-x: hidden; position: relative;
-  background:
-    radial-gradient(circle at 30% 75%, #fff4d9 0, rgba(255, 244, 217, 0) 55%),
-    linear-gradient(160deg, #f8e9c6, #efd8a9);
+  background: url("images/doodle-wallpaper-dot.png") center / cover no-repeat fixed;
+}
+.tool-select-page.is-night {
+  background-image: url("images/doodle-wallpaper-dots-night.png");
 }
 .tool-select-page .auth-top { position: absolute; }
 .tool-select-main { position: relative; z-index: 2; width: min(1040px, 100%); }
