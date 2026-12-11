@@ -73,10 +73,33 @@ body.homepage-redesign.is-night .music-toggle.is-playing {
   inset: 0;
   overflow: hidden;
   background: #abdadf;
+  touch-action: pan-y;
+}
+
+body.homepage-redesign.is-leaving-for-tool-intro .home-experience {
+  animation: home-tool-intro-exit .36s ease-in both;
+}
+
+@keyframes home-tool-intro-exit {
+  to { transform: translateX(-100vw); }
+}
+
+body.homepage-redesign.is-entering-from-tool-intro .home-experience {
+  animation: home-tool-intro-return .36s ease-out both;
+}
+
+@keyframes home-tool-intro-return {
+  from { transform: translateX(-100vw); }
+  to { transform: translateX(0); }
 }
 
 body.homepage-redesign.is-night,
 body.homepage-redesign.is-night .home-experience {
+  background: #0e1424;
+}
+
+html.is-night body.homepage-redesign,
+html.is-night .home-experience {
   background: #0e1424;
 }
 
@@ -249,6 +272,10 @@ body.homepage-redesign.is-night .home-stage {
   object-position: center bottom;
   user-select: none;
   -webkit-user-drag: none;
+}
+
+html:not([data-home-theme-ready="true"]) .home-art {
+  visibility: hidden;
 }
 
 .home-roller-coaster {

@@ -24,7 +24,21 @@
         : (isNight ? homeArt.dataset.nightSrc : homeArt.dataset.daySrc);
 
       document.body.classList.toggle('is-night', isNight);
-      if (source && homeArt.getAttribute('src') !== source) homeArt.src = source;
+      document.documentElement.classList.toggle('is-night', isNight);
+      if (source && homeArt.getAttribute('src') !== source) {
+        document.documentElement.dataset.homeThemeReady = 'false';
+        homeArt.addEventListener('load', () => {
+          if (homeArt.getAttribute('src') === source) {
+            document.documentElement.dataset.homeThemeReady = 'true';
+          }
+        }, { once: true });
+        homeArt.addEventListener('error', () => {
+          console.error('無法載入首頁背景圖。');
+        }, { once: true });
+        homeArt.src = source;
+      } else if (source && homeArt.complete && homeArt.naturalWidth > 0) {
+        document.documentElement.dataset.homeThemeReady = 'true';
+      }
       document.querySelectorAll('.case-bag').forEach((bag) => {
         const bagSource = isNight ? bag.dataset.nightSrc : bag.dataset.daySrc;
         if (bagSource && bag.getAttribute('src') !== bagSource) bag.src = bagSource;

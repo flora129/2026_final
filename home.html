@@ -4,10 +4,24 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>PickooL｜幫我做選擇</title>
-  <link rel="stylesheet" href="homepage.css?v=day-night-cloud-layers-4">
+  <script>
+    (() => {
+      const savedTheme = localStorage.getItem('pickme_theme');
+      const hour = new Date().getHours();
+      const isNight = savedTheme === 'night' || (savedTheme !== 'day' && (hour >= 18 || hour < 6));
+      document.documentElement.classList.toggle('is-night', isNight);
+      document.documentElement.dataset.homeThemeReady = String(!isNight);
+    })();
+  </script>
+  <link rel="stylesheet" href="homepage.css?v=day-night-cloud-layers-8">
   <link rel="stylesheet" href="cursor.css">
 </head>
 <body class="homepage-redesign">
+<script>
+  if (document.documentElement.classList.contains('is-night')) {
+    document.body.classList.add('is-night');
+  }
+</script>
 
 <main class="home-experience" aria-label="PickooL 首頁">
   <div class="home-stage">
@@ -56,7 +70,7 @@
         <img class="home-nav-art home-nav-art-day" src="images/homepage/home-day-button-topic.png" alt="" draggable="false">
         <img class="home-nav-art home-nav-art-night" src="images/homepage/home-night-button-topic.png" alt="" draggable="false">
       </a>
-      <a class="home-nav-link" href="tool.html" aria-label="Tools 選擇工具">
+      <a class="home-nav-link" href="tool-intro.html?from=home" aria-label="Tools 選擇工具">
         <img class="home-nav-art home-nav-art-day" src="images/homepage/home-day-button-tools.png" alt="" draggable="false">
         <img class="home-nav-art home-nav-art-night" src="images/homepage/home-night-button-tools.png" alt="" draggable="false">
       </a>
@@ -82,7 +96,7 @@
 
   <nav class="mobile-nav" aria-label="主要導覽">
     <a href="topics.html">Topic</a>
-    <a href="tool.html">Tools</a>
+    <a href="tool-intro.html?from=home">Tools</a>
     <a class="mobile-account-link" href="login.html" aria-label="登入">
       <span class="mobile-login-label">Login</span>
       <span class="account-avatar" hidden><span class="account-avatar-character"></span></span>
@@ -102,7 +116,8 @@
 <script src="character-appearance.js"></script>
 <script src="homepage-character.js"></script>
 <script src="cursor.js"></script>
-<script src="homepage.js?v=bag-sway-2"></script>
+<script src="homepage.js?v=night-transition-1"></script>
+<script src="home-intro-navigation.js?v=3"></script>
 <script src="fireworks.js"></script>
 </body>
 </html>
