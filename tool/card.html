@@ -76,6 +76,17 @@ body.blue-tool-page, body{
 .draw-button:focus-visible{outline:3px dashed var(--ink);outline-offset:3px}
 .draw-button:disabled{cursor:not-allowed;transform:none}
 
+/* ===== 自動投入銀幣 ===== */
+.coin-slot-target{
+  position:absolute;left:75.1%;top:65.7%;width:10.8%;height:7.2%;
+  border-radius:50%;pointer-events:none;
+}
+.silver-coin{
+  position:fixed;z-index:9998;width:100px;height:100px;
+  object-fit:contain;filter:drop-shadow(0 4px 4px rgba(0,0,0,.3));
+  pointer-events:none;
+}
+
 /* ===== 全螢幕卡片 ===== */
 .card{
   position:fixed;z-index:9999;left:50%;top:50%;
@@ -245,6 +256,7 @@ body.blue-tool-page, body{
 
 <div class="push-button-art" aria-hidden="true"></div>
 <button id="draw-button" class="draw-button" aria-label="白色圓形按鈕：抽卡">抽卡</button>
+<div class="coin-slot-target" id="coin-slot-target" aria-hidden="true"></div>
 
 </div>
 
@@ -561,8 +573,36 @@ async function draw() {
     // 2. 鎖定按鈕
     drawButton.disabled = true;
 
+    // 3. 投入銀幣後才開始抽選
+    const buttonRect = drawButton.getBoundingClientRect();
+    const slotRect = document.getElementById("coin-slot-target").getBoundingClientRect();
+    const coin = document.createElement("img");
+    coin.className = "silver-coin";
+    coin.src = "../images/silver.png";
+    coin.alt = "";
+    coin.setAttribute("aria-hidden", "true");
+    coin.style.left = (buttonRect.left + buttonRect.width / 2 - 50) + "px";
+    coin.style.top = (buttonRect.top + buttonRect.height / 2 - 50) + "px";
+    document.body.appendChild(coin);
 
-    // 3. 顯示抽選文字
+    const slotX = slotRect.left + slotRect.width / 2;
+    const slotY = slotRect.top + slotRect.height / 2;
+    const coinX = buttonRect.left + buttonRect.width / 2;
+    const coinY = buttonRect.top + buttonRect.height / 2;
+    const coinAnimation = coin.animate([
+        { transform: "translate(0, 0) rotateY(0deg) scale(1)", opacity: 1 },
+        { transform: `translate(${(slotX - coinX) * .72}px, ${(slotY - coinY) * .55}px) rotateY(540deg) scale(.9)`, opacity: 1, offset: .72 },
+        { transform: `translate(${slotX - coinX}px, ${slotY - coinY}px) rotateY(720deg) scale(.18)`, opacity: 0 }
+    ], {
+        duration: matchMedia("(prefers-reduced-motion: reduce)").matches ? 350 : 1300,
+        easing: "cubic-bezier(.22,.68,.32,1)",
+        fill: "forwards"
+    });
+
+    await coinAnimation.finished.catch(() => {});
+    coin.remove();
+
+    // 4. 顯示抽選文字
     drawingMessage.classList.add("show");
 
     playStartSound();
