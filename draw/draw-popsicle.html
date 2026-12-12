@@ -663,6 +663,13 @@ const species=["狗","貓","人","鳥"];
 const colors=["紅色","黃色","綠色","藍色","紫色"];
 const accessories=["翅膀","角","鱗片"];
 const TOTAL=species.length*colors.length*accessories.length;
+window.PickMePageData = {
+    options: species.flatMap(animal =>
+        colors.flatMap(color =>
+            accessories.map(accessory => `${animal}・${color}・${accessory}`)
+        )
+    ),
+};
 
 let assignment={};
 let used=new Set();

@@ -480,7 +480,7 @@ function update(dt) {
       claw.x += Math.max(-1.8, Math.min(1.8, CHUTE-claw.x)); claw.z += Math.max(-.02, Math.min(.02, 1-claw.z));
       if (claw.x === CHUTE && claw.z === 1) {
         if (held) { state = "DELIVERING"; held.vy = 0; resultBox.textContent = "娃娃正在掉進出貨口！"; }
-        else { window.PickMeWallet.awardToolCompletion("draw-claw"); endRound("沒有夾到娃娃！推動右邊把手再試一次"); } } break;
+        else { window.PickMeWallet.awardToolCompletion("draw-claw"); endRound("沒有夾到娃娃！"); } } break;
     case "DELIVERING":
       open = Math.min(1, open+.1);
       if (open > .5) { held.vy += .3; held.y += held.vy; }

@@ -5,8 +5,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
 <link rel="stylesheet" href="../extended-notebook.css">
+<link rel="stylesheet" href="../tool-transition.css">
 <script src="../extended-notebook.js"></script>
-<title>PickooL｜都市散步迷宮</title>
+<title id="mazePageTitle">PickooL｜都市散步迷宮</title>
 
 <script type="importmap">
 {
@@ -158,6 +159,9 @@ h1{
   color:#b05d7c;
   border:1px solid #e8bdcc;
 }
+#loadingOverlay{
+  display:none;
+}
 #pauseOverlay,#resultOverlay{display:none}
 .result-place{
   font-size:34px;
@@ -205,27 +209,34 @@ h1{
 
 <div class="overlay" id="startOverlay">
   <div class="panel">
-    <div class="logo">PICKME · <span id="startLogoCity">臺北市散步</span></div>
-    <h1><span id="startTitleCity">臺北市</span>都市散步迷宮</h1>
+    <h1><span id="startTitleCity">臺北市</span>迷宮</h1>
     <div class="subtitle">
       在<span id="startDescriptionCity">臺北市</span>的街道與巷弄中探索。<br>
-      從唯一的入口出發，尋找十五個不同的出口。
+      從唯一的入口出發，尋找不同的出口。
     </div>
-    <div class="info">
-      <div><strong>1</strong><span>張迷宮</span></div>
-      <div><strong>15</strong><span>個出口</span></div>
-      <div><strong>15</strong><span id="startPlacesCity">臺北市景點</span></div>
-    </div>
-    <button class="btn" id="startBtn">開始都市探索</button>
-    <div class="subtitle" style="margin:17px 0 0;font-size:11px">
-      建議使用電腦與滑鼠遊玩
-    </div>
+    <button class="btn" id="startBtn">開始</button>
   </div>
+</div>
+
+<div class="pickme-curtain-loader" id="loadingOverlay" role="status" aria-live="polite" aria-busy="true">
+  <div class="pickme-curtain-body">
+    <img class="pickme-curtain-logo" src="../images/pickme-logo.png" alt="PickMe!" draggable="false">
+    <div class="pickme-curtain-tools" aria-hidden="true">
+      <img src="../images/tool-gacha.png" alt="" draggable="false" style="--i:0">
+      <img src="../images/tool-slot.png" alt="" draggable="false" style="--i:1">
+      <img src="../images/tool-claw.png" alt="" draggable="false" style="--i:2">
+      <img src="../images/tool-wheel.png" alt="" draggable="false" style="--i:3">
+      <img src="../images/tool-card.png" alt="" draggable="false" style="--i:4">
+    </div>
+    <p class="pickme-curtain-text" id="loadingMessage">正在建立迷宮<span>.</span><span>.</span><span>.</span></p>
+  </div>
+  <svg class="pickme-curtain-wave" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 0H1440V50C1360 100 1280 100 1200 60S1040 20 960 60 800 110 720 70 560 20 480 60 320 105 240 70 80 30 0 70Z"/>
+  </svg>
 </div>
 
 <div class="overlay" id="pauseOverlay">
   <div class="panel">
-    <div class="logo">PICKME · PAUSE</div>
     <h1>探索暫停中</h1>
     <div class="subtitle">你可以繼續探索，或重新生成這張迷宮。</div>
     <button class="btn" id="resumeBtn">繼續探索</button>
@@ -236,7 +247,6 @@ h1{
 
 <div class="overlay" id="resultOverlay">
   <div class="panel">
-    <div class="logo">PICKME · DESTINATION</div>
     <h1>成功抵達出口</h1>
     <div class="subtitle">本次抵達的<span id="resultCity">臺北市</span>景點</div>
     <div class="result-place" id="resultPlace"></div>
@@ -279,10 +289,36 @@ const localPlaces=travelLocation
     .filter(place=>place.name)
   : [];
 const places=localPlaces.length?localPlaces:defaultPlaces;
-document.title=`PickooL｜${destinationCity}都市散步迷宮`;
-["hudCity","startTitleCity","startDescriptionCity","startPlacesCity","resultCity"]
-  .forEach(id=>document.getElementById(id).textContent=destinationCity);
-document.getElementById("startLogoCity").textContent=`${destinationCity}散步`;
+window.PickMePageData = { options: places.map(({name}) => name) };
+
+function applyDestinationCity(city){
+  const destinationName=city||"臺北市";
+  document.title=`PickooL｜${destinationName}都市散步迷宮`;
+  const pageTitle=document.getElementById("mazePageTitle");
+  if(pageTitle)pageTitle.textContent=document.title;
+
+  ["hudCity","startTitleCity","startDescriptionCity","startPlacesCity","resultCity"]
+    .forEach(id=>{
+      const element=document.getElementById(id);
+      if(element)element.textContent=destinationName;
+    });
+
+  const startLogoCity=document.getElementById("startLogoCity");
+  if(startLogoCity)startLogoCity.textContent=`${destinationName}散步`;
+}
+
+applyDestinationCity(destinationCity);
+
+window.addEventListener("pickme-location-city-changed",event=>{
+  const city=event.detail?.city;
+  if(city)applyDestinationCity(city);
+});
+
+window.addEventListener("storage",event=>{
+  if(event.key!=="pickme_session")return;
+  const updatedLocation=window.PickMeTravelLocation?.getPreference();
+  if(updatedLocation?.city)applyDestinationCity(updatedLocation.city);
+});
 
 const N=35;
 const CELL=5;
@@ -302,6 +338,11 @@ let keys={};
 const clock=new THREE.Clock();
 const moveDirection=new THREE.Vector3();
 const $=id=>document.getElementById(id);
+
+function setHomeLogoVisible(visible){
+  const logo=document.querySelector(".pickme-tool-nav");
+  if(logo)logo.style.display=visible?"":"none";
+}
 
 function rand(a,b){return Math.random()*(b-a)+a}
 
@@ -725,6 +766,7 @@ renderer.toneMappingExposure=1.15;
 $("game").appendChild(renderer.domElement);
 
 controls=new PointerLockControls(camera,document.body);
+controls.pointerSpeed=2.5;
 scene.add(new THREE.HemisphereLight(0xffffff,0x77716b,1.5));
 
 const sun=new THREE.DirectionalLight(0xffe8d1,2);
@@ -825,7 +867,7 @@ function generateExits(){
   const sz=N-1;
 
   const pool=shuffle(candidates.filter(p=>
-    !(p.x===sx&&p.z===sz)
+    Math.abs(p.x-sx)+Math.abs(p.z-sz)>=4
   ));
 
   const selected=[];
@@ -2347,6 +2389,7 @@ function showResult(exit){
   $("resultPlace").textContent=exit.place.name;
   $("resultDesc").textContent=exit.place.desc;
   $("resultOverlay").style.display="flex";
+  setHomeLogoVisible(true);
   window.PickMeWallet.awardToolCompletion("travel-maze");
 }
 
@@ -2355,28 +2398,49 @@ function showResult(exit){
 ========================= */
 
 function startGame(){
-
-  generateMaze();
-  generateExits();
-  createCity();
-
-  const sx=Math.floor(N/2);
-  const sz=N-1;
-
-  camera.position.set(wx(sx),PLAYER_HEIGHT,wz(sz));
-  camera.rotation.set(0,0,0);
-
-  startTime=performance.now();
+  const loadingStartedAt=performance.now();
+  gameState="loading";
+  setHomeLogoVisible(false);
   keys={};
-  gameState="playing";
-
   $("timer").textContent="00:00";
   $("startOverlay").style.display="none";
   $("pauseOverlay").style.display="none";
   $("resultOverlay").style.display="none";
-  $("hud").style.display="block";
+  $("hud").style.display="none";
+  $("loadingMessage").firstChild.textContent="正在建立迷宮";
+  $("loadingOverlay").style.display="grid";
 
   controls.lock();
+
+  requestAnimationFrame(()=>setTimeout(()=>{
+    generateMaze();
+    generateExits();
+    $("loadingMessage").firstChild.textContent="正在布置城市景觀";
+
+    requestAnimationFrame(()=>{
+      createCity();
+
+      const minimumLoadingTime=350;
+      const remainingLoadingTime=Math.max(
+        0,
+        minimumLoadingTime-(performance.now()-loadingStartedAt)
+      );
+
+      setTimeout(()=>{
+        const sx=Math.floor(N/2);
+        const sz=N-1;
+
+        camera.position.set(wx(sx),PLAYER_HEIGHT,wz(sz));
+        camera.rotation.set(0,0,0);
+
+        startTime=performance.now();
+        keys={};
+        gameState="playing";
+        $("loadingOverlay").style.display="none";
+        $("hud").style.display="block";
+      },remainingLoadingTime);
+    });
+  },0));
 }
 
 /* =========================
@@ -2388,6 +2452,7 @@ controls.addEventListener("unlock",()=>{
   if(gameState==="playing"){
     gameState="paused";
     $("pauseOverlay").style.display="flex";
+    setHomeLogoVisible(true);
   }
 });
 
@@ -2396,6 +2461,7 @@ controls.addEventListener("lock",()=>{
   if(gameState==="playing"){
     $("pauseOverlay").style.display="none";
     $("hud").style.display="block";
+    setHomeLogoVisible(false);
   }
 });
 
@@ -2408,6 +2474,7 @@ function goHome(){
   $("pauseOverlay").style.display="none";
   $("resultOverlay").style.display="none";
   $("startOverlay").style.display="flex";
+  setHomeLogoVisible(true);
 
   disposeCity();
   clearCollisionData();
@@ -2437,6 +2504,7 @@ $("startBtn").onclick=startGame;
 
 $("resumeBtn").onclick=()=>{
   gameState="playing";
+  setHomeLogoVisible(false);
   controls.lock();
 };
 

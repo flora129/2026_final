@@ -733,6 +733,9 @@ header p{
 <script>
 
 const TOTAL=50;
+window.PickMePageData = {
+    options: Array.from({length: TOTAL}, (_, index) => String(index + 1))
+};
 
 let assignment={};
 let used=new Set();

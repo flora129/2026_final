@@ -671,6 +671,9 @@ const options=[
   {option:"選項九",css:"lavender",level:"B｜基本",count:5},
   {option:"選項十",css:"lemon",level:"B｜基本",count:5}
 ];
+window.PickMePageData = {
+  options: options.map(({option, count}) => ({value: option, quantity: count}))
+};
 
 let started=false;
 let spinning=false;

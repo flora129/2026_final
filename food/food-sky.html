@@ -900,6 +900,7 @@ const localFoods = locationPreference
 const options = localFoods.length
   ? localFoods.map(food => food.name)
   : defaultFoods;
+window.PickMePageData = { options };
 
 document.getElementById("optionDescription").textContent = localFoods.length
   ? `${locationPreference.city}在地美食，共 ${options.length} 項`

@@ -9,7 +9,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Huninn&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="style2.css?v=login-icon">
+  <link rel="stylesheet" href="style2.css?v=login-image">
   <link rel="stylesheet" href="cursor.css">
   <link rel="stylesheet" href="site-home-logo.css">
 </head>
@@ -21,9 +21,12 @@
     <svg class="bg-wave w2" viewBox="0 0 1440 220" preserveAspectRatio="none"><path d="M0 120C200 70 380 60 560 110S940 170 1140 120 1380 80 1440 100V220H0Z"/></svg>
   </div>
 
+  <a class="auth-home-link" href="index.html" aria-label="回到 PickMe 首頁">
+    <img src="images/pickme-logo.png" alt="PickMe" draggable="false">
+  </a>
+
   <main class="auth-card">
-    <img class="auth-girl" src="images/girl.png" alt="" draggable="false">
-    <img class="auth-q" src="images/question.png" alt="" draggable="false">
+    <img class="auth-illustration" src="images/login.png" alt="PickMe 角色與標誌" draggable="false">
 
     <div class="tabs" id="tabs" data-m="login" role="tablist">
       <i class="tab-ind"></i>
@@ -38,7 +41,7 @@
       <p class="err" id="err" role="alert"></p>
       <button class="btn-kick" id="submit" type="submit">登入</button>
     </form>
-    <p class="hint">登入後，就能把喜歡的工具收藏起來。</p>
+    <p class="hint">登入解鎖更多功能</p>
   </main>
 
   <script src="auth.js"></script>

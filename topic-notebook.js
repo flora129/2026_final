@@ -10,6 +10,7 @@
   const [, matchedTopic, matchedTool] = match;
   const topic = matchedTopic || 'gift';
   const tool = matchedTool || 'wheel';
+  const locationKind = topic === 'travel' && tool === 'gacha' ? 'attractions' : null;
   const topicNames = {
     travel: '大臺北景點',
     food: '大臺北美食',
@@ -40,10 +41,11 @@
     : null;
   const legacyOptionLimits = { gacha: 10, wheel: 5, claw: 5 };
   const pageData = window.PickMePageData || {};
+  let selectedCity = getInitialLocationCity();
   const defaults = readPageOptions();
   const defaultGroups = readPageGroups();
   const defaultRarities = readPageCardRarities();
-  const defaultOptions = defaults.map((value) => ({
+  let defaultOptions = defaults.map((value) => ({
     value,
     quantity: 1,
     ...(tool === 'card' ? { rarity: defaultRarities.get(value) || 'R' } : {}),
@@ -60,6 +62,8 @@
     sound: true,
     remaining: expandOptions(defaultOptions),
     records: [],
+    locationCity: selectedCity,
+    locationOptionsByCity: {},
   };
   let activeTab = 0;
   let resultObserver = null;
@@ -73,8 +77,15 @@
   let returnFocus;
   let closeTimer;
   let resultTimer;
+  let locationSelect;
 
   function readPageOptions() {
+    if (locationKind) {
+      const values = readLocationOptionNames(selectedCity);
+      if (values.length) return values;
+      console.error(`找不到「${selectedCity}」的景點 topic 資料。`);
+      return ['請新增自訂選項'];
+    }
     const names = [
       'options', 'destinations', 'species', 'colors', 'accessories', 'people',
       'locations', 'activities', 'styles', 'luckyItems', 'fashionStyles',
@@ -92,9 +103,96 @@
       .filter((value) => !value.startsWith('#') && !/^(?:SSR|SR|R)$/.test(value));
 
     if (uniqueValues.length) return uniqueValues;
-
     console.error('找不到此主題工具的選項資料，請確認頁面資料設定。');
     return ['請新增自訂選項'];
+  }
+
+  function getLocationCities() {
+    return Object.values(window.PickMeTopicData?.regions || {}).flat();
+  }
+
+  function getInitialLocationCity() {
+    const location = window.PickMeTravelLocation;
+    const preferred = location?.getPreference?.()?.city;
+    return location?.canonicalCity?.(preferred)
+      || location?.canonicalCity?.('臺北市')
+      || getLocationCities()[0]
+      || '';
+  }
+
+  function readLocationOptionNames(city) {
+    const location = window.PickMeTravelLocation;
+    if (!location) {
+      console.error('無法載入縣市 topic 資料。');
+      return [];
+    }
+    const entries = locationKind === 'foods'
+      ? location.getFoods(city)
+      : location.getAttractions(city);
+    return [...new Set(entries.map((entry) => entry?.name?.trim()).filter(Boolean))];
+  }
+
+  function getLocationDefaults(city) {
+    return readLocationOptionNames(city).map((value) => ({ value, quantity: 1 }));
+  }
+
+  function normalizeLocationOptionsByCity(saved) {
+    if (!saved || typeof saved !== 'object' || Array.isArray(saved)) return {};
+    return Object.fromEntries(Object.entries(saved).flatMap(([city, options]) => {
+      const canonical = window.PickMeTravelLocation?.canonicalCity?.(city);
+      return canonical && Array.isArray(options)
+        ? [[canonical, normalizeSavedOptions(options)]]
+        : [];
+    }));
+  }
+
+  function createLocationCitySelect() {
+    const label = document.createElement('label');
+    label.className = 'topic-notebook-location-select';
+    const caption = document.createElement('span');
+    caption.textContent = '選擇縣市';
+    locationSelect = document.createElement('select');
+    locationSelect.setAttribute('aria-label', '選擇縣市');
+    Object.entries(window.PickMeTopicData?.regions || {}).forEach(([region, cities]) => {
+      const group = document.createElement('optgroup');
+      group.label = region;
+      cities.forEach((city) => {
+        const option = document.createElement('option');
+        option.value = city;
+        option.textContent = city;
+        group.appendChild(option);
+      });
+      locationSelect.appendChild(group);
+    });
+    locationSelect.value = selectedCity;
+    locationSelect.addEventListener('change', () => changeLocationCity(locationSelect.value));
+    label.append(caption, locationSelect);
+    return label;
+  }
+
+  function changeLocationCity(city) {
+    const canonical = window.PickMeTravelLocation?.canonicalCity?.(city);
+    const nextOptions = canonical ? getLocationDefaults(canonical) : [];
+    if (!canonical || !nextOptions.length) {
+      updateStatus(`${city}目前沒有可載入的景點資料。`);
+      locationSelect.value = selectedCity;
+      return;
+    }
+
+    state.locationOptionsByCity[selectedCity] = state.options.map((option) => ({ ...option }));
+    selectedCity = canonical;
+    defaultOptions = nextOptions;
+    state.locationCity = canonical;
+    state.options = state.locationOptionsByCity[canonical]
+      ? state.locationOptionsByCity[canonical].map((option) => ({ ...option }))
+      : defaultOptions.map((option) => ({ ...option }));
+    state.remaining = expandOptions(state.options);
+    window.PickMePageData = window.PickMePageData || {};
+    window.PickMePageData.destinations = nextOptions.map(({ value }) => value);
+    saveState();
+    renderOptions();
+    syncWheelOptions();
+    updateStatus(`已載入${canonical}的景點 topic 資料。`);
   }
 
   function readPageCardRarities() {
@@ -171,6 +269,13 @@
     if (!raw) return;
     try {
       const saved = JSON.parse(raw);
+      if (locationKind) {
+        const savedCity = window.PickMeTravelLocation?.canonicalCity?.(saved.locationCity);
+        if (savedCity) selectedCity = savedCity;
+        state.locationCity = selectedCity;
+        state.locationOptionsByCity = normalizeLocationOptionsByCity(saved.locationOptionsByCity);
+        defaultOptions = getLocationDefaults(selectedCity);
+      }
       if (Array.isArray(saved.options)) state.options = normalizeSavedOptions(saved.options, saved.optionLimit);
       if (state.groups.length) loadSavedGroups(saved);
       if (tool === 'slot' && Array.isArray(saved.slotOverrides)) {
@@ -352,6 +457,10 @@
   }
 
   function saveState() {
+    if (locationKind) {
+      state.locationCity = selectedCity;
+      state.locationOptionsByCity[selectedCity] = state.options.map((option) => ({ ...option }));
+    }
     if (!persistentKey) {
       updateStatus('未登入：自訂內容只會保留在目前頁面。');
       return;
@@ -516,6 +625,9 @@
     noteStatus.className = 'topic-notebook-status';
     noteStatus.setAttribute('aria-live', 'polite');
     book.querySelector('.topic-notebook-pages').appendChild(noteStatus);
+    if (locationKind) {
+      book.querySelector('.topic-notebook-add-form').after(createLocationCitySelect());
+    }
 
     book.querySelectorAll('.topic-notebook-tabs button').forEach((tab) => {
       tab.addEventListener('click', () => showPage(Number(tab.dataset.page)));
