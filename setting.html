@@ -417,11 +417,24 @@ profileForm.addEventListener('submit',async event=>{
 });
 const favoriteContent=$('favoriteContent');
 const favoriteTools=[
-  {id:'gacha',name:'扭蛋機',image:'images/tool-gacha.png',bg:'#ffd9d4'},
-  {id:'slot',name:'拉霸機',image:'images/tool-slot.png',bg:'#ffe8a8'},
-  {id:'claw',name:'娃娃機',image:'images/tool-claw.png',bg:'#d4efdf'},
-  {id:'wheel',name:'轉盤',image:'images/tool-wheel.png',bg:'#d3e6ff'},
-  {id:'card',name:'抽卡機',image:'images/tool-card.png',bg:'#ffe0bd'}
+  {id:'dice',name:'骰子',image:'images/tool-dice.png',bg:'#ffe5ed',href:'tool/dice.html'},
+  {id:'house',name:'小黑屋',image:'images/tool-house.png',bg:'#d8e8f4',href:'tool/house.html'},
+  {id:'gacha',name:'扭蛋機',image:'images/tool-gacha.png',bg:'#ffd9d4',href:'tool/gacha.html'},
+  {id:'slot',name:'拉霸機',image:'images/tool-slot.png',bg:'#ffe8a8',href:'tool/slot.html'},
+  {id:'claw',name:'娃娃機',image:'images/tool-claw.png',bg:'#d4efdf',href:'tool/claw.html'},
+  {id:'popsicle',name:'冰棒刮刮樂',image:'images/tool-popsicle.png',bg:'#c8ecf1',href:'tool/popsicle.html'},
+  {id:'spiral',name:'螺旋球球',image:'images/tool-spiral.png',bg:'#e7defc',href:'tool/spiral.html'},
+  {id:'catcher',name:'食材收集',image:'images/tool-catcher.png',bg:'#fff0d4',href:'tool/catcher.html'},
+  {id:'mole',name:'打地鼠',image:'images/tool-mole.png',bg:'#dff0dc',href:'tool/mole.html'},
+  {id:'sky',name:'飛行模擬器',image:'images/tool-flight.png',bg:'#dceeff',href:'tool/sky.html'},
+  {id:'fish',name:'捕魚',image:'images/tool-fish.png',bg:'#dff4f7',href:'tool/fish.html'},
+  {id:'puzzle',name:'拼圖',image:'images/tool-puzzle.png',bg:'#e7defc',href:'tool/puzzle.html'},
+  {id:'wheel',name:'轉盤',image:'images/tool-wheel.png',bg:'#d3e6ff',href:'tool/wheel.html'},
+  {id:'card',name:'抽卡機',image:'images/tool-card.png',bg:'#ffe0bd',href:'tool/card.html'},
+  {id:'poke',name:'戳戳樂',image:'images/tool-poke.png',bg:'#ffe6da',href:'tool/poke.html'},
+  {id:'rhythm',name:'音樂遊戲',image:'images/tool-rhythm.png',bg:'#f5e1f4',href:'tool/rhythm.html'},
+  {id:'flower',name:'剝花瓣',image:'images/tool-flower.png',bg:'#e5f3df',href:'tool/flower.html'},
+  {id:'maze',name:'迷宮',image:'images/tool-maze.png',bg:'#f4e9ff',href:'tool/maze.html'}
 ];
 const favoriteTopics=[
   {id:'food',name:'大臺北食物',href:'topics.html#food-guide',image:'images/tool-catcher.png',bg:'#fff0d4'},
@@ -471,11 +484,11 @@ function renderFavoriteCollection(){
     });
     const toolItems=favoriteTools.filter(tool=>favorites.includes(tool.id)).map(tool=>({...tool,type:'tool'}));
     items=[...customItems,...toolItems];
-    emptyMessage='尚無工具收藏，可從工具介紹頁或工具自訂筆記本收藏。';
+    emptyMessage='尚無工具收藏，可從工具頁收藏。';
   }else{
     const favorites=Auth.favs();
     items=favoriteTopics.filter(topic=>favorites.includes(`topic:${topic.id}`)).map(topic=>({...topic,type:'topic'}));
-    emptyMessage='尚無主題收藏，可在主題導覽頁收藏喜愛的主題。';
+    emptyMessage='尚無主題收藏，可在主題工具或自訂筆記本收藏喜愛的主題。';
   }
 
   if(!items.length){
@@ -506,7 +519,7 @@ function renderFavoriteCollection(){
     }else if(item.type==='tool'){
       const go=document.createElement('a');
       go.className='favorite-action';
-      go.href=`tool.html?tool=${encodeURIComponent(item.id)}`;
+      go.href=item.href||`tool.html?tool=${encodeURIComponent(item.id)}`;
       go.textContent='介紹';
       actions.appendChild(go);
     }else{

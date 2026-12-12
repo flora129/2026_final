@@ -24,7 +24,28 @@
     ['扭蛋機', 'tool/gacha.html'],
     ['迷宮', 'tool/maze.html'],
   ]);
+  const toolFavoriteIds = new Map([
+    ['骰子', 'dice'],
+    ['小黑屋', 'house'],
+    ['拉霸機', 'slot'],
+    ['夾娃娃機', 'claw'],
+    ['冰棒刮刮樂', 'popsicle'],
+    ['螺旋球球', 'spiral'],
+    ['食材收集', 'catcher'],
+    ['打地鼠', 'mole'],
+    ['飛行模擬器', 'sky'],
+    ['捕魚', 'fish'],
+    ['拼圖', 'puzzle'],
+    ['轉盤', 'wheel'],
+    ['抽卡機', 'card'],
+    ['戳戳樂', 'poke'],
+    ['音樂遊戲', 'rhythm'],
+    ['剝花瓣', 'flower'],
+    ['扭蛋機', 'gacha'],
+    ['迷宮', 'maze'],
+  ]);
   const stage = document.querySelector('#stage');
+  const favoriteButtons = [];
   let pointerIsDown = false;
   let pointerStartX = 0;
   let pointerDragged = false;
@@ -37,25 +58,67 @@
       console.error(`找不到工具「${name || '未命名'}」對應的遊戲頁面。`);
       return;
     }
+    card.removeAttribute('role');
+    card.removeAttribute('aria-label');
 
-    card.setAttribute('role', 'link');
-    card.setAttribute('tabindex', '0');
-    card.setAttribute('aria-label', `前往${name}遊戲`);
-    card.addEventListener('click', (event) => {
-      if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-      window.location.assign(href);
-    });
-    card.addEventListener('keydown', (event) => {
-      if (event.key !== 'Enter') return;
-      event.preventDefault();
-      window.location.assign(href);
-    });
+    const toolId = toolFavoriteIds.get(name);
+    if (!toolId) {
+      console.error(`找不到工具「${name}」對應的收藏項目。`);
+    } else {
+      const favoriteButton = document.createElement('button');
+      favoriteButton.type = 'button';
+      favoriteButton.className = 'card-favorite';
+      favoriteButton.textContent = '☆ 收藏工具';
+      favoriteButton.setAttribute('aria-label', `收藏${name}`);
+      favoriteButton.setAttribute('aria-pressed', 'false');
+      card.appendChild(favoriteButton);
+      favoriteButtons.push({ button: favoriteButton, toolId, name });
+      favoriteButton.addEventListener('click', (event) => {
+        event.stopPropagation();
+        if (!window.Auth?.user()) {
+          window.location.assign(`login.html?next=${encodeURIComponent('tool-intro.html')}`);
+          return;
+        }
+        window.Auth.toggleFav(toolId);
+        updateFavoriteButton(favoriteButton, toolId, name);
+      });
+    }
+
+    const gameLink = document.createElement('a');
+    gameLink.className = 'card-game-link';
+    gameLink.href = href;
+    gameLink.setAttribute('aria-label', `前往${name}遊戲`);
+    card.appendChild(gameLink);
   });
+
+  function updateFavoriteButton(button, toolId, name) {
+    const saved = Boolean(window.Auth?.user() && window.Auth.favs().includes(toolId));
+    button.classList.toggle('is-saved', saved);
+    button.setAttribute('aria-pressed', String(saved));
+    button.setAttribute('aria-label', `${saved ? '取消收藏' : '收藏'}${name}`);
+    button.textContent = saved ? '★ 已收藏工具' : '☆ 收藏工具';
+  }
+
+  function refreshFavoriteButtons() {
+    if (!window.Auth) {
+      console.error('無法載入帳號收藏功能。');
+      return;
+    }
+    favoriteButtons.forEach(({ button, toolId, name }) => updateFavoriteButton(button, toolId, name));
+  }
+
+  refreshFavoriteButtons();
+  window.addEventListener('storage', (event) => {
+    if (!event.key || event.key === 'pickme_session' || event.key.startsWith('pickme_favs:')) {
+      refreshFavoriteButtons();
+    }
+  });
+  window.addEventListener('pageshow', refreshFavoriteButtons);
 
   stage?.addEventListener('pointerdown', (event) => {
     pointerDragged = false;
     const target = event.target instanceof Element ? event.target : null;
-    if (target?.closest('.bl,#box')) {
+    if (target?.closest('.bl,#box,.card-favorite')) {
       pointerIsDown = false;
       return;
     }

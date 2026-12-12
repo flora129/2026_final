@@ -2,6 +2,7 @@
 <meta name="claude:search" content="手繪風格的工具介紹頁面。卡片用木夾夾在繩子上，滑動瀏覽網站內的 18 種選擇工具。點擊氣球會飄上天再回來，點擊紫色驚喜箱會蹦出企鵝並噴出彩帶，之後企鵝自己縮回箱子。">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script>(()=>{const theme=localStorage.getItem("pickme_theme"),hour=new Date().getHours();if(theme==="night"||(theme!=="day"&&(hour>=18||hour<6)))document.documentElement.classList.add("is-night")})()</script>
+<script src="auth.js"></script>
 <style>
 :root{--bg:#abdadf;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#abdadf}}
@@ -21,12 +22,20 @@ html.is-night .tool-intro-back{border-color:rgba(221,235,255,.75);background:rgb
 .clipb{z-index:1}
 .card{position:absolute;width:600px;height:890px;z-index:2;filter:drop-shadow(14px 12px 0 rgba(255,255,255,.35))}
 .card{cursor:pointer;pointer-events:auto;text-decoration:none;transition:filter .18s ease}
-.card:hover,.card:focus-visible{filter:drop-shadow(18px 16px 0 rgba(255,255,255,.52)) brightness(1.06)}
-.card:focus-visible{outline:4px dashed #365a60;outline-offset:6px}
+.card:hover,.card:focus-within{filter:drop-shadow(18px 16px 0 rgba(255,255,255,.52)) brightness(1.06)}
+.card-game-link:focus-visible{outline:4px dashed #365a60;outline-offset:6px}
+.card-game-link{position:absolute;inset:0;z-index:2}
 @media (prefers-reduced-motion:reduce){.card{transition:none}}
 .card-frame{left:-93px;top:103px;width:800px;height:800px;z-index:0}
 .card-tool{left:120px;top:240px;width:360px;height:420px;z-index:1;object-fit:contain}
 .card-name{position:absolute;left:0;top:720px;width:600px;z-index:2;text-align:center;color:#5d4a3e;font:700 36px/1.4 Arial,"Noto Sans TC","Microsoft JhengHei",sans-serif;letter-spacing:.18em;pointer-events:none}
+.card-favorite{position:absolute;left:50%;top:790px;z-index:3;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;max-width:calc(100% - 32px);min-height:58px;padding:12px 19px;transform:translateX(-50%);border:3px solid #6b3a2e;border-radius:999px;color:#6b3a2e;background:#fffdf6;box-shadow:0 5px 0 #6b3a2e,0 8px 20px rgba(80,48,40,.15);font:700 18px/1.2 "Huninn","Noto Sans TC",Arial,sans-serif;white-space:nowrap;cursor:pointer;transition:transform .2s,box-shadow .2s,background .2s}
+.card-favorite:hover{transform:translate(-50%,-3px);box-shadow:0 8px 0 #6b3a2e;background:#fff0b8}
+.card-favorite:active{transform:translate(-50%,3px);box-shadow:0 2px 0 #6b3a2e}
+.card-favorite.is-saved{color:#fffdf6;background:#a65d75}
+.card-favorite.is-saved:hover{background:#954d66}
+.card-favorite:focus-visible{outline:4px dashed #6b3a2e;outline-offset:4px}
+@media (prefers-reduced-motion:reduce){.card-favorite{transition:none}}
 #rope{z-index:3;pointer-events:none}
 .clip{z-index:4;filter:drop-shadow(3px 5px 0 rgba(60,40,30,.18))}
 .bl{z-index:5;cursor:pointer}
@@ -82,4 +91,4 @@ function burst(){const ox=peng.offsetLeft+peng.offsetWidth/2,oy=peng.offsetTop+p
   (function f(n){const t=(n-t0)/L;vx*=.96;vy=vy*.96+.32;x+=vx;y+=vy;r+=vr;d.style.transform=`translate(${x-22}px,${y-22}px) rotate(${r}deg) scale(${s})`;d.style.opacity=t<.6?1:Math.max(0,1-(t-.6)/.4);t<1?requestAnimationFrame(f):d.remove()})(t0)}}
 let pt;function pop(){if(peng.classList.contains('out'))return;peng.classList.add('out');box.classList.remove('shake');void box.offsetWidth;box.classList.add('shake');setTimeout(burst,200);clearTimeout(pt);const duration=window.matchMedia('(prefers-reduced-motion: reduce)').matches?300:1100;pt=setTimeout(()=>peng.classList.remove('out'),duration)}
 box.addEventListener('click',pop);box.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pop()}});
-</script><script src="tool-intro.js?v=2"></script><script src="cursor.js"></script></body></html>
+</script><script src="tool-intro.js?v=4"></script><script src="cursor.js"></script></body></html>
