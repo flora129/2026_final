@@ -222,8 +222,7 @@
       favoriteButton.setAttribute('aria-label', `收藏${topicNames[topicId]}`);
 
       function updateTopicFavorite() {
-        const saved = Boolean(window.Auth?.user?.()
-          && window.Auth.favs().includes(`topic:${topicFavoriteId}`));
+        const saved = window.Auth?.isTopicFavorite?.(topicFavoriteId) || false;
         favoriteButton.classList.toggle('is-saved', saved);
         favoriteButton.setAttribute('aria-pressed', String(saved));
         favoriteButton.textContent = saved ? '★ 已收藏主題' : '☆ 收藏主題';
@@ -235,7 +234,8 @@
           location.href = `../login.html?next=${encodeURIComponent(next)}`;
           return;
         }
-        window.Auth.toggleTopicFav(topicFavoriteId);
+        const target = `${location.pathname.split('/').filter(Boolean).slice(-2).join('/')}${location.search}${location.hash}`;
+        window.Auth.toggleTopicFav(topicFavoriteId, target);
         updateTopicFavorite();
       });
       window.addEventListener('storage', updateTopicFavorite);

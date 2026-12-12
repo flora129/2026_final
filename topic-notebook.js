@@ -119,9 +119,7 @@
         ['drinks', '飲品'],
       ],
       'draw:claw': [
-        ['species', '角色'],
-        ['colors', '顏色'],
-        ['accessories', '特徵'],
+        ['species', '物品'],
       ],
       'draw:slot': [
         ['species', '角色'],
@@ -250,6 +248,19 @@
       state.groups = state.groups.map((group) => {
         const stored = saved.groups.find((item) => item.key === group.key);
         if (!stored || !Array.isArray(stored.options)) return group;
+        if (topic === 'draw' && tool === 'claw') {
+          const savedOptions = new Map(
+            normalizeSavedOptions(stored.options).map((option) => [option.value, option]),
+          );
+          const options = group.options.map((option) => {
+            const savedOption = savedOptions.get(option.value);
+            return savedOption ? { ...option, quantity: savedOption.quantity } : option;
+          });
+          const remaining = Array.isArray(stored.remaining)
+            ? stored.remaining
+            : expandOptions(options);
+          return { ...group, options, remaining: clampRemaining(options, remaining) };
+        }
         if (tool === 'slot') {
           const hasOverrideState = Array.isArray(saved.slotOverrides);
           const isOverridden = hasOverrideState
@@ -378,14 +389,13 @@
         location.href = `${assetUrl('login.html')}?next=${encodeURIComponent(next)}`;
         return;
       }
-      window.Auth.toggleTopicFav(favoriteButton.dataset.topicFavorite);
+      const target = `${path.split('/').filter(Boolean).slice(-2).join('/')}${location.search}${location.hash}`;
+      window.Auth.toggleTopicFav(favoriteButton.dataset.topicFavorite, target);
       updateTopicFavorite();
     });
 
     function updateTopicFavorite() {
-      const saved = window.Auth?.user?.()
-        ? window.Auth.favs().includes(`topic:${favoriteButton.dataset.topicFavorite}`)
-        : false;
+      const saved = window.Auth?.isTopicFavorite?.(favoriteButton.dataset.topicFavorite) || false;
       favoriteButton.setAttribute('aria-pressed', String(saved));
       favoriteButton.classList.toggle('is-saved', saved);
       favoriteButton.textContent = saved ? '★ 已收藏主題' : '☆ 收藏主題';
@@ -833,7 +843,7 @@
   }
 
   function isInProgress(text) {
-    return !text || /READY TO PLAY|正在|旋轉中|生成中|抽選中|等待|重新開始|娃娃已重新排列|抓一隻娃娃|抓娃娃來決定|本輪.*已全部使用|自訂選項已抽完|沒有抓到/.test(text);
+    return !text || /READY TO PLAY|開始！20 秒內移動夾爪|正在|旋轉中|生成中|抽選中|等待|重新開始|娃娃已重新排列|娃娃從出貨口掉出來|抓一隻娃娃|抓娃娃來決定|本輪.*已全部使用|自訂選項已抽完|沒有抓到/.test(text);
   }
 
   function installResultTracking() {
@@ -961,6 +971,20 @@
         if (!state.remaining.length) updateStatus('選項已抽完；可在設定頁補回所有選項。');
         syncWheelOptions();
       }
+      state.records.push({
+        date: new Intl.DateTimeFormat('zh-TW', { dateStyle: 'short', timeStyle: 'short' }).format(new Date()),
+        result: original,
+        original,
+      });
+      if (state.records.length > 100) state.records.splice(0, state.records.length - 100);
+      saveState();
+      renderRecords();
+      if (state.sound) playNotebookSound();
+      return;
+    }
+
+    if (topic === 'draw' && tool === 'claw') {
+      lastAppliedResult = original;
       state.records.push({
         date: new Intl.DateTimeFormat('zh-TW', { dateStyle: 'short', timeStyle: 'short' }).format(new Date()),
         result: original,

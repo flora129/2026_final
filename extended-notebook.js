@@ -5,6 +5,7 @@
     catcher: '食材掉落菜籃遊戲',
     dice: '幸運骰子',
     flower: '幸運花朵',
+    fish: '捕魚',
     gachagacha: '八角形抽獎機',
     house: '黑暗小屋',
     maze: '都市散步迷宮',
@@ -29,7 +30,7 @@
     challenge: ['dice', 'house'],
     draw: ['popsicle', 'spiral'],
     food: ['catcher', 'mole', 'sky'],
-    gift: ['gachagacha', 'puzzle'],
+    gift: ['fish', 'gachagacha', 'puzzle'],
     travel: ['flower', 'maze'],
     outfit: ['poke', 'rhythm'],
   };
@@ -37,6 +38,7 @@
     catcher: { target: '#result-summary', gate: '#result-screen', append: true },
     dice: { target: '#finalOption', gate: '#resultBox' },
     flower: { target: '#resultFood', gate: '#resultOverlay' },
+    fish: { target: '#res', gate: '#end' },
     gachagacha: { target: '#resultText', gate: '#resultView' },
     house: { target: '#finalOption', gate: '#result' },
     maze: { target: '#resultPlace', gate: '#resultOverlay' },
@@ -51,8 +53,8 @@
   const path = location.pathname;
   const scriptUrl = document.currentScript.src;
   const assetUrl = (asset) => new URL(asset, scriptUrl).href;
-  const toolMatch = path.match(/\/tool\/(catcher|dice|flower|gachagacha|house|maze|mole|popsicle|poke|puzzle|rhythm|sky|spiral|teeth)\.html$/);
-  const topicMatch = path.match(/\/(challenge|draw|food|gift|travel|outfit)\/\1-(catcher|dice|flower|gachagacha|house|maze|mole|popsicle|poke|puzzle|rhythm|sky|spiral|teeth)\.html$/);
+  const toolMatch = path.match(/\/tool\/(catcher|dice|fish|flower|gachagacha|house|maze|mole|popsicle|poke|puzzle|rhythm|sky|spiral|teeth)\.html$/);
+  const topicMatch = path.match(/\/(challenge|draw|food|gift|travel|outfit)\/\1-(catcher|dice|fish|flower|gachagacha|house|maze|mole|popsicle|poke|puzzle|rhythm|sky|spiral|teeth)\.html$/);
   const tool = toolMatch?.[1] || topicMatch?.[2];
   const topicFromQuery = toolMatch ? new URLSearchParams(location.search).get('topic') : null;
   const topic = topicMatch?.[1]
@@ -144,7 +146,8 @@
           location.href = `../login.html?next=${encodeURIComponent(next)}`;
           return;
         }
-        window.Auth.toggleTopicFav(`category-${topic}`);
+        const target = `${path.split('/').filter(Boolean).slice(-2).join('/')}${location.search}${location.hash}`;
+        window.Auth.toggleTopicFav(`category-${topic}`, target);
         updateFavorite();
       });
       window.addEventListener('storage', updateFavorite);
@@ -152,8 +155,7 @@
       updateFavorite();
 
       function updateFavorite() {
-        const saved = Boolean(window.Auth?.user?.()
-          && window.Auth.favs().includes(`topic:category-${topic}`));
+        const saved = window.Auth?.isTopicFavorite?.(`category-${topic}`) || false;
         favorite.classList.toggle('is-saved', saved);
         favorite.setAttribute('aria-pressed', String(saved));
         favorite.textContent = saved ? '★ 已收藏主題' : '☆ 收藏主題';

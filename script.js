@@ -508,13 +508,14 @@
     }
 
     const topics = [
-      { id: 'food', name: '大臺北食物', href: 'topics.html#food-guide', image: 'images/tool-claw.png', bg: '#fff0d4' },
-      { id: 'attraction', name: '大臺北景點', href: 'topics.html#attraction-guide', image: 'images/tool-wheel.png', bg: '#f4e9ff' },
-      { id: 'category-travel', name: '假日去哪逛', href: 'select.html?category=travel', image: 'images/tool-wheel.png', bg: '#e5f3df' },
-      { id: 'category-food', name: '三餐吃什麼', href: 'select.html?category=food', image: 'images/tool-gacha.png', bg: '#fff0d4' },
-      { id: 'category-draw', name: '畫畫沒靈感', href: 'select.html?category=draw', image: 'images/tool-card.png', bg: '#f4e9ff' },
-      { id: 'category-challenge', name: '社牛大挑戰', href: 'select.html?category=challenge', image: 'images/tool-claw.png', bg: '#ffe5ed' },
-      { id: 'category-outfit', name: '穿什麼', href: 'select.html?category=outfit', image: 'images/tool-slot.png', bg: '#e8eefc' },
+      { id: 'food', name: '大臺北食物', href: 'topics.html#food-guide', image: 'images/tool-catcher.png', bg: '#fff0d4' },
+      { id: 'attraction', name: '大臺北景點', href: 'topics.html#attraction-guide', image: 'images/tool-maze.png', bg: '#f4e9ff' },
+      { id: 'category-travel', name: '假日去哪逛', href: 'select.html?category=travel', image: 'images/tool-flower.png', bg: '#e5f3df' },
+      { id: 'category-food', name: '三餐吃什麼', href: 'select.html?category=food', image: 'images/tool-catcher.png', bg: '#fff0d4' },
+      { id: 'category-draw', name: '畫畫沒靈感', href: 'select.html?category=draw', image: 'images/tool-claw.png', bg: '#f4e9ff' },
+      { id: 'category-challenge', name: '社牛大挑戰', href: 'select.html?category=challenge', image: 'images/tool-dice.png', bg: '#ffe5ed' },
+      { id: 'category-outfit', name: '穿什麼', href: 'select.html?category=outfit', image: 'images/tool-card.png', bg: '#e8eefc' },
+      { id: 'category-gift', name: '送禮靈感', href: 'select.html?category=gift', image: 'images/tool-fish.png', bg: '#dff4f7' },
     ].filter((topic) => favorites.includes(`topic:${topic.id}`));
     if (!topics.length) {
       favPanel.appendChild(make('p', 'fp-empty', '尚無主題收藏，可在主題導覽頁收藏喜愛的主題。'));
@@ -524,11 +525,11 @@
       const item = make('div', 'fp-item');
       item.style.setProperty('--nbg', topic.bg);
       const image = make('img');
-      image.src = topic.image;
+      image.src = Auth.topicFavoriteIcon(topic.id) || topic.image;
       image.alt = '';
       const name = make('span', 'fp-name', topic.name);
       const go = make('a', 'fp-go', '查看');
-      go.href = topic.href;
+      go.href = Auth.topicFavoriteTarget(topic.id) || topic.href;
       const remove = make('button', 'fp-rm', '移除');
       remove.type = 'button';
       remove.dataset.removeTopic = topic.id;

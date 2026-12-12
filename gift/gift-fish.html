@@ -2,6 +2,8 @@
 <html lang="zh-Hant"><head><meta charset="utf-8"><title>PickooL｜捕魚</title>
 <meta name="claude:search" content="第一人稱 3D 海底魚叉捕魚遊戲，也是一個 20 選項的隨機選擇器。在魚群中游泳、瞄準並射擊，捕到第一隻帶淡淡金色光暈的魚就會揭曉對應的選項。類似抽籤、轉盤的遊戲化版本。">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="../extended-notebook.css">
+<link rel="stylesheet" href="../site-home-logo.css">
 <style>
 html,body{margin:0;height:100%;overflow:hidden;background:#06324a;font-family:system-ui,"Noto Sans TC",sans-serif;color:#e8f6ff}
 #stage,canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
@@ -17,6 +19,11 @@ small{opacity:.75;line-height:1.6;display:block;margin-top:8px}
 #toast{position:fixed;left:50%;bottom:16%;transform:translateX(-50%);background:rgba(0,0,0,.5);padding:6px 14px;border-radius:8px;opacity:0;transition:opacity .4s;z-index:2;pointer-events:none}
 #res{font-size:34px;font-weight:800;color:#ffd466;margin:10px 0;word-break:break-all}
 </style></head><body>
+<header class="pickme-tool-nav" aria-label="PickMe 導覽">
+<a class="pickme-tool-logo" href="../index.html" aria-label="回到 PickMe 首頁">
+<img src="../images/pickme-logo.png" alt="PickMe" draggable="false">
+</a>
+</header>
 <div id="stage"></div><div id="cross"></div>
 <div id="hud"><div id="hint"></div></div>
 <div id="toast"></div>
@@ -30,8 +37,11 @@ small{opacity:.75;line-height:1.6;display:block;margin-top:8px}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 const $=id=>document.getElementById(id), R=Math.random, rr=(a,b)=>a+R()*(b-a), V=(x,y,z)=>new THREE.Vector3(x,y,z);
+const logoNav=document.querySelector('.pickme-tool-nav');
+const showLogo=visible=>{logoNav.style.display=visible?'':'none'};
 const OPTION_COUNT=20;
 const BUILT_IN_OPTIONS=Array.from({length:OPTION_COUNT},(_,i)=>'選項 '+(i+1));
+window.PickMePageData={options:BUILT_IN_OPTIONS};
 let opts=[],bag=[],playing=false,dist=0,armed=false,nextSpawn=0,gold=null,T=0,lastShot=0,recoil=0;
 const BX=48,YMIN=-30,YMAX=-2;
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x06324a);scene.fog=new THREE.FogExp2(0x06324a,0.036);
@@ -120,7 +130,7 @@ function steer(g,dt){const u=g.userData,p=g.position,sc=u.sc;
  if(u.ray)u.body.rotation.z=w*.18;else{u.body.rotation.y=w*.1;u.tail.rotation.y=w*.55}}
 // player
 const P={pos:V(0,-12,0),yaw:0,pitch:0,vel:V(0,0,0)},keys={};
-addEventListener('keydown',e=>{keys[e.code]=1;if(e.code==='Space')e.preventDefault()});addEventListener('keyup',e=>keys[e.code]=0);
+addEventListener('keydown',e=>{keys[e.code]=1;if(e.code==='Space')e.preventDefault();if(e.code==='Escape')showLogo(true)});addEventListener('keyup',e=>keys[e.code]=0);
 let locked=false,dragMode=false,drag=false,moved=0;const cv=ren.domElement;
 document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockElement===cv;hint()});
 document.addEventListener('pointerlockerror',()=>{dragMode=true;hint()});
@@ -145,10 +155,10 @@ function spawnGold(){if(!bag.length)bag=[...Array(OPTION_COUNT).keys()].sort(()=
  h.scale.set(hs,hs,1);g.add(h);g.position.copy(host.position).add(V(rr(-1.5,1.5),rr(-.6,.6),rr(-1.5,1.5)));
  Object.assign(g.userData,{sc,sp:host.userData.sp,v:host.userData.v.clone(),r:Math.max(1,o.L*s*1.1),id,life:25});scene.add(g);gold=g}
 function dropGold(){scene.remove(gold);gold=null;nextSpawn=T+rr(3,12)}
-function finish(id){playing=false;window.PickMeWallet?.awardToolCompletion('gift-fish');if(document.exitPointerLock)document.exitPointerLock();$('res').textContent=opts[id];$('end').style.display='flex';$('hint').textContent=''}
+function finish(id){playing=false;showLogo(true);window.PickMeWallet?.awardToolCompletion('gift-fish');if(document.exitPointerLock)document.exitPointerLock();$('res').textContent=opts[id];$('end').style.display='flex';$('hint').textContent=''}
 function reset(){dist=0;armed=false;if(gold){scene.remove(gold);gold=null}spears.splice(0).forEach(s=>scene.remove(s.m));bag=[...Array(OPTION_COUNT).keys()].sort(()=>R()-.5);
  P.pos.set(0,-12,0);P.yaw=P.pitch=0;P.vel.set(0,0,0)}
-$('go').onclick=()=>{opts=BUILT_IN_OPTIONS.slice();reset();$('start').style.display='none';playing=true;hint()};
+$('go').onclick=()=>{opts=BUILT_IN_OPTIONS.slice();reset();$('start').style.display='none';playing=true;showLogo(false);hint()};
 $('again').onclick=()=>{$('end').style.display='none';$('start').style.display='flex'};
 // loop
 const clock=new THREE.Clock();
@@ -176,4 +186,7 @@ function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.
  ren.render(scene,cam)}
 addEventListener('resize',()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();ren.setSize(innerWidth,innerHeight)});
 loop();
-</script></body></html>
+</script>
+<script src="../auth.js"></script>
+<script src="../extended-notebook.js"></script>
+</body></html>

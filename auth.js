@@ -8,6 +8,38 @@
     const user = read(K_SESSION, null);
     return user?.email ? `${prefix}${user.email}` : null;
   };
+  const safeTopicTarget = (target) => {
+    if (typeof target !== 'string' ||
+      !/^(?:[a-z0-9_-]+\/)*[a-z0-9_-]+\.html(?:[?#][^\r\n]*)?$/i.test(target)) return null;
+    try {
+      const url = new URL(target, location.href);
+      return url.origin === location.origin ? target : null;
+    } catch {
+      return null;
+    }
+  };
+  const topicToolImages = Object.freeze({
+    catcher: 'catcher',
+    dice: 'dice',
+    fish: 'fish',
+    flower: 'flower',
+    gachagacha: 'gacha',
+    gacha: 'gacha',
+    house: 'house',
+    maze: 'maze',
+    mole: 'mole',
+    popsicle: 'popsicle',
+    poke: 'poke',
+    puzzle: 'puzzle',
+    rhythm: 'rhythm',
+    sky: 'flight',
+    spiral: 'spiral',
+    teeth: 'poke',
+    card: 'card',
+    claw: 'claw',
+    slot: 'slot',
+    wheel: 'wheel',
+  });
   const hash = async (s) => {
     try {
       const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('pickme:' + s));
@@ -107,7 +139,20 @@
       return nextSession;
     },
     logout: () => localStorage.removeItem(K_SESSION),
-    favs() { const u = this.user(); return u ? read('pickme_favs:' + u.email, []) : []; },
+    favs() {
+      const u = this.user();
+      if (!u) return [];
+      const favorites = read('pickme_favs:' + u.email, []);
+      if (!Array.isArray(favorites)) {
+        console.error('收藏清單格式錯誤，暫以未收藏處理。');
+        return [];
+      }
+      return favorites.filter((id) => typeof id === 'string');
+    },
+    isTopicFavorite(id) {
+      if (typeof id !== 'string' || !id || !this.user()) return false;
+      return this.favs().includes(`topic:${id}`);
+    },
     customFavorites() {
       const key = keyed('pickme_custom_favorites:');
       return key ? read(key, []) : [];
@@ -133,12 +178,48 @@
       localStorage.setItem(key, JSON.stringify(next));
       return true;
     },
-    toggleTopicFav(id) { return this.toggleFav(`topic:${id}`); },
+    toggleTopicFav(id, target) {
+      const saved = this.toggleFav(`topic:${id}`);
+      const key = keyed('pickme_topic_favorite_targets:');
+      if (!key) return saved;
+
+      const targets = read(key, {});
+      if (saved) {
+        const safeTarget = safeTopicTarget(target);
+        if (safeTarget) {
+          targets[id] = safeTarget;
+          localStorage.setItem(key, JSON.stringify(targets));
+        }
+      }
+      return saved;
+    },
+    topicFavoriteTarget(id) {
+      const key = keyed('pickme_topic_favorite_targets:');
+      if (!key) return null;
+      return safeTopicTarget(read(key, {})[id]);
+    },
+    topicFavoriteIcon(id) {
+      const target = this.topicFavoriteTarget(id);
+      if (!target) return null;
+      const filename = target.split(/[?#]/, 1)[0].split('/').pop().replace(/\.html$/, '');
+      const tool = filename.replace(/^(?:challenge|draw|food|gift|outfit|travel)-/, '');
+      const image = topicToolImages[tool];
+      return image ? `images/tool-${image}.png` : null;
+    },
     toggleFav(id) {                       // 回傳切換後是否為「已收藏」；沒登入回傳 null
       const u = this.user(); if (!u) return null;
       let f = this.favs();
-      f = f.includes(id) ? f.filter((x) => x !== id) : [...f, id];
+      const removing = f.includes(id);
+      f = removing ? f.filter((x) => x !== id) : [...f, id];
       localStorage.setItem('pickme_favs:' + u.email, JSON.stringify(f));
+      if (removing && id.startsWith('topic:')) {
+        const key = keyed('pickme_topic_favorite_targets:');
+        if (key) {
+          const targets = read(key, {});
+          delete targets[id.slice('topic:'.length)];
+          localStorage.setItem(key, JSON.stringify(targets));
+        }
+      }
       return f.includes(id);
     },
   };
