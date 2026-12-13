@@ -4,9 +4,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="stylesheet" href="../extended-notebook.css">
-<script src="../extended-notebook.js"></script>
-<title>PickooL｜冰棒刮刮樂</title>
+<link rel="stylesheet" href="../tool-intro-notebook.css">
+<script src="../tool-intro-notebook.js"></script>
+<title>PickooL嚚璉?格?</title>
 
 <style>
 *{box-sizing:border-box}
@@ -86,7 +86,7 @@ header p{
 }
 
 /* =================================
-   冰箱外觀
+   ?啁拳憭?
 ================================= */
 
 .fridge-scene{
@@ -171,7 +171,7 @@ header p{
     box-shadow:0 2px 5px #8d718055;
 }
 
-/* 冰棒排列 */
+/* ?唳??? */
 
 .shelves{
     display:flex;
@@ -223,7 +223,7 @@ header p{
     filter:grayscale(1);
 }
 
-/* 包裝袋 */
+/* ??鋡?*/
 
 .mini-wrapper{
     width:39px;
@@ -318,7 +318,7 @@ header p{
     pointer-events:none;
 }
 
-/* 已取出的冰棒 */
+/* 撌脣??箇??唳? */
 
 .pop-card.used::after{
     content:"";
@@ -383,7 +383,7 @@ header p{
 }
 
 /* =================================
-   抽取畫面
+   ?賢??恍
 ================================= */
 
 #drawScreen{text-align:center}
@@ -399,7 +399,7 @@ header p{
     align-items:flex-start;
 }
 
-/* 木棒 */
+/* ?冽? */
 
 .stick{
     position:absolute;
@@ -447,7 +447,7 @@ header p{
     cursor:crosshair;
 }
 
-/* 包裝 */
+/* ?? */
 
 .wrapper{
     position:absolute;
@@ -509,7 +509,7 @@ header p{
     }
 }
 
-/* 擦拭 */
+/* ?行 */
 
 .progress-wrap{
     width:min(320px,90%);
@@ -628,7 +628,7 @@ header p{
     <div class="stage">
 
         <div class="stick">
-            <div class="stick-label" id="stickLabel">選項 1</div>
+            <div class="stick-label" id="stickLabel">?賊? 1</div>
         </div>
 
         <canvas id="iceCanvas" width="720" height="820"></canvas>
@@ -650,7 +650,7 @@ header p{
 
         <button class="primary-btn" id="continueBtn"
                 onclick="backToFridge()" disabled>
-            繼續選擇
+            蝜潛??豢?
         </button>
 
     </div>
@@ -659,14 +659,14 @@ header p{
 
 <script>
 
-const species=["狗","貓","人","鳥"];
-const colors=["紅色","黃色","綠色","藍色","紫色"];
-const accessories=["翅膀","角","鱗片"];
+const species=["??,"鞎?,"鈭?,"曈?];
+const colors=["蝝","暺","蝬","?","蝝怨"];
+const accessories=["蝧?","閫?,"敼?"];
 const TOTAL=species.length*colors.length*accessories.length;
 window.PickMePageData = {
     options: species.flatMap(animal =>
         colors.flatMap(color =>
-            accessories.map(accessory => `${animal}・${color}・${accessory}`)
+            accessories.map(accessory => `${animal}??{color}??{accessory}`)
         )
     ),
 };
@@ -712,7 +712,7 @@ function newGame(){
         species.flatMap(animal=>
             colors.flatMap(color=>
                 accessories.map(accessory=>
-                    `${animal}・${color}・${accessory}`
+                    `${animal}??{color}??{accessory}`
                 )
             )
         )
@@ -753,7 +753,7 @@ function renderFridge(){
             const button=document.createElement("button");
             button.className="pop-card";
 
-            // 初始畫面只顯示包裝，不顯示編號或文字
+            // ???恍?芷＊蝷箏?鋆?銝＊蝷箇楊????
             button.innerHTML=`
                 <div class="mini-wrapper">
                     <div class="mini-bag"
@@ -764,7 +764,7 @@ function renderFridge(){
                          ">
                     </div>
                     <div class="bag-shine"></div>
-                    <div class="bag-decoration">✦</div>
+                    <div class="bag-decoration">??/div>
                 </div>
             `;
 

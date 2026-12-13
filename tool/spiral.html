@@ -4,9 +4,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="stylesheet" href="../extended-notebook.css">
-<script src="../extended-notebook.js"></script>
-<title>PickooL｜3D 螺旋球球決定器</title>
+<link rel="stylesheet" href="../tool-intro-notebook.css">
+<script src="../tool-intro-notebook.js"></script>
+<title>PickooL嚚?D ?箸???瘙箏???/title>
 
 <style>
 * {
@@ -58,7 +58,7 @@ body {
     touch-action: manipulation;
 }
 
-/* 結果視窗 */
+/* 蝯?閬? */
 
 .result-overlay {
     position: fixed;
@@ -76,7 +76,7 @@ body {
     animation: fadeIn 0.3s ease;
 }
 
-/* 圓形結果卡片 */
+/* ?耦蝯??∠? */
 
 .result-card {
     width: min(320px, 88vw);
@@ -143,12 +143,12 @@ body {
     </div>
 </div>
 
-<!-- 結果視窗 -->
+<!-- 蝯?閬? -->
 
 <div class="result-overlay" id="resultOverlay">
     <div class="result-card">
         <div class="result-value" id="resultValue">
-            選項
+            ?賊?
         </div>
     </div>
 </div>
@@ -160,7 +160,7 @@ import * as THREE from
 
 
 /* =====================================
-   基本設定
+   ?箸閮剖?
 ===================================== */
 
 const canvas = document.getElementById("scene");
@@ -185,12 +185,12 @@ const FALL_DURATION = 900;
 
 
 /* =====================================
-   預設選項
+   ?身?賊?
 ===================================== */
 
 const defaultOptions = Array.from(
     { length: 30 },
-    (_, i) => `選項 ${i + 1}`
+    (_, i) => `?賊? ${i + 1}`
 );
 window.PickMePageData = { options: defaultOptions };
 
@@ -198,7 +198,7 @@ let assignments = [];
 
 
 /* =====================================
-   馬卡龍道路顏色
+   擐砍樴?頝舫???
 ===================================== */
 
 const roadColors = [
@@ -236,7 +236,7 @@ const roadColors = [
 
 
 /* =====================================
-   Three.js 場景
+   Three.js ?湔
 ===================================== */
 
 const scene = new THREE.Scene();
@@ -270,7 +270,7 @@ renderer.toneMappingExposure = 1.15;
 
 
 /* =====================================
-   光線
+   ??
 ===================================== */
 
 const ambientLight = new THREE.HemisphereLight(
@@ -302,7 +302,7 @@ scene.add(fillLight);
 
 
 /* =====================================
-   地面
+   ?圈
 ===================================== */
 
 const ground = new THREE.Mesh(
@@ -321,7 +321,7 @@ scene.add(ground);
 
 
 /* =====================================
-   螺旋道路路徑
+   ?箸??楝頝臬?
 ===================================== */
 
 function getPoint(t) {
@@ -361,7 +361,7 @@ function getSide(t) {
 
 
 /* =====================================
-   建立道路幾何
+   撱箇??楝撟曆?
 ===================================== */
 
 function createRoadSegment(start, end, color) {
@@ -439,7 +439,7 @@ function createRoadSegment(start, end, color) {
 
 
 /* =====================================
-   道路邊緣欄杆
+   ?楝?楠甈?
 ===================================== */
 
 function createRail(tStart, tEnd, sideValue) {
@@ -489,7 +489,7 @@ function createRail(tStart, tEnd, sideValue) {
 
 
 /* =====================================
-   支撐柱
+   ?舀???
 ===================================== */
 
 function createSupports() {
@@ -544,7 +544,7 @@ function createSupports() {
 
 
 /* =====================================
-   建立整座螺旋道路
+   撱箇??游漣?箸??楝
 ===================================== */
 
 function buildGarage() {
@@ -575,7 +575,7 @@ function buildGarage() {
 
 
 /* =====================================
-   球體
+   ??
 ===================================== */
 
 const ballGroup = new THREE.Group();
@@ -610,7 +610,7 @@ ballGroup.add(ball);
 
 
 /* =====================================
-   球體柔和橢圓陰影
+   ????璈Ｗ??啣蔣
 ===================================== */
 
 const shadowCanvas = document.createElement("canvas");
@@ -682,7 +682,7 @@ scene.add(ballShadow);
 
 
 /* =====================================
-   球體與鏡頭位置
+   ????凋?蝵?
 ===================================== */
 
 let currentProgress = START_PROGRESS;
@@ -737,7 +737,7 @@ function updateBallPosition(t) {
 
 
 /* =====================================
-   固定在球體後方的追蹤鏡頭
+   ?箏??函?擃??寧?餈質馱?⊿
 ===================================== */
 
 function updateCamera(smooth = true) {
@@ -788,7 +788,7 @@ function updateCamera(smooth = true) {
 
 
 /* =====================================
-   隨機排列
+   ?冽???
 ===================================== */
 
 function shuffle(array) {
@@ -815,7 +815,7 @@ function assignOptions() {
 
 
 /* =====================================
-   球球回到起點
+   ???韏琿?
 ===================================== */
 
 function resetBall() {
@@ -834,7 +834,7 @@ function resetBall() {
 
 
 /* =====================================
-   動畫狀態
+   ????
 ===================================== */
 
 let isRunning = false;
@@ -851,7 +851,7 @@ let fallStartY = 0;
 
 
 /* =====================================
-   球體滾動
+   ??皛曉?
 ===================================== */
 
 function rollBall(distance, progress) {
@@ -879,7 +879,7 @@ function rollBall(distance, progress) {
 
 
 /* =====================================
-   更新球體移動
+   ?湔??蝘餃?
 ===================================== */
 
 function moveBallTo(progress) {
@@ -899,7 +899,7 @@ function moveBallTo(progress) {
 
 
 /* =====================================
-   開始移動
+   ??蝘餃?
 ===================================== */
 
 function startGame() {
@@ -962,7 +962,7 @@ function startGame() {
 
 
 /* =====================================
-   抵達底部後掉落到地面
+   ?菟?摨敺??賢?圈
 ===================================== */
 
 function fallBall() {
@@ -1042,7 +1042,7 @@ function fallBall() {
 
     animationFrame = null;
 
-    // 自然落地：顯示沒有
+    // ?芰?賢嚗＊蝷箸???
     isRunning = false;
     isStopping = false;
     isFalling = false;
@@ -1050,7 +1050,7 @@ function fallBall() {
     sceneWrapper.classList.remove("running");
     document.body.classList.remove("tool-game-active");
 
-    resultValue.textContent = "請提早按";
+    resultValue.textContent = "隢??拇?";
 
     resultOverlay.classList.add("show");
 }
@@ -1063,7 +1063,7 @@ function fallBall() {
 
 
 /* =====================================
-   使用者點擊後立即停止
+   雿輻????蝡?迫
 ===================================== */
 
 function stopGame() {
@@ -1072,7 +1072,7 @@ function stopGame() {
 
     isStopping = true;
 
-    // 取消目前動畫，包括球體掉落動畫
+    // ???桀??嚗??祉?擃??賢???
     if (animationFrame !== null) {
 
         cancelAnimationFrame(animationFrame);
@@ -1080,7 +1080,7 @@ function stopGame() {
         animationFrame = null;
     }
 
-    // 根據球球目前所在的道路區段決定結果
+    // ?寞????桀???函??楝?畾菜捱摰???
     const selectedIndex = Math.max(
         0,
         Math.min(
@@ -1094,7 +1094,7 @@ function stopGame() {
 
 
 /* =====================================
-   抽選完成
+   ?賡摰?
 ===================================== */
 
 function finishGame(index) {
@@ -1116,17 +1116,17 @@ function finishGame(index) {
 
 
 /* =====================================
-   點擊螢幕任意位置開始或停止
+   暺??Ｗ?隞餅?雿蔭????甇?
 ===================================== */
 
 document.addEventListener("pointerdown", (event) => {
 
-    // 結果視窗內的點擊只負責關閉結果
+    // 蝯?閬??抒?暺??芾?鞎祇?????
     if (resultOverlay.contains(event.target)) return;
 
     event.preventDefault();
 
-    // 遊戲進行中：立即停止
+    // ??脰?銝哨?蝡?迫
     if (isRunning && !isStopping) {
 
         stopGame();
@@ -1134,7 +1134,7 @@ document.addEventListener("pointerdown", (event) => {
         return;
     }
 
-    // 遊戲尚未開始：開始滾動
+    // ?撠??嚗?憪遝??
     if (!isRunning && !resultOverlay.classList.contains("show")) {
 
         startGame();
@@ -1144,7 +1144,7 @@ document.addEventListener("pointerdown", (event) => {
 
 
 /* =====================================
-   點擊結果視窗後回到初始畫面
+   暺?蝯?閬?敺??啣?憪??
 ===================================== */
 
 resultOverlay.addEventListener("click", () => {
@@ -1173,7 +1173,7 @@ resultOverlay.addEventListener("click", () => {
 
 
 /* =====================================
-   畫面尺寸調整
+   ?恍撠箏站隤踵
 ===================================== */
 
 function resize() {
@@ -1195,7 +1195,7 @@ window.addEventListener("resize", resize);
 
 
 /* =====================================
-   主動畫
+   銝餃???
 ===================================== */
 
 function render() {
@@ -1207,7 +1207,7 @@ function render() {
 
 
 /* =====================================
-   初始化
+   ????
 ===================================== */
 
 buildGarage();

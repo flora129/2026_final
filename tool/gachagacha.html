@@ -4,9 +4,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="stylesheet" href="../extended-notebook.css">
-<script src="../extended-notebook.js"></script>
-<title>PickooL｜商店街八角形抽獎機</title>
+<link rel="stylesheet" href="../tool-intro-notebook.css">
+<script src="../tool-intro-notebook.js"></script>
+<title>PickooL嚚?摨??怨?敶Ｘ??</title>
 
 <style>
 *{box-sizing:border-box}
@@ -48,7 +48,7 @@ body{
   height:420px;
 }
 
-/* 底座 */
+/* 摨漣 */
 
 .machine-shadow{
   position:absolute;
@@ -86,7 +86,7 @@ body{
 .support.left{left:25%}
 .support.right{right:25%}
 
-/* 八角形箱體 */
+/* ?怨?敶Ｙ拳擃?*/
 
 .drum{
   position:absolute;
@@ -188,7 +188,7 @@ body{
   z-index:5;
 }
 
-/* 箱體側面曲柄 */
+/* 蝞梢??湧?脫? */
 
 .handle-area{
   position:absolute;
@@ -278,7 +278,7 @@ body{
   z-index:5;
 }
 
-/* 出球口 */
+/* ?箇???*/
 
 .exit-neck{
   position:absolute;
@@ -305,7 +305,7 @@ body{
   border:3px solid #eab2c7;
 }
 
-/* 接球盤 */
+/* ?亦???*/
 
 .catch-tray{
   position:absolute;
@@ -366,7 +366,7 @@ body{
   }
 }
 
-/* 十種球色 */
+/* ?車? */
 
 .gold{background:radial-gradient(circle at 30% 25%,#fff4b7,#e7ae36 70%,#b97c18)}
 .pink{background:radial-gradient(circle at 30% 25%,#fff0f5,#f3a3c0 70%,#d56b91)}
@@ -379,7 +379,7 @@ body{
 .lavender{background:radial-gradient(circle at 30% 25%,#fff2ff,#d6a8dc 70%,#a879b6)}
 .lemon{background:radial-gradient(circle at 30% 25%,#ffffe8,#d7d77c 70%,#a8a84b)}
 
-/* 抽出球後的斜俯視鏡頭 */
+/* ?賢????靽航??⊿ */
 
 .result-view{
   position:fixed;
@@ -402,7 +402,7 @@ body{
   to{opacity:1}
 }
 
-/* 畫面上方保留抽獎機的一部分 */
+/* ?恍銝靽??賜?璈?銝?典? */
 
 .camera-machine{
   position:absolute;
@@ -469,7 +469,7 @@ body{
   box-shadow:0 7px 12px rgba(60, 102, 110, .2);
 }
 
-/* 結果球體 */
+/* 蝯??? */
 
 .result-scene{
   position:absolute;
@@ -539,7 +539,7 @@ body{
   100%{opacity:1;transform:scale(1);filter:blur(0)}
 }
 
-/* 結果視角隱藏原始頁面 */
+/* 蝯?閬??梯???? */
 
 body.resulting #game{
   opacity:0;
@@ -547,7 +547,7 @@ body.resulting #game{
   pointer-events:none;
 }
 
-/* 手機版 */
+/* ????*/
 
 @media(max-width:550px){
   .machine{height:350px}
@@ -629,7 +629,7 @@ body.resulting #game{
 
 </div>
 
-<!-- 抽出球後的斜俯視畫面 -->
+<!-- ?賢????靽航??恍 -->
 
 <div class="result-view" id="resultView">
 
@@ -657,19 +657,19 @@ const resultView=document.getElementById("resultView");
 const resultOrb=document.getElementById("resultOrb");
 const resultText=document.getElementById("resultText");
 
-/* 選項設定 */
+/* ?賊?閮剖? */
 
 const options=[
-  {option:"選項一",css:"gold",level:"SSR｜最高級",count:1},
-  {option:"選項二",css:"pink",level:"SR｜高級",count:2},
-  {option:"選項三",css:"purple",level:"R｜中級",count:2},
-  {option:"選項四",css:"green",level:"N｜中級",count:3},
-  {option:"選項五",css:"blue",level:"B｜中級",count:3},
-  {option:"選項六",css:"orange",level:"B｜中級",count:4},
-  {option:"選項七",css:"red",level:"B｜中級",count:4},
-  {option:"選項八",css:"mint",level:"B｜基本",count:5},
-  {option:"選項九",css:"lavender",level:"B｜基本",count:5},
-  {option:"選項十",css:"lemon",level:"B｜基本",count:5}
+  {option:"?賊?銝",css:"gold",level:"SSR嚚?擃?",count:1},
+  {option:"?賊?鈭?,css:"pink",level:"SR嚚?蝝?,count:2},
+  {option:"?賊?銝?,css:"purple",level:"R嚚葉蝝?,count:2},
+  {option:"?賊???,css:"green",level:"N嚚葉蝝?,count:3},
+  {option:"?賊?鈭?,css:"blue",level:"B嚚葉蝝?,count:3},
+  {option:"?賊???,css:"orange",level:"B嚚葉蝝?,count:4},
+  {option:"?賊?銝?,css:"red",level:"B嚚葉蝝?,count:4},
+  {option:"?賊???,css:"mint",level:"B嚚??,count:5},
+  {option:"?賊?銋?,css:"lavender",level:"B嚚??,count:5},
+  {option:"?賊???,css:"lemon",level:"B嚚??,count:5}
 ];
 window.PickMePageData = {
   options: options.map(({option, count}) => ({value: option, quantity: count}))
@@ -686,7 +686,7 @@ let resultTimer=null;
 let selected=null;
 let lastFrame=0;
 
-/* 計算曲柄旋轉角度 */
+/* 閮??脫???閫漲 */
 
 function pointerAngle(e){
 
@@ -701,7 +701,7 @@ function pointerAngle(e){
   );
 }
 
-/* 開始抽獎 */
+/* ???賜? */
 
 function beginSpin(){
 
@@ -713,7 +713,7 @@ function beginSpin(){
   lastFrame=performance.now();
 }
 
-/* 按下曲柄 */
+/* ???脫? */
 
 function handleDown(e){
 
@@ -735,7 +735,7 @@ function handleDown(e){
   if(speed<1.2)speed=1.2;
 }
 
-/* 拖曳曲柄 */
+/* ??脫? */
 
 function handleMove(e){
 
@@ -764,7 +764,7 @@ function handleMove(e){
   lastTime=now;
 }
 
-/* 放開曲柄 */
+/* ?暸??脫? */
 
 function handleUp(){
 
@@ -773,7 +773,7 @@ function handleUp(){
   dragging=false;
 }
 
-/* 箱體與曲柄動畫 */
+/* 蝞梢??????*/
 
 function animate(now){
 
@@ -786,7 +786,7 @@ function animate(now){
 
     if(!dragging){
 
-      /* 依照實際時間減速 */
+      /* 靘撖阡???皜?*/
 
       speed*=Math.pow(.985,dt/16.67);
 
@@ -798,7 +798,7 @@ function animate(now){
         `translate(-50%,-50%) rotate(${Math.sin(angle*Math.PI/180)*1.5}deg)`;
     }
 
-    /* 停止後自動掉球 */
+    /* ?迫敺????*/
 
     if(!dragging && speed<.18){
 
@@ -814,7 +814,7 @@ function animate(now){
   requestAnimationFrame(animate);
 }
 
-/* 依照球數量比例抽選 */
+/* 靘???靘??*/
 
 function selectBall(){
 
@@ -832,7 +832,7 @@ function selectBall(){
   return options[options.length-1];
 }
 
-/* 球體掉出 */
+/* ??? */
 
 function dropBall(){
 
@@ -840,22 +840,22 @@ function dropBall(){
 
   selected=selectBall();
 
-  /* 清除舊動畫 */
+  /* 皜????*/
 
   catchBall.className="catch-ball";
 
   void catchBall.offsetWidth;
 
-  /* 套用抽中球的顏色與掉落動畫 */
+  /* 憟?賭葉??憿???賢???*/
 
   catchBall.className="catch-ball "+selected.css+" drop";
 
-  /* 等待球體掉落動畫結束 */
+  /* 蝑?????蝯? */
 
   resultTimer=setTimeout(showResult,900);
 }
 
-/* 切換至球體近距離視角 */
+/* ???喟?擃?頝閬? */
 
 function showResult(){
 
@@ -878,7 +878,7 @@ function showResult(){
   });
 }
 
-/* 點擊任意位置回到初始視角 */
+/* 暺?隞餅?雿蔭???閬? */
 
 function resetGame(){
 
@@ -904,18 +904,18 @@ function resetGame(){
   resultText.textContent="";
 }
 
-/* 操作事件 */
+/* ??鈭辣 */
 
 handleArea.addEventListener("pointerdown",handleDown);
 handleArea.addEventListener("pointermove",handleMove);
 handleArea.addEventListener("pointerup",handleUp);
 handleArea.addEventListener("pointercancel",handleUp);
 
-/* 結果畫面任意位置點擊，重新開始 */
+/* 蝯??恍隞餅?雿蔭暺?嚗??圈?憪?*/
 
 resultView.addEventListener("click",resetGame);
 
-/* 初始化 */
+/* ????*/
 
 requestAnimationFrame(animate);
 

@@ -4,9 +4,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="stylesheet" href="../extended-notebook.css">
-<script src="../extended-notebook.js"></script>
-<title>PickooL｜虛擬舞台節奏選擇器</title>
+<link rel="stylesheet" href="../tool-intro-notebook.css">
+<script src="../tool-intro-notebook.js"></script>
+<title>PickooL嚚??祈??啁?憟?</title>
 
 <script type="importmap">
 {
@@ -310,7 +310,7 @@ body::after{content:"";position:fixed;inset:0;z-index:1;pointer-events:none;opac
 
   <div class="case-panel">
 
-    <div id="caseName">準備開始</div>
+    <div id="caseName">皞???</div>
     <div class="case-progress">
       <div id="caseProgress"></div>
     </div>
@@ -318,7 +318,7 @@ body::after{content:"";position:fixed;inset:0;z-index:1;pointer-events:none;opac
 
   <div id="judgement">PERFECT</div>
   <div id="comboDisplay">0 COMBO</div>
-  <div id="message">跟隨音樂節奏完成挑戰</div>
+  <div id="message">頝?單?蝭憟?????/div>
 
   <div class="key-hints">
     <div class="key-hint" data-key="D">D</div>
@@ -331,32 +331,32 @@ body::after{content:"";position:fixed;inset:0;z-index:1;pointer-events:none;opac
 
 <div class="overlay" id="setupOverlay">
   <div class="modal">
-    <h1>PickMe ✦ 虛擬舞台</h1>
+    <h1>PickMe ????</h1>
 
     <div class="subtitle">
-      高難度節奏挑戰<br>
-      跟隨音樂完成挑戰，看看最後哪個選項獲得最高分。
+      擃摨衣?憟???br>
+      頝?單?摰??嚗???敺??敺?擃???
     </div>
 
     <div class="subtitle" style="margin-top:17px;margin-bottom:0">
-      曲目長度：60 秒<br>
-      使用 D、F、J、K，或滑鼠及觸控操作。<br>
-      注意不同長度的音符，以及長按和滑動判定。
+      ?脩?瑕漲嚗?0 蝘?br>
+      雿輻 D???嚗?皛??孛?扳?雿?br>
+      瘜冽?銝??瑕漲?蝚佗?隞亙??瑟????摰?
     </div>
 
-    <button class="primary-btn" id="startBtn">開始遊戲</button>
+    <button class="primary-btn" id="startBtn">???</button>
   </div>
 </div>
 
 <div class="overlay hidden" id="resultOverlay">
   <div class="modal">
-    <h1>✦ 遊戲結束 ✦</h1>
-    <div class="subtitle">節奏挑戰完成！</div>
-    <div class="result-caption">最高分的選項是</div>
-    <div id="winnerName">選項一</div>
+    <h1>???蝯? ??/h1>
+    <div class="subtitle">蝭憟??啣???</div>
+    <div class="result-caption">?擃???</div>
+    <div id="winnerName">?賊?銝</div>
     <div class="result-detail" id="resultDetail"></div>
     <div class="result-scores" id="resultScores"></div>
-    <button class="primary-btn" id="againBtn">再玩一次</button>
+    <button class="primary-btn" id="againBtn">?銝甈?/button>
   </div>
 </div>
 
@@ -364,15 +364,15 @@ body::after{content:"";position:fixed;inset:0;z-index:1;pointer-events:none;opac
 import * as THREE from "three";
 
 /* =========================
-   1. 選項與隨機顏色
+   1. ?賊??璈???
 ========================= */
 
 const OPTIONS=[
-  {name:"選項一",color:0x55b9f3},
-  {name:"選項二",color:0x55b9f3},
-  {name:"選項三",color:0x55b9f3},
-  {name:"選項四",color:0x55b9f3},
-  {name:"選項五",color:0x55b9f3}
+  {name:"?賊?銝",color:0x55b9f3},
+  {name:"?賊?鈭?,color:0x55b9f3},
+  {name:"?賊?銝?,color:0x55b9f3},
+  {name:"?賊???,color:0x55b9f3},
+  {name:"?賊?鈭?,color:0x55b9f3}
 ];
 window.PickMePageData = { options: OPTIONS.map(({name}) => name) };
 
@@ -410,7 +410,7 @@ function randomizeColors(){
 randomizeColors();
 
 /* =========================
-   2. 基本設定
+   2. ?箸閮剖?
 ========================= */
 
 const BPM=150;
@@ -474,7 +474,7 @@ const optionScores=[0,0,0,0,0];
 const container=document.getElementById("gameCanvas");
 
 /* =========================
-   3. Three.js 場景
+   3. Three.js ?湔
 ========================= */
 
 function init3D(){
@@ -524,7 +524,7 @@ function init3D(){
 }
 
 /* =========================
-   4. 背景
+   4. ?
 ========================= */
 
 function createBackground(){
@@ -561,7 +561,7 @@ function createBackground(){
 }
 
 /* =========================
-   4-1. 3D 裝飾
+   4-1. 3D 鋆ˇ
 ========================= */
 
 function createDecorations(){
@@ -578,7 +578,7 @@ function createDecorations(){
 }
 
 /* =========================
-   5. 透視譜面
+   5. ??霅
 ========================= */
 
 function laneTexture(i){
@@ -807,7 +807,7 @@ function getLaneWidthAtY(y){
 }
 
 /* =========================
-   6. 矩形音符外觀
+   6. ?拙耦?喟泵憭?
 ========================= */
 
 const SKETCH_INK=0x0a0a16;
@@ -864,7 +864,7 @@ function quadShape(w,h,j=0){
   return s;
 }
 
-/* 手繪黑框＋蠟筆顆粒填色 */
+/* ?鼓暺?嚗?蝑?蝎‵??*/
 function inkRect(w,h,color,z=0,t=0.035){
   const g=new THREE.Group();
   const ink=new THREE.Mesh(
@@ -988,7 +988,7 @@ function createNoteMesh(note){
 }
 
 /* =========================
-   7. 全新音樂：星夜迴響
+   7. ?冽?單?嚗?憭艘??
 ========================= */
 
 const SCALE=[
@@ -1194,7 +1194,7 @@ function updateMusic(){
 }
 
 /* =========================
-   8. 高難度譜面生成
+   8. 擃摨西??Ｙ???
 ========================= */
 
 function createChart(){
@@ -1300,7 +1300,7 @@ function createChart(){
 }
 
 /* =========================
-   9. 開始遊戲
+   9. ???
 ========================= */
 
 function startGame(){
@@ -1326,7 +1326,7 @@ function startGame(){
   document.getElementById("setupOverlay").classList.add("hidden");
   document.getElementById("resultOverlay").classList.add("hidden");
 
-  document.getElementById("caseName").textContent="星夜迴響";
+  document.getElementById("caseName").textContent="??餈湧";
   document.getElementById("caseProgress").style.width="0%";
 
 
@@ -1385,7 +1385,7 @@ function disposeObject(object){
 }
 
 /* =========================
-   10. 音符移動
+   10. ?喟泵蝘餃?
 ========================= */
 
 function taperNote(note){
@@ -1484,7 +1484,7 @@ function updateNotes(){
 }
 
 /* =========================
-   11. 判定
+   11. ?文?
 ========================= */
 
 function judgeNote(note,result){
@@ -1534,7 +1534,7 @@ function getJudgement(diff){
 }
 
 /* =========================
-   12. 點擊判定
+   12. 暺??文?
 ========================= */
 
 function hitLane(lane){
@@ -1565,7 +1565,7 @@ function hitLane(lane){
   });
 
   if(!candidate||closest>GOOD_WINDOW){
-    showJudgement("空拍");
+    showJudgement("蝛箸?");
     return;
   }
 
@@ -1593,7 +1593,7 @@ function hitLane(lane){
 }
 
 /* =========================
-   13. 長按放開
+   13. ?瑟??暸?
 ========================= */
 
 function releaseLane(lane){
@@ -1620,7 +1620,7 @@ function releaseLane(lane){
 }
 
 /* =========================
-   14. 滑鼠與觸控
+   14. 皛??孛??
 ========================= */
 
 function getLaneFromPointer(event){
@@ -1702,7 +1702,7 @@ function setupPointerEvents(){
 }
 
 /* =========================
-   15. 鍵盤操作
+   15. ?萇??
 ========================= */
 
 const KEY_LANES={
@@ -1757,7 +1757,7 @@ function handleKeyDown(event){
   });
 
   if(!best||closest>GOOD_WINDOW){
-    showJudgement("空拍");
+    showJudgement("蝛箸?");
     return;
   }
 
@@ -1799,7 +1799,7 @@ function handleKeyUp(event){
 }
 
 /* =========================
-   16. 判定文字
+   16. ?文???
 ========================= */
 
 function showJudgement(text){
@@ -1817,7 +1817,7 @@ function showJudgement(text){
 }
 
 /* =========================
-   17. 命中特效
+   17. ?賭葉?寞?
 ========================= */
 
 function createHitEffect(note){
@@ -1874,7 +1874,7 @@ function updateParticles(delta){
 }
 
 /* =========================
-   18. 結算
+   18. 蝯?
 ========================= */
 
 function endGame(){
@@ -1904,8 +1904,8 @@ function endGame(){
 
   document.getElementById("resultDetail").textContent=
     winners.length>1
-      ?`最高分並列（${highest} 分），已從並列選項中隨機選出。`
-      :`以 ${highest} 分成為本局最高分選項。`;
+      ?`?擃?銝血?嚗?{highest} ??嚗歇敺蒂??葉?冽??詨?
+      :`隞?${highest} ???箸撅?擃??賊??;
 
   const resultScores=
     document.getElementById("resultScores");
@@ -1929,7 +1929,7 @@ function endGame(){
 
     row.innerHTML=`
       <span>${option.name}</span>
-      <strong>${optionScores[index]} 分</strong>
+      <strong>${optionScores[index]} ??/strong>
     `;
 
     resultScores.appendChild(row);
@@ -1941,7 +1941,7 @@ function endGame(){
 }
 
 /* =========================
-   19. 再玩一次
+   19. ?銝甈?
 ========================= */
 
 function replay(){
@@ -1971,12 +1971,12 @@ function replay(){
   const cn=document.getElementById("caseNumber");
   if(cn)cn.textContent="READY";
 
-  document.getElementById("caseName").textContent="準備開始";
+  document.getElementById("caseName").textContent="皞???";
 
   document.getElementById("caseProgress").style.width="0%";
 
   document.getElementById("message").textContent=
-    "跟隨音樂節奏完成挑戰";
+    "頝?單?蝭憟?????;
 
   document.querySelectorAll(".key-hint").forEach(hint=>{
     hint.classList.remove("active");
@@ -1984,7 +1984,7 @@ function replay(){
 }
 
 /* =========================
-   20. 動畫
+   20. ?
 ========================= */
 
 function animate(){
@@ -2009,7 +2009,7 @@ function animate(){
 }
 
 /* =========================
-   21. 視窗調整
+   21. 閬?隤踵
 ========================= */
 
 function resize(){
@@ -2041,7 +2041,7 @@ function resize(){
 }
 
 /* =========================
-   22. 初始化
+   22. ????
 ========================= */
 
 document.getElementById("startBtn")

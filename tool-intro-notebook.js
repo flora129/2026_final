@@ -1,11 +1,23 @@
 (() => {
   'use strict';
 
-  const match = location.pathname.match(/\/tool\/(gacha|slot|claw|wheel|card)\.html$/);
-  if (!match) return;
+  const filename = decodeURIComponent(location.pathname.split('/').pop() || '').replace(/\.html$/, '');
+  const topicPrefix = /^(challenge|draw|food|gift|outfit|travel)-/;
+  const tool = topicPrefix.test(filename) ? filename.replace(topicPrefix, '') : filename;
+  const supportedTools = new Set([
+    'card', 'catcher', 'claw', 'dice', 'fish', 'flower', 'gachagacha', 'gacha',
+    'house', 'maze', 'mole', 'poke', 'popsicle', 'puzzle', 'rhythm', 'sky',
+    'slot', 'spiral', 'teeth', 'wheel'
+  ]);
+  if (!supportedTools.has(tool)) return;
 
-  const tool = match[1];
-  const toolNames = { gacha: '扭蛋機', slot: '拉霸機', claw: '娃娃機', wheel: '轉盤', card: '抽卡機' };
+  const toolNames = {
+    gacha: '扭蛋機', slot: '拉霸機', claw: '娃娃機', wheel: '轉盤', card: '抽卡機',
+    catcher: '食材掉落菜籃遊戲', dice: '幸運骰子', fish: '捕魚', flower: '幸運花朵',
+    gachagacha: '八角形抽獎機', house: '黑暗小屋', maze: '都市迷宮',
+    mole: '打地鼠', poke: '敲敲樂', popsicle: '冰棒抽選', puzzle: '拼圖',
+    rhythm: '節奏挑戰', sky: '天空冒險', spiral: '螺旋抽選', teeth: '小貓牙齒'
+  };
   const topicNames = {
     travel: '假日去哪逛',
     food: '三餐吃什麼',
@@ -14,7 +26,12 @@
     outfit: '穿什麼',
   };
   const limits = { slot: 3, claw: 5 };
-  const defaultOptionCounts = { gacha: 10, slot: 3, claw: 5, wheel: 5 };
+  const defaultOptionCounts = {
+    gacha: 10, slot: 3, claw: 5, wheel: 5, card: 3,
+    catcher: 5, dice: 5, fish: 5, flower: 5, gachagacha: 5, house: 5,
+    maze: 5, mole: 5, poke: 5, popsicle: 5, puzzle: 5, rhythm: 5,
+    sky: 5, spiral: 5, teeth: 5
+  };
   const pageStateKey = `pickme_tool_notebook:${tool}:`;
   const user = window.Auth?.user?.();
   const pageStateId = user?.email ? `${pageStateKey}${encodeURIComponent(user.email)}` : null;

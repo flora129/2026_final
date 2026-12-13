@@ -4,9 +4,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="stylesheet" href="../extended-notebook.css">
-<script src="../extended-notebook.js"></script>
-<title>PickooL｜冰棒刮刮樂</title>
+<link rel="stylesheet" href="../tool-intro-notebook.css">
+<script src="../tool-intro-notebook.js"></script>
+<title>PickooL嚚璉?格?</title>
 
 <style>
 *{box-sizing:border-box}
@@ -82,7 +82,7 @@ header p{
 }
 
 /* =================================
-   冰箱外觀
+   ?啁拳憭?
 ================================= */
 
 .fridge-scene{
@@ -167,7 +167,7 @@ header p{
     box-shadow:0 2px 5px #8d718055;
 }
 
-/* 冰棒排列 */
+/* ?唳??? */
 
 .shelves{
     display:flex;
@@ -219,7 +219,7 @@ header p{
     filter:grayscale(1);
 }
 
-/* 包裝袋 */
+/* ??鋡?*/
 
 .mini-wrapper{
     width:39px;
@@ -314,7 +314,7 @@ header p{
     pointer-events:none;
 }
 
-/* 已取出的冰棒 */
+/* 撌脣??箇??唳? */
 
 .pop-card.used::after{
     content:"";
@@ -390,7 +390,7 @@ header p{
 }
 
 /* =================================
-   抽取畫面
+   ?賢??恍
 ================================= */
 
 #drawScreen{text-align:center}
@@ -418,7 +418,7 @@ header p{
     align-items:flex-start;
 }
 
-/* 木棒 */
+/* ?冽? */
 
 .stick{
     position:absolute;
@@ -466,7 +466,7 @@ header p{
     cursor:crosshair;
 }
 
-/* 包裝 */
+/* ?? */
 
 .wrapper{
     position:absolute;
@@ -550,7 +550,7 @@ header p{
     to{opacity:0}
 }
 
-/* 擦拭 */
+/* ?行 */
 
 .scratch-info{
     margin:0 auto 15px;
@@ -679,22 +679,22 @@ header p{
     </div>
 
     <div class="fridge-footer">
-        <div class="count" id="countText">剩餘 50 支冰棒</div>
-        <button class="primary-btn" onclick="newGame()">重新開始</button>
+        <div class="count" id="countText">?拚? 50 ?臬璉?/div>
+        <button class="primary-btn" onclick="newGame()">???</button>
     </div>
 
 </main>
 
 <main id="drawScreen" class="screen hidden">
 
-    <div class="draw-title" id="drawTitle">你的冰棒</div>
+    <div class="draw-title" id="drawTitle">雿??唳?</div>
 
-    <div class="draw-subtitle">包裝正在自動撕開……</div>
+    <div class="draw-subtitle">??甇??芸????色?/div>
 
     <div class="stage">
 
         <div class="stick">
-            <div class="stick-label" id="stickLabel">選項 1</div>
+            <div class="stick-label" id="stickLabel">?賊? 1</div>
         </div>
 
         <canvas id="iceCanvas" width="720" height="820"></canvas>
@@ -702,20 +702,20 @@ header p{
         <div class="wrapper" id="wrapper">
             <div class="film left"></div>
             <div class="film right"></div>
-            <div class="wrapper-label">正在撕開包裝</div>
+            <div class="wrapper-label">甇?????</div>
         </div>
 
     </div>
 
     <div class="scratch-info" id="scratchInfo">
-        等待包裝撕開……
+        蝑??????色?
     </div>
 
     <div class="progress-wrap">
         <div class="progress" id="progress"></div>
     </div>
 
-    <div class="status" id="status">請稍候</div>
+    <div class="status" id="status">隢???/div>
 
     <div class="draw-buttons">
 
@@ -723,7 +723,7 @@ header p{
 
         <button class="primary-btn" id="continueBtn"
                 onclick="backToFridge()" disabled>
-            繼續選擇
+            蝜潛??豢?
         </button>
 
     </div>
@@ -815,7 +815,7 @@ function renderFridge(){
             const button=document.createElement("button");
             button.className="pop-card";
 
-            // 初始畫面只顯示包裝，不顯示編號或文字
+            // ???恍?芷＊蝷箏?鋆?銝＊蝷箇楊????
             button.innerHTML=`
                 <div class="mini-wrapper">
                     <div class="mini-bag"
@@ -826,7 +826,7 @@ function renderFridge(){
                          ">
                     </div>
                     <div class="bag-shine"></div>
-                    <div class="bag-decoration">✦</div>
+                    <div class="bag-decoration">??/div>
                 </div>
             `;
 
@@ -844,7 +844,7 @@ function renderFridge(){
     }
 
     document.getElementById("countText").textContent=
-        `剩餘 ${TOTAL-used.size} 支冰棒`;
+        `?拚? ${TOTAL-used.size} ?臬璉;
 }
 
 function pickPopsicle(id){
@@ -860,15 +860,15 @@ function pickPopsicle(id){
     document.getElementById("drawScreen").classList.remove("hidden");
 
     document.getElementById("drawTitle").textContent=
-        `你選擇了冰棒 ${id}`;
+        `雿???唳? ${id}`;
 
     document.getElementById("stickLabel").textContent=
-        `選項 ${selectedOption}`;
+        `?賊? ${selectedOption}`;
 
     document.getElementById("scratchInfo").textContent=
-        "等待包裝撕開……";
+        "蝑??????色?;
 
-    document.getElementById("status").textContent="請稍候";
+    document.getElementById("status").textContent="隢???;
 
     document.getElementById("progress").style.width="0%";
 
@@ -896,10 +896,10 @@ function pickPopsicle(id){
         scratchEnabled=true;
 
         document.getElementById("scratchInfo").textContent=
-            "用滑鼠或手指大口擦掉冰棒上的冰體";
+            "?冽?曌???憭批?行??唳?銝??圈?";
 
         document.getElementById("status").textContent=
-            "開始擦拭冰棒！";
+            "???行?唳?嚗?;
 
     },900);
 }
@@ -1069,7 +1069,7 @@ function checkScratchProgress(){
         percentage+"%";
 
     document.getElementById("status").textContent=
-        `冰體擦除進度：${percentage}%`;
+        `?圈??阡?脣漲嚗?{percentage}%`;
 
     if(percentage>=92){
         revealResult();
@@ -1088,10 +1088,10 @@ function revealResult(){
     document.getElementById("progress").style.width="100%";
 
     document.getElementById("scratchInfo").textContent=
-        "冰體已完全消失！";
+        "?圈?撌脣??冽?憭梧?";
 
     document.getElementById("status").textContent=
-        `恭喜！你抽到了選項 ${selectedOption}`;
+        `?剖?嚗??賢鈭??${selectedOption}`;
 
     document.getElementById("continueBtn").disabled=false;
     window.PickMeWallet.awardToolCompletion("draw-popsicle");

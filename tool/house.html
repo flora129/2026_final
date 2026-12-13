@@ -4,9 +4,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="stylesheet" href="../extended-notebook.css">
-<script src="../extended-notebook.js"></script>
-<title>PickooL｜黑暗小屋</title>
+<link rel="stylesheet" href="../tool-intro-notebook.css">
+<script src="../tool-intro-notebook.js"></script>
+<title>PickooL嚚???撅?/title>
 
 <style>
 *{box-sizing:border-box}
@@ -84,53 +84,53 @@ button:hover{background:#ffc3d6}
 
 <div id="hud">
   <div class="panel">
-    <div class="small-label">剩餘時間</div>
+    <div class="small-label">?拚???</div>
     <div id="timer">60</div>
   </div>
   <div class="panel">
-    <div class="small-label">已蒐集人數</div>
-    <div id="score">0 人</div>
+    <div class="small-label">撌脰??犖??/div>
+    <div id="score">0 鈭?/div>
   </div>
-  <div class="panel" id="floor">目前樓層：一樓</div>
+  <div class="panel" id="floor">?桀?璅惜嚗?璅?/div>
 </div>
 
-<div id="mobile-controls" aria-label="移動搖桿"><div id="joystick-base"><div id="joystick-knob"></div></div></div>
+<div id="mobile-controls" aria-label="蝘餃??▼"><div id="joystick-base"><div id="joystick-knob"></div></div></div>
 
 <div class="overlay" id="start">
   <div class="modal">
-    <h1>黑暗小屋</h1>
+    <h1>暺?撠?</h1>
     <p>
-      你來到一棟三層樓的住宅。<br>
-      三層樓各有 5 位、共 15 位正在移動的人物。<br><br>
-      使用手電筒尋找人物身上的數字。<br>
-      <b style="color:#ffb8d0">照到數字後，必須靠近並碰觸人物</b><br>
-      才能取得號碼，每個人物只能計算一次。<br><br>
-      <b style="color:#ffb8d0;font-size:19px">60 秒探索時間</b>
+      雿??唬?璉?撅斗???摰?br>
+      銝惜璅???5 雿 15 雿迤?函宏??鈭箇??br><br>
+      雿輻?蝑??曆犖?抵澈銝??詨???br>
+      <b style="color:#ffb8d0">?批?詨?敺?敹???銝衣１閫訾犖??/b><br>
+      ????Ⅳ嚗??犖?拙?質?蝞?甈～?br><br>
+      <b style="color:#ffb8d0;font-size:19px">60 蝘蝝Ｘ???/b>
     </p>
-    <p id="control-help">W A S D：移動<br>滑鼠：控制方向<br>ESC：暫停</p>
-    <button id="startBtn">進入黑暗小屋</button>
+    <p id="control-help">W A S D嚗宏??br>皛?嚗?嗆??br>ESC嚗??/p>
+    <button id="startBtn">?脣暺?撠?</button>
   </div>
 </div>
 
 <div class="overlay hidden" id="pause">
   <div class="modal">
-    <h1>遊戲暫停</h1>
-    <p>目前探索已暫停。</p>
-    <button id="resumeBtn">繼續探索</button>
+    <h1>??怠?</h1>
+    <p>?桀??Ｙ揣撌脫??/p>
+    <button id="resumeBtn">蝜潛??Ｙ揣</button>
   </div>
 </div>
 
 <div class="overlay hidden" id="result">
   <div class="modal">
-    <h1>探索結束</h1>
-    <p>成功取得的人物數量</p>
-    <div id="finalCount" style="font-size:30px;color:#f3b5c9;font-weight:bold">0 人</div>
-    <p>所有數字總和</p>
+    <h1>?Ｙ揣蝯?</h1>
+    <p>?????犖?拇??/p>
+    <div id="finalCount" style="font-size:30px;color:#f3b5c9;font-weight:bold">0 鈭?/div>
+    <p>??摮蜇??/p>
     <div id="finalScore">0</div>
     <div id="foundList"></div>
-    <p>對應的選項</p>
-    <div id="finalOption">尚未設定</div>
-    <button id="againBtn">再玩一次</button>
+    <p>撠????/p>
+    <div id="finalOption">撠閮剖?</div>
+    <button id="againBtn">?銝甈?/button>
   </div>
 </div>
 
@@ -138,7 +138,7 @@ button:hover{background:#ffc3d6}
 
 <script>
 /* =========================
-   基本設定
+   ?箸閮剖?
 ========================= */
 const game=document.getElementById("game");
 const timerEl=document.getElementById("timer");
@@ -163,7 +163,7 @@ const STAIR_OPENING_Z_MIN=-3.8;
 const STAIR_OPENING_Z_MAX=3.8;
 const PERSON_MIN_SEPARATION=0.82;
 
-// 樓梯踏階的幾何設定
+// 璅０頦??嗾雿身摰?
 const STAIR_START_Z=3.1;
 const STAIR_END_Z=-3.1;
 const STAIR_RISE=3.26;
@@ -171,7 +171,7 @@ const STAIR_BASE_OFFSET=0.12;
 const STAIR_STEPS=14;
 
 const options=[
-  "選項一","選項二","選項三","選項四","選項五","選項六","選項七","選項八","選項九","選項十",
+  "?賊?銝","?賊?鈭?,"?賊?銝?,"?賊???,"?賊?鈭?,"?賊???,"?賊?銝?,"?賊???,"?賊?銋?,"?賊???,
 ];
 window.PickMePageData = { options };
 
@@ -275,7 +275,7 @@ const raycaster=new THREE.Raycaster();
 const up=new THREE.Vector3(0,1,0);
 
 /* =========================
-   材質與建築工具
+   ?釭?遣蝭極??
 ========================= */
 function material(color,roughness=0.9){
   return new THREE.MeshStandardMaterial({
@@ -319,9 +319,9 @@ function addWorldCollision(x,z,hx,hz,minY,maxY){
 }
 
 /* =========================
-   地板與天花板
-   樓板分區之間保留微小間隙，
-   避免幾何邊緣互相重疊。
+   ?唳?予?望
+   璅??銋?靽?敺桀???嚗?
+   ?踹?撟曆??楠鈭????
 ========================= */
 function createFloor(level){
   const y=-0.15;
@@ -332,13 +332,13 @@ function createFloor(level){
     return;
   }
 
-  // 左側樓板
+  // 撌血璅
   box(-1.7-gap/2,y,0,8.6-gap,0.3,ROOM_SIZE-gap,0x49414a,level,false);
 
-  // 右側樓板
+  // ?喳璅
   box(5.7+gap/2,y,0,0.6-gap,0.3,ROOM_SIZE-gap,0x49414a,level,false);
 
-  // 樓梯井前後樓板
+  // 璅０鈭?敺???
   box(4,y,-4.9-gap/2,2.8-gap,0.3,2.2-gap,0x49414a,level,false);
   box(4,y,4.9+gap/2,2.8-gap,0.3,2.2-gap,0x49414a,level,false);
 }
@@ -355,7 +355,7 @@ function createCeiling(level){
     );
   }
 
-  // 每層天花板都保留樓梯井
+  // 瘥惜憭抵?輸靽?璅０鈭?
   ceilingPart(-1.7,0,8.6,ROOM_SIZE);
   ceilingPart(5.7,0,0.6,ROOM_SIZE);
   ceilingPart(4,-4.9,2.8,2.2);
@@ -367,11 +367,11 @@ function createCeiling(level){
 }
 
 /* =========================
-   室內裝飾：依樓層配置
+   摰文鋆ˇ嚗?璅惜?蔭
 ========================= */
 function createDecor(level){
 
-  // 一樓：客廳
+  // 銝璅?摰Ｗ輒
   if(level===0){
     box(0,0.025,0,4.5,0.04,3.2,0x49313f,level,false);
     box(0,0.065,-1.45,4.1,0.025,0.035,0x98717d,level,false);
@@ -409,7 +409,7 @@ function createDecor(level){
     box(-2.2,2.05,-5.69,0.9,0.62,0.025,0x66505c,level,false);
   }
 
-  // 二樓：廚房與餐廳
+  // 鈭?嚗??輯?擗輒
   if(level===1){
     box(-3.7,0.025,-1.1,2.4,0.04,3.2,0x51404a,level,false);
 
@@ -475,7 +475,7 @@ function createDecor(level){
     createPlant(-5,4.4,level);
   }
 
-  // 三樓：臥室
+  // 銝?嚗摰?
   if(level===2){
     box(0,0.025,0,4.6,0.04,3.6,0x405357,level,false);
 
@@ -514,7 +514,7 @@ function createDecor(level){
     createPlant(-5,4.3,level);
   }
 
-  // 牆腳線
+  // ?蝺?
   box(0,0.12,-5.82,11.5,0.18,0.08,0x80616c,level,false);
   box(0,0.12,5.82,11.5,0.18,0.08,0x80616c,level,false);
   box(-5.82,0.12,0,0.08,0.18,11.5,0x80616c,level,false);
@@ -526,7 +526,7 @@ function createDecor(level){
 }
 
 /* =========================
-   植物盆栽
+   璊?
 ========================= */
 function createPlant(x,z,level){
   const pot=new THREE.Mesh(
@@ -555,7 +555,7 @@ function createPlant(x,z,level){
 }
 
 /* =========================
-   床頭燈
+   摨??
 ========================= */
 function createBedsideLamp(x,z,level){
   const baseY=level*FLOOR_HEIGHT;
@@ -589,7 +589,7 @@ function createBedsideLamp(x,z,level){
 }
 
 /* =========================
-   建立三層樓住宅
+   撱箇?銝惜璅?摰?
 ========================= */
 function createHouse(){
   for(let f=0;f<3;f++){
@@ -613,12 +613,12 @@ function createHouse(){
 }
 
 /* =========================
-   樓梯
-   修正重點：
-   1. 第一階不再穿入一樓地板。
-   2. 最後一階不再穿入上一層樓板。
-   3. 踏階高度與移動高度使用同一套數值。
-   4. 踏階之間保留間距，避免幾何重疊。
+   璅０
+   靽格迤??嚗?
+   1. 蝚砌????忽?乩?璅?踴?
+   2. ?敺????忽?乩?銝撅斗??踴?
+   3. 頦?擃漲?宏??摨虫蝙?典?銝憟?潦?
+   4. 頦?銋?靽???嚗?嗾雿???
 ========================= */
 function createStairs(){
   const stepDepth=0.40;
@@ -662,7 +662,7 @@ function createStairs(){
       occluders.push(platform);
     }
 
-    // 扶手改用圓柱，避免長方體邊角互相穿插
+    // ?嗆??寧?嚗??寥???鈭蝛踵?
     const railMaterial=material(0x75626a);
 
     for(const side of [-1,1]){
@@ -692,7 +692,7 @@ function createStairs(){
 }
 
 /* =========================
-   3D 碰撞核心
+   3D 蝣唳??詨?
 ========================= */
 function circleBoxCollision(x,z,radius,box){
   const closestX=Math.max(box.minX,Math.min(x,box.maxX));
@@ -735,7 +735,7 @@ function outsideRoom(x,z){
 }
 
 /* =========================
-   樓梯斜坡與樓板判定
+   璅０????踹摰?
 ========================= */
 function inStairArea(x,z){
   return x>=STAIR_X_MIN&&x<=STAIR_X_MAX&&
@@ -796,7 +796,7 @@ function getGroundHeight(x,z,currentY){
 }
 
 /* =========================
-   玩家碰撞判定
+   ?拙振蝣唳??文?
 ========================= */
 function canPlayerOccupy(x,z,y){
   if(outsideRoom(x,z))return false;
@@ -808,7 +808,7 @@ function canPlayerOccupy(x,z,y){
 }
 
 /* =========================
-   建立人物
+   撱箇?鈭箇
 ========================= */
 function createPeople(){
   people=[];
@@ -933,7 +933,7 @@ function createPeople(){
     }
 
     if(!spawn){
-      throw new Error("無法為人物安排不重疊且不阻擋樓梯的位置。");
+      throw new Error("?⊥??箔犖?拙?????銝??餅?璅０??蝵柴?);
     }
 
     const {x,z}=spawn;
@@ -957,7 +957,7 @@ function createPeople(){
 }
 
 /* =========================
-   初始化場景
+   ?????
 ========================= */
 function createWorld(){
   scene=new THREE.Scene();
@@ -1009,7 +1009,7 @@ function createWorld(){
 }
 
 /* =========================
-   人物移動與碰撞
+   鈭箇蝘餃??１??
 ========================= */
 function updatePeople(dt){
   people.forEach(p=>{
@@ -1084,7 +1084,7 @@ function updatePeople(dt){
 }
 
 /* =========================
-   玩家移動與 3D 碰撞
+   ?拙振蝘餃???3D 蝣唳?
 ========================= */
 function updateMovement(dt){
   const speed=4;
@@ -1146,15 +1146,15 @@ function updateMovement(dt){
 }
 
 /* =========================
-   樓層顯示
+   璅惜憿舐內
 ========================= */
 function updateFloorHeight(){
   const level=Math.max(0,Math.min(2,Math.round(player.position.y/FLOOR_HEIGHT)));
-  floorEl.textContent="目前樓層："+["一樓","二樓","三樓"][level];
+  floorEl.textContent="?桀?璅惜嚗?+["銝璅?,"鈭?","銝?"][level];
 }
 
 /* =========================
-   手電筒照射數字
+   ?蝑撠摮?
 ========================= */
 function checkLight(){
   scene.updateMatrixWorld(true);
@@ -1212,7 +1212,7 @@ function checkLight(){
 }
 
 /* =========================
-   碰觸人物取得號碼
+   蝣啗孛鈭箇???Ⅳ
 ========================= */
 function checkTouch(){
   const playerX=player.position.x;
@@ -1231,13 +1231,13 @@ function checkTouch(){
       person.found=true;
       found.add(person.id);
       total+=person.num;
-      scoreEl.textContent=found.size+" 人";
+      scoreEl.textContent=found.size+" 鈭?;
     }
   });
 }
 
 /* =========================
-   遊戲開始
+   ???
 ========================= */
 function startGame(){
   if(!initialized){
@@ -1264,9 +1264,9 @@ function startGame(){
   camera.rotation.set(0,0,0);
   keys={};
 
-  scoreEl.textContent="0 人";
+  scoreEl.textContent="0 鈭?;
   timerEl.textContent=String(GAME_TIME);
-  floorEl.textContent="目前樓層：一樓";
+  floorEl.textContent="?桀?璅惜嚗?璅?;
 
   document.getElementById("start").classList.add("hidden");
   document.getElementById("result").classList.add("hidden");
@@ -1280,7 +1280,7 @@ function startGame(){
 }
 
 /* =========================
-   結算
+   蝯?
 ========================= */
 function finishGame(){
   if(ended)return;
@@ -1294,24 +1294,24 @@ function finishGame(){
 
   if(document.pointerLockElement)document.exitPointerLock();
 
-  document.getElementById("finalCount").textContent=found.size+" 人";
+  document.getElementById("finalCount").textContent=found.size+" 鈭?;
   document.getElementById("finalScore").textContent=total;
 
 
 
   const option=options.length
     ?options[(total-1+options.length)%options.length]
-    :"尚未設定選項";
+    :"撠閮剖??賊?";
 
   document.getElementById("finalOption").textContent=
-    total===0?"沒有找到數字":option;
+    total===0?"瘝??曉?詨?":option;
 
   document.getElementById("result").classList.remove("hidden");
   window.PickMeWallet.awardToolCompletion("challenge-house");
 }
 
 /* =========================
-   遊戲動畫
+   ??
 ========================= */
 function animate(){
   if(!running)return;
@@ -1336,7 +1336,7 @@ function animate(){
 }
 
 /* =========================
-   操作事件
+   ??鈭辣
 ========================= */
 document.addEventListener("keydown",e=>{
   keys[e.code]=true;
@@ -1368,7 +1368,7 @@ document.addEventListener("mousemove",e=>{
 });
 
 /* =========================
-   按鈕
+   ??
 ========================= */
 document.getElementById("startBtn").onclick=startGame;
 document.getElementById("againBtn").onclick=startGame;
@@ -1384,7 +1384,7 @@ document.getElementById("resumeBtn").onclick=()=>{
 };
 
 /* =========================
-   畫面縮放
+   ?恍蝮格
 ========================= */
 window.addEventListener("resize",()=>{
   if(!camera||!renderer)return;

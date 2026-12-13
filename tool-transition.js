@@ -100,21 +100,21 @@
 
   function initializeTopicNotebook() {
     const match = location.pathname.match(
-      /\/(travel|food|draw|challenge|outfit)\/\1-(card|claw|gacha|slot|wheel)\.html$|\/gift\/gift-wheel\.html$/
+      /\/(travel|food|draw|challenge|outfit)\/\1-(card|claw|gacha|slot|wheel|dice|house|popsicle|spiral|mole|catcher|sky|fish|puzzle|teeth|poke|rhythm|flower|maze)\.html$|\/gift\/gift-(wheel|fish|puzzle|gachagacha|teeth)\.html$/
     );
     if (!match) return;
 
     const loadNotebook = () => {
       const stylesheet = document.createElement('link');
       stylesheet.rel = 'stylesheet';
-      stylesheet.href = assetUrl('topic-notebook.css');
+      stylesheet.href = assetUrl('tool-intro-notebook.css');
       stylesheet.addEventListener('error', () => {
         console.error('無法載入主題自訂筆記本樣式。');
       }, { once: true });
       document.head.appendChild(stylesheet);
 
       const script = document.createElement('script');
-      script.src = assetUrl('topic-notebook.js');
+      script.src = assetUrl('tool-intro-notebook.js');
       script.addEventListener('error', () => {
         console.error('無法載入主題自訂筆記本功能。');
       }, { once: true });
@@ -136,7 +136,7 @@
   }
 
   function initializeToolIntroNotebook() {
-    if (!/\/tool\/(gacha|slot|claw|wheel|card)\.html$/.test(location.pathname)) return;
+    if (!/\/tool\/(gacha|slot|claw|wheel|card|catcher|dice|fish|flower|gachagacha|house|maze|mole|poke|popsicle|puzzle|rhythm|sky|spiral|teeth)\.html$/.test(location.pathname)) return;
 
     const loadNotebook = () => {
       const stylesheet = document.createElement('link');

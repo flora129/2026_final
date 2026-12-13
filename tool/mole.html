@@ -4,9 +4,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="stylesheet" href="../extended-notebook.css">
-<script src="../extended-notebook.js"></script>
-<title>PickooL｜打地鼠</title>
+<link rel="stylesheet" href="../tool-intro-notebook.css">
+<script src="../tool-intro-notebook.js"></script>
+<title>PickooL嚚??圈?</title>
 
 <style>
 *{box-sizing:border-box}
@@ -58,7 +58,7 @@ button{font-family:inherit}
     margin:0;
 }
 
-/* 遊戲資訊 */
+/* ?鞈? */
 
 .info{
     display:flex;
@@ -91,7 +91,7 @@ button{font-family:inherit}
 
 .info-value small{font-size:13px}
 
-/* 遊戲區 */
+/* ?? */
 
 .game-panel{
     background:#fffaf7;
@@ -108,7 +108,7 @@ button{font-family:inherit}
     margin-bottom:18px;
 }
 
-/* 地鼠洞 */
+/* ?圈?瘣?*/
 
 .hole-grid{
     display:grid;
@@ -151,7 +151,7 @@ button{font-family:inherit}
     filter:drop-shadow(0 3px 2px #5a381f40);
 }
 
-/* 地鼠 */
+/* ?圈? */
 
 .mole{
     position:absolute;
@@ -192,13 +192,13 @@ button{font-family:inherit}
     z-index:2;
 }
 
-/* 表情切換：平常 / 被打 */
+/* 銵冽???嚗像撣?/ 鋡急? */
 
 .face-hit{display:none}
 .mole.hit .face-normal{display:none}
 .mole.hit .face-hit{display:inline}
 
-/* 暈眩星星 */
+/* ??? */
 
 .stars{
     position:absolute;
@@ -226,7 +226,7 @@ button{font-family:inherit}
     100%{opacity:0;transform:rotate(90deg) scale(.5)}
 }
 
-/* 閃光 */
+/* ?? */
 
 .flash{
     position:absolute;
@@ -252,7 +252,7 @@ button{font-family:inherit}
     100%{opacity:0;transform:translateX(-50%) scale(1.7)}
 }
 
-/* 遊戲進行中：滑鼠變成槌子 */
+/* ??脰?銝哨?皛?霈?瑽? */
 
 .game-active .hole-grid,
 .game-active .hole,
@@ -266,7 +266,7 @@ button{font-family:inherit}
     cursor:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'><g transform='rotate(-65 24 24)' stroke='%233b2410' stroke-width='2' stroke-linejoin='round'><rect x='21' y='20' width='6' height='27' rx='2' fill='%23c8913f'/><rect x='6' y='6' width='36' height='18' rx='4' fill='%23d9a04a'/><rect x='12' y='6' width='5' height='18' fill='%236b4420'/><rect x='31' y='6' width='5' height='18' fill='%236b4420'/><polygon points='24.5,9 26,13 30,13 27,15.5 28,19.5 24.5,17 21,19.5 22,15.5 19,13 23,13' fill='%23f5d90f' stroke-width='1'/></g></svg>") 14 14, pointer;
 }
 
-/* 控制按鈕 */
+/* ?批?? */
 
 .controls{
     display:flex;
@@ -299,7 +299,7 @@ button{font-family:inherit}
     transform:none;
 }
 
-/* 結果 */
+/* 蝯? */
 
 .result-overlay{
     position:fixed;
@@ -401,7 +401,7 @@ button{font-family:inherit}
     cursor:pointer;
 }
 
-/* 手機版 */
+/* ????*/
 
 @media(max-width:600px){
 
@@ -449,23 +449,23 @@ button{font-family:inherit}
 <div class="page">
 
     <header class="header">
-        <h1>♡ 可愛打地鼠 ♡</h1>
-        <p>快來打地鼠，看看今天命運會選出什麼！</p>
+        <h1>???舀??曌???/h1>
+        <p>敹思??曌???隞予?賡???箔?暻潘?</p>
     </header>
 
     <section class="info">
 
         <div class="info-card">
-            <div class="info-label">剩餘時間</div>
+            <div class="info-label">?拚???</div>
             <div class="info-value">
-                <span id="time">30</span><small> 秒</small>
+                <span id="time">30</span><small> 蝘?/small>
             </div>
         </div>
 
         <div class="info-card">
-            <div class="info-label">成功擊中</div>
+            <div class="info-label">???葉</div>
             <div class="info-value">
-                <span id="score">0</span><small> 次</small>
+                <span id="score">0</span><small> 甈?/small>
             </div>
         </div>
 
@@ -478,7 +478,7 @@ button{font-family:inherit}
 
         <div class="controls">
             <button class="main-btn" id="startBtn" onclick="startGame()">
-                開始遊戲
+                ???
             </button>
         </div>
 
@@ -486,18 +486,18 @@ button{font-family:inherit}
 
 </div>
 
-<!-- 最終結果 -->
+<!-- ?蝯???-->
 
 <div class="result-overlay" id="resultOverlay">
 
     <div class="result-card">
 
 
-        <div class="result-title">✦ 今日命運揭曉 ✦</div>
+        <div class="result-title">??隞?賡??剜? ??/div>
 
         <div class="winner">
 
-            <div class="winner-label">你的最終結果</div>
+            <div class="winner-label">雿??蝯???/div>
 
             <div class="winner-name" id="winnerName"></div>
 
@@ -506,7 +506,7 @@ button{font-family:inherit}
         </div>
 
         <button class="result-btn" onclick="closeResult()">
-            再玩一次
+            ?銝甈?
         </button>
 
     </div>
@@ -517,23 +517,23 @@ button{font-family:inherit}
 <script>
 
 // ==============================
-// 1. 遊戲設定
+// 1. ?閮剖?
 // ==============================
 
 const GAME_TIME = 30;
 const HOLE_COUNT = 9;
 
-// 最多同時出現幾隻地鼠
+// ?憭???曉嗾?餃曌?
 const MAX_MOLES = 3;
 
-// 地鼠出現間隔
+// ?圈??箇??
 const SPAWN_INTERVAL = 350;
 
-// 地鼠停留時間
+// ?圈?????
 const MOLE_MIN_TIME = 500;
 const MOLE_MAX_TIME = 1200;
 
-// 擊中動畫時間
+// ?葉???
 const HIT_ANIMATION_TIME = 450;
 
 
@@ -555,23 +555,23 @@ const COLORS = [
     "#E5C18A"
 ];
 
-// 固定內建十五個選項
+// ?箏??批遣?????
 const options = [
-    "選項 1",
-    "選項 2",
-    "選項 3",
-    "選項 4",
-    "選項 5",
-    "選項 6",
-    "選項 7",
-    "選項 8",
-    "選項 9",
-    "選項 10",
-    "選項 11",
-    "選項 12",
-    "選項 13",
-    "選項 14",
-    "選項 15"
+    "?賊? 1",
+    "?賊? 2",
+    "?賊? 3",
+    "?賊? 4",
+    "?賊? 5",
+    "?賊? 6",
+    "?賊? 7",
+    "?賊? 8",
+    "?賊? 9",
+    "?賊? 10",
+    "?賊? 11",
+    "?賊? 12",
+    "?賊? 13",
+    "?賊? 14",
+    "?賊? 15"
 ];
 window.PickMePageData = { options };
 
@@ -582,41 +582,41 @@ let score = 0;
 let timeLeft = GAME_TIME;
 let gameRunning = false;
 
-// 每個洞口獨立紀錄地鼠狀態
+// 瘥???蝡??曌???
 let moleStates = [];
 
-// 每個洞口各自的消失計時器
+// 瘥?????芰?瘨仃閮???
 let moleTimers = [];
 
-// 遊戲計時器
+// ?閮???
 let gameTimer = null;
 
-// 地鼠生成計時器
+// ?圈???閮???
 let spawnTimer = null;
 
 
 // ==============================
-// 2. 地鼠 HTML
+// 2. ?圈? HTML
 // ==============================
 
 const moleHTML = `
     <div class="flash"></div>
 
     <div class="stars">
-        <span>✦</span>
-        <span>✧</span>
-        <span>✦</span>
+        <span>??/span>
+        <span>??/span>
+        <span>??/span>
     </div>
 
     <svg class="mole-svg" viewBox="0 0 108 110" xmlns="http://www.w3.org/2000/svg">
         <g stroke="#2e2830" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
 
-            <!-- 身體 -->
+            <!-- 頨恍? -->
             <path d="M8 110 Q2 66 24 38 Q40 14 58 14 Q84 16 96 48 Q108 76 100 110Z" fill="#74747c"/>
-            <!-- 頭頂深色斑 -->
+            <!-- ?剝?瘛梯??-->
             <path d="M42 22 Q62 14 82 28 Q92 40 90 50 Q66 38 44 34 Q38 28 42 22Z" fill="#55555d" stroke="none"/>
 
-            <!-- 鬍鬚 -->
+            <!-- 擛? -->
             <g fill="none" stroke-width="1.5">
                 <path d="M16 52 Q4 50 -10 56"/>
                 <path d="M14 62 Q2 62 -12 68"/>
@@ -626,7 +626,7 @@ const moleHTML = `
                 <path d="M90 70 Q104 72 116 80"/>
             </g>
 
-            <!-- 平常表情 -->
+            <!-- 撟喳虜銵冽? -->
             <g class="face-normal">
                 <path d="M32 40 Q30 46 33 52" fill="none" stroke-width="2"/>
                 <path d="M74 39 Q77 45 74 51" fill="none" stroke-width="2"/>
@@ -639,7 +639,7 @@ const moleHTML = `
                 <path d="M48 79 Q58 90 70 78" fill="#f4a9ae" stroke-width="2.2"/>
             </g>
 
-            <!-- 被打表情 -->
+            <!-- 鋡急?銵冽? -->
             <g class="face-hit">
                 <path d="M34 42 L45 54 M45 42 L34 54" fill="none" stroke="#141414" stroke-width="3.2"/>
                 <path d="M61 41 L72 53 M72 41 L61 53" fill="none" stroke="#141414" stroke-width="3.2"/>
@@ -648,14 +648,14 @@ const moleHTML = `
                 <ellipse cx="59" cy="86" rx="6.5" ry="8" fill="#f4a9ae" stroke-width="2.2"/>
             </g>
 
-            <!-- 鼻子 -->
+            <!-- 曌餃? -->
             <path d="M46 57 Q60 49 74 51 Q80 55 76 61 Q68 72 58 76 Q48 70 46 57Z" fill="#fbd5a3" stroke-width="2.2"/>
             <path d="M66 55 Q73 54 75 58" fill="none" stroke-width="2"/>
 
-            <!-- 左爪 -->
+            <!-- 撌衣 -->
             <path d="M12 110 Q10 92 24 88 Q40 88 44 101 Q44 108 41 110Z" fill="#fbd5a3" stroke-width="2.4"/>
             <path d="M24 95 L26 105 M33 94 L35 105" fill="none" stroke-width="2"/>
-            <!-- 右爪 -->
+            <!-- ?喟 -->
             <path d="M96 110 Q98 92 84 88 Q68 88 64 101 Q64 108 67 110Z" fill="#fbd5a3" stroke-width="2.4"/>
             <path d="M84 95 L82 105 M75 94 L73 105" fill="none" stroke-width="2"/>
         </g>
@@ -664,7 +664,7 @@ const moleHTML = `
 
 
 // ==============================
-// 3. 建立九個洞口
+// 3. 撱箇?銋???
 // ==============================
 
 const holeGrid = document.getElementById("holeGrid");
@@ -718,7 +718,7 @@ for(let i=0;i<HOLE_COUNT;i++){
 
 
 // ==============================
-// 4. 隨機排序
+// 4. ?冽???
 // ==============================
 
 function shuffle(array){
@@ -739,7 +739,7 @@ function shuffle(array){
 
 
 // ==============================
-// 5. 計算目前出現的地鼠數量
+// 5. 閮??桀??箇?曌??
 // ==============================
 
 function getActiveMoleCount(){
@@ -750,7 +750,7 @@ function getActiveMoleCount(){
 
 
 // ==============================
-// 6. 開始遊戲
+// 6. ???
 // ==============================
 
 function startGame(){
@@ -760,7 +760,7 @@ function startGame(){
     clearInterval(gameTimer);
     clearInterval(spawnTimer);
 
-    // 每局重新隨機分配顏色
+    // 瘥???冽???憿
     colorMap = shuffle(COLORS).slice(0,options.length);
 
     counts = new Array(options.length).fill(0);
@@ -774,14 +774,14 @@ function startGame(){
     document.getElementById("time").textContent = timeLeft;
 
     document.getElementById("tip").textContent =
-        "地鼠出現了！快點擊牠們！";
+        "?圈??箇鈭?敹恍?????";
 
     document.getElementById("startBtn").disabled = true;
-    document.getElementById("startBtn").textContent = "遊戲進行中...";
+    document.getElementById("startBtn").textContent = "??脰?銝?..";
 
     document.getElementById("resultOverlay").classList.remove("active");
 
-    // 清除上一局所有地鼠
+    // 皜銝?撅??曌?
     for(let i=0;i<HOLE_COUNT;i++){
 
         clearTimeout(moleTimers[i]);
@@ -802,7 +802,7 @@ function startGame(){
 
     }
 
-    // 開始倒數
+    // ???
     gameTimer = setInterval(()=>{
 
         timeLeft--;
@@ -815,10 +815,10 @@ function startGame(){
 
     },1000);
 
-    // 先生成第一隻
+    // ???洵銝??
     spawnMole();
 
-    // 持續生成地鼠
+    // ?????圈?
     spawnTimer = setInterval(()=>{
 
         if(!gameRunning)return;
@@ -835,17 +835,17 @@ function startGame(){
 
 
 // ==============================
-// 7. 生成地鼠
+// 7. ???圈?
 // ==============================
 
 function spawnMole(){
 
     if(!gameRunning)return;
 
-    // 達到同時出現上限就停止生成
+    // ????箇銝?撠勗?甇Ｙ???
     if(getActiveMoleCount()>=MAX_MOLES)return;
 
-    // 找出沒有地鼠的洞口
+    // ?曉瘝??圈?????
     const availableHoles = [];
 
     for(let i=0;i<HOLE_COUNT;i++){
@@ -858,32 +858,32 @@ function spawnMole(){
 
     if(availableHoles.length===0)return;
 
-    // 隨機選擇一個空洞
+    // ?冽??豢?銝?征瘣?
     const holeIndex = availableHoles[
         Math.floor(Math.random()*availableHoles.length)
     ];
 
     const mole = document.getElementById("mole"+holeIndex);
 
-    // 地鼠出現時就決定隱藏選項
+    // ?圈??箇?停瘙箏??梯??賊?
     const optionIndex = Math.floor(Math.random()*options.length);
 
     const selectedColor = colorMap[optionIndex];
 
-    // 儲存這隻地鼠的獨立資料
+    // ?脣???圈??蝡???
     moleStates[holeIndex] = {
         active:true,
         hit:false,
         optionIndex:optionIndex
     };
 
-    // 設定閃光顏色
+    // 閮剖???憿
     mole.style.setProperty("--flash",selectedColor);
 
-    // 顯示地鼠
+    // 憿舐內?圈?
     mole.classList.add("show");
 
-    // 每隻地鼠有自己的停留時間
+    // 瘥?圈??撌梁?????
     const stayTime =
         MOLE_MIN_TIME +
         Math.random()*(MOLE_MAX_TIME-MOLE_MIN_TIME);
@@ -898,7 +898,7 @@ function spawnMole(){
 
 
 // ==============================
-// 8. 隱藏指定地鼠
+// 8. ?梯????圈?
 // ==============================
 
 function hideMole(index){
@@ -921,7 +921,7 @@ function hideMole(index){
 
 
 // ==============================
-// 9. 擊中指定地鼠
+// 9. ?葉???圈?
 // ==============================
 
 function hitMole(index){
@@ -930,32 +930,32 @@ function hitMole(index){
 
     const state = moleStates[index];
 
-    // 只能擊中正在出現的地鼠
+    // ?芾?葉甇??箇?曌?
     if(!state.active)return;
 
-    // 同一隻地鼠不能重複計分
+    // ???餃曌??賡?銴???
     if(state.hit)return;
 
     const mole = document.getElementById("mole"+index);
 
-    // 停止這隻地鼠原本的消失計時
+    // ?迫??圈????憭梯???
     clearTimeout(moleTimers[index]);
 
-    // 標記已擊中
+    // 璅?撌脫?銝?
     state.hit = true;
 
-    // 使用出現時就決定好的選項
+    // 雿輻?箇?停瘙箏?憟賜??賊?
     counts[state.optionIndex]++;
 
-    // 更新總擊中次數
+    // ?湔蝮賣?銝剜活??
     score++;
 
     document.getElementById("score").textContent = score;
 
-    // 播放暈眩動畫
+    // ?剜??
     mole.classList.add("hit");
 
-    // 動畫完成後只收回這一隻地鼠
+    // ?摰?敺?嗅????餃曌?
     moleTimers[index] = setTimeout(()=>{
 
         hideMole(index);
@@ -966,7 +966,7 @@ function hitMole(index){
 
 
 // ==============================
-// 10. 結束遊戲
+// 10. 蝯??
 // ==============================
 
 function endGame(){
@@ -979,7 +979,7 @@ function endGame(){
     clearInterval(gameTimer);
     clearInterval(spawnTimer);
 
-    // 清除全部地鼠
+    // 皜?券?圈?
     for(let i=0;i<HOLE_COUNT;i++){
 
         clearTimeout(moleTimers[i]);
@@ -1000,15 +1000,15 @@ function endGame(){
 
     document.getElementById("startBtn").disabled = false;
 
-    document.getElementById("startBtn").textContent = "重新開始 ♡";
+    document.getElementById("startBtn").textContent = "??? ??;
 
     document.getElementById("tip").textContent =
-        "遊戲結束！你的命運已經決定。";
+        "?蝯?嚗???歇蝬捱摰?;
 
-    // 找出最高次數
+    // ?曉?擃活??
     const maxCount = Math.max(...counts);
 
-    // 找出所有並列最高的選項
+    // ?曉??蒂??擃??賊?
     const winners = [];
 
     counts.forEach((count,index)=>{
@@ -1019,7 +1019,7 @@ function endGame(){
 
     });
 
-    // 全部並列顯示
+    // ?券銝血?憿舐內
     const winnerName = document.getElementById("winnerName");
 
     winnerName.innerHTML = winners.map(index=>{
@@ -1034,8 +1034,8 @@ function endGame(){
 
     document.getElementById("winnerCount").textContent =
         maxCount===0
-        ? "本局沒有成功擊中地鼠"
-        : "每個並列選項成功擊中 "+maxCount+" 次";
+        ? "?砍?瘝????葉?圈?"
+        : "瘥蒂?????銝?"+maxCount+" 甈?;
 
     document.getElementById("resultOverlay").classList.add("active");
     window.PickMeWallet.awardToolCompletion("food-mole");
@@ -1044,7 +1044,7 @@ function endGame(){
 
 
 // ==============================
-// 11. 安全處理文字
+// 11. 摰????
 // ==============================
 
 function escapeHTML(value){
@@ -1065,7 +1065,7 @@ function escapeHTML(value){
 
 
 // ==============================
-// 12. 關閉結果
+// 12. ??蝯?
 // ==============================
 
 function closeResult(){
