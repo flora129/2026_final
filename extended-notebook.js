@@ -83,7 +83,9 @@
   let overlay;
   let dialog;
   let cover;
+  let openingCover;
   let closeTimer;
+  let openingTimer;
   let activeTab = 0;
   let editor;
   let optionList;
@@ -396,23 +398,24 @@
       <header class="extended-notebook-header">
         <span>PickooL / NOTEBOOK</span>
         <h2 id="extended-notebook-title">${toolNames[tool]}</h2>
+        <img src="${assetUrl(`images/tool-${tool}.png`)}" alt="" draggable="false">
         <p>自訂選項筆記本</p>
       </header>
       <nav class="extended-notebook-tabs" aria-label="筆記本頁面">
-        <button type="button" class="is-active" data-page="options">選項編輯</button>
-        <button type="button" data-page="records">抽取記錄</button>
+        <button type="button" class="is-active" data-page="records">抽取記錄</button>
+        <button type="button" data-page="options">選項編輯</button>
         <button type="button" data-page="settings">其他設定</button>
       </nav>
-      <section class="extended-notebook-page is-active" data-page-panel="options">
+      <section class="extended-notebook-page is-active" data-page-panel="records">
+        <p class="extended-notebook-help">遊戲結算結果會記錄在這裡。</p>
+        <ol class="extended-notebook-records"></ol>
+        <button class="extended-notebook-clear" type="button">清除記錄</button>
+      </section>
+      <section class="extended-notebook-page" data-page-panel="options">
         <p class="extended-notebook-help">每行輸入一個自訂結果；留白時會沿用遊戲原有結果。</p>
         <label class="extended-notebook-label" for="extendedNotebookOptions">自訂抽選結果</label>
         <textarea id="extendedNotebookOptions" rows="8" maxlength="5000" placeholder="例如：選項一&#10;選項二&#10;選項三"></textarea>
         <button class="extended-notebook-save" type="button">儲存選項</button>
-      </section>
-      <section class="extended-notebook-page" data-page-panel="records">
-        <p class="extended-notebook-help">遊戲結算結果會記錄在這裡。</p>
-        <ol class="extended-notebook-records"></ol>
-        <button class="extended-notebook-clear" type="button">清除記錄</button>
       </section>
       <section class="extended-notebook-page" data-page-panel="settings">
         <label class="extended-notebook-switch">
@@ -421,7 +424,12 @@
         </label>
         <button class="extended-notebook-refill" type="button">補回所有抽取選項</button>
       </section>
-      <p class="extended-notebook-status" aria-live="polite"></p>`;
+      <p class="extended-notebook-status" aria-live="polite"></p>
+      <div class="extended-notebook-opening-cover" aria-hidden="true">
+        <strong>${toolNames[tool]}</strong>
+        <img src="${assetUrl(`images/tool-${tool}.png`)}" alt="" draggable="false">
+        <span>自訂選項筆記本</span>
+      </div>`;
 
     overlay.appendChild(dialog);
     document.body.appendChild(overlay);
@@ -487,6 +495,15 @@
     cover = document.createElement('div');
     cover.className = 'topic-notebook-cover';
     cover.innerHTML = `<span class="topic-notebook-cover-kicker">PICKME / NOTEBOOK</span><strong>${topicNames[topic]}</strong><img src="${assetUrl(`images/tool-${tool}.png`)}" alt="${toolNames[tool]}" draggable="false"><span>${toolNames[tool]}・自訂手帳</span>`;
+    openingCover = document.createElement('div');
+    openingCover.className = 'topic-notebook-opening-cover';
+    openingCover.setAttribute('aria-hidden', 'true');
+    const openingTitle = document.createElement('strong');
+    openingTitle.textContent = topicNames[topic];
+    const openingImage = document.createElement('img');
+    openingImage.src = assetUrl(`images/tool-${tool}.png`);
+    openingImage.alt = '';
+    openingCover.append(openingTitle, openingImage, document.createTextNode('自訂選項筆記本'));
 
     const pages = document.createElement('div');
     pages.className = 'topic-notebook-pages';
@@ -535,7 +552,14 @@
       <div class="topic-notebook-page-number"><span>PickMe</span><b>01 / 03</b></div>
     `;
 
-    dialog.append(cover, pages);
+    const closeButton = document.createElement('button');
+    closeButton.className = 'topic-notebook-close';
+    closeButton.type = 'button';
+    closeButton.setAttribute('aria-label', '關閉筆記本');
+    closeButton.textContent = '×';
+    closeButton.addEventListener('click', closeNotebook);
+
+    dialog.append(cover, pages, closeButton, openingCover);
     overlay.appendChild(dialog);
     document.body.appendChild(overlay);
     optionList = dialog.querySelector('.topic-notebook-option-list');
@@ -659,17 +683,26 @@
     document.body.classList.add('extended-notebook-open');
     if (topic) {
       clearTimeout(closeTimer);
-      dialog.classList.remove('is-open', 'is-page-flipping');
-      cover.hidden = false;
+      dialog.classList.remove('is-opening', 'is-opened', 'is-page-flipping');
+      openingCover.hidden = false;
+      dialog.classList.add('is-opening');
       showPage(activeTab);
       dialog.focus();
       closeTimer = setTimeout(() => {
-        dialog.classList.add('is-open');
-        cover.hidden = true;
+        dialog.classList.remove('is-opening');
+        dialog.classList.add('is-opened');
+        openingCover.hidden = true;
         showPage(0);
         renderRecords();
-      }, 850);
+      }, 620);
     } else {
+      clearTimeout(openingTimer);
+      dialog.classList.remove('is-opening', 'is-opened');
+      dialog.classList.add('is-opening');
+      openingTimer = setTimeout(() => {
+        dialog.classList.remove('is-opening');
+        dialog.classList.add('is-opened');
+      }, 620);
       dialog.focus();
       renderRecords();
     }
@@ -746,6 +779,7 @@
   function closeNotebook() {
     if (overlay.hidden) return;
     clearTimeout(closeTimer);
+    clearTimeout(openingTimer);
     overlay.hidden = true;
     document.body.classList.remove('extended-notebook-open');
     focusedElement?.focus();

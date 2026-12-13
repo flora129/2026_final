@@ -76,13 +76,18 @@
   z-index: 6;
   top: 9px;
   right: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   width: 40px;
   height: 40px;
+  padding: 0;
   border: 2px solid #815b58;
   border-radius: 50%;
   color: #815b58;
   background: #fffdf6;
   font-size: 26px;
+  line-height: 1;
   cursor: pointer;
 }
 .tool-notebook-opening-cover {

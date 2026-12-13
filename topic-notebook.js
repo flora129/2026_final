@@ -74,6 +74,7 @@
   let book;
   let overlay;
   let cover;
+  let openingCover;
   let returnFocus;
   let closeTimer;
   let resultTimer;
@@ -531,6 +532,15 @@
     cover = document.createElement('div');
     cover.className = 'topic-notebook-cover';
     cover.innerHTML = `<span class="topic-notebook-cover-kicker">PICKME / NOTEBOOK</span><strong>${topicNames[topic]}</strong><img src="${assetUrl(`images/tool-${tool}.png`)}" alt="${toolNames[tool]}" draggable="false"><span>${toolNames[tool]}・自訂手帳</span>`;
+    openingCover = document.createElement('div');
+    openingCover.className = 'topic-notebook-opening-cover';
+    openingCover.setAttribute('aria-hidden', 'true');
+    const openingTitle = document.createElement('strong');
+    openingTitle.textContent = topicNames[topic];
+    const openingImage = document.createElement('img');
+    openingImage.src = assetUrl(`images/tool-${tool}.png`);
+    openingImage.alt = '';
+    openingCover.append(openingTitle, openingImage, document.createTextNode('自訂選項筆記本'));
 
     const pages = document.createElement('div');
     pages.className = 'topic-notebook-pages';
@@ -580,7 +590,14 @@
       <div class="topic-notebook-page-number"><span>PickMe</span><b>01 / 03</b></div>
     `;
 
-    book.append(cover, pages);
+    const closeButton = document.createElement('button');
+    closeButton.className = 'topic-notebook-close';
+    closeButton.type = 'button';
+    closeButton.setAttribute('aria-label', '關閉筆記本');
+    closeButton.textContent = '×';
+    closeButton.addEventListener('click', closeNotebook);
+
+    book.append(cover, pages, closeButton, openingCover);
     overlay.appendChild(book);
     document.body.appendChild(overlay);
 
@@ -905,15 +922,17 @@
     clearTimeout(closeTimer);
     returnFocus = document.activeElement;
     overlay.hidden = false;
-    book.classList.remove('is-open', 'is-page-flipping');
-    cover.hidden = false;
+    book.classList.remove('is-opening', 'is-opened', 'is-page-flipping');
+    openingCover.hidden = false;
+    book.classList.add('is-opening');
     showPage(activeTab, false);
     book.focus();
     closeTimer = setTimeout(() => {
-      book.classList.add('is-open');
-      cover.hidden = true;
+      book.classList.remove('is-opening');
+      book.classList.add('is-opened');
+      openingCover.hidden = true;
       showPage(0);
-    }, 850);
+    }, 620);
   }
 
   function closeNotebook() {

@@ -1133,6 +1133,10 @@ function finishGame(index) {
 
 document.addEventListener("pointerdown", (event) => {
 
+    if (event.target instanceof Element && event.target.closest(
+        ".extended-page-actions, .topic-page-actions, .extended-notebook-overlay, .topic-notebook-overlay"
+    )) return;
+
     // 結果視窗內的點擊只負責關閉結果
     if (resultOverlay.contains(event.target)) return;
 
