@@ -66,6 +66,7 @@ button{
   cursor:pointer;margin-top:12px;
 }
 button:hover{background:#ffc3d6}
+#startBtn:hover,#startBtn:active{background:#e995b2}
 .hidden{display:none!important}
 #foundList{
   max-height:130px;overflow:auto;text-align:left;
@@ -93,7 +94,6 @@ button:hover{background:#ffc3d6}
   <div class="panel" id="floor">目前樓層：一樓</div>
 </div>
 
-<div id="hint">WASD 移動・滑鼠轉向・照到數字後靠近人物碰觸取得</div>
 <div id="mobile-controls" aria-label="移動搖桿"><div id="joystick-base"><div id="joystick-knob"></div></div></div>
 
 <div class="overlay" id="start">
@@ -171,8 +171,7 @@ const STAIR_BASE_OFFSET=0.12;
 const STAIR_STEPS=14;
 
 const options=[
-  "吃火鍋","吃拉麵","吃壽司","喝飲料",
-  "看電影","逛街","吃披薩","回家休息"
+  "選項一","選項二","選項三","選項四","選項五","選項六","選項七","選項八","選項九","選項十",
 ];
 window.PickMePageData = { options };
 
@@ -200,12 +199,6 @@ let joystickPointer=null;
 let lookPointer=null;
 let lookX=0;
 let lookY=0;
-
-if(touchDevice){
-  document.body.classList.add("touch-device");
-  document.getElementById("control-help").textContent="底部圓盤移動・滑動畫面控制方向";
-  document.getElementById("hint").textContent="底部圓盤移動・滑動畫面控制方向";
-}
 
 function resetJoystick(){
   joystickPointer=null;
@@ -252,29 +245,30 @@ mobileControls.addEventListener("pointercancel",event=>{
 });
 
 function bindTouchLook(canvas){
-  canvas.addEventListener("pointerdown",event=>{
-    if(!touchDevice||!running)return;
+  document.addEventListener("pointerdown",event=>{
+    if(!running||(event.pointerType==="mouse"&&!touchDevice&&!window.matchMedia("(max-width: 768px)").matches))return;
+    if(event.target instanceof Element&&event.target.closest("#mobile-controls"))return;
     event.preventDefault();
     lookPointer=event.pointerId;
     lookX=event.clientX;
     lookY=event.clientY;
     canvas.setPointerCapture(event.pointerId);
   });
-  canvas.addEventListener("pointermove",event=>{
+  document.addEventListener("pointermove",event=>{
     if(event.pointerId!==lookPointer)return;
     event.preventDefault();
     const dx=event.clientX-lookX;
     const dy=event.clientY-lookY;
-    yaw-=dx*.002;
-    pitch=Math.max(-1.2,Math.min(1.2,pitch-dy*.002));
+    yaw+=dx*.002;
+    pitch=Math.max(-1.2,Math.min(1.2,pitch+dy*.002));
     player.rotation.y=yaw;
     camera.rotation.x=pitch;
     lookX=event.clientX;
     lookY=event.clientY;
   });
   const releaseLook=event=>{if(event.pointerId===lookPointer)lookPointer=null};
-  canvas.addEventListener("pointerup",releaseLook);
-  canvas.addEventListener("pointercancel",releaseLook);
+  document.addEventListener("pointerup",releaseLook);
+  document.addEventListener("pointercancel",releaseLook);
 }
 
 const raycaster=new THREE.Raycaster();

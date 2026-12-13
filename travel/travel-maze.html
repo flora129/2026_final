@@ -416,8 +416,8 @@ function bindTouchLook(canvas){
     event.preventDefault();
     const dx=event.clientX-lookX;
     const dy=event.clientY-lookY;
-    camera.rotation.y-=dx*.002;
-    camera.rotation.x=Math.max(-Math.PI/2+.1,Math.min(Math.PI/2-.1,camera.rotation.x-dy*.002));
+    camera.rotation.y+=dx*.002;
+    camera.rotation.x=Math.max(-Math.PI/2+.1,Math.min(Math.PI/2-.1,camera.rotation.x+dy*.002));
     lookX=event.clientX;
     lookY=event.clientY;
   });
