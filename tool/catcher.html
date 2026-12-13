@@ -80,6 +80,9 @@ button{font-family:inherit;cursor:pointer}
 .info-group{
     display:flex;
     gap:12px;
+    position:absolute;
+    top:17px;
+    right:25px;
 }
 
 .info-card{
@@ -140,62 +143,24 @@ button{font-family:inherit;cursor:pointer}
 
 #basket:active{cursor:grabbing}
 
-.basket-rim{
+/* 籃口判定範圍（看不見，位置和大小不變） */
+#basket .basket-rim{
     position:absolute;
     left:5px;
     top:28px;
     width:150px;
     height:15px;
-    background:linear-gradient(#e6a2bb,#c87897);
-    border:4px solid #b66e8d;
-    border-radius:10px;
-    z-index:3;
+    opacity:0;
 }
 
-.basket-handle{
+#basket-art{
     position:absolute;
-    width:105px;
-    height:44px;
-    border:8px solid #bd7895;
-    border-bottom:none;
-    border-radius:65px 65px 0 0;
-    top:0;
-    left:27px;
-}
-
-.basket-body{
-    position:absolute;
-    bottom:0;
-    left:8px;
-    width:144px;
-    height:78px;
-    background:linear-gradient(135deg,#f6b5cd,#e78eae);
-    border:5px solid #bd7895;
-    border-top:0;
-    border-radius:5px 5px 30px 30px;
-    clip-path:polygon(0 0,100% 0,88% 100%,12% 100%);
-    overflow:hidden;
-}
-
-.basket-body::before{
-    content:"";
-    position:absolute;
-    inset:0;
-    background:repeating-linear-gradient(
-        90deg,transparent 0 15px,#ffffff55 15px 20px
-    );
-}
-
-.basket-decoration{
-    position:absolute;
-    bottom:18px;
-    width:100%;
-    text-align:center;
-    color:white;
-    font-size:14px;
-    font-weight:bold;
-    letter-spacing:3px;
-    z-index:2;
+    left:0;
+    top:-32px;
+    width:160px;
+    height:150px;
+    display:block;
+    user-select:none;
 }
 
 .controls-hint{
@@ -403,6 +368,7 @@ button{font-family:inherit;cursor:pointer}
     .top-bar{padding:12px}
     .game-title{font-size:15px}
     .info-card{min-width:70px;padding:7px 9px}
+    .info-group{top:12px;right:12px}
     .info-card strong{font-size:17px}
     .ingredient{width:78px;height:78px}
     .controls-hint{font-size:11px}
@@ -436,9 +402,7 @@ button{font-family:inherit;cursor:pointer}
     </div>
 
     <div id="basket">
-        <div class="basket-handle"></div>
-        <div class="basket-body"></div>
-        <div class="basket-decoration">PICK ME</div>
+        <img id="basket-art" alt="菜籃" draggable="false">
         <div class="basket-rim"></div>
     </div>
 
@@ -533,210 +497,233 @@ const ingredients = [
 
 function cartoonSVG(item){
 
-    let shape = "";
-    const c = item.color;
+    const K = "#33211a"; // 手繪深色邊線
+    // 有邊線的色塊
+    const P = (d,fill,w=3.6)=>`<path d="${d}" fill="${fill}" stroke="${K}" stroke-width="${w}"/>`;
+    // 純線條
+    const L = (d,color=K,w=2.6,o=1)=>`<path d="${d}" fill="none" stroke="${color}" stroke-width="${w}" opacity="${o}"/>`;
+    const E = (cx,cy,rx,ry,fill,w=3.6,rot=0)=>`<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" transform="rotate(${rot} ${cx} ${cy})" fill="${fill}" stroke="${K}" stroke-width="${w}"/>`;
+    const dot = (cx,cy,r,fill,o=1)=>`<circle cx="${cx}" cy="${cy}" r="${r}" fill="${fill}" opacity="${o}"/>`;
+    const shine = d=>L(d,"#ffffff",5,.7);
 
-    switch(item.type){
+    const art = {
+        tomato: ()=>
+            P("M60 30 C90 18 110 42 106 66 C103 94 80 104 60 101 C38 105 14 92 13 66 C10 40 32 19 60 30Z","#ee3b2b")+
+            L("M95 54 Q101 80 76 93","#b81f1c",7,.55)+shine("M28 56 Q30 40 46 36")+
+            P("M60 33 L40 40 L49 28 L32 22 L53 22 L58 9 L67 21 L88 19 L74 28 L84 40 L64 33 L60 44Z","#3f9e3a",3),
 
-        case "long":
-            shape = `
-            <path d="M43 91 Q25 48 65 14 Q95 25 79 74 Q65 100 43 91Z"
-            fill="${c}" stroke="#765c50" stroke-width="3"/>
-            <path d="M61 26 Q55 53 55 80" fill="none" stroke="#ffffff77" stroke-width="5"/>
-            <path d="M62 17 Q56 3 43 8 Q52 21 62 22" fill="#6f9e68"/>
-            `;
-            break;
+        potato: ()=>
+            P("M36 30 C56 14 92 22 103 46 C114 70 98 96 70 99 C44 108 14 92 15 68 C15 50 22 40 36 30Z","#d9a860")+
+            L("M95 62 Q92 86 66 91","#a9763a",8,.5)+shine("M31 52 Q37 37 54 32")+
+            L("M40 63 q5 -4 9 0 M70 43 q5 -3 9 1 M66 76 q5 -4 9 0 M35 83 q4 -2 7 0","#7a5128",3)+
+            dot(56,50,2,"#8a5d30")+dot(85,66,2,"#8a5d30")+dot(50,84,2,"#8a5d30"),
 
-        case "leaf":
-            shape = `
-            <path d="M50 90 Q8 77 19 38 Q39 11 57 40 Q81 5 98 38 Q106 79 50 90Z"
-            fill="${c}" stroke="#648d65" stroke-width="3"/>
-            <path d="M52 88 Q49 52 55 24 M51 59 L28 40 M56 51 L85 34"
-            stroke="#ffffffaa" stroke-width="4" fill="none"/>
-            `;
-            break;
+        carrot: ()=>
+            P("M72 40 C58 20 62 10 68 7 C76 16 79 26 79 38Z","#2f9433",3)+
+            P("M77 40 C80 18 92 9 101 10 C102 22 94 33 84 44Z","#4bb23c",3)+
+            P("M80 45 C90 34 103 30 112 35 C107 47 96 51 84 51Z","#2f9433",3)+
+            P("M64 34 C78 30 92 46 89 59 C74 82 40 102 16 111 C11 112 9 108 11 103 C22 78 45 44 64 34Z","#f7871f")+
+            L("M84 58 Q62 86 24 105","#cf5f10",6,.55)+shine("M34 79 Q45 59 62 45")+
+            L("M57 46 l12 9 M42 66 l11 8 M29 87 l8 6 M75 59 l-10 -4","#8c3f0c",3),
 
-        case "broccoli":
-            shape = `
-            <rect x="40" y="55" width="22" height="43" rx="8" fill="#a8bc77"/>
-            <circle cx="39" cy="44" r="24" fill="${c}"/>
-            <circle cx="65" cy="31" r="25" fill="${c}"/>
-            <circle cx="82" cy="52" r="23" fill="${c}"/>
-            <circle cx="57" cy="57" r="26" fill="${c}"/>
-            `;
-            break;
+        corn: ()=>
+            P("M60 8 C82 12 90 44 85 74 C81 98 70 108 60 108 C50 108 39 98 35 74 C30 44 38 12 60 8Z","#ffd22e")+
+            L("M49 17 Q42 52 49 100 M60 11 V104 M71 17 Q78 52 71 100 M39 32 Q60 40 81 32 M35 47 Q60 55 85 47 M35 62 Q60 70 85 62 M37 77 Q60 85 83 77","#c98a0c",2.4)+
+            shine("M46 26 Q42 42 43 56")+
+            P("M59 112 C32 108 13 82 18 45 C34 55 40 75 44 86 C49 98 55 104 61 112Z","#58a935")+
+            P("M61 112 C88 108 107 82 102 45 C86 55 80 75 76 86 C71 98 65 104 59 112Z","#79c143")+
+            L("M25 60 Q35 92 55 107 M95 60 Q85 92 65 107","#2f7326",2.4),
 
-        case "mushroom":
-            shape = `
-            <path d="M40 49 Q43 32 67 32 Q86 33 88 49 L80 90 Q62 102 45 90Z"
-            fill="#f1e4d2" stroke="#92745e" stroke-width="3"/>
-            <path d="M18 53 Q21 17 63 13 Q98 13 103 53Z"
-            fill="${c}" stroke="#92745e" stroke-width="3"/>
-            <circle cx="51" cy="34" r="5" fill="#fff"/>
-            `;
-            break;
+        cabbage: ()=>
+            P("M60 14 C79 9 96 21 100 35 C114 46 112 74 98 87 C88 104 66 109 52 103 C32 106 14 90 15 72 C6 54 17 32 32 28 C38 16 49 13 60 14Z","#5cb52f")+
+            P("M60 24 C86 24 99 48 91 74 C84 96 58 100 42 90 C24 78 25 48 39 35 C45 28 52 24 60 24Z","#a8dd55",2.8)+
+            L("M64 93 Q57 62 62 32 M60 70 Q45 62 38 46 M60 55 Q72 50 81 39 M62 78 Q77 72 86 60","#f4ffd9",4)+
+            P("M15 66 C28 62 44 80 55 103 C33 106 15 90 15 66Z","#7cc93c",3),
 
-        case "pumpkin":
-            shape = `
-            <ellipse cx="58" cy="58" rx="43" ry="37" fill="${c}" stroke="#a66d43" stroke-width="3"/>
-            <path d="M58 21 Q37 59 58 95 M58 21 Q80 58 58 95 M58 21 L58 95"
-            fill="none" stroke="#ffffff77" stroke-width="4"/>
-            <path d="M56 24 Q52 12 64 8" stroke="#66895c" stroke-width="7" fill="none"/>
-            `;
-            break;
+        broccoli: ()=>
+            P("M47 58 L45 98 C47 108 73 108 75 98 L74 58Z","#b9d86a")+
+            L("M55 70 L57 96 M67 68 L65 90","#7f9e3a",2.6)+
+            P("M28 74 C10 74 8 52 22 46 C15 28 36 17 47 25 C53 8 80 9 83 28 C101 21 112 42 99 52 C112 66 96 82 81 72 C74 83 57 80 55 71 C48 82 31 83 28 74Z","#2f9a3d")+
+            L("M27 46 q7 -7 14 0 M48 32 q8 -9 16 0 M75 38 q7 -6 14 2 M42 58 q8 -8 15 1 M70 58 q8 -7 15 1","#8fd45a",3.6)+
+            dot(34,62,2.5,"#8fd45a")+dot(61,46,2.5,"#8fd45a")+dot(92,61,2.5,"#8fd45a"),
 
-        case "pepper":
-            shape = `
-            <path d="M51 26 Q34 13 24 38 Q10 81 42 94 Q55 101 61 83 Q69 101 84 91 Q109 71 89 34 Q77 13 59 27Z"
-            fill="${c}" stroke="#638353" stroke-width="3"/>
-            <path d="M57 29 Q53 12 67 8" fill="none" stroke="#648d65" stroke-width="7"/>
-            `;
-            break;
+        eggplant: ()=>
+            P("M70 30 C92 34 104 56 96 80 C86 108 50 114 30 98 C13 83 20 62 38 58 C56 55 57 32 70 30Z","#74379b")+
+            L("M90 62 Q92 92 60 100","#4a1f6b",8,.6)+shine("M30 82 Q32 70 46 68")+
+            P("M62 34 C66 22 80 18 88 25 L100 10 L108 17 L94 30 C102 36 103 48 100 56 L90 43 L84 55 L78 40 L68 49 L70 37Z","#4a9a35",3.2),
 
-        case "strawberry":
-            shape = `
-            <path d="M23 37 Q58 10 94 37 Q94 62 58 96 Q22 62 23 37Z"
-            fill="${c}" stroke="#ad5264" stroke-width="3"/>
-            <path d="M56 28 Q44 8 32 15 M56 28 Q70 6 86 15"
-            stroke="#679665" stroke-width="8" fill="none"/>
-            <g fill="#ffe7a4">
-            <circle cx="42" cy="46" r="3"/><circle cx="70" cy="45" r="3"/>
-            <circle cx="55" cy="62" r="3"/><circle cx="39" cy="66" r="3"/>
-            <circle cx="72" cy="71" r="3"/>
-            </g>
-            `;
-            break;
+        mushroom: ()=>
+            P("M43 62 C46 78 40 88 42 98 C48 111 74 111 79 98 C81 88 74 78 77 62Z","#f6e2bd")+
+            L("M52 76 Q50 90 53 100","#cfa975",4,.8)+
+            P("M10 66 C10 34 32 14 60 14 C90 14 112 36 110 66 C96 76 26 76 10 66Z","#9a5a2e")+
+            L("M43 30 L76 52 M75 30 L45 53","#fbe8c4",8)+
+            L("M20 64 Q60 74 100 64","#6b3718",5,.6)+shine("M22 52 Q27 34 42 26"),
 
-        case "banana":
-            shape = `
-            <path d="M19 25 Q25 85 83 90 Q104 85 104 68 Q79 82 49 55 Q30 38 30 20Z"
-            fill="${c}" stroke="#b69a4e" stroke-width="3"/>
-            <path d="M24 22 L17 16 M101 68 L107 63" stroke="#876f45" stroke-width="7"/>
-            `;
-            break;
+        onion: ()=>
+            P("M56 26 C54 18 49 14 46 7 L60 14 L70 5 C68 15 65 19 65 26 C79 37 108 47 106 72 C104 96 82 104 60 104 C38 104 15 96 14 72 C12 47 44 37 56 26Z","#c4589a")+
+            L("M59 29 C36 46 31 80 48 101 M62 29 C84 46 89 80 74 101 M60 30 V102","#f3b6dc",3)+
+            L("M94 62 Q100 88 74 98","#8c2f6b",6,.55)+shine("M25 70 Q25 56 40 47")+
+            L("M50 104 l-4 9 M60 105 v10 M70 104 l5 8",K,2.6),
 
-        case "meat":
-        case "bacon":
-            shape = `
-            <path d="M23 28 Q44 9 79 25 Q103 43 89 78 Q70 100 35 85 Q13 68 23 28Z"
-            fill="${c}" stroke="#a36e64" stroke-width="3"/>
-            <path d="M33 40 Q53 28 77 46 M34 62 Q56 50 80 67"
-            stroke="#fff0dd" stroke-width="9" fill="none" stroke-linecap="round"/>
-            `;
-            break;
+        pumpkin: ()=>
+            E(32,65,22,34,"#e96f12")+E(88,65,22,34,"#e96f12")+
+            E(46,66,21,38,"#f78a1d")+E(74,66,21,38,"#f78a1d")+
+            E(60,67,17,40,"#ffa229")+
+            P("M54 29 C55 18 52 13 47 9 L62 6 C66 12 66 20 68 29Z","#4f8c2f",3.2)+
+            L("M68 22 C82 9 91 24 80 27","#4f8c2f",3.2)+shine("M53 45 Q49 60 51 76"),
 
-        case "fish":
-            shape = `
-            <path d="M17 56 Q50 13 89 52 Q50 96 17 56Z"
-            fill="${c}" stroke="#66889c" stroke-width="3"/>
-            <path d="M88 53 L108 28 L108 80Z" fill="${c}" stroke="#66889c" stroke-width="3"/>
-            <path d="M51 35 Q66 54 51 75" fill="none" stroke="#ffffff88" stroke-width="3"/>
-            `;
-            break;
+        cucumber: ()=>
+            P("M88 14 C103 12 112 27 104 40 C88 68 56 98 28 108 C14 112 7 98 14 88 C32 66 58 28 88 14Z","#3d9b3a")+
+            L("M92 24 Q68 60 22 98","#a6da62",5)+L("M101 36 Q75 76 34 101","#236b28",5,.6)+
+            dot(72,42,2.6,"#d6f59a")+dot(57,62,2.6,"#d6f59a")+dot(81,54,2.6,"#d6f59a")+dot(41,79,2.6,"#d6f59a")+dot(64,79,2.6,"#d6f59a")+
+            P("M92 15 C92 8 99 4 106 7 C103 10 103 14 104 17Z","#e2c53f",3),
 
-        case "shrimp":
-            shape = `
-            <path d="M22 72 Q13 34 50 23 Q91 14 94 53 Q96 83 64 87 Q43 91 37 70 Q32 55 49 47"
-            fill="none" stroke="${c}" stroke-width="21" stroke-linecap="round"/>
-            <path d="M22 72 Q13 34 50 23 Q91 14 94 53"
-            fill="none" stroke="#a95c55" stroke-width="3"/>
-            `;
-            break;
+        pepper: ()=>
+            P("M59 32 C71 21 100 24 104 47 C110 74 96 103 80 103 C72 104 68 97 60 98 C52 97 48 104 40 103 C24 103 10 74 16 47 C20 24 49 21 59 32Z","#46a83a")+
+            L("M42 38 C30 52 32 84 43 97 M78 38 C90 52 88 84 77 97","#23701f",3.4)+
+            shine("M26 66 Q23 46 36 38")+
+            P("M50 33 C52 27 56 26 56 20 C55 13 58 7 70 9 L70 17 C64 16 65 24 66 27 L72 33 C64 37 57 37 50 33Z","#7fae2e",3.2),
 
-        case "egg":
-            shape = `
-            <ellipse cx="59" cy="56" rx="35" ry="45" fill="${c}" stroke="#c6b79a" stroke-width="3"/>
-            <ellipse cx="46" cy="34" rx="9" ry="14" fill="#ffffff99"/>
-            `;
-            break;
+        apple: ()=>
+            P("M60 34 C78 20 108 29 106 60 C105 88 86 110 70 104 C64 101 56 101 50 104 C34 110 15 88 14 60 C12 29 42 20 60 34Z","#e8232b")+
+            L("M95 54 Q99 82 78 97","#a80f1c",8,.6)+shine("M28 62 Q26 42 43 37")+
+            L("M60 35 Q58 20 65 10","#6b3f1d",5)+
+            P("M64 22 C72 7 90 8 98 14 C90 28 74 30 64 22Z","#5cb52f",3),
 
-        case "cheese":
-            shape = `
-            <path d="M19 73 L40 27 L101 47 L88 87Z"
-            fill="${c}" stroke="#bd9846" stroke-width="3"/>
-            <circle cx="49" cy="52" r="6" fill="#fff0a8"/>
-            <circle cx="76" cy="62" r="7" fill="#fff0a8"/>
-            <circle cx="55" cy="77" r="4" fill="#fff0a8"/>
-            `;
-            break;
+        strawberry: ()=>
+            P("M60 28 C86 18 110 34 102 58 C94 82 74 104 60 110 C46 104 26 82 18 58 C10 34 34 18 60 28Z","#f02d45")+
+            L("M93 52 Q86 76 66 98","#b3122c",7,.55)+shine("M28 52 Q28 40 40 34")+
+            [[36,50],[55,47],[76,49],[91,50],[45,65],[66,63],[84,66],[37,70],[55,80],[72,80],[62,95]].map(p=>E(p[0],p[1],2.2,3.4,"#ffe169",1)).join("")+
+            P("M60 31 L38 40 L45 27 L28 22 L51 20 L56 8 L66 19 L90 17 L76 27 L84 40 L64 31 L60 43Z","#4aa336",3.2),
 
-        case "bottle":
-            shape = `
-            <rect x="47" y="12" width="27" height="16" rx="4" fill="#d8a6b8"/>
-            <path d="M43 27 L77 27 L84 42 L84 88 Q60 102 36 88 L36 42Z"
-            fill="${c}" stroke="#a7aab3" stroke-width="3"/>
-            <path d="M45 48 L45 82" stroke="#fff" stroke-width="6" opacity=".8"/>
-            `;
-            break;
+        banana: ()=>
+            P("M82 14 L94 12 C95 20 92 23 94 28 C110 62 88 100 48 106 C34 108 20 103 13 93 C12 89 15 87 20 88 C52 90 78 66 81 29 C83 24 82 20 82 14Z","#ffd92f")+
+            L("M92 34 C100 68 76 94 34 100","#d99d0c",6,.7)+L("M86 32 C86 64 60 86 28 91","#b9800a",2.6)+
+            shine("M80 58 Q72 72 58 80")+
+            P("M82 14 L94 12 L93 21 L83 22Z","#6f8f2a",3)+dot(16,93,4.5,K),
 
-        case "butter":
-            shape = `
-            <path d="M20 44 L79 28 L100 62 L39 86Z"
-            fill="${c}" stroke="#bda45d" stroke-width="3"/>
-            <path d="M39 86 L39 62 L100 43 L100 62Z"
-            fill="#e8bc57" stroke="#bda45d" stroke-width="3"/>
-            `;
-            break;
+        chicken: ()=>
+            P("M50 74 L27 96 C16 90 8 100 17 106 C15 117 31 117 30 107 L58 86Z","#fff1d6")+
+            P("M54 22 C78 4 112 20 108 50 C106 74 84 84 68 82 C60 90 52 92 46 84 C34 80 36 68 42 62 C40 46 42 32 54 22Z","#f2a65e")+
+            L("M99 46 Q96 70 68 74","#c9702c",8,.6)+shine("M52 44 Q55 27 72 22")+
+            L("M66 46 q8 -4 13 2 M60 62 q8 -3 12 3","#b5622a",3),
 
-        case "bag":
-            shape = `
-            <path d="M31 30 L85 30 L96 91 Q60 108 20 91Z"
-            fill="${c}" stroke="#b7a68c" stroke-width="3"/>
-            <path d="M31 30 Q57 48 85 30" fill="none" stroke="#b7a68c" stroke-width="4"/>
-            <path d="M43 54 L72 54" stroke="#c8b79b" stroke-width="3"/>
-            `;
-            break;
+        pork: ()=>
+            P("M18 38 C40 20 82 18 104 32 C114 50 108 80 96 92 C70 104 34 102 16 88 C8 72 10 52 18 38Z","#ff9da0")+
+            L("M17 49 C45 36 74 52 108 40","#fff3e6",10)+L("M15 70 C42 56 74 76 106 62","#fff3e6",9)+
+            L("M20 87 Q55 100 96 87","#e2636d",6,.7)+
+            L("M18 38 C40 20 82 18 104 32 C114 50 108 80 96 92 C70 104 34 102 16 88 C8 72 10 52 18 38Z",K,3.6),
 
-        case "rice":
-            shape = `
-            <path d="M19 49 Q59 27 99 49 L91 88 Q60 105 27 88Z"
-            fill="${c}" stroke="#b5a990" stroke-width="3"/>
-            <g fill="#ffffff" stroke="#d4cbb8" stroke-width="1">
-            <ellipse cx="40" cy="48" rx="6" ry="3"/>
-            <ellipse cx="57" cy="40" rx="6" ry="3"/>
-            <ellipse cx="75" cy="48" rx="6" ry="3"/>
-            <ellipse cx="50" cy="60" rx="6" ry="3"/>
-            <ellipse cx="72" cy="63" rx="6" ry="3"/>
-            </g>
-            `;
-            break;
+        beef: ()=>
+            P("M30 26 C52 12 86 20 103 40 C116 60 104 90 82 94 C66 98 60 86 46 92 C24 100 8 82 12 62 C14 46 18 34 30 26Z","#fbe3cf")+
+            P("M34 34 C52 22 80 28 94 45 C106 61 96 83 80 85 C64 88 58 76 43 83 C26 89 18 76 21 62 C23 49 25 40 34 34Z","#c92f35",2.4)+
+            L("M38 50 q12 -8 20 3 t20 0 M34 70 q10 -9 20 -1 M66 74 q10 -9 22 -5 M62 38 q6 7 15 6","#ffe3da",3.4)+
+            E(46,40,8,6,"#fff6e8",2.4,-20),
 
-        case "noodles":
-            shape = `
-            <path d="M25 40 Q40 90 53 40 Q65 10 76 72 Q88 93 97 40"
-            fill="none" stroke="${c}" stroke-width="10" stroke-linecap="round"/>
-            <path d="M25 52 Q50 95 75 51" fill="none" stroke="#c4a45d" stroke-width="3"/>
-            `;
-            break;
+        bacon: ()=>{
+            const strip = (y)=>
+                P(`M14 ${y} C30 ${y-18} 46 ${y+12} 64 ${y-2} S96 ${y-16} 108 ${y-6} L104 ${y+24} C90 ${y+10} 78 ${y+22} 64 ${y+28} S30 ${y+14} 16 ${y+28}Z`,"#c9403c")+
+                L(`M16 ${y+9} C30 ${y-8} 46 ${y+22} 64 ${y+8} S94 ${y-5} 106 ${y+3}`,"#ffd9c4",6)+
+                L(`M17 ${y+20} C30 ${y+4} 46 ${y+32} 64 ${y+19} S92 ${y+8} 104 ${y+15}`,"#f7a08c",3.4);
+            return strip(34)+strip(68);
+        },
 
-        case "bread":
-            shape = `
-            <path d="M24 87 Q13 79 20 55 L25 35 Q36 9 63 18 Q93 9 100 41 L101 80 Q76 103 24 87Z"
-            fill="${c}" stroke="#9e714e" stroke-width="4"/>
-            <path d="M35 37 Q56 19 82 37" fill="none" stroke="#f3d7a7" stroke-width="6"/>
-            `;
-            break;
+        fish: ()=>
+            P("M82 60 L110 33 C114 48 104 54 106 60 C104 68 114 74 110 89Z","#3f86c9")+
+            P("M44 33 C50 17 68 16 74 34Z","#3f86c9")+
+            P("M10 60 C24 32 66 20 92 60 C66 100 24 90 10 60Z","#72bfe8")+
+            P("M14 65 C34 76 62 76 87 66 C66 94 30 89 14 65Z","#e4f5ff",2.2)+
+            L("M41 40 Q52 60 42 80",K,3)+L("M54 48 q9 6 0 12 M68 48 q9 6 0 12 M61 60 q9 6 0 12","#2a6fae",3)+
+            dot(27,54,6,"#fff")+dot(26,55,3.6,K)+L("M11 62 Q18 66 24 63",K,2.6),
 
-        case "cube":
-            shape = `
-            <path d="M24 34 L62 19 L96 36 L58 54Z" fill="#fff5e5" stroke="#c4b49b" stroke-width="3"/>
-            <path d="M24 34 L58 54 L58 96 L24 76Z" fill="${c}" stroke="#c4b49b" stroke-width="3"/>
-            <path d="M58 54 L96 36 L96 78 L58 96Z" fill="#eee1cc" stroke="#c4b49b" stroke-width="3"/>
-            `;
-            break;
+        shrimp: ()=>
+            P("M42 84 L20 80 C24 90 20 92 16 101 C28 102 34 98 40 100 C42 93 46 90 50 90Z","#f4572f",3.2)+
+            P("M86 26 C112 44 110 86 80 98 C64 104 48 98 40 85 C47 76 55 78 62 74 C76 70 74 56 62 50 C54 42 62 18 86 26Z","#ff8a4c")+
+            L("M95 36 Q82 44 71 54 M104 58 Q90 59 76 63 M98 81 Q86 75 74 71 M78 97 Q73 85 65 76 M59 99 Q58 90 53 80","#d9431f",4)+
+            dot(73,35,5,K)+dot(71.5,33.5,1.6,"#fff")+
+            L("M66 28 C42 4 18 14 10 34 M67 35 C45 22 27 32 24 52","#d9431f",2.8)+shine("M93 42 Q102 52 102 62"),
 
-        default:
-            shape = `
-            <path d="M20 56 Q18 20 56 20 Q96 17 98 57 Q96 96 56 96 Q20 96 20 56Z"
-            fill="${c}" stroke="#a77b6b" stroke-width="3"/>
-            <path d="M53 21 Q51 8 65 8" fill="none" stroke="#6c9664" stroke-width="7"/>
-            <path d="M36 39 Q52 25 69 37" fill="none" stroke="#ffffff77" stroke-width="6"/>
-            `;
-    }
+        squid: ()=>
+            L("M44 74 C38 88 28 88 26 104 M52 78 C50 92 40 98 44 112 M61 80 C62 94 56 102 62 112 M70 78 C72 92 84 96 78 110 M76 74 C84 86 96 86 96 102",K,11)+
+            L("M44 74 C38 88 28 88 26 104 M52 78 C50 92 40 98 44 112 M61 80 C62 94 56 102 62 112 M70 78 C72 92 84 96 78 110 M76 74 C84 86 96 86 96 102","#f7b9bd",5.5)+
+            P("M60 7 C68 16 76 22 92 34 C94 42 84 42 80 40 C82 54 83 66 80 78 C68 84 52 84 40 78 C37 66 38 54 40 40 C36 42 26 42 28 34 C44 22 52 16 60 7Z","#ffd3d1")+
+            dot(50,66,6,"#fff")+dot(70,66,6,"#fff")+dot(51,67,3.5,K)+dot(69,67,3.5,K)+
+            dot(55,32,3,"#e8808c")+dot(66,42,2.6,"#e8808c")+dot(52,49,2.2,"#e8808c")+shine("M47 54 Q46 42 50 36"),
 
+        egg: ()=>
+            P("M42 24 C60 22 76 50 76 74 C76 96 60 108 42 108 C24 108 10 96 10 74 C10 50 25 24 42 24Z","#f6c88e")+
+            shine("M23 68 Q24 48 36 39")+dot(52,84,1.8,"#c98f52")+dot(60,70,1.8,"#c98f52")+dot(34,93,1.8,"#c98f52")+
+            P("M68 62 C80 46 104 50 107 68 C120 80 112 102 92 102 C78 112 55 104 58 89 C50 76 56 63 68 62Z","#ffffff")+
+            E(84,81,15,14,"#ffc21f",3)+shine("M76 78 Q79 72 85 71"),
+
+        cheese: ()=>
+            P("M12 54 L78 20 C96 24 108 38 109 54Z","#ffe36b")+
+            P("M12 54 L109 54 L109 92 L12 92Z","#ffc62e")+
+            E(34,74,9,8,"#e79a10",2.6)+E(68,66,7,7,"#e79a10",2.6)+E(88,80,10,8,"#e79a10",2.6)+E(52,85,4.5,4,"#e79a10",2.4)+
+            E(68,37,9,5,"#e7a812",2.4)+shine("M19 62 L19 82"),
+
+        milk: ()=>
+            P("M32 40 L76 40 L76 110 L32 110Z","#ffffff")+
+            P("M76 40 L94 31 L94 100 L76 110Z","#cfe4f5")+
+            P("M32 40 L45 18 L76 40Z","#eaf6ff")+P("M45 18 L64 10 L94 31 L76 40Z","#3f8fd6")+
+            P("M45 8 L64 2 L64 10 L45 18Z","#8cc4ee",3)+
+            P("M32 62 L76 62 L76 90 L32 90Z","#4aa3e8",2.8)+
+            `<text x="54" y="83" font-size="21" font-weight="bold" text-anchor="middle" font-family="sans-serif" fill="#fff">牛奶</text>`,
+
+        butter: ()=>
+            E(60,88,52,17,"#d9ecf7")+
+            P("M20 52 L72 36 L104 50 L52 68Z","#fff09a")+P("M20 52 L52 68 L52 93 L20 77Z","#ffd441")+P("M52 68 L104 50 L104 75 L52 93Z","#f4bc25")+
+            P("M70 36.6 L88 43 L36 60 L20 52Z","#ffe766",2.4)+
+            shine("M27 62 L27 74")+L("M58 57 L78 50","#ffffff",4,.8),
+
+        flour: ()=>
+            P("M30 30 C46 36 74 36 90 30 C88 46 102 70 100 98 C86 114 34 114 20 98 C18 70 32 46 30 30Z","#f1dcae")+
+            P("M30 30 L25 12 L42 18 L51 8 L61 17 L74 8 L80 18 L96 12 L90 30 C74 37 46 37 30 30Z","#e3c586")+
+            L("M32 33 Q60 43 88 33","#c23b2e",6)+
+            E(60,74,25,24,"#fff7e2",3)+L("M60 92 V60","#a9741c",3)+
+            [[60,60,0],[52,68,-40],[68,68,40],[52,79,-40],[68,79,40]].map(p=>E(p[0],p[1],4.5,8,"#f2b632",2,p[2])).join(""),
+
+        rice: ()=>
+            P("M17 62 C17 38 38 24 60 26 C84 22 104 40 103 62Z","#ffffff")+
+            [[38,48,-30],[52,37,15],[68,40,-20],[81,50,35],[61,53,0],[46,58,20],[75,59,-10],[31,57,10]].map(p=>L(`M${p[0]-4} ${p[1]} l8 ${p[2]/10}`,"#cfc4a6",3.6)).join("")+
+            P("M10 61 L110 61 C108 86 90 100 76 103 L76 111 L44 111 L44 103 C30 100 12 86 10 61Z","#3d7fd0")+
+            L("M16 72 Q60 84 104 72","#ffffff",5)+L("M28 88 l6 4 6 -4 6 6 7 -5 7 5 7 -5 6 6 6 -6 6 4 6 -5","#cfe6ff",2.6),
+
+        noodles: ()=>
+            [30,39,48,57,66,75,84].map((x,i)=>
+                P(`M${x} ${12+(i%2)*4} q4 -3 8 0 L${x+8} ${104+(i%3)*3} q-4 3 -8 0Z`,i%2?"#ffd95e":"#f8c63c",2.4)).join("")+
+            P("M26 48 C48 55 74 55 96 48 L96 74 C74 81 48 81 26 74Z","#e33d33")+
+            E(61,64,13,10,"#fff4d6",2.6)+
+            `<text x="61" y="69" font-size="14" font-weight="bold" text-anchor="middle" font-family="sans-serif" fill="#a3241c">麵</text>`,
+
+        bread: ()=>
+            P("M22 50 C4 40 14 12 40 15 C52 8 72 8 84 15 C108 12 118 40 100 50 L100 100 C80 110 42 110 22 100Z","#c9772b")+
+            P("M31 51 C18 43 24 24 43 26 C54 19 70 19 80 26 C99 24 105 43 91 51 L91 93 C74 100 48 100 31 93Z","#ffe0a3",2.6)+
+            dot(44,44,2.6,"#e0a95c")+dot(70,39,2,"#e0a95c")+dot(78,66,2.8,"#e0a95c")+dot(48,74,2.2,"#e0a95c")+dot(64,85,2.4,"#e0a95c")+dot(60,57,1.8,"#e0a95c")+
+            shine("M38 36 Q48 31 56 32"),
+
+        tofu: ()=>
+            E(60,90,52,19,"#7ec8e3")+
+            P("M20 42 L58 24 L102 39 L64 59Z","#fffdf2")+P("M20 42 L64 59 L64 100 L20 82Z","#fbefd2")+P("M64 59 L102 39 L102 80 L64 100Z","#ecd9ae")+
+            dot(34,62,2,"#d8c08c")+dot(49,81,2.4,"#d8c08c")+dot(82,64,2,"#d8c08c")+dot(90,78,1.8,"#d8c08c")+
+            E(62,39,9,5,"#63b83c",2.2,-20)+E(72,42,7,4,"#8ed152",2.2,30),
+    };
+
+    // 蠟筆質感：線條微微抖動，再疊上深淺顆粒
     return `
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
-        ${shape}
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="240" height="240">
+        <filter id="crayon" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB">
+            <feTurbulence type="fractalNoise" baseFrequency=".09" numOctaves="2" seed="4" result="wobble"/>
+            <feDisplacementMap in="SourceGraphic" in2="wobble" scale="2.2" xChannelSelector="R" yChannelSelector="G" result="shape"/>
+            <feTurbulence type="fractalNoise" baseFrequency=".5" numOctaves="2" seed="9" result="grain"/>
+            <feColorMatrix in="grain" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 -2.6 1.22" result="light"/>
+            <feColorMatrix in="grain" values="0 0 0 0 .2  0 0 0 0 .08  0 0 0 0 0  0 0 0 1.8 -1.06" result="dark"/>
+            <feMerge result="texture"><feMergeNode in="light"/><feMergeNode in="dark"/></feMerge>
+            <feComposite in="texture" in2="shape" operator="atop"/>
+        </filter>
+        <g filter="url(#crayon)" stroke-linecap="round" stroke-linejoin="round">
+            ${art[item.id]()}
+        </g>
     </svg>`;
 }
 
@@ -746,6 +733,68 @@ function imageURL(svg){
 
 function ingredientImage(item){
     return imageURL(cartoonSVG(item));
+}
+
+/* =========================
+   手繪編織菜籃
+========================= */
+
+function basketSVG(){
+
+    const K = "#33211a";
+
+    // 麻繩：深色外框 + 繩色 + 斜紋
+    const rope = (d,w)=>`
+        <path d="${d}" fill="none" stroke="${K}" stroke-width="${w+5}"/>
+        <path d="${d}" fill="none" stroke="#d9a75c" stroke-width="${w}"/>
+        <path d="${d}" fill="none" stroke="#8a5a2b" stroke-width="${w}" stroke-dasharray="2 6" stroke-linecap="butt"/>`;
+
+    const body = "M11 36 C11 84 28 114 54 114 L106 114 C132 114 149 84 149 36 Z";
+
+    // 交錯的藤編
+    let weave = "";
+    for(let row=0; row<7; row++){
+        for(let col=-1; col<9; col++){
+            const x = col*21 + (row%2)*10.5;
+            const y = 40 + row*11;
+            weave += `<rect x="${x}" y="${y}" width="19" height="9" rx="4"
+                fill="${(row+col)%2 ? "#c08d4d" : "#ad7a3e"}" stroke="#6e4722" stroke-width="1.8"/>`;
+        }
+    }
+
+    // 紅白格子布
+    const cloth = "M82 40 Q116 41 149 36 C149 50.4 147.5 63.2 144.6 74 C137 77 128 82 119 87 C104 73 90 57 82 40 Z";
+    const corner = "M11 36 C11 50.4 12.5 63.2 15.4 74 C26 67 33 53 37 38.5 Q24 38 11 36 Z";
+
+    return `
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -32 160 150" width="320" height="300">
+        <defs>
+            <clipPath id="body"><path d="${body}"/></clipPath>
+            <pattern id="gingham" width="14" height="14" patternUnits="userSpaceOnUse">
+                <rect width="14" height="14" fill="#fffaf5"/>
+                <rect width="7" height="14" fill="#f4585c" opacity=".55"/>
+                <rect width="14" height="7" fill="#f4585c" opacity=".55"/>
+            </pattern>
+            <filter id="crayon" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB">
+                <feTurbulence type="fractalNoise" baseFrequency=".09" numOctaves="2" seed="4" result="wobble"/>
+                <feDisplacementMap in="SourceGraphic" in2="wobble" scale="2.2" xChannelSelector="R" yChannelSelector="G" result="shape"/>
+                <feTurbulence type="fractalNoise" baseFrequency=".5" numOctaves="2" seed="9" result="grain"/>
+                <feColorMatrix in="grain" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 -2.6 1.22" result="light"/>
+                <feColorMatrix in="grain" values="0 0 0 0 .2  0 0 0 0 .08  0 0 0 0 0  0 0 0 1.8 -1.06" result="dark"/>
+                <feMerge result="texture"><feMergeNode in="light"/><feMergeNode in="dark"/></feMerge>
+                <feComposite in="texture" in2="shape" operator="atop"/>
+            </filter>
+        </defs>
+        <g filter="url(#crayon)" stroke-linecap="round" stroke-linejoin="round">
+            ${rope("M18 34 C16 -40 144 -40 142 34",6)}
+            <path d="${body}" fill="#8f6030"/>
+            <g clip-path="url(#body)">${weave}</g>
+            <path d="${body}" fill="none" stroke="${K}" stroke-width="3.6"/>
+            ${rope("M11 36 Q80 44 149 36",9)}
+            <path d="${corner}" fill="url(#gingham)" stroke="${K}" stroke-width="3"/>
+            <path d="${cloth}" fill="url(#gingham)" stroke="${K}" stroke-width="3"/>
+        </g>
+    </svg>`;
 }
 
 /* =========================
@@ -800,9 +849,29 @@ const recipes = [
     {name:"香菇炒高麗菜",ingredients:["mushroom","cabbage"]},
     {name:"馬鈴薯起司",ingredients:["potato","cheese"]},
     {name:"培根炒蛋",ingredients:["bacon","egg"]},
-    {name:"草莓牛奶",ingredients:["strawberry","milk"]}
+    {name:"草莓牛奶",ingredients:["strawberry","milk"]},
+
+    /* 讓花椰菜、茄子、小黃瓜也能做料理 */
+    {name:"花椰菜炒蝦仁",ingredients:["broccoli","shrimp"]},
+    {name:"花椰菜濃湯",ingredients:["broccoli","milk","butter"]},
+    {name:"魚香茄子",ingredients:["eggplant","pork"]},
+    {name:"番茄燴茄子",ingredients:["eggplant","tomato"]},
+    {name:"小黃瓜拌豆腐",ingredients:["cucumber","tofu"]},
+    {name:"小黃瓜蛋三明治",ingredients:["cucumber","egg","bread"]}
 ];
 window.PickMePageData = { options: recipes.map(recipe => recipe.name) };
+
+/* 保底料理：沒有湊出任何組合時，每種接到的食材各有一道簡單料理 */
+const simpleDishes = Object.entries({
+    tomato:"涼拌番茄", potato:"烤馬鈴薯", carrot:"涼拌紅蘿蔔", corn:"烤玉米",
+    cabbage:"清炒高麗菜", broccoli:"燙花椰菜", eggplant:"涼拌茄子", mushroom:"烤香菇",
+    onion:"炸洋蔥圈", pumpkin:"蒸南瓜", cucumber:"涼拌小黃瓜", pepper:"清炒青椒",
+    apple:"蘋果切盤", strawberry:"草莓果盤", banana:"香蕉切片", chicken:"香煎雞腿排",
+    pork:"香煎豬肉片", beef:"香煎牛排", bacon:"香脆培根", fish:"清蒸魚",
+    shrimp:"白灼蝦", squid:"汆燙花枝", egg:"荷包蛋", cheese:"起司拼盤",
+    milk:"熱牛奶", butter:"手工奶油塊", flour:"手工麵疙瘩", rice:"香噴噴白飯",
+    noodles:"清湯麵", bread:"烤吐司", tofu:"涼拌豆腐"
+}).map(([id,name])=>({name,ingredients:[id]}));
 
 /* =========================
    料理卡通圖
@@ -810,34 +879,324 @@ window.PickMePageData = { options: recipes.map(recipe => recipe.name) };
 
 function recipeSVG(recipe){
 
-    const colors = recipe.ingredients.map(id => {
-        return ingredients.find(x => x.id === id).color;
+    const K = "#33211a";
+    const P = (d,fill,w=2.4)=>`<path d="${d}" fill="${fill}" stroke="${K}" stroke-width="${w}"/>`;
+    const L = (d,color=K,w=2,o=1)=>`<path d="${d}" fill="none" stroke="${color}" stroke-width="${w}" opacity="${o}"/>`;
+    const E = (cx,cy,rx,ry,fill,w=2.4)=>`<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${fill}" stroke="${K}" stroke-width="${w}"/>`;
+    const C = (cx,cy,r,fill)=>`<circle cx="${cx}" cy="${cy}" r="${r}" fill="${fill}"/>`;
+
+    /* ---------- 小配料（以 0,0 為中心） ---------- */
+    const bit = {
+        potato:  P("M-9 -6 Q0 -11 9 -6 Q12 3 7 8 Q-3 11 -10 6 Q-13 -1 -9 -6Z","#ffd86b")+L("M-5 -4 q4 -3 8 -1","#fff3bd",2.4),
+        carrot:  E(0,0,9,7.5,"#f7871f",2)+E(0,0,4,3.2,"#ffb04a",0),
+        pork:    P("M-11 -5 Q0 -10 11 -5 L10 6 Q0 10 -11 5Z","#f2a08f")+L("M-9 -1 Q0 -5 9 -1","#fff0e2",3),
+        beef:    P("M-11 -5 Q-2 -11 10 -6 Q13 4 5 8 Q-6 11 -11 4Z","#9c4a33")+L("M-6 -1 q5 -4 10 0","#d88c6c",2.6),
+        chicken: P("M-10 -4 Q-6 -11 3 -8 Q13 -7 11 2 Q9 10 -1 8 Q-13 9 -10 -4Z","#eca14c")+L("M-4 -3 q4 -3 8 0","#ffd08a",2.6),
+        bacon:   P("M-13 -5 q6 -6 13 0 t13 0 v9 q-6 6 -13 0 t-13 0Z","#c9403c",2)+L("M-12 0 q6 -6 12 0 t12 0","#ffd9c4",2.6),
+        shrimp:  L("M7 7 C-12 11 -14 -9 2 -9 Q10 -8 10 -1",K,10)+L("M7 7 C-12 11 -14 -9 2 -9 Q10 -8 10 -1","#ff8a4c",6.5)+L("M-6 -5 l4 4 M-7 3 l5 -1","#d9431f",1.8)+P("M7 7 L14 3 L13 12Z","#f4572f",1.6),
+        squid:   E(0,0,9,7,"#ffd3d1",2.2)+E(0,0,4,3,"#f3a8ae",1.6),
+        fish:    P("M-11 0 Q-2 -11 8 -2 L13 -7 L13 7 L8 2 Q-2 11 -11 0Z","#8fcbee",2)+C(-5,-1,1.6,K),
+        egg:     P("M-12 -2 Q-10 -11 1 -9 Q13 -10 12 1 Q11 10 0 9 Q-13 10 -12 -2Z","#fff",2)+E(1,-1,5,4.5,"#ffc21f",1.6),
+        scramble:P("M-9 -2 Q-8 -9 0 -6 Q9 -10 9 0 Q11 8 0 6 Q-10 9 -9 -2Z","#ffe14d",1.8),
+        boiled:  E(0,0,9,11,"#fff",2)+E(0,1,4.5,4.5,"#ffc21f",1.4),
+        corn:    E(-5,2,4,4.5,"#ffd22e",1.6)+E(4,3,4,4.5,"#ffd22e",1.6)+E(0,-4,4,4.5,"#ffe36b",1.6),
+        cabbage: P("M-12 2 Q-10 -10 0 -7 Q12 -12 12 0 Q9 10 -1 7 Q-9 10 -12 2Z","#a8dd55",2)+L("M-8 3 Q0 -1 8 -4 M0 0 l3 5","#f4ffd9",1.8),
+        broccoli:P("M-4 2 L-5 11 L5 11 L4 2Z","#b9d86a",1.8)+P("M-11 2 C-14 -6 -6 -10 -3 -7 C0 -14 10 -11 8 -5 C15 -4 13 5 6 4 C2 8 -7 8 -11 2Z","#2f9a3d",2),
+        eggplant:P("M-11 -3 Q0 -12 11 -3 Q8 9 0 9 Q-9 9 -11 -3Z","#74379b",2)+P("M-7 -2 Q0 -6 7 -2 Q5 5 0 5 Q-6 5 -7 -2Z","#f3e4b5",0),
+        mushroom:P("M-3 0 L-4 9 L4 9 L3 0Z","#f6e2bd",1.8)+P("M-11 2 Q-10 -10 0 -10 Q10 -10 11 2Q0 5 -11 2Z","#9a5a2e",2)+L("M-4 -5 l8 4 M4 -6 l-7 5","#fbe8c4",1.8),
+        onion:   L("M-8 3 A9 7 0 1 1 8 3",K,7)+L("M-8 3 A9 7 0 1 1 8 3","#e9a8d0",4),
+        cucumber:E(0,0,9,7.5,"#3d9b3a",2)+E(0,0,6.5,5.2,"#d3f09a",0)+C(-2,0,1,"#7fae2e")+C(2,-1,1,"#7fae2e")+C(1,2,1,"#7fae2e"),
+        pepper:  P("M-11 4 Q0 -14 11 3 L7 6 Q0 -6 -7 7Z","#46a83a",2),
+        tomato:  P("M-11 -3 Q0 -9 11 -3 Q8 10 0 10 Q-9 9 -11 -3Z","#ee3b2b",2)+L("M-7 -2 Q0 -5 7 -2","#ffb59a",2.4),
+        apple:   P("M-11 -3 Q0 -9 11 -3 Q7 10 0 9 Q-8 10 -11 -3Z","#fff0b8",2)+L("M-10 -3 Q-7 8 0 9 Q7 9 10 -3","#e8232b",3),
+        banana:  E(0,0,9,7,"#fff0a8",2)+C(-2,-1,1.2,"#c99a3a")+C(2,0,1.2,"#c99a3a")+C(-1,2,1.2,"#c99a3a"),
+        berry:   P("M-9 -5 Q0 -10 9 -5 Q8 4 0 11 Q-8 4 -9 -5Z","#f02d45",2)+P("M-6 -6 L-2 -11 L0 -7 L4 -11 L6 -5Z","#4aa336",1.4)+C(-3,0,1,"#ffe169")+C(3,1,1,"#ffe169"),
+        tofu:    P("M-9 -5 L1 -9 L10 -4 L0 1Z","#fffdf2",1.8)+P("M-9 -5 L0 1 L0 10 L-9 4Z","#fbefd2",1.8)+P("M0 1 L10 -4 L10 5 L0 10Z","#ecd9ae",1.8),
+        cheese:  P("M-10 -3 L4 -9 L11 1 L-4 8Z","#ffc62e",2)+C(-1,-1,2,"#e79a10")+C(4,0,1.4,"#e79a10"),
+        butter:  P("M-9 -3 L3 -8 L10 -3 L-2 2Z","#fff09a",1.8)+P("M-9 -3 L-2 2 L-2 8 L-9 3Z","#ffd441",1.8)+P("M-2 2 L10 -3 L10 3 L-2 8Z","#f4bc25",1.8),
+        green:   L("M-4 2 l3 -4 M1 3 l4 -3 M-1 -3 l4 1","#3f9e3a",2.6),
+        pumpkin: P("M-12 -4 Q0 -10 12 -4 Q9 10 0 10 Q-9 10 -12 -4Z","#ffa229",2)+L("M-12 -4 Q0 -10 12 -4","#4f8c2f",3.5),
+        flour:   P("M-10 -2 Q-7 -10 2 -8 Q12 -8 10 2 Q7 10 -2 8 Q-12 8 -10 -2Z","#fff1cf",2),
+        none:    "",
+        meatball:E(0,0,11,10,"#a8572f",2.2)+L("M-6 -3 q4 -5 9 -3","#e09a70",2.4)
+    };
+
+    const put = (name,x,y,s=1,r=0)=>`<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})">${bit[name]}</g>`;
+
+    // 依序把配料排在指定位置
+    const scatter = (names,spots,s=1)=>
+        spots.map((p,i)=>put(names[i%names.length],p[0],p[1],s,(i*47)%50-25)).join("");
+
+    /* ---------- 容器與主食 ---------- */
+    const plate = (color="#ffffff")=>
+        E(75,85,68,36,color,3)+E(75,82,55,28,"#f1f7fb",1.6);
+
+    const bowl = (color,fill)=>
+        P("M14 62 C16 98 40 112 56 114 L56 120 L94 120 L94 114 C112 112 134 98 136 62Z",color,3)+
+        L("M22 82 Q75 104 128 82","#ffffff",4,.85)+
+        E(75,62,61,24,"#ffffff",3)+E(75,63,53,18.5,fill,2);
+
+    const soup = (color,broth,items)=>
+        bowl(color,broth)+
+        scatter(items,[[48,60],[75,54],[102,61],[62,70],[89,71],[76,64]],.82)+
+        L("M55 36 q-7 -9 0 -17 M75 32 q7 -9 0 -18 M96 36 q-7 -9 0 -17","#c9a9b0",3,.8);
+
+    const rice = (x,y,w,h,fill="#ffffff")=>
+        P(`M${x-w} ${y} C${x-w} ${y-h*1.3} ${x+w} ${y-h*1.3} ${x+w} ${y} Q${x} ${y+h*.55} ${x-w} ${y}Z`,fill)+
+        L(`M${x-w*.5} ${y-h*.4} l5 -2 M${x-4} ${y-h*.7} l6 1 M${x+w*.35} ${y-h*.35} l5 3 M${x+2} ${y-4} l5 -2`,"#cbbd96",2.4);
+
+    const friedRice = items=>
+        plate()+rice(75,90,46,40,"#ffd95a")+
+        scatter(items,[[55,72],[78,60],[96,75],[68,85],[88,91],[50,90],[105,91]],.8)+
+        scatter(["green"],[[70,70],[88,66],[62,95]]);
+
+    const noodles = (color="#ffd95e")=>{
+        let s = P("M28 84 C24 62 50 52 75 53 C102 52 128 64 122 84 C116 104 36 106 28 84Z",color);
+        const curls = [
+            "M36 80 C46 58 70 96 88 70 S112 66 116 82","M34 88 C54 70 62 102 92 86 S112 92 118 80",
+            "M44 70 C62 52 82 86 108 68","M42 96 C58 82 80 108 104 92","M50 62 C70 80 88 52 100 62"
+        ];
+        return s+curls.map(d=>L(d,"#c58a1c",2.2)).join("");
+    };
+
+    const stir = items=>
+        plate()+
+        P("M30 86 C34 64 56 56 76 58 C100 56 120 68 120 86 C104 104 46 104 30 86Z","#d99a4e",0)+
+        scatter(items,[[48,80],[68,68],[92,68],[106,83],[61,90],[84,86],[77,77],[98,93],[45,92]],1.05);
+
+    const glass = (drink,topping)=>
+        E(75,116,38,8,"#f1c5d7",2)+
+        L("M88 46 L104 8",K,9)+L("M88 46 L104 8","#ff7a9a",5)+
+        P("M47 32 L103 32 L95 112 Q75 120 55 112Z","#eef8ff",3)+
+        P("M50 48 L100 48 L94 108 Q75 115 56 108Z",drink,1.6)+
+        E(75,48,25,6,drink,2)+
+        L("M57 56 L62 100","#ffffff",5,.8)+
+        put(topping,49,32,1.4,-20)+put(topping,124,104,1.2,15);
+
+    const slice = (x,y)=>   // 吐司切片
+        P(`M${x-27} ${y-18} C${x-36} ${y-36} ${x-10} ${y-42} ${x} ${y-36} C${x+12} ${y-42} ${x+36} ${y-36} ${x+27} ${y-18} L${x+27} ${y+25} Q${x} ${y+31} ${x-27} ${y+25}Z`,"#d18a36")+
+        P(`M${x-21} ${y-19} C${x-26} ${y-31} ${x-8} ${y-34} ${x} ${y-29} C${x+10} ${y-35} ${x+27} ${y-30} ${x+21} ${y-19} L${x+21} ${y+20} Q${x} ${y+24} ${x-21} ${y+20}Z`,"#ffe6ad",1.4);
+
+    const sandwich = fill=>
+        plate()+
+        P("M26 92 L75 30 L124 92 Q75 108 26 92Z","#d18a36")+
+        P("M34 89 L75 38 L116 89 Q75 101 34 89Z","#ffe6ad",1.4)+
+        P("M22 92 q9 9 18 2 q9 9 18 2 q9 9 18 1 q9 8 18 -1 q9 7 18 -2 q8 4 16 -3 L122 104 Q75 120 28 104Z","#7cc93c",2)+
+        scatter(fill,[[44,100],[64,104],[86,104],[106,100]],.95)+
+        P("M24 104 Q75 122 126 104 L124 112 Q75 130 26 112Z","#e8ac55");
+
+    const cake = ()=>
+        plate()+
+        P("M32 58 L32 92 Q75 108 120 88 L120 54Z","#ffe0a0")+
+        L("M33 73 Q76 89 119 70","#fff",8)+L("M33 80 Q76 96 119 77","#f02d45",3.5)+
+        P("M32 58 L84 30 L120 54 Q78 76 32 58Z","#fffafc")+
+        L("M33 61 q8 12 15 4 q7 12 16 4 q8 10 15 2 q9 9 16 -1 q10 5 20 -13","#fffafc",6)+
+        put("berry",82,45,1.6)+put("berry",60,54,1,-18)+put("berry",104,54,1,18);
+
+    const pancakes = ()=>
+        plate()+
+        [94,81,68,55].map(y=>
+            P(`M38 ${y-7} Q75 ${y-20} 112 ${y-7} L112 ${y+2} Q75 ${y+16} 38 ${y+2}Z`,"#e7a447")+
+            E(75,y-7,37,11,"#ffd074",1.8)).join("")+
+        P("M54 45 Q75 38 98 45 Q101 56 93 55 Q91 68 85 56 Q70 58 62 53 Q58 66 54 55 Q47 52 54 45Z","#c97a12",1.8)+
+        scatter(["banana"],[[68,41],[87,43]],1.1)+scatter(["banana"],[[36,101],[115,99]],1);
+
+    const pie = ()=>
+        plate()+
+        P("M26 72 Q30 106 75 108 Q120 106 124 72Z","#d9913f")+
+        E(75,72,50,27,"#f3bd62",3)+E(75,71,40,20,"#e98a35",1.8)+
+        L("M46 58 L96 88 M62 52 L112 80 M38 68 L78 91 M104 58 L54 88 M88 52 L40 80 M112 68 L72 91","#ffd27a",5)+
+        L("M28 74 q6 9 12 4 q7 10 14 5 q8 8 15 3 q8 7 15 0 q8 4 15 -4 q7 2 12 -7","#b9731f",2.6)+
+        put("apple",122,106,1.2,20);
+
+    const dumplings = ()=>
+        plate()+
+        [[50,70],[88,66],[36,94],[72,92],[108,90]].map(([x,y])=>
+            P(`M${x-21} ${y+7} Q${x-19} ${y-17} ${x} ${y-15} Q${x+20} ${y-17} ${x+21} ${y+7} Q${x} ${y+15} ${x-21} ${y+7}Z`,"#fff1cf")+
+            L(`M${x-12} ${y-8} l4 7 M${x-4} ${y-12} l2 8 M${x+5} ${y-12} l-1 8 M${x+13} ${y-8} l-4 7`,"#c79b55",2.2)).join("")+
+        put("cabbage",124,66,.9,30)+put("green",52,84);
+
+    const cutlet = ()=>
+        plate()+
+        scatter(["cabbage"],[[42,66],[58,58],[75,63],[46,77],[64,73]],1.3)+
+        [0,1,2,3].map(i=>{
+            const x=48+i*18, y=93-i*6;
+            return P(`M${x} ${y-20} Q${x+15} ${y-26} ${x+17} ${y-13} L${x+10} ${y+13} Q${x-2} ${y+18} ${x-7} ${y+8}Z`,"#e59a2f")+
+                   L(`M${x+8} ${y-13} L${x+2} ${y+6}`,"#fbe0c0",5);
+        }).join("")+
+        L("M46 80 q12 -10 22 0 q10 6 20 -8 q10 -6 20 -2","#7a2f16",4.5)+put("tomato",117,93,1);
+
+    const friedFish = ()=>
+        plate()+
+        P("M26 88 C36 56 84 50 108 70 L128 56 Q126 76 132 94 L108 86 C86 104 44 108 26 88Z","#eea33e",3)+
+        L("M52 68 L60 96 M70 64 L79 95 M89 66 L95 88","#a85d14",3)+
+        C(40,83,3,K)+put("butter",76,68,1.2)+
+        P("M24 66 A17 17 0 0 1 56 56Z","#ffe14d",2)+put("green",106,98,1.4)+put("broccoli",122,100,.9);
+
+    const eggToast = ()=>
+        plate()+slice(52,76)+slice(97,86)+
+        put("bacon",55,72,1.4,-18)+put("bacon",52,88,1.4,-18)+put("egg",98,86,1.7);
+
+    const cheeseToast = ()=>
+        plate()+slice(75,75)+
+        P("M52 56 Q75 48 98 56 L100 84 Q94 100 88 86 Q80 92 72 87 Q64 104 58 88 Q48 90 50 76Z","#ffc62e")+
+        C(66,68,4.5,"#e79a10")+C(86,76,3.5,"#e79a10")+put("green",78,62)+put("cheese",120,98,1.1);
+
+    const omelet = items=>
+        plate()+
+        P("M24 88 C30 46 120 46 126 88 Q75 112 24 88Z","#ffd640",3)+
+        L("M38 78 Q55 60 76 60","#fff3a8",5)+
+        scatter(items,[[55,76],[78,70],[98,80],[72,89]],.9)+
+        L("M38 90 q10 -8 19 0 t19 0 t19 0 t18 -3","#d92f22",3.5);
+
+    const panEgg = items=>
+        plate()+
+        P("M26 82 C22 62 50 58 66 60 C88 50 126 64 122 84 C126 102 92 106 76 100 C50 110 30 100 26 82Z","#ffe14d")+
+        scatter(items,[[52,76],[78,68],[102,79],[64,91],[90,92]],1.05)+scatter(["green"],[[70,82],[92,68]]);
+
+    const curry = ()=>
+        plate()+
+        P("M63 62 C96 48 126 68 124 86 C118 106 76 108 60 98Z","#c47a16")+
+        rice(50,92,29,35)+
+        scatter(["chicken","potato","carrot"],[[86,71],[105,82],[80,90],[100,96],[73,74]],.9);
+
+    const donburi = items=>
+        bowl("#c8402f","#ffffff")+
+        P("M26 61 C34 30 116 30 124 61 Q75 82 26 61Z","#ffffff")+
+        scatter(items,[[50,52],[70,42],[92,48],[108,58],[62,62],[86,64]],1.1)+
+        scatter(["green"],[[78,54],[58,44]]);
+
+    const gratin = ()=>
+        E(75,107,62,10,"#f1c5d7",2)+
+        P("M14 68 L18 96 Q75 122 132 96 L136 68Z","#d5533f",3)+
+        E(75,68,61,27,"#ef7a5f",3)+E(75,68,52,21,"#ffd24d",2)+
+        [[50,62],[78,56],[100,70],[66,78],[90,80],[42,73],[110,61]].map(p=>E(p[0],p[1],8,5,"#e89a1c",0)).join("")+
+        scatter(["green"],[[60,66],[92,64],[76,74]]);
+
+    const meatballs = ()=>
+        plate()+
+        E(75,85,45,21,"#e0412c",2)+
+        scatter(["meatball"],[[55,75],[82,68],[101,84],[68,92],[84,85]],1.3)+
+        scatter(["green"],[[56,70],[84,62],[100,79]]);
+
+    const pasta = (color,sauce,items)=>
+        plate()+noodles(color)+
+        P("M48 66 C56 48 98 48 104 66 Q112 82 92 80 Q82 92 70 80 Q44 86 48 66Z",sauce,2)+
+        scatter(items,[[62,62],[86,58],[90,74],[68,74],[105,88]],.85)+
+        put("green",77,62,1.2);
+
+    /* ---------- 每道料理的畫法 ---------- */
+    const dishes = {
+        "馬鈴薯燉肉":()=>bowl("#4a78b8","#b9722c")+scatter(["potato","pork","carrot"],[[48,59],[73,49],[100,58],[60,69],[88,70],[76,61]],1.15),
+        "雞肉咖哩":curry,
+        "牛肉飯":()=>donburi(["beef","onion"]),
+        "鮮蝦炒飯":()=>friedRice(["shrimp","scramble"]),
+        "炸豬排":cutlet,
+        "草莓蛋糕":cake,
+        "香蕉鬆餅":pancakes,
+        "玉米濃湯":()=>soup("#e78eae","#ffe06a",["corn","corn","butter"]),
+        "豬肉水餃":dumplings,
+        "牛肉麵":()=>bowl("#3d6fb0","#c7662a")+L("M32 63 q10 -12 20 0 t20 0 t20 0 t20 0 M40 72 q10 -10 20 0 t20 0 t20 0","#ffd95e",5)+scatter(["beef","tomato","green"],[[50,53],[78,48],[102,57],[66,68],[90,70]],1.05),
+        "培根蛋吐司":eggToast,
+        "南瓜濃湯":()=>soup("#7a9e54","#ff9f1f",["butter","green","green"])+L("M50 62 q14 -10 26 0 t26 2","#fff1c4",3.5),
+        "番茄肉醬麵":()=>pasta("#ffd95e","#d93a22",["beef","tomato"]),
+        "奶油蘑菇麵":()=>pasta("#ffe28a","#fff3cf",["mushroom","butter"]),
+        "玉米蛋餅":()=>omelet(["corn"]),
+        "蝦仁炒麵":()=>plate()+noodles("#eeb54a")+scatter(["shrimp","cabbage"],[[52,74],[74,62],[98,72],[66,92],[92,90]],1),
+        "花枝炒飯":()=>friedRice(["squid","scramble"]),
+        "馬鈴薯沙拉":()=>bowl("#8fc3a0","#fff0b0")+P("M32 62 C34 30 116 30 118 62 Q75 80 32 62Z","#ffeaa0")+scatter(["carrot","boiled","potato"],[[54,53],[76,43],[99,55],[76,64]],.95)+put("cabbage",122,50,1.2,40),
+        "蘋果派":pie,
+        "香菇炒飯":()=>friedRice(["mushroom","scramble"]),
+        "高麗菜炒肉":()=>stir(["cabbage","pork","cabbage","onion"]),
+        "雞肉蔬菜湯":()=>soup("#e5a14c","#ffe9a8",["chicken","carrot","potato","onion"]),
+        "番茄燉牛肉":()=>bowl("#70503f","#c0341f")+scatter(["beef","tomato","carrot","onion"],[[48,59],[73,49],[100,58],[60,69],[88,70],[76,60]],1.1),
+        "海鮮炒麵":()=>plate()+noodles("#eeb54a")+scatter(["shrimp","squid","cabbage"],[[52,74],[74,61],[98,72],[64,92],[90,90],[108,88]],.95),
+        "起司焗飯":gratin,
+        "雞肉三明治":()=>sandwich(["chicken","cheese"]),
+        "香煎魚排":friedFish,
+        "豆腐蔬菜湯":()=>soup("#5f9fc4","#e7f2b6",["tofu","carrot","cabbage"]),
+        "青椒炒肉絲":()=>stir(["pepper","pork","onion"]),
+        "番茄雞肉義大利麵":()=>pasta("#ffd95e","#e8542f",["chicken","tomato"]),
+        "奶油培根義大利麵":()=>pasta("#ffe28a","#fff3cf",["bacon","butter"]),
+        "花枝海鮮湯":()=>soup("#3d7fd0","#ffc489",["squid","shrimp","fish","onion"]),
+        "玉米雞肉飯":()=>donburi(["chicken","corn"]),
+        "茄汁肉丸":meatballs,
+        "高麗菜豬肉湯":()=>soup("#b56a86","#f4efbe",["cabbage","pork","tofu"]),
+        "番茄炒蛋":()=>panEgg(["tomato"]),
+        "香蕉牛奶":()=>glass("#ffe98a","banana"),
+        "起司吐司":cheeseToast,
+        "奶油玉米":()=>plate()+[[-12,78],[12,97]].map(([r,y])=>`<g transform="rotate(${r*.6} 75 ${y})">`+P(`M30 ${y} C36 ${y-20} 108 ${y-18} 124 ${y} C108 ${y+17} 36 ${y+19} 30 ${y}Z`,"#ffd22e")+L(`M42 ${y-9} Q75 ${y-15} 110 ${y-7} M36 ${y} H118 M42 ${y+9} Q75 ${y+15} 110 ${y+7} M52 ${y-13} v25 M68 ${y-15} v30 M84 ${y-15} v30 M100 ${y-12} v24`,"#c98a0c",1.6)+`</g>`).join("")+put("butter",72,72,1.5),
+        "蘋果牛奶":()=>glass("#fde3c0","apple"),
+        "豆腐煎蛋":()=>panEgg(["tofu"]),
+        "香菇炒高麗菜":()=>stir(["cabbage","mushroom"]),
+        "馬鈴薯起司":()=>gratin()+scatter(["potato"],[[52,64],[80,58],[98,73],[68,79]],1.15),
+        "培根炒蛋":()=>panEgg(["bacon"]),
+        "草莓牛奶":()=>glass("#ffb3c6","berry"),
+
+        /* 新增菜色 */
+        "花椰菜炒蝦仁":()=>stir(["broccoli","shrimp"]),
+        "花椰菜濃湯":()=>soup("#c9a0dc","#cfe58a",["broccoli","broccoli","butter"]),
+        "魚香茄子":()=>stir(["eggplant","eggplant","pork","green"]),
+        "番茄燴茄子":()=>bowl("#f2b632","#d9452c")+scatter(["eggplant","tomato"],[[48,59],[73,49],[100,58],[60,69],[88,70],[76,60]],1.15),
+        "小黃瓜拌豆腐":()=>bowl("#6fb7b0","#f3f0dc")+scatter(["tofu","cucumber"],[[48,58],[73,48],[100,57],[60,68],[88,69],[76,59]],1.15),
+        "小黃瓜蛋三明治":()=>sandwich(["cucumber","boiled"])
+    };
+
+    /* ---------- 保底的單一食材料理 ---------- */
+    const platter = (name,s=1.5)=>
+        plate()+scatter([name],[[52,75],[80,67],[104,82],[60,94],[87,93]],s);
+
+    Object.assign(dishes,{
+        "涼拌番茄":()=>platter("tomato"),
+        "烤馬鈴薯":()=>platter("potato",1.6)+scatter(["green"],[[68,78],[92,74]]),
+        "涼拌紅蘿蔔":()=>platter("carrot"),
+        "烤玉米":()=>dishes["奶油玉米"]().replace(put("butter",72,72,1.5),""),
+        "清炒高麗菜":()=>stir(["cabbage"]),
+        "燙花椰菜":()=>platter("broccoli"),
+        "涼拌茄子":()=>platter("eggplant")+scatter(["green"],[[68,80],[92,76]]),
+        "烤香菇":()=>platter("mushroom",1.6),
+        "炸洋蔥圈":()=>plate()+scatter(["onion"],[[52,76],[80,66],[103,82],[62,95],[88,94]],1.8).replaceAll("#e9a8d0","#f0b044"),
+        "蒸南瓜":()=>platter("pumpkin",1.6),
+        "涼拌小黃瓜":()=>platter("cucumber"),
+        "清炒青椒":()=>stir(["pepper"]),
+        "蘋果切盤":()=>platter("apple",1.6),
+        "草莓果盤":()=>platter("berry",1.6),
+        "香蕉切片":()=>platter("banana"),
+        "香煎雞腿排":()=>plate()+P("M70 88 L40 104 C30 100 24 110 34 112 C34 122 48 118 46 110 L76 100Z","#fff1d6")+P("M70 56 C92 42 122 58 114 80 C108 98 80 102 68 96 C56 90 56 68 70 56Z","#eca14c",3)+L("M76 68 q14 -10 28 0 M76 82 q14 -6 24 -2","#a85d20",3)+put("broccoli",40,74,1.2),
+        "香煎豬肉片":()=>platter("pork",1.5),
+        "香煎牛排":()=>plate()+P("M38 72 C58 50 106 56 118 76 C124 98 96 108 80 100 C62 114 30 98 38 72Z","#9c4a33",3)+L("M54 70 l22 26 M72 66 l24 28 M92 68 l16 18","#5e2414",3.5)+put("butter",78,78,1.1)+put("broccoli",36,98,1.1),
+        "香脆培根":()=>platter("bacon",1.5),
+        "清蒸魚":()=>plate()+P("M26 86 C40 58 86 56 108 76 L128 62 Q124 82 132 100 L108 90 C86 108 42 106 26 86Z","#8fcbee",3)+C(42,82,3,K)+L("M58 70 Q68 84 58 100",K,2.4)+scatter(["green","pepper"],[[76,78],[90,86],[72,92]],.8),
+        "白灼蝦":()=>platter("shrimp",1.6),
+        "汆燙花枝":()=>platter("squid",1.6),
+        "荷包蛋":()=>plate()+put("egg",62,80,2.4)+put("egg",100,90,1.9,20),
+        "起司拼盤":()=>platter("cheese",1.6),
+        "熱牛奶":()=>glass("#fffdf8","none"),
+        "手工奶油塊":()=>platter("butter",1.6),
+        "手工麵疙瘩":()=>soup("#d9a066","#fbe7b0",["flour","flour","green"]),
+        "香噴噴白飯":()=>bowl("#3d7fd0","#ffffff")+rice(75,62,48,30),
+        "清湯麵":()=>bowl("#d5533f","#f6dc9a")+L("M32 62 q10 -12 20 0 t20 0 t20 0 t20 0 M40 71 q10 -10 20 0 t20 0 t20 0","#ffd95e",5)+scatter(["green"],[[56,58],[80,66],[98,56]]),
+        "烤吐司":()=>plate()+slice(52,76)+slice(97,86),
+        "涼拌豆腐":()=>platter("tofu",1.7)+scatter(["green"],[[68,70],[90,84]])
     });
 
-    let food = "";
+    const draw = dishes[recipe.name] || (()=>plate());
 
-    colors.forEach((color,i) => {
-
-        const x = 42 + (i % 3) * 25;
-        const y = 48 + Math.floor(i / 3) * 18;
-
-        food += `
-        <ellipse cx="${x}" cy="${y}" rx="15" ry="12"
-        fill="${color}" stroke="#ffffff" stroke-width="2"/>
-        `;
-    });
-
+    // 蠟筆質感，和食材、菜籃一致
     return `
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 150 130">
-        <ellipse cx="75" cy="77" rx="65" ry="44"
-        fill="#e9d7d0"/>
-        <ellipse cx="75" cy="72" rx="59" ry="39"
-        fill="#fffdf8" stroke="#d6b9b4" stroke-width="4"/>
-        <ellipse cx="75" cy="72" rx="48" ry="30"
-        fill="#f8e9d2"/>
-        ${food}
-        <path d="M36 28 Q75 10 114 28"
-        fill="none" stroke="#ffffff" stroke-width="4" opacity=".8"/>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 150 130" width="360" height="312">
+        <filter id="crayon" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB">
+            <feTurbulence type="fractalNoise" baseFrequency=".09" numOctaves="2" seed="4" result="wobble"/>
+            <feDisplacementMap in="SourceGraphic" in2="wobble" scale="1.8" xChannelSelector="R" yChannelSelector="G" result="shape"/>
+            <feTurbulence type="fractalNoise" baseFrequency=".5" numOctaves="2" seed="9" result="grain"/>
+            <feColorMatrix in="grain" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 -2.6 1.22" result="light"/>
+            <feColorMatrix in="grain" values="0 0 0 0 .2  0 0 0 0 .08  0 0 0 0 0  0 0 0 1.8 -1.06" result="dark"/>
+            <feMerge result="texture"><feMergeNode in="light"/><feMergeNode in="dark"/></feMerge>
+            <feComposite in="texture" in2="shape" operator="atop"/>
+        </filter>
+        <g filter="url(#crayon)" stroke-linecap="round" stroke-linejoin="round">
+            ${draw()}
+        </g>
     </svg>`;
 }
 
@@ -852,6 +1211,7 @@ function recipeImage(recipe){
 const playArea = document.getElementById("play-area");
 const basket = document.getElementById("basket");
 const basketRim = basket.querySelector(".basket-rim");
+document.getElementById("basket-art").src = imageURL(basketSVG());
 
 let collected = new Set();
 let fallingItems = [];
@@ -906,6 +1266,7 @@ function startGame(){
 
     fallingItems.forEach(item=>item.element.remove());
     fallingItems=[];
+    clearSinking();
 
     timeLeft=GAME_TIME;
 
@@ -987,58 +1348,38 @@ function animate(){
 
     if(!gameRunning)return;
 
-    /*
-      取得水平籃口的實際位置。
-      使用 basket-rim 的矩形位置，
-      不再使用籃子本體上緣或提把位置。
-    */
+    /* 籃口位置：畫面上麻繩籃緣的高度與左右範圍 */
 
-    const playRect = playArea.getBoundingClientRect();
-    const rimRect = basketRim.getBoundingClientRect();
+    const basketOpeningY = basket.offsetTop + RIM_LINE;
 
-    const basketOpeningY = rimRect.top - playRect.top;
-
-    const basketOpeningLeft = rimRect.left - playRect.left;
-    const basketOpeningRight = rimRect.right - playRect.left;
+    const catchLeft = basketX + basketRim.offsetLeft - CATCH_MARGIN;
+    const catchRight =
+        basketX + basketRim.offsetLeft + basketRim.offsetWidth + CATCH_MARGIN;
 
     for(let i=fallingItems.length-1;i>=0;i--){
 
         const item=fallingItems[i];
 
-        const previousBottom=item.y+item.height;
+        const previousBottom=item.y+item.height*FOOT_RATIO;
 
         item.y+=item.speed;
 
-        const currentBottom=item.y+item.height;
+        const currentBottom=item.y+item.height*FOOT_RATIO;
 
         item.element.style.top=item.y+"px";
 
-        const itemLeft=item.x;
-        const itemRight=item.x+item.width;
+        const centerX=item.x+item.width/2;
 
-        /*
-          判定食材是否碰到水平籃口：
-
-          1. 食材底部由上往下碰到籃口高度。
-          2. 食材左右範圍與水平籃口左右範圍重疊。
-          3. 不使用菜籃本體底部上緣或提把作為判定位置。
-        */
-
-        const touchesBasketOpening =
+        /* 圖案底部碰到籃緣，而且食材中心在籃口上方，才算接到 */
+        if(
             previousBottom < basketOpeningY &&
-            currentBottom >= basketOpeningY;
-
-        const overlapsBasketOpening =
-            itemRight > basketOpeningLeft &&
-            itemLeft < basketOpeningRight;
-
-        if(touchesBasketOpening && overlapsBasketOpening){
-
+            currentBottom >= basketOpeningY &&
+            centerX >= catchLeft &&
+            centerX <= catchRight
+        ){
             collectIngredient(item.item);
-
-            item.element.remove();
+            startSinking(item);
             fallingItems.splice(i,1);
-
             continue;
         }
 
@@ -1048,6 +1389,8 @@ function animate(){
             fallingItems.splice(i,1);
         }
     }
+
+    updateSinking();
 
     /* 鍵盤控制 */
 
@@ -1060,6 +1403,76 @@ function animate(){
     }
 
     animationFrame=requestAnimationFrame(animate);
+}
+
+/* =========================
+   落入菜籃的動畫
+========================= */
+
+const RIM_LINE = 38;      // 籃緣在菜籃裡的高度（px）
+const FOOT_RATIO = 0.86;  // 食材圖案底部約在圖框的 86% 處
+const CATCH_MARGIN = 10;  // 籃口左右的寬容範圍，越大越好接
+const SINK_TIME = 320;    // 滑進籃子的時間（毫秒）
+
+let sinkingItems = [];
+
+function startSinking(item){
+
+    const offset =
+        item.x+item.width/2 - (basketX+basket.offsetWidth/2);
+
+    sinkingItems.push({
+        ...item,
+        start:performance.now(),
+        fromX:offset,
+        toX:Math.max(-30,Math.min(30,offset)),
+        fromY:item.y
+    });
+
+    /* 菜籃受到重量，輕輕往下一沉 */
+    basket.style.transformOrigin="50% 100%";
+    basket.animate(
+        [
+            {transform:"none"},
+            {transform:"translateY(5px) scale(1.04,0.95)"},
+            {transform:"translateY(-2px) scale(0.99,1.01)"},
+            {transform:"none"}
+        ],
+        {duration:260,easing:"ease-out"}
+    );
+}
+
+function updateSinking(){
+
+    const now=performance.now();
+
+    sinkingItems=sinkingItems.filter(item=>{
+
+        const t=Math.min(1,(now-item.start)/SINK_TIME);
+
+        /* 食材層級在菜籃後面，往下移就會被籃身遮住 */
+        const toY=basket.offsetTop+RIM_LINE+32-item.height/2;
+        const offset=item.fromX+(item.toX-item.fromX)*t;
+
+        item.element.style.left=
+            basketX+basket.offsetWidth/2+offset-item.width/2+"px";
+
+        item.element.style.top=
+            item.fromY+(toY-item.fromY)*t+"px";
+
+        item.element.style.transform=
+            "scale("+(1-0.45*t)+") rotate("+(item.toX*0.4*t)+"deg)";
+
+        if(t<1)return true;
+
+        item.element.remove();
+        return false;
+    });
+}
+
+function clearSinking(){
+    sinkingItems.forEach(item=>item.element.remove());
+    sinkingItems=[];
 }
 
 /* =========================
@@ -1148,6 +1561,7 @@ function endGame(){
 
     fallingItems.forEach(item=>item.element.remove());
     fallingItems=[];
+    clearSinking();
 
     showResults();
 }
@@ -1159,7 +1573,7 @@ function endGame(){
 function showResults(){
 
     document.getElementById("result-screen").style.display="block";
-    window.PickMeWallet.awardToolCompletion("food-catcher");
+    window.PickMeWallet?.awardToolCompletion("food-catcher");
 
     document.getElementById("result-summary").textContent=
         "總共收集到 "+collected.size+" 種不同食材";
@@ -1202,16 +1616,22 @@ function showResults(){
 
     /*
       料理解鎖條件：
-      1. 料理至少需要兩種不同食材。
-      2. 必須收集到該料理的全部指定食材。
+      1. 先找出指定食材全部收集到的組合料理。
+      2. 一道組合都沒有時，改用接到的食材做單一食材料理。
     */
 
-    const availableRecipes=recipes.filter(recipe=>{
+    let availableRecipes=recipes.filter(recipe=>{
 
         return recipe.ingredients.length>=2 &&
             recipe.ingredients.every(id=>collected.has(id));
 
     });
+
+    if(availableRecipes.length===0){
+        availableRecipes=simpleDishes.filter(
+            dish=>collected.has(dish.ingredients[0])
+        );
+    }
 
     const recipeList=document.getElementById("recipe-list");
 
@@ -1221,8 +1641,8 @@ function showResults(){
 
         recipeList.innerHTML=`
         <div class="empty-message">
-            目前還沒有解鎖料理。<br>
-            收集到料理所需的至少兩種不同食材，就能解鎖組合！
+            這次沒有接到食材，所以還沒有料理。<br>
+            再玩一次，接到任何食材都能做出一道菜！
         </div>`;
 
     }else{

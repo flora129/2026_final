@@ -4,7 +4,15 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>PickooL｜幫我做選擇</title>
-  <link rel="stylesheet" href="music-shell.css">
+  <script>
+    (() => {
+      const savedTheme = localStorage.getItem('pickme_theme');
+      const hour = new Date().getHours();
+      const isNight = savedTheme === 'night' || (savedTheme !== 'day' && (hour >= 18 || hour < 6));
+      document.documentElement.classList.toggle('is-night', isNight);
+    })();
+  </script>
+  <link rel="stylesheet" href="music-shell.css?v=night-iframe-background">
   <script>
     if (window.self !== window.top) {
       window.location.replace(`home.html${window.location.search}${window.location.hash}`);
@@ -21,6 +29,6 @@
   <audio id="dayMusic" src="daytimemusic.mp3" preload="none" loop></audio>
   <audio id="nightMusic" src="nightmusic.mp3" preload="none" loop></audio>
   <p class="sr-only" id="musicStatus" aria-live="polite"></p>
-  <script src="music-shell.js?v=20261204-music-debug"></script>
+  <script src="music-shell.js?v=night-iframe-background"></script>
 </body>
 </html>

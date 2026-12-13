@@ -52,6 +52,35 @@
   let lastClickAt = -Infinity;
   let textShapes;
   let scheduledSeeds = [];
+  const hasCrackers = Boolean(canvas.dataset.crackers);
+  const rocketSlots = hasCrackers
+    ? [471, 701, 943, 1172, 1393].map((x) => ({ x, y: 954, w: 80, h: 126, wait: 0 }))
+    : [];
+  const fountains = hasCrackers
+    ? [
+      { x: 62, y: 913, w: 97, h: 153, mouthX: 110, mouthY: 936, time: 0, pending: 0 },
+      { x: 1764, y: 911, w: 97, h: 153, mouthX: 1811, mouthY: 934, time: 0, pending: 0 },
+    ]
+    : [];
+  let rockets = [];
+  let sparks = [];
+  let propCanvas;
+  let propContext;
+  let crackerImage;
+
+  if (hasCrackers) {
+    propCanvas = canvas.cloneNode();
+    propCanvas.width = WIDTH;
+    propCanvas.height = HEIGHT;
+    canvas.after(propCanvas);
+    propContext = propCanvas.getContext('2d');
+    if (!propContext) throw new Error('Unable to initialize the firecracker sprite canvas.');
+
+    crackerImage = new Image();
+    crackerImage.onload = () => { if (active) drawProps(); };
+    crackerImage.onerror = () => console.error(`Unable to load firecracker sprites from ${canvas.dataset.crackers}`);
+    crackerImage.src = canvas.dataset.crackers;
+  }
 
   function spherePoints(count) {
     const points = [];
@@ -280,32 +309,223 @@
     });
   }
 
-  function drawCrayonTrail(history, color, alpha, width) {
+  function drawCrayonTrail(history, color, alpha, width, target = ctx) {
     if (history.length < 2) return;
 
-    ctx.strokeStyle = color;
-    ctx.lineWidth = width;
-    ctx.lineCap = 'round';
-    ctx.globalAlpha = alpha * 0.55;
-    ctx.beginPath();
-    ctx.moveTo(history[0][0], history[0][1]);
-    for (let i = 1; i < history.length; i += 1) ctx.lineTo(history[i][0], history[i][1]);
-    ctx.stroke();
+    target.strokeStyle = color;
+    target.lineWidth = width;
+    target.lineCap = 'round';
+    target.globalAlpha = alpha * 0.55;
+    target.beginPath();
+    target.moveTo(history[0][0], history[0][1]);
+    for (let i = 1; i < history.length; i += 1) target.lineTo(history[i][0], history[i][1]);
+    target.stroke();
 
     const [startX, startY] = history[history.length - 2];
     const [endX, endY] = history[history.length - 1];
     const specks = Math.max(2, Math.ceil(Math.hypot(endX - startX, endY - startY) / 2));
-    ctx.fillStyle = color;
+    target.fillStyle = color;
     for (let i = 0; i < specks; i += 1) {
       const ratio = Math.random();
-      ctx.globalAlpha = alpha * random(0.25, 0.8);
-      ctx.fillRect(
+      target.globalAlpha = alpha * random(0.25, 0.8);
+      target.fillRect(
         startX + (endX - startX) * ratio + random(-width, width),
         startY + (endY - startY) * ratio + random(-width, width),
         random(1, width),
         random(1, width),
       );
     }
+  }
+
+  function drawSprite(sprite, x, y) {
+    propContext.drawImage(
+      crackerImage,
+      sprite.x,
+      sprite.y,
+      sprite.w,
+      sprite.h,
+      x,
+      y,
+      sprite.w,
+      sprite.h,
+    );
+  }
+
+  function drawProps() {
+    propContext.clearRect(0, 0, WIDTH, HEIGHT);
+    if (!crackerImage.complete || !crackerImage.naturalWidth) return;
+    fountains.forEach((fountain, index) => {
+      const position = fountainPosition(fountain, index);
+      drawSprite(fountain, position.x, position.y);
+    });
+    propContext.save();
+    sparks.forEach((spark) => {
+      drawCrayonTrail(
+        spark.history,
+        spark.color,
+        1 - (spark.age / spark.life) ** 2,
+        2.6,
+        propContext,
+      );
+    });
+    propContext.restore();
+    rocketSlots.forEach((slot) => {
+      if (slot.wait <= 0) drawSprite(slot, slot.x, slot.y);
+    });
+    rockets.forEach((rocket) => {
+      propContext.save();
+      propContext.translate(rocket.cx, rocket.cy);
+      propContext.rotate(rocket.angle);
+      drawSprite(rocket.slot, -rocket.slot.w / 2, -rocket.slot.h / 2);
+      propContext.restore();
+    });
+  }
+
+  function hitTest(item, x, y) {
+    const pad = 12;
+    return x >= item.x - pad && x <= item.x + item.w + pad
+      && y >= item.y - pad && y <= item.y + item.h + pad;
+  }
+
+  function fountainPosition(fountain, index) {
+    const bounds = visibleBounds();
+    const x = index === 0
+      ? Math.max(fountain.x, bounds.left + (bounds.left > 0 ? 130 : 8))
+      : Math.min(fountain.x, bounds.right - fountain.w - 8);
+    const offset = x - fountain.x;
+    return { ...fountain, x, mouthX: fountain.mouthX + offset };
+  }
+
+  function launchRocket(slot) {
+    const type = choose(types);
+    const bounds = visibleBounds();
+    const radius = fitBurstRadius(burstRadius(type), bounds, type);
+    const [left, top] = safePosition(bounds, radius, 0, 0, type);
+    const [right, bottom] = safePosition(bounds, radius, 1, 1, type);
+    const startX = slot.x + slot.w / 2;
+    const targetX = random(left, Math.max(left, right));
+    const targetY = random(
+      Math.min(Math.max(200, top), bottom),
+      Math.min(540, bottom),
+    );
+
+    slot.wait = 2.5;
+    rockets.push({
+      slot,
+      type,
+      radius,
+      startX,
+      startY: slot.y + slot.h / 2,
+      controlX: startX + random(-260, 260),
+      controlY: random(400, 650),
+      targetX,
+      targetY,
+      cx: startX,
+      cy: slot.y + slot.h / 2,
+      angle: 0,
+      age: 0,
+      flight: random(1.1, 1.6),
+      history: [],
+    });
+  }
+
+  function igniteCracker(x, y) {
+    const slot = rocketSlots.find((item) => hitTest(item, x, y));
+    const fountainIndex = fountains.findIndex((item, index) => hitTest(fountainPosition(item, index), x, y));
+    const fountain = fountains[fountainIndex];
+    if (!slot && !fountain) return false;
+
+    if (reducedMotion) {
+      drawReducedMotionScene();
+      if (slot) {
+        const type = choose(types);
+        const bounds = visibleBounds();
+        const radius = fitBurstRadius(burstRadius(type), bounds, type);
+        const [left, top] = safePosition(bounds, radius, 0, 0, type);
+        const [right, bottom] = safePosition(bounds, radius, 1, 1, type);
+        drawStaticBurst(
+          random(left, Math.max(left, right)),
+          random(Math.min(Math.max(200, top), bottom), Math.min(540, bottom)),
+          radius,
+          choose(palette),
+          type,
+        );
+      } else {
+        const position = fountainPosition(fountain, fountainIndex);
+        drawStaticBurst(
+          position.mouthX,
+          position.mouthY - 200,
+          110,
+          choose(palette),
+          'yanagi',
+        );
+      }
+    } else if (slot) {
+      if (slot.wait <= 0) launchRocket(slot);
+    } else if (fountain.time <= 0) {
+      fountain.time = 3;
+    }
+    return true;
+  }
+
+  function updateCrackers(delta) {
+    rocketSlots.forEach((slot) => { slot.wait -= delta; });
+
+    rockets = rockets.filter((rocket) => {
+      rocket.age += delta;
+      const progress = Math.min(1, rocket.age / rocket.flight);
+      const t = progress ** 1.35;
+      const u = 1 - t;
+      rocket.cx = u * u * rocket.startX + 2 * u * t * rocket.controlX + t * t * rocket.targetX;
+      rocket.cy = u * u * rocket.startY + 2 * u * t * rocket.controlY + t * t * rocket.targetY;
+      const dx = u * (rocket.controlX - rocket.startX) + t * (rocket.targetX - rocket.controlX);
+      const dy = u * (rocket.controlY - rocket.startY) + t * (rocket.targetY - rocket.controlY);
+      rocket.angle = Math.atan2(dx, -dy);
+
+      const tail = rocket.slot.h / 2;
+      rocket.history.push([
+        rocket.cx - Math.sin(rocket.angle) * tail,
+        rocket.cy + Math.cos(rocket.angle) * tail,
+      ]);
+      if (rocket.history.length > 10) rocket.history.shift();
+      drawCrayonTrail(rocket.history, '#ffd890', 0.9, 4);
+
+      if (progress < 1) return true;
+      burst(rocket.targetX, rocket.targetY, rocket.type, rocket.radius);
+      return false;
+    });
+
+    fountains.forEach((fountain, index) => {
+      if (fountain.time <= 0) return;
+      const position = fountainPosition(fountain, index);
+      fountain.time -= delta;
+      fountain.pending += delta * 70;
+      const power = Math.max(0.35, Math.min(1, fountain.time / 0.5));
+      for (; fountain.pending >= 1; fountain.pending -= 1) {
+        sparks.push({
+          x: position.mouthX + random(-10, 10),
+          y: position.mouthY,
+          vx: random(-135, 135),
+          vy: -random(280, 600) * power,
+          color: choose(['#ffb800', '#ffc928', '#ffd84a', '#ffe88a']),
+          age: 0,
+          life: random(1.2, 2),
+          history: [[position.mouthX, position.mouthY]],
+        });
+      }
+    });
+
+    sparks = sparks.filter((spark) => {
+      spark.age += delta;
+      if (spark.age >= spark.life) return false;
+      spark.vx *= Math.exp(-0.35 * delta);
+      spark.vy += 430 * delta;
+      spark.x += spark.vx * delta;
+      spark.y += spark.vy * delta;
+      spark.history.push([spark.x, spark.y]);
+      if (spark.history.length > 9) spark.history.shift();
+      return true;
+    });
   }
 
   function drawStaticBurst(x, y, radius, color, type) {
@@ -351,6 +571,10 @@
 
   function drawReducedMotionScene() {
     ctx.clearRect(0, 0, WIDTH, HEIGHT);
+    if (hasCrackers) {
+      drawProps();
+      return;
+    }
     const bounds = visibleBounds();
     [
       ['kiku', 112, '#ff9ec4', 0.12, 0.64],
@@ -483,6 +707,11 @@
       return false;
     });
 
+    if (hasCrackers) {
+      updateCrackers(delta);
+      drawProps();
+    }
+
     frame = window.requestAnimationFrame(draw);
   }
 
@@ -495,18 +724,19 @@
   }
 
   function activate() {
-    if (active || !document.body.classList.contains('is-night') || document.hidden) return;
+    if (active || !isNightMode() || document.hidden) return;
     active = true;
     canvas.style.display = 'block';
+    if (propCanvas) propCanvas.style.display = 'block';
     if (reducedMotion) {
       drawReducedMotionScene();
       return;
     }
     lastFrame = performance.now();
     lastDraw = 0;
-    launch();
+    if (!hasCrackers) launch();
     frame = window.requestAnimationFrame(draw);
-    scheduleLaunch();
+    if (!hasCrackers) scheduleLaunch();
   }
 
   function deactivate() {
@@ -518,19 +748,30 @@
     bursts = [];
     smokes = [];
     scheduledSeeds = [];
+    rockets = [];
+    sparks = [];
+    rocketSlots.forEach((slot) => { slot.wait = 0; });
+    fountains.forEach((fountain) => { fountain.time = 0; fountain.pending = 0; });
     ctx.clearRect(0, 0, WIDTH, HEIGHT);
+    if (propContext) propContext.clearRect(0, 0, WIDTH, HEIGHT);
     canvas.style.display = '';
+    if (propCanvas) propCanvas.style.display = '';
+  }
+
+  function isNightMode() {
+    return document.documentElement.classList.contains('is-night')
+      || document.body.classList.contains('is-night');
   }
 
   function syncTheme() {
-    if (document.body.classList.contains('is-night') && !document.hidden) activate();
+    if (isNightMode() && !document.hidden) activate();
     else deactivate();
   }
 
-  document.querySelector('.home-stage')?.addEventListener('pointerdown', (event) => {
-    if (event.button !== 0 || !document.body.classList.contains('is-night')) return;
+  const fireworksStage = document.querySelector(hasCrackers ? '#stage' : '.home-stage');
+  fireworksStage?.addEventListener('pointerdown', (event) => {
+    if (event.button !== 0 || !isNightMode()) return;
     if (event.target instanceof Element && event.target.closest('a, button, .home-character-window')) return;
-    if (performance.now() - lastClickAt < 350) return;
 
     const bounds = canvas.getBoundingClientRect();
     if (
@@ -542,6 +783,11 @@
 
     const x = ((event.clientX - bounds.left) / bounds.width) * WIDTH;
     const y = ((event.clientY - bounds.top) / bounds.height) * HEIGHT;
+    if (hasCrackers) {
+      igniteCracker(x, y);
+      return;
+    }
+    if (performance.now() - lastClickAt < 350) return;
     if (y > GROUND - 250) return;
 
     const type = clickStyles[clickStyleIndex % clickStyles.length];
@@ -569,7 +815,9 @@
   window.addEventListener('resize', () => {
     if (active && reducedMotion) drawReducedMotionScene();
   });
-  new MutationObserver(syncTheme).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+  const themeObserver = new MutationObserver(syncTheme);
+  themeObserver.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+  themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
   document.addEventListener('visibilitychange', syncTheme);
   syncTheme();
 })();

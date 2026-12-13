@@ -56,7 +56,7 @@ body.is-entering-from-home{animation:tool-intro-enter .36s ease-out both}
 body.is-leaving-for-home{animation:tool-intro-exit .36s ease-in both}
 @keyframes tool-intro-exit{to{transform:translateX(100vw)}}
 @media (prefers-reduced-motion:reduce){body.is-entering-from-home{animation:none}}
-</style><link rel="stylesheet" href="cursor.css"></head><body>
+</style><link rel="stylesheet" href="cursor.css"><link rel="stylesheet" href="tool-intro-fireworks.css?v=1"></head><body>
 <a class="tool-intro-back" href="home.html?from=tool-intro" aria-label="返回首頁" title="返回首頁">
 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m0 0 7-7m-7 7 7 7"/></svg>
 </a>
@@ -91,4 +91,4 @@ function burst(){const ox=peng.offsetLeft+peng.offsetWidth/2,oy=peng.offsetTop+p
   (function f(n){const t=(n-t0)/L;vx*=.96;vy=vy*.96+.32;x+=vx;y+=vy;r+=vr;d.style.transform=`translate(${x-22}px,${y-22}px) rotate(${r}deg) scale(${s})`;d.style.opacity=t<.6?1:Math.max(0,1-(t-.6)/.4);t<1?requestAnimationFrame(f):d.remove()})(t0)}}
 let pt;function pop(){if(peng.classList.contains('out'))return;peng.classList.add('out');box.classList.remove('shake');void box.offsetWidth;box.classList.add('shake');setTimeout(burst,200);clearTimeout(pt);const duration=window.matchMedia('(prefers-reduced-motion: reduce)').matches?300:1100;pt=setTimeout(()=>peng.classList.remove('out'),duration)}
 box.addEventListener('click',pop);box.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pop()}});
-</script><script src="tool-intro.js?v=4"></script><script src="cursor.js"></script></body></html>
+</script><script src="tool-intro.js?v=4"></script><script src="tool-intro-fireworks-setup.js?v=1"></script><script src="fireworks.js?v=night-cracker-3"></script><script src="cursor.js"></script></body></html>

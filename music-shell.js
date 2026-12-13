@@ -112,7 +112,9 @@
     }
 
     const nextMusic = getIsNight() ? nightMusic : dayMusic;
-    document.body.classList.toggle('is-night', nextMusic === nightMusic);
+    const isNight = nextMusic === nightMusic;
+    document.documentElement.classList.toggle('is-night', isNight);
+    document.body.classList.toggle('is-night', isNight);
 
     if (activeMusic !== nextMusic) {
       if (activeMusic) activeMusic.pause();

@@ -15,6 +15,11 @@ body {
   font-family: Arial, "Noto Sans TC", "Microsoft JhengHei", sans-serif;
 }
 
+html.is-night body.music-shell,
+.music-shell.is-night {
+  background: #0e1424;
+}
+
 #appContent {
   position: fixed;
   inset: 0;
@@ -23,6 +28,11 @@ body {
   height: 100%;
   border: 0;
   background: #abdadf;
+}
+
+html.is-night #appContent,
+.music-shell.is-night #appContent {
+  background: #0e1424;
 }
 
 .music-toggle {

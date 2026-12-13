@@ -84,7 +84,7 @@ body.homepage-redesign.is-leaving-for-tool-intro .home-experience {
   to { transform: translateX(-100vw); }
 }
 
-body.homepage-redesign.is-entering-from-tool-intro .home-experience {
+html.is-entering-from-tool-intro .home-experience {
   animation: home-tool-intro-return .36s ease-out both;
 }
 

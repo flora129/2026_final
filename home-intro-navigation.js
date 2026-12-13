@@ -4,7 +4,6 @@
   const home = document.querySelector('.home-experience');
   if (!home) return;
 
-  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let navigating = false;
 
   const enableSwipeNavigation = (target, targetWindow) => {
@@ -53,20 +52,6 @@
     frame.addEventListener('load', enableFrameSwipe);
     enableFrameSwipe();
   });
-
-  if (
-    new URLSearchParams(window.location.search).get('from') === 'tool-intro' &&
-    !prefersReducedMotion
-  ) {
-    const clearEntryAnimation = (event) => {
-      if (event.target !== home) return;
-      document.body.classList.remove('is-entering-from-tool-intro');
-      home.removeEventListener('animationend', clearEntryAnimation);
-    };
-
-    document.body.classList.add('is-entering-from-tool-intro');
-    home.addEventListener('animationend', clearEntryAnimation);
-  }
 
   window.addEventListener('pageshow', () => {
     navigating = false;

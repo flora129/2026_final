@@ -11,9 +11,20 @@
       const isNight = savedTheme === 'night' || (savedTheme !== 'day' && (hour >= 18 || hour < 6));
       document.documentElement.classList.toggle('is-night', isNight);
       document.documentElement.dataset.homeThemeReady = String(!isNight);
+      if (
+        new URLSearchParams(window.location.search).get('from') === 'tool-intro' &&
+        !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      ) {
+        document.documentElement.classList.add('is-entering-from-tool-intro');
+        document.addEventListener('animationend', (event) => {
+          if (event.target instanceof Element && event.target.matches('.home-experience')) {
+            document.documentElement.classList.remove('is-entering-from-tool-intro');
+          }
+        });
+      }
     })();
   </script>
-  <link rel="stylesheet" href="homepage.css?v=day-night-cloud-layers-8">
+  <link rel="stylesheet" href="homepage.css?v=day-night-cloud-layers-9">
   <link rel="stylesheet" href="cursor.css">
 </head>
 <body class="homepage-redesign">
@@ -117,7 +128,7 @@
 <script src="homepage-character.js"></script>
 <script src="cursor.js"></script>
 <script src="homepage.js?v=night-transition-1"></script>
-<script src="home-intro-navigation.js?v=3"></script>
-<script src="fireworks.js"></script>
+<script src="home-intro-navigation.js?v=4"></script>
+<script src="fireworks.js?v=night-cracker-3"></script>
 </body>
 </html>
