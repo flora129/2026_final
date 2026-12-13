@@ -181,7 +181,7 @@ cv.addEventListener('pointermove',event=>{
  if(event.pointerId!==lookPointer)return;
  event.preventDefault();const dx=event.clientX-lookX,dy=event.clientY-lookY;
  lookDistance+=Math.abs(dx)+Math.abs(dy);
- P.yaw-=dx*.0024;P.pitch=Math.max(-1.45,Math.min(1.45,P.pitch-dy*.0024));lookX=event.clientX;lookY=event.clientY;
+ P.yaw+=dx*.0024;P.pitch=Math.max(-1.45,Math.min(1.45,P.pitch+dy*.0024));lookX=event.clientX;lookY=event.clientY;
 });
 cv.addEventListener('pointerup',event=>{if(event.pointerId!==lookPointer)return;if(lookDistance<12)shoot();lookPointer=null});
 cv.addEventListener('pointercancel',event=>{if(event.pointerId===lookPointer)lookPointer=null});
