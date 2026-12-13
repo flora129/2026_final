@@ -1398,6 +1398,7 @@ function resetFlight(){
 }
 
 function startGame(){
+  document.body.classList.add("tool-game-active");
   maps=shuffle(options).map((option,index)=>({
     id:index,
     option
@@ -1770,6 +1771,7 @@ function tryLanding(){
 ========================= */
 
 function showResult(){
+  document.body.classList.remove("tool-game-active");
   document.getElementById("hud").classList.remove("active");
   document.getElementById("cockpit").classList.add("hidden");
   document.getElementById("flightControls").classList.add("hidden");

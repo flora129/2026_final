@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="../extended-notebook.css">
 <style>
 html,body{margin:0;height:100%;overflow:hidden;background:#06324a;font-family:system-ui,"Noto Sans TC",sans-serif;color:#e8f6ff}
-#stage,canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+#stage,canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
 .panel{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(3,25,40,.82);z-index:5}
 .card{background:#0b3a56;border:1px solid #3d8bb3;border-radius:14px;padding:22px;max-width:440px;width:88%;text-align:center}
 button{margin-top:12px;background:#f0b93a;color:#3a2800;border:0;border-radius:8px;padding:10px 26px;font-size:16px;font-weight:700;cursor:pointer}
@@ -17,6 +17,10 @@ small{opacity:.75;line-height:1.6;display:block;margin-top:8px}
 #cross:before,#cross:after{content:"";position:absolute;background:#fff}
 #cross:before{left:10px;top:0;width:2px;height:22px}#cross:after{top:10px;left:0;height:2px;width:22px}
 #toast{position:fixed;left:50%;bottom:16%;transform:translateX(-50%);background:rgba(0,0,0,.5);padding:6px 14px;border-radius:8px;opacity:0;transition:opacity .4s;z-index:2;pointer-events:none}
+#mobile-controls{display:none;position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));width:132px;height:132px;z-index:4;transform:translateX(-50%);touch-action:none;user-select:none;-webkit-user-select:none}
+#joystick-base{position:absolute;inset:0;border:2px solid rgba(232,246,255,.55);border-radius:50%;background:rgba(4,35,54,.48);box-shadow:0 4px 18px rgba(0,0,0,.25)}
+#joystick-knob{box-sizing:border-box;position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px;border:2px solid #fff9;border-radius:50%;background:rgba(240,185,58,.78);box-shadow:0 2px 8px #0005;transform:translate(0,0);pointer-events:none}
+body.mobile-playing #mobile-controls{display:block}
 #res{font-size:34px;font-weight:800;color:#ffd466;margin:10px 0;word-break:break-all}
 body.fish-game-playing .extended-notebook-button{display:none!important}
 </style></head><body>
@@ -28,9 +32,10 @@ body.fish-game-playing .extended-notebook-button{display:none!important}
 <div id="stage"></div><div id="cross"></div>
 <div id="hud"><div id="hint"></div></div>
 <div id="toast"></div>
+<div id="mobile-controls" aria-label="移動搖桿"><div id="joystick-base"><div id="joystick-knob"></div></div></div>
 <div class="panel" id="start"><div class="card">
 <h2 style="margin:0 0 8px">🐟 捕魚</h2>
-<small>內建 20 個選項。<br>WASD 移動・Space 上浮・Shift 下潛・滑鼠轉向・左鍵射擊<br>先游滿 30 公尺，金色魚才會出現。捕獲第一隻金色魚即揭曉結果。</small>
+<small>內建 20 個選項。<br><span id="control-help">WASD 移動・Space 上浮・Shift 下潛・滑鼠轉向・左鍵射擊</span><br>先游滿 30 公尺，金色魚才會出現。捕獲第一隻金色魚即揭曉結果。</small>
 <button id="go">開始</button></div></div>
 <div class="panel" id="end" style="display:none"><div class="card">
 <div>🎯 捕獲金色魚！</div><div id="res"></div><button id="again">再玩一次</button></div></div>
@@ -45,6 +50,11 @@ const OPTION_COUNT=20;
 const BUILT_IN_OPTIONS=Array.from({length:OPTION_COUNT},(_,i)=>'選項 '+(i+1));
 window.PickMePageData={options:BUILT_IN_OPTIONS};
 let opts=[],bag=[],playing=false,dist=0,armed=false,nextSpawn=0,gold=null,T=0,lastShot=0,recoil=0;
+const touchDevice=window.matchMedia('(pointer: coarse)').matches||navigator.maxTouchPoints>0||window.matchMedia('(max-width: 768px)').matches;
+if(touchDevice){
+ document.body.classList.add('touch-device');
+ $('control-help').textContent='底部圓盤移動・滑動畫面轉向・點擊畫面發射魚槍';
+}
 const BX=48,YMIN=-30,YMAX=-2;
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x06324a);scene.fog=new THREE.FogExp2(0x06324a,0.036);
 const cam=new THREE.PerspectiveCamera(70,innerWidth/innerHeight,.1,200);cam.rotation.order='YXZ';scene.add(cam);
@@ -135,12 +145,45 @@ const P={pos:V(0,-12,0),yaw:0,pitch:0,vel:V(0,0,0)},keys={};
 addEventListener('keydown',e=>{keys[e.code]=1;if(e.code==='Space')e.preventDefault();if(e.code==='Escape'){showLogo(true);hideCustomize(false)}});addEventListener('keyup',e=>keys[e.code]=0);
 let locked=false,dragMode=false,drag=false,moved=0;const cv=ren.domElement;
 document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockElement===cv;hint()});
-document.addEventListener('pointerlockerror',()=>{dragMode=true;hint()});
-function hint(){$('hint').textContent=!playing?'':locked?'':dragMode?'按住拖曳轉向，輕點射擊':'點擊畫面以鎖定滑鼠'}
-cv.addEventListener('mousedown',e=>{if(!playing)return;if(locked)shoot();else if(dragMode){drag=true;moved=0}else{try{const r=cv.requestPointerLock();if(r&&r.catch)r.catch(()=>{dragMode=true;hint()})}catch(_){dragMode=true;hint()}}});
+document.addEventListener('pointerlockerror',()=>{if(!touchDevice){dragMode=true;hint()}});
+function hint(){$('hint').textContent=!playing?'':touchDevice?'底部圓盤移動・滑動轉向・點擊射擊':locked?'':dragMode?'按住拖曳轉向，輕點射擊':'點擊畫面以鎖定滑鼠'}
+cv.addEventListener('mousedown',e=>{if(touchDevice||!playing)return;if(locked)shoot();else if(dragMode){drag=true;moved=0}else{try{const r=cv.requestPointerLock();if(r&&r.catch)r.catch(()=>{dragMode=true;hint()})}catch(_){dragMode=true;hint()}}});
 addEventListener('mouseup',()=>{if(drag&&moved<4)shoot();drag=false});
-addEventListener('mousemove',e=>{if(!playing||!(locked||drag))return;moved+=Math.abs(e.movementX)+Math.abs(e.movementY);
+addEventListener('mousemove',e=>{if(touchDevice||!playing||!(locked||drag))return;moved+=Math.abs(e.movementX)+Math.abs(e.movementY);
  P.yaw-=e.movementX*.0024;P.pitch=Math.max(-1.45,Math.min(1.45,P.pitch-e.movementY*.0024))});
+const mobileControls=$('mobile-controls'),joystickBase=$('joystick-base'),joystickKnob=$('joystick-knob');
+let joystickPointer=null,lookPointer=null,lookX=0,lookY=0,lookDistance=0;
+function resetJoystick(){
+ joystickPointer=null;joystickKnob.style.transform='translate(0,0)';
+ keys.KeyW=keys.KeyA=keys.KeyS=keys.KeyD=false;
+}
+function moveJoystick(event){
+ const rect=joystickBase.getBoundingClientRect(),radius=Math.max(0,Math.min(rect.width,rect.height)/2-joystickKnob.offsetWidth/2-2);
+ const dx=event.clientX-(rect.left+rect.width/2),dy=event.clientY-(rect.top+rect.height/2);
+ const length=Math.hypot(dx,dy),scale=length>radius?radius/length:1,x=dx*scale,y=dy*scale;
+ joystickKnob.style.transform=`translate(${x}px,${y}px)`;
+ keys.KeyW=y < -radius*.22;keys.KeyS=y > radius*.22;
+ keys.KeyA=x < -radius*.22;keys.KeyD=x > radius*.22;
+}
+mobileControls.addEventListener('pointerdown',event=>{
+ if(!playing)return;
+ event.preventDefault();joystickPointer=event.pointerId;mobileControls.setPointerCapture(event.pointerId);moveJoystick(event);
+});
+mobileControls.addEventListener('pointermove',event=>{if(event.pointerId===joystickPointer){event.preventDefault();moveJoystick(event)}});
+mobileControls.addEventListener('pointerup',event=>{if(event.pointerId===joystickPointer)resetJoystick()});
+mobileControls.addEventListener('pointercancel',event=>{if(event.pointerId===joystickPointer)resetJoystick()});
+cv.addEventListener('pointerdown',event=>{
+ if(!playing||(!touchDevice&&event.pointerType==='mouse'))return;
+ event.preventDefault();lookPointer=event.pointerId;lookX=event.clientX;lookY=event.clientY;lookDistance=0;cv.setPointerCapture(event.pointerId);
+});
+cv.addEventListener('pointermove',event=>{
+ if(event.pointerId!==lookPointer)return;
+ event.preventDefault();const dx=event.clientX-lookX,dy=event.clientY-lookY;
+ lookDistance+=Math.abs(dx)+Math.abs(dy);
+ P.yaw-=dx*.0024;P.pitch=Math.max(-1.45,Math.min(1.45,P.pitch-dy*.0024));lookX=event.clientX;lookY=event.clientY;
+});
+cv.addEventListener('pointerup',event=>{if(event.pointerId!==lookPointer)return;if(lookDistance<12)shoot();lookPointer=null});
+cv.addEventListener('pointercancel',event=>{if(event.pointerId===lookPointer)lookPointer=null});
 // spears
 const spears=[],sg=new THREE.CylinderGeometry(.03,.03,1.6,6),sm=new THREE.MeshLambertMaterial({color:0xffffff,emissive:0x444444});
 function shoot(){if(!playing||T-lastShot<.7)return;lastShot=T;recoil=1;const dir=V(0,0,-1).applyQuaternion(cam.quaternion);
@@ -157,10 +200,10 @@ function spawnGold(){if(!bag.length)bag=[...Array(OPTION_COUNT).keys()].sort(()=
  h.scale.set(hs,hs,1);g.add(h);g.position.copy(host.position).add(V(rr(-1.5,1.5),rr(-.6,.6),rr(-1.5,1.5)));
  Object.assign(g.userData,{sc,sp:host.userData.sp,v:host.userData.v.clone(),r:Math.max(1,o.L*s*1.1),id,life:25});scene.add(g);gold=g}
 function dropGold(){scene.remove(gold);gold=null;nextSpawn=T+rr(3,12)}
-function finish(id){playing=false;showLogo(true);hideCustomize(false);window.PickMeWallet?.awardToolCompletion('sea');if(document.exitPointerLock)document.exitPointerLock();$('res').textContent=opts[id];$('end').style.display='flex';$('hint').textContent=''}
+function finish(id){playing=false;document.body.classList.remove('tool-game-active','mobile-playing');resetJoystick();showLogo(true);hideCustomize(false);window.PickMeWallet?.awardToolCompletion('sea');if(document.exitPointerLock)document.exitPointerLock();$('res').textContent=opts[id];$('end').style.display='flex';$('hint').textContent=''}
 function reset(){dist=0;armed=false;if(gold){scene.remove(gold);gold=null}spears.splice(0).forEach(s=>scene.remove(s.m));bag=[...Array(OPTION_COUNT).keys()].sort(()=>R()-.5);
  P.pos.set(0,-12,0);P.yaw=P.pitch=0;P.vel.set(0,0,0)}
-$('go').onclick=()=>{opts=BUILT_IN_OPTIONS.slice();reset();$('start').style.display='none';playing=true;showLogo(false);hideCustomize(true);hint()};
+$('go').onclick=()=>{opts=BUILT_IN_OPTIONS.slice();reset();$('start').style.display='none';playing=true;document.body.classList.add('tool-game-active');document.body.classList.toggle('mobile-playing',touchDevice);showLogo(false);hideCustomize(true);hint()};
 $('again').onclick=()=>{$('end').style.display='none';$('start').style.display='flex'};
 // loop
 const clock=new THREE.Clock();

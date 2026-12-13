@@ -8,6 +8,8 @@
   justify-content: flex-end;
   gap: 10px;
 }
+body.tool-game-active .extended-page-actions,
+body.tool-game-active .topic-page-actions { display: none !important; }
 .extended-topic-favorite,
 .extended-notebook-button {
   display: inline-flex;

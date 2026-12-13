@@ -18,7 +18,7 @@ html,body{
   font-family:Arial,"Noto Sans TC",sans-serif;
 }
 #game{position:fixed;inset:0}
-canvas{display:block;width:100%;height:100%}
+canvas{display:block;width:100%;height:100%;touch-action:none}
 
 #hud{position:fixed;top:18px;left:18px;z-index:5;pointer-events:none}
 .panel{
@@ -43,6 +43,11 @@ canvas{display:block;width:100%;height:100%}
   border:1px solid #ffffff20;padding:12px 20px;border-radius:30px;
   color:#f8dbe5;font-size:13px;white-space:nowrap;pointer-events:none;
 }
+#mobile-controls{display:none;position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));width:132px;height:132px;z-index:6;transform:translateX(-50%);touch-action:none;user-select:none;-webkit-user-select:none}
+#joystick-base{position:absolute;inset:0;border:2px solid rgba(248,219,229,.55);border-radius:50%;background:rgba(24,18,27,.64);box-shadow:0 4px 18px #0007}
+#joystick-knob{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px;border:2px solid #fff9;border-radius:50%;background:rgba(174,215,221,.8);box-shadow:0 2px 8px #0007;transform:translate(0,0);pointer-events:none}
+body.mobile-playing #mobile-controls{display:block}
+body.touch-device #hint{left:auto;right:12px;bottom:18px;transform:none;max-width:calc(100vw - 170px);white-space:normal;text-align:center;font-size:11px}
 .overlay{
   position:fixed;inset:0;z-index:10;background:rgba(0,0,0,.94);
   display:flex;justify-content:center;align-items:center;padding:20px;
@@ -90,6 +95,7 @@ body.house-game-active .pickme-tool-nav{display:none}
 </div>
 
 <div id="hint">WASD 移動・滑鼠轉向・照到數字後靠近人物碰觸取得</div>
+<div id="mobile-controls" aria-label="移動搖桿"><div id="joystick-base"><div id="joystick-knob"></div></div></div>
 
 <div class="overlay" id="start">
   <div class="modal">
@@ -102,7 +108,7 @@ body.house-game-active .pickme-tool-nav{display:none}
       才能取得號碼，每個人物只能計算一次。<br><br>
       <b style="color:#aed7dd;font-size:19px">40秒探索時間</b>
     </p>
-    <p>W A S D：移動<br>滑鼠：控制方向<br>ESC：暫停</p>
+    <p id="control-help">W A S D：移動<br>滑鼠：控制方向<br>ESC：暫停</p>
     <button id="startBtn">進入黑暗小屋</button>
   </div>
 </div>
@@ -240,6 +246,90 @@ let initialized=false;
 let yaw=0;
 let pitch=0;
 let animationId=null;
+const touchDevice=window.matchMedia("(pointer: coarse)").matches||navigator.maxTouchPoints>0||window.matchMedia("(max-width: 768px)").matches;
+const mobileControls=document.getElementById("mobile-controls");
+const joystickBase=document.getElementById("joystick-base");
+const joystickKnob=document.getElementById("joystick-knob");
+let joystickPointer=null;
+let lookPointer=null;
+let lookX=0;
+let lookY=0;
+
+if(touchDevice){
+  document.body.classList.add("touch-device");
+  document.getElementById("control-help").textContent="底部圓盤移動・滑動畫面控制方向";
+  document.getElementById("hint").textContent="底部圓盤移動・滑動畫面控制方向";
+}
+
+function resetJoystick(){
+  joystickPointer=null;
+  joystickKnob.style.transform="translate(0,0)";
+  keys.KeyW=keys.KeyA=keys.KeyS=keys.KeyD=false;
+}
+
+function resetMobileControls(){
+  resetJoystick();
+  lookPointer=null;
+}
+
+function moveJoystick(event){
+  const rect=joystickBase.getBoundingClientRect();
+  const radius=Math.max(0,Math.min(rect.width,rect.height)/2-joystickKnob.offsetWidth/2-2);
+  const dx=event.clientX-(rect.left+rect.width/2);
+  const dy=event.clientY-(rect.top+rect.height/2);
+  const length=Math.hypot(dx,dy);
+  const scale=length>radius?radius/length:1;
+  const x=dx*scale;
+  const y=dy*scale;
+  joystickKnob.style.transform=`translate(${x}px,${y}px)`;
+  keys.KeyW=y < -radius*.22;
+  keys.KeyS=y > radius*.22;
+  keys.KeyA=x < -radius*.22;
+  keys.KeyD=x > radius*.22;
+}
+
+mobileControls.addEventListener("pointerdown",event=>{
+  if(!running)return;
+  event.preventDefault();
+  joystickPointer=event.pointerId;
+  mobileControls.setPointerCapture(event.pointerId);
+  moveJoystick(event);
+});
+mobileControls.addEventListener("pointermove",event=>{
+  if(event.pointerId===joystickPointer){event.preventDefault();moveJoystick(event)}
+});
+mobileControls.addEventListener("pointerup",event=>{
+  if(event.pointerId===joystickPointer)resetJoystick();
+});
+mobileControls.addEventListener("pointercancel",event=>{
+  if(event.pointerId===joystickPointer)resetJoystick();
+});
+
+function bindTouchLook(canvas){
+  canvas.addEventListener("pointerdown",event=>{
+    if(!touchDevice||!running)return;
+    event.preventDefault();
+    lookPointer=event.pointerId;
+    lookX=event.clientX;
+    lookY=event.clientY;
+    canvas.setPointerCapture(event.pointerId);
+  });
+  canvas.addEventListener("pointermove",event=>{
+    if(event.pointerId!==lookPointer)return;
+    event.preventDefault();
+    const dx=event.clientX-lookX;
+    const dy=event.clientY-lookY;
+    yaw-=dx*.002;
+    pitch=Math.max(-1.2,Math.min(1.2,pitch-dy*.002));
+    player.rotation.y=yaw;
+    camera.rotation.x=pitch;
+    lookX=event.clientX;
+    lookY=event.clientY;
+  });
+  const releaseLook=event=>{if(event.pointerId===lookPointer)lookPointer=null};
+  canvas.addEventListener("pointerup",releaseLook);
+  canvas.addEventListener("pointercancel",releaseLook);
+}
 
 const raycaster=new THREE.Raycaster();
 const up=new THREE.Vector3(0,1,0);
@@ -948,6 +1038,7 @@ function createWorld(){
 
   game.innerHTML="";
   game.appendChild(renderer.domElement);
+  bindTouchLook(renderer.domElement);
 
   clock=new THREE.Clock();
 
@@ -1224,6 +1315,8 @@ function startGame(){
   ended=false;
   running=true;
   document.body.classList.add("house-game-active");
+  document.body.classList.add("tool-game-active");
+  document.body.classList.toggle("mobile-playing",touchDevice);
   yaw=0;
   pitch=0;
 
@@ -1240,7 +1333,7 @@ function startGame(){
   document.getElementById("result").classList.add("hidden");
   document.getElementById("pause").classList.add("hidden");
 
-  renderer.domElement.requestPointerLock();
+  if(!touchDevice)renderer.domElement.requestPointerLock();
   clock.getDelta();
 
   cancelAnimationFrame(animationId);
@@ -1256,6 +1349,8 @@ function finishGame(){
   ended=true;
   running=false;
   document.body.classList.remove("house-game-active");
+  document.body.classList.remove("mobile-playing");
+  resetMobileControls();
   cancelAnimationFrame(animationId);
 
   if(document.pointerLockElement)document.exitPointerLock();
@@ -1310,6 +1405,9 @@ document.addEventListener("keydown",e=>{
   if(e.code==="Escape"&&running){
     running=false;
     document.body.classList.remove("house-game-active");
+    document.body.classList.remove("tool-game-active");
+    document.body.classList.remove("mobile-playing");
+    resetMobileControls();
     cancelAnimationFrame(animationId);
     document.getElementById("pause").classList.remove("hidden");
 
@@ -1341,8 +1439,10 @@ document.getElementById("againBtn").onclick=startGame;
 document.getElementById("resumeBtn").onclick=()=>{
   running=true;
   document.body.classList.add("house-game-active");
+  document.body.classList.add("tool-game-active");
+  document.body.classList.toggle("mobile-playing",touchDevice);
   document.getElementById("pause").classList.add("hidden");
-  renderer.domElement.requestPointerLock();
+  if(!touchDevice)renderer.domElement.requestPointerLock();
   clock.getDelta();
   animate();
 };

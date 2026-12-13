@@ -1305,6 +1305,7 @@ function createChart(){
 
 function startGame(){
 
+  document.body.classList.add("tool-game-active");
   initAudio();
 
   if(audioContext.state==="suspended"){
@@ -1883,6 +1884,7 @@ function endGame(){
   if(!gameRunning)return;
 
   gameRunning=false;
+  document.body.classList.remove("tool-game-active");
 
   const highest=Math.max(...optionScores);
 
@@ -1947,6 +1949,7 @@ function endGame(){
 function replay(){
 
   gameRunning=false;
+  document.body.classList.remove("tool-game-active");
 
   clearGameObjects();
 

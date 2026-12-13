@@ -906,6 +906,7 @@ function startGame() {
 
     if (isRunning) return;
 
+    document.body.classList.add("tool-game-active");
     isRunning = true;
     isStopping = false;
     isFalling = false;
@@ -1047,6 +1048,7 @@ function fallBall() {
     isFalling = false;
 
     sceneWrapper.classList.remove("running");
+    document.body.classList.remove("tool-game-active");
 
     resultValue.textContent = "請提早按";
 
@@ -1100,6 +1102,7 @@ function finishGame(index) {
     isRunning = false;
     isStopping = false;
     isFalling = false;
+    document.body.classList.remove("tool-game-active");
 
     sceneWrapper.classList.remove("running");
 

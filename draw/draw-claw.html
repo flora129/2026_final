@@ -449,8 +449,11 @@ function findToy() { let best = null, bs = 1e9;
   return best; }
 function pressBtn() { pressT = 8; startGrab(); }
 let needNeutral = false;
-function start() { toyOut = null; rewardReveal = null; state = "PLAYING"; remain = TIME_LIMIT; claw.x = 150; claw.z = .5; claw.drop = 0; open = 1;
-  resultBox.textContent = "開始！20 秒內移動夾爪，再按左邊白色按鈕抓取"; }
+function start() {
+  toyOut = null; rewardReveal = null; state = "PLAYING"; remain = TIME_LIMIT; claw.x = 150; claw.z = .5; claw.drop = 0; open = 1;
+  needNeutral = true;
+  resultBox.textContent = "開始！20 秒內移動夾爪，再按左邊白色按鈕抓取";
+}
 function startGrab() {
   if (state === "READY" || state === "TIMEUP") { resultBox.textContent = "請先推動右邊把手開始！"; return; }
   if (state !== "PLAYING") return;
@@ -476,11 +479,14 @@ function update(dt) {
     case "GRABBING": open = Math.max(0, open-.06); if (open === 0) { held = cand; state = "RISING"; } break;
     case "RISING": claw.drop -= 1.8; if (claw.drop <= 0) { claw.drop = 0; state = "RETURNING";
       resultBox.textContent = held ? "抓到了！正在送往出貨口……" : "沒有抓到娃娃……"; } break;
-    case "RETURNING":
-      claw.x += Math.max(-1.8, Math.min(1.8, CHUTE-claw.x)); claw.z += Math.max(-.02, Math.min(.02, 1-claw.z));
+    case "RETURNING": {
+      const returnDx = CHUTE - claw.x, returnDz = 1 - claw.z;
+      claw.x = Math.abs(returnDx) <= 1.8 ? CHUTE : claw.x + Math.sign(returnDx) * 1.8;
+      claw.z = Math.abs(returnDz) <= .02 ? 1 : claw.z + Math.sign(returnDz) * .02;
       if (claw.x === CHUTE && claw.z === 1) {
         if (held) { state = "DELIVERING"; held.vy = 0; resultBox.textContent = "娃娃正在掉進出貨口！"; }
-        else { window.PickMeWallet.awardToolCompletion("draw-claw"); endRound("沒有夾到娃娃！"); } } break;
+        else { endRound("沒有夾到娃娃！"); } } break;
+    }
     case "DELIVERING":
       open = Math.min(1, open+.1);
       if (open > .5) { held.vy += .3; held.y += held.vy; }
@@ -489,7 +495,8 @@ function update(dt) {
     case "EXIT": toyOut.vy += .35; toyOut.y += toyOut.vy;
       if (toyOut.y >= 366) { toyOut.y = 366; toyOut.vy *= -.3; if (Math.abs(toyOut.vy) < .7) {
         rewardReveal = {kind:toyOut.kind, species:toyOut.comb.species, flip:toyOut.flip, elapsed:0};
-        toyOut = null; remain = TIME_LIMIT; state = "REVEAL"; window.PickMeWallet.awardToolCompletion("draw-claw");
+        toyOut = null; remain = TIME_LIMIT; state = "REVEAL";
+        window.PickMeWallet.awardToolCompletion("draw-claw");
       } } break;
     case "REVEAL":
       rewardReveal.elapsed = Math.min(4200, rewardReveal.elapsed + dt);
