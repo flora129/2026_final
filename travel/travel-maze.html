@@ -5,9 +5,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
 <link rel="stylesheet" href="../tool-intro-notebook.css">
-<link rel="stylesheet" href="../tool-transition.css">
 <script src="../tool-intro-notebook.js"></script>
-<title id="mazePageTitle">PickooL嚚撣甇亥蕙摰?/title>
+<title>Pickool｜散步迷宮</title>
 
 <script type="importmap">
 {
@@ -17,9 +16,6 @@
   }
 }
 </script>
-<script src="../auth.js"></script>
-<script src="../topics-data.js"></script>
-<script src="../travel-location.js"></script>
 
 <style>
 *{box-sizing:border-box}
@@ -37,7 +33,7 @@ body{
   font-family:Arial,"Noto Sans TC",sans-serif;
 }
 #game{position:fixed;inset:0}
-canvas{display:block;touch-action:none}
+canvas{display:block}
 #hud{
   position:fixed;
   inset:0;
@@ -76,17 +72,13 @@ canvas{display:block;touch-action:none}
   position:absolute;
   right:20px;
   bottom:20px;
-  background:#454592;
+  background:#28212cbd;
   padding:12px 16px;
   border-radius:10px;
   color:white;
   font-size:12px;
   line-height:1.9;
 }
-#mobile-controls{display:none;position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));width:132px;height:132px;z-index:6;transform:translateX(-50%);touch-action:none;user-select:none;-webkit-user-select:none}
-#joystick-base{position:absolute;inset:0;border:2px solid rgba(255,255,255,.55);border-radius:50%;background:rgba(40,33,44,.58);box-shadow:0 4px 18px #0007}
-#joystick-knob{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px;border:2px solid #fff9;border-radius:50%;background:rgba(243,181,201,.84);box-shadow:0 2px 8px #0007;transform:translate(0,0);pointer-events:none}
-body.mobile-playing #mobile-controls{display:block}
 .overlay{
   position:fixed;
   inset:0;
@@ -95,7 +87,7 @@ body.mobile-playing #mobile-controls{display:block}
   justify-content:center;
   align-items:center;
   padding:20px;
-  background:#2e2e45;
+  background:#17141cbd;
   backdrop-filter:blur(9px);
 }
 .panel{
@@ -163,9 +155,6 @@ h1{
   color:#b05d7c;
   border:1px solid #e8bdcc;
 }
-#loadingOverlay{
-  display:none;
-}
 #pauseOverlay,#resultOverlay{display:none}
 .result-place{
   font-size:34px;
@@ -185,80 +174,71 @@ h1{
   #tips{display:none}
 }
 </style>
-  <link rel="stylesheet" href="../blue-tool-theme.css">
 </head>
 
 <body>
 
 <div id="game"></div>
-<div id="mobile-controls" aria-label="蝘餃??▼"><div id="joystick-base"><div id="joystick-knob"></div></div></div>
 
 <div id="hud">
   <div class="hud-top">
     <div class="hud-box">
-      <strong><span id="hudCity">?箏?撣?/span>?賢?餈瑕悅</strong>
-      <span>嚚撘萄??/span>
+      <strong>台北都市迷宮</strong>
+      <span>｜單張地圖</span>
     </div>
     <div class="hud-box">
-      ?Ｙ揣??嚗?strong id="timer">00:00</strong>
+      探索時間：<strong id="timer">00:00</strong>
     </div>
   </div>
   <div id="crosshair"></div>
   <div id="tips">
-    W / S嚗??脯??<br>
-    A / D嚗椰?喟宏??br>
-    皛?嚗?嗉?閫?br>
-    ESC嚗????
+    W / S：前進、後退<br>
+    A / D：左右移動<br>
+    滑鼠：控制視角<br>
+    ESC：暫停遊戲
   </div>
 </div>
 
 <div class="overlay" id="startOverlay">
   <div class="panel">
-    <h1><span id="startTitleCity">?箏?撣?/span>餈瑕悅</h1>
+    <div class="logo">PICKME · TAIPEI WALK</div>
+    <h1>台北都市散步迷宮</h1>
     <div class="subtitle">
-      ??span id="startDescriptionCity">?箏?撣?/span>????撌瑕?銝剜蝝Ｕ?br>
-      敺銝????潘?撠銝?????
+      在台北的街道與巷弄中探索。<br>
+      從唯一的入口出發，尋找十五個不同的出口。
     </div>
-    <div class="subtitle" id="touch-instructions" hidden>摨?蝘餃??餅???Ｘ?嗆??/div>
-    <button class="btn" id="startBtn">??</button>
-  </div>
-</div>
-
-<div class="pickme-curtain-loader" id="loadingOverlay" role="status" aria-live="polite" aria-busy="true">
-  <div class="pickme-curtain-body">
-    <img class="pickme-curtain-logo" src="../images/pickme-logo.png" alt="PickMe!" draggable="false">
-    <div class="pickme-curtain-tools" aria-hidden="true">
-      <img src="../images/tool-gacha.png" alt="" draggable="false" style="--i:0">
-      <img src="../images/tool-slot.png" alt="" draggable="false" style="--i:1">
-      <img src="../images/tool-claw.png" alt="" draggable="false" style="--i:2">
-      <img src="../images/tool-wheel.png" alt="" draggable="false" style="--i:3">
-      <img src="../images/tool-card.png" alt="" draggable="false" style="--i:4">
+    <div class="info">
+      <div><strong>1</strong><span>張迷宮</span></div>
+      <div><strong>15</strong><span>個出口</span></div>
+      <div><strong>15</strong><span>台北景點</span></div>
     </div>
-    <p class="pickme-curtain-text" id="loadingMessage">甇?撱箇?餈瑕悅<span>.</span><span>.</span><span>.</span></p>
+    <button class="btn" id="startBtn">開始都市探索</button>
+    <div class="subtitle" style="margin:17px 0 0;font-size:11px">
+      建議使用電腦與滑鼠遊玩
+    </div>
   </div>
-  <svg class="pickme-curtain-wave" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true">
-    <path d="M0 0H1440V50C1360 100 1280 100 1200 60S1040 20 960 60 800 110 720 70 560 20 480 60 320 105 240 70 80 30 0 70Z"/>
-  </svg>
 </div>
 
 <div class="overlay" id="pauseOverlay">
   <div class="panel">
-    <h1>?Ｙ揣?怠?銝?/h1>
-    <div class="subtitle">雿隞亦匱蝥蝝ｇ????啁??撐餈瑕悅??/div>
-    <button class="btn" id="resumeBtn">蝜潛??Ｙ揣</button>
-    <button class="btn secondary" id="restartBtn">???餈瑕悅</button>
-    <button class="btn secondary" id="homeBtn">餈?銝餌??/button>
+    <div class="logo">PICKME · PAUSE</div>
+    <h1>探索暫停中</h1>
+    <div class="subtitle">你可以繼續探索，或重新生成這張迷宮。</div>
+    <button class="btn" id="resumeBtn">繼續探索</button>
+    <button class="btn secondary" id="restartBtn">重新生成迷宮</button>
+    <button class="btn secondary" id="homeBtn">返回主畫面</button>
   </div>
 </div>
 
 <div class="overlay" id="resultOverlay">
   <div class="panel">
-    <h1>???菟??箏</h1>
-    <div class="subtitle">?祆活?菟???span id="resultCity">?箏?撣?/span>?舫?</div>
+    <div class="logo">PICKME · DESTINATION</div>
+    <h1>成功抵達出口</h1>
+    <div class="subtitle">本次抵達的台北景點</div>
     <div class="result-place" id="resultPlace"></div>
     <div class="result-sub" id="resultDesc"></div>
-    <button class="btn" id="againBtn">??Ｙ揣</button>
-    <button class="btn secondary" id="resultHomeBtn">餈?銝餌??/button>
+    <button class="btn" id="againBtn">重新探索</button>
+    <button class="btn secondary" id="resultHomeBtn">返回主畫面</button>
   </div>
 </div>
 
@@ -267,64 +247,26 @@ import * as THREE from "three";
 import {PointerLockControls} from "three/addons/controls/PointerLockControls.js";
 
 /* =========================
-   ?舫?鞈?
+   景點資料
 ========================= */
 
-const defaultPlaces=[
-  {name:"?啣?101",desc:"?啣???瑚誨銵冽抒??拙予憭扳?嚗隞交派鞈縑蝢拙??撣閫??},
-  {name:"镼輸???,desc:"?遛瘚??????剛”瞍??寡???擛批???},
-  {name:"鞊∪控",desc:"?臭誑敺郊???派鞈??????01??脯?},
-  {name:"擖眾銵???撣?,desc:"隞亙蝯勗???撣鞎抵??梢洹銵????},
-  {name:"憯急?憭?",desc:"?啣??亙?憭?嚗???撘???????},
-  {name:"撖批?憭?",desc:"隞亙??蝯勗????典憭?瘞?????},
-  {name:"憭抒酉??,desc:"靽??????寡嚗??風?脣遣蝭??平????},
-  {name:"餈芸?銵?,desc:"?瑟??喟絞銵????疏???風?脣遣蝭?脯?},
-  {name:"銝剜迤蝝敹萄?",desc:"隞亙之?誨?氬?敹萄遣蝭?撖祇?甇仿?????},
-  {name:"???悅???,desc:"?嗉?憭折?銝剖?甇瑕???銵???},
-  {name:"?臬控1914???菜??Ｘ平??",desc:"?梯?撌交平撱箇??寥?????瞍征??},
-  {name:"?曉控???",desc:"蝯?撅汗?身閮??萄?摨?甇瑕撱箇???},
-  {name:"?賣?撅?,desc:"?瑟?撅望??郊???芰?航???????},
-  {name:"??皞急?",desc:"隞交澈瘜??澈瘜?擗刻??芰?航?????},
-  {name:"鞎征",desc:"隞亥???控?航?蝥??航?????}
+const places=[
+  {name:"台北101",desc:"台北最具代表性的摩天大樓，可以欣賞信義區的都市景觀。"},
+  {name:"西門町",desc:"充滿流行文化、街頭表演與特色商店的熱鬧商圈。"},
+  {name:"象山",desc:"可以從步道高處欣賞台北市區與台北101的景色。"},
+  {name:"饒河街觀光夜市",desc:"以傳統小吃、夜市攤販與熱鬧街景聞名。"},
+  {name:"士林夜市",desc:"台北知名夜市，聚集各式小吃與商店。"},
+  {name:"寧夏夜市",desc:"以台灣傳統小吃與在地夜市氛圍聞名。"},
+  {name:"大稻埕",desc:"保留老台北街區特色，融合歷史建築與商業文化。"},
+  {name:"迪化街",desc:"具有傳統街屋、南北貨商店與歷史建築特色。"},
+  {name:"中正紀念堂",desc:"以大型廣場、紀念建築與寬闊步道聞名。"},
+  {name:"國立故宮博物院",desc:"收藏大量中國歷史文物與藝術品。"},
+  {name:"華山1914文化創意產業園區",desc:"由舊工業建築改造而成的藝文展演空間。"},
+  {name:"松山文創園區",desc:"結合展覽、設計、文創商店與歷史建築。"},
+  {name:"陽明山",desc:"具有山林、步道與自然景觀的休閒區域。"},
+  {name:"北投溫泉",desc:"以溫泉文化、溫泉旅館與自然景觀聞名。"},
+  {name:"貓空",desc:"以茶文化、山景與纜車景觀聞名。"}
 ];
-const travelLocation=window.PickMeTravelLocation.getPreference();
-const destinationCity=travelLocation?.city||"?箏?撣?;
-const localPlaces=travelLocation
-  ? window.PickMeTravelLocation.getAttractions(travelLocation.city)
-    .map(place=>({name:place.name,desc:place.description||place.address||""}))
-    .filter(place=>place.name)
-  : [];
-const places=localPlaces.length?localPlaces:defaultPlaces;
-window.PickMePageData = { options: places.map(({name}) => name) };
-
-function applyDestinationCity(city){
-  const destinationName=city||"?箏?撣?;
-  document.title=`PickooL嚚?{destinationName}?賢???郊餈瑕悅`;
-  const pageTitle=document.getElementById("mazePageTitle");
-  if(pageTitle)pageTitle.textContent=document.title;
-
-  ["hudCity","startTitleCity","startDescriptionCity","startPlacesCity","resultCity"]
-    .forEach(id=>{
-      const element=document.getElementById(id);
-      if(element)element.textContent=destinationName;
-    });
-
-  const startLogoCity=document.getElementById("startLogoCity");
-  if(startLogoCity)startLogoCity.textContent=`${destinationName}??郊`;
-}
-
-applyDestinationCity(destinationCity);
-
-window.addEventListener("pickme-location-city-changed",event=>{
-  const city=event.detail?.city;
-  if(city)applyDestinationCity(city);
-});
-
-window.addEventListener("storage",event=>{
-  if(event.key!=="pickme_session")return;
-  const updatedLocation=window.PickMeTravelLocation?.getPreference();
-  if(updatedLocation?.city)applyDestinationCity(updatedLocation.city);
-});
 
 const N=35;
 const CELL=5;
@@ -334,102 +276,13 @@ const WALL_T=.42;
 
 let scene,camera,renderer,controls,cityGroup;
 let cells=[],exits=[],wallBounds=[],obstacleBounds=[];
-let wallCollisionIndex=new Map(),obstacleCollisionIndex=new Map();
-let collisionIndexReady=false,collisionCheckId=0;
 let entranceRing=null;
 let gameState="menu";
 let startTime=0;
 let keys={};
-const $=id=>document.getElementById(id);
-const touchDevice=window.matchMedia("(pointer: coarse)").matches||navigator.maxTouchPoints>0||window.matchMedia("(max-width: 768px)").matches;
-const mobileControls=$("mobile-controls");
-const joystickBase=$("joystick-base");
-const joystickKnob=$("joystick-knob");
-let joystickPointer=null;
-let lookPointer=null;
-let lookX=0;
-let lookY=0;
 
 const clock=new THREE.Clock();
-const moveDirection=new THREE.Vector3();
-
-if(touchDevice){
-  document.body.classList.add("touch-device");
-  $("touch-instructions").hidden=false;
-}
-
-function resetJoystick(){
-  joystickPointer=null;
-  joystickKnob.style.transform="translate(0,0)";
-  keys.KeyW=keys.KeyA=keys.KeyS=keys.KeyD=false;
-}
-
-function resetMobileControls(){
-  resetJoystick();
-  lookPointer=null;
-}
-
-function moveJoystick(event){
-  const rect=joystickBase.getBoundingClientRect();
-  const radius=Math.max(0,Math.min(rect.width,rect.height)/2-joystickKnob.offsetWidth/2-2);
-  const dx=event.clientX-(rect.left+rect.width/2);
-  const dy=event.clientY-(rect.top+rect.height/2);
-  const length=Math.hypot(dx,dy);
-  const scale=length>radius?radius/length:1;
-  const x=dx*scale;
-  const y=dy*scale;
-  joystickKnob.style.transform=`translate(${x}px,${y}px)`;
-  keys.KeyW=y < -radius*.22;
-  keys.KeyS=y > radius*.22;
-  keys.KeyA=x < -radius*.22;
-  keys.KeyD=x > radius*.22;
-}
-
-mobileControls.addEventListener("pointerdown",event=>{
-  if(!touchDevice||gameState!=="playing")return;
-  event.preventDefault();
-  joystickPointer=event.pointerId;
-  mobileControls.setPointerCapture(event.pointerId);
-  moveJoystick(event);
-});
-mobileControls.addEventListener("pointermove",event=>{
-  if(event.pointerId===joystickPointer){event.preventDefault();moveJoystick(event)}
-});
-mobileControls.addEventListener("pointerup",event=>{
-  if(event.pointerId===joystickPointer)resetJoystick();
-});
-mobileControls.addEventListener("pointercancel",event=>{
-  if(event.pointerId===joystickPointer)resetJoystick();
-});
-
-function bindTouchLook(canvas){
-  canvas.addEventListener("pointerdown",event=>{
-    if(!touchDevice||gameState!=="playing")return;
-    event.preventDefault();
-    lookPointer=event.pointerId;
-    lookX=event.clientX;
-    lookY=event.clientY;
-    canvas.setPointerCapture(event.pointerId);
-  });
-  canvas.addEventListener("pointermove",event=>{
-    if(event.pointerId!==lookPointer)return;
-    event.preventDefault();
-    const dx=event.clientX-lookX;
-    const dy=event.clientY-lookY;
-    camera.rotation.y+=dx*.002;
-    camera.rotation.x=Math.max(-Math.PI/2+.1,Math.min(Math.PI/2-.1,camera.rotation.x+dy*.002));
-    lookX=event.clientX;
-    lookY=event.clientY;
-  });
-  const releaseLook=event=>{if(event.pointerId===lookPointer)lookPointer=null};
-  canvas.addEventListener("pointerup",releaseLook);
-  canvas.addEventListener("pointercancel",releaseLook);
-}
-
-function setHomeLogoVisible(visible){
-  const logo=document.querySelector(".pickme-tool-nav");
-  if(logo)logo.style.display=visible?"":"none";
-}
+const $=id=>document.getElementById(id);
 
 function rand(a,b){return Math.random()*(b-a)+a}
 
@@ -474,7 +327,7 @@ function addCylinder(parent,x,y,z,r1,r2,h,material){
 }
 
 /* =========================
-   ???拍１??摰?曄蔭
+   障礙物碰撞與安全放置
 ========================= */
 
 function addObstacleBox(x,z,width,depth){
@@ -490,7 +343,7 @@ function addObstacleCircle(x,z,radius){
   addObstacleBox(x,z,radius*2,radius*2);
 }
 
-// 靘?拐辣??閫漲閮??迤?遘撠?蝣唳?蝭?
+// 依照物件旋轉角度計算真正的軸對齊碰撞範圍
 function addObstacleRotatedBox(x,z,width,depth,rotation){
 
   const c=Math.abs(Math.cos(rotation));
@@ -505,50 +358,9 @@ function addObstacleRotatedBox(x,z,width,depth,rotation){
 function clearCollisionData(){
   wallBounds=[];
   obstacleBounds=[];
-  wallCollisionIndex.clear();
-  obstacleCollisionIndex.clear();
-  collisionIndexReady=false;
 }
 
-function buildCollisionIndex(bounds){
-
-  const index=new Map();
-
-  for(const bound of bounds){
-    const minCellX=Math.floor(bound.minX/CELL);
-    const maxCellX=Math.floor(bound.maxX/CELL);
-    const minCellZ=Math.floor(bound.minZ/CELL);
-    const maxCellZ=Math.floor(bound.maxZ/CELL);
-
-    for(let x=minCellX;x<=maxCellX;x++){
-      for(let z=minCellZ;z<=maxCellZ;z++){
-        const key=`${x},${z}`;
-        if(!index.has(key))index.set(key,[]);
-        index.get(key).push(bound);
-      }
-    }
-  }
-
-  return index;
-}
-
-function rebuildCollisionIndexes(){
-  wallCollisionIndex=buildCollisionIndex(wallBounds);
-  obstacleCollisionIndex=buildCollisionIndex(obstacleBounds);
-  collisionIndexReady=true;
-}
-
-function overlapsPlayer(x,z,bound){
-
-  const closestX=Math.max(bound.minX,Math.min(x,bound.maxX));
-  const closestZ=Math.max(bound.minZ,Math.min(z,bound.maxZ));
-  const dx=x-closestX;
-  const dz=z-closestZ;
-
-  return dx*dx+dz*dz<PLAYER_RADIUS*PLAYER_RADIUS;
-}
-
-// ?拙耦??瑼Ｘ
+// 矩形重疊檢查
 function rectOverlap(a,b,padding=0){
 
   return !(
@@ -559,7 +371,7 @@ function rectOverlap(a,b,padding=0){
   );
 }
 
-// ?????拍?銝?摨扳?蝭?
+// 取得障礙物的世界座標範圍
 function getPropBounds(x,z,width,depth,rotation=0){
 
   const c=Math.abs(Math.cos(rotation));
@@ -576,7 +388,7 @@ function getPropBounds(x,z,width,depth,rotation=0){
   };
 }
 
-// 瑼Ｘ???拇?西?????
+// 檢查障礙物是否與牆壁重疊
 function overlapsWall(bounds){
 
   for(const wall of wallBounds){
@@ -588,7 +400,7 @@ function overlapsWall(bounds){
   return false;
 }
 
-// 瑼Ｘ???拇?西??嗡??拐辣??
+// 檢查障礙物是否與其他物件重疊
 function overlapsExistingProp(bounds){
 
   for(const prop of obstacleBounds){
@@ -600,7 +412,7 @@ function overlapsExistingProp(bounds){
   return false;
 }
 
-// ???澆??抒??詨?摨扳?
+// 取得格子內的相對座標
 function getCellIndex(x,z){
 
   const gx=Math.round((x+(N-1)*CELL/2)/CELL);
@@ -613,7 +425,7 @@ function getCellIndex(x,z){
   return{x:gx,z:gz};
 }
 
-// 瑼Ｘ?拐辣?臬??澆???閬?
+// 檢查物件是否占用格子的必要通道
 function blocksMazePassage(bounds,cellX,cellZ){
 
   const centerX=wx(cellX);
@@ -628,7 +440,7 @@ function blocksMazePassage(bounds,cellX,cellZ){
 
   const c=cells[cellZ][cellX];
 
-  // ?芯?霅瑕祕?????孵?
+  // 只保護實際打通的方向
   const corridors=[
     {
       side:0,
@@ -660,7 +472,7 @@ function blocksMazePassage(bounds,cellX,cellZ){
   return false;
 }
 
-// 蝬?瑼Ｘ?拐辣?賢?曄蔭
+// 綜合檢查物件能否放置
 function canPlaceProp(x,z,width,depth,rotation=0){
 
   const cell=getCellIndex(x,z);
@@ -680,7 +492,7 @@ function canPlaceProp(x,z,width,depth,rotation=0){
   return true;
 }
 
-// 瘝踹??????曉??其?蝵?
+// 沿封閉牆邊尋找安全位置
 function findWallPlacement(
   width,
   depth,
@@ -702,7 +514,7 @@ function findWallPlacement(
       }
     }
 
-    // 瘙質??芾?曉?芣?銝?????澆?
+    // 汽車只能放在只有一個出口的格子
     if(deadEndOnly&&openSides.length!==1){
       continue;
     }
@@ -720,7 +532,7 @@ function findWallPlacement(
     let side;
 
     if(deadEndOnly){
-      // 瘙質???臭?????孵?
+      // 汽車停在唯一開口的反方向
       side=(openSides[0]+2)%4;
 
       if(!cell.walls[side])continue;
@@ -730,7 +542,7 @@ function findWallPlacement(
       ];
     }
 
-    // 靘??Ｘ??頧隞?
+    // 依牆面方向旋轉物件
     const rotation=(side===0||side===2)
       ?Math.PI/2
       :0;
@@ -747,7 +559,7 @@ function findWallPlacement(
       ?(rotated.maxZ-rotated.minZ)/2
       :(rotated.maxX-rotated.minX)/2;
 
-    // ?踹??拐辣頞??冽摮??舐蝭?
+    // 避免物件超出所在格子的可用範圍
     if(halfAlong>2.15||halfPerpendicular>2.15){
       continue;
     }
@@ -757,7 +569,7 @@ function findWallPlacement(
     let px=wx(x);
     let pz=wz(z);
 
-    // 瘝輯?撠????
+    // 沿著封閉牆邊停放
     const alongLimit=Math.max(0,2.1-halfAlong);
     const alongMinimum=Math.min(1.4,alongLimit);
     const along=deadEndOnly
@@ -817,7 +629,7 @@ function findCornerPlacement(width,depth,attempts=180){
   return null;
 }
 
-// 撠瘙質?撠雿蔭
+// 尋找汽車專用位置
 function findCarPlacement(width,depth,attempts=500){
 
   return findWallPlacement(
@@ -829,7 +641,7 @@ function findCarPlacement(width,depth,attempts=500){
 }
 
 /* =========================
-   Three.js ????
+   Three.js 初始化
 ========================= */
 
 scene=new THREE.Scene();
@@ -846,23 +658,28 @@ renderer=new THREE.WebGLRenderer({
   powerPreference:"high-performance"
 });
 renderer.setSize(innerWidth,innerHeight);
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.25));
-renderer.shadowMap.enabled=false;
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure=1.15;
 $("game").appendChild(renderer.domElement);
-bindTouchLook(renderer.domElement);
 
 controls=new PointerLockControls(camera,document.body);
-controls.pointerSpeed=2.5;
 scene.add(new THREE.HemisphereLight(0xffffff,0x77716b,1.5));
 
 const sun=new THREE.DirectionalLight(0xffe8d1,2);
 sun.position.set(45,65,25);
+sun.castShadow=true;
+sun.shadow.mapSize.set(2048,2048);
+sun.shadow.camera.left=-100;
+sun.shadow.camera.right=100;
+sun.shadow.camera.top=100;
+sun.shadow.camera.bottom=-100;
 scene.add(sun);
 
 /* =========================
-   餈瑕悅??
+   迷宮生成
 ========================= */
 
 function generateMaze(){
@@ -934,7 +751,7 @@ function generateMaze(){
 }
 
 /* =========================
-   15 ?璈??
+   15 個隨機出口
 ========================= */
 
 function generateExits(){
@@ -955,7 +772,7 @@ function generateExits(){
   const sz=N-1;
 
   const pool=shuffle(candidates.filter(p=>
-    Math.abs(p.x-sx)+Math.abs(p.z-sz)>=4
+    !(p.x===sx&&p.z===sz)
   ));
 
   const selected=[];
@@ -994,14 +811,14 @@ function generateExits(){
     return{
       x:p.x,z:p.z,side:p.side,
       worldX:x,worldZ:z,
-      place:shuffledPlaces[i%shuffledPlaces.length],
+      place:shuffledPlaces[i],
       group:null,ring:null,triggered:false
     };
   });
 }
 
 /* =========================
-   ?圈??頝?
+   地面與道路
 ========================= */
 
 function buildGround(){
@@ -1122,28 +939,28 @@ function buildGround(){
 }
 
 /* =========================
-   ?啣?銵???鞎澆?
+   台式街屋招牌貼圖
 ========================= */
 
 const shops=[
-  {name:"?踹?暻萇?",sub:"憭扯暻萇?",color:"#f4d36b"},
-  {name:"瘞詨?鞊撚",sub:"???餅硃璇鞊撚",color:"#e8e0cb"},
-  {name:"撌瑕皛瑕",sub:"?瑟遠?餌皛?,color:"#d9b36e"},
-  {name:"??憟嗉",sub:"??憌脣?鞈??",color:"#e6c8a7"},
-  {name:"?喟絞?垣撱?,sub:"?瑕ㄚ?垣",color:"#d5d9d0"},
-  {name:"?啁撠?",sub:"?ㄞ?餌?暻萸皝臬?",color:"#edc477"},
-  {name:"瘞湔?銵?,sub:"?圈悅瘞湔?",color:"#d5e2a7"},
-  {name:"鈭??曇疏",sub:"摰嗅滬?暑?典?",color:"#d7d1c5"},
-  {name:"璈?銵?,sub:"蝬凋耨?颱?擗?,color:"#c6d2d8"},
-  {name:"?抒擗?,sub:"霅辣?扼瘝?",color:"#d9c8df"},
-  {name:"蝢??拚?",sub:"?拚??餅慰?～憟嗉",color:"#f1d6a6"},
-  {name:"?亙?",sub:"?亙熒?暑",color:"#d5e6d5"},
-  {name:"瘣﹝摨?,sub:"撠平瘣﹝",color:"#d3dce7"},
-  {name:"??寥熊摨?,sub:"?典憟賢??,color:"#e5c49b"},
-  {name:"靘踹??",sub:"24H OPEN",color:"#d9e4d8"},
-  {name:"?嗉?",sub:"?啁憟質",color:"#d8c9a8"},
-  {name:"摰嗅滬?垣",sub:"撟喳?芷垣",color:"#e0d2bd"},
-  {name:"?疏摨?,sub:"??摨?,color:"#e8d1a5"}
+  {name:"阿宗麵線",sub:"大腸麵線",color:"#f4d36b"},
+  {name:"永和豆漿",sub:"燒餅・油條・豆漿",color:"#e8e0cb"},
+  {name:"巷口滷味",sub:"冷滷・熱滷",color:"#d9b36e"},
+  {name:"珍珠奶茶",sub:"手搖飲專賣店",color:"#e6c8a7"},
+  {name:"傳統理髮廳",sub:"男士理髮",color:"#d5d9d0"},
+  {name:"台灣小吃",sub:"炒飯・炒麵・湯品",color:"#edc477"},
+  {name:"水果行",sub:"新鮮水果",color:"#d5e2a7"},
+  {name:"五金百貨",sub:"家庭生活用品",color:"#d7d1c5"},
+  {name:"機車行",sub:"維修・保養",color:"#c6d2d8"},
+  {name:"照相館",sub:"證件照・沖洗",color:"#d9c8df"},
+  {name:"美而美早餐",sub:"早餐・漢堡・奶茶",color:"#f1d6a6"},
+  {name:"藥局",sub:"健康生活",color:"#d5e6d5"},
+  {name:"洗衣店",sub:"專業洗衣",color:"#d3dce7"},
+  {name:"老地方麵店",sub:"在地好味道",color:"#e5c49b"},
+  {name:"便利商店",sub:"24H OPEN",color:"#d9e4d8"},
+  {name:"茶行",sub:"台灣好茶",color:"#d8c9a8"},
+  {name:"家庭理髮",sub:"平價剪髮",color:"#e0d2bd"},
+  {name:"雜貨店",sub:"柑仔店",color:"#e8d1a5"}
 ];
 
 function shopTexture(shop,vertical=false){
@@ -1270,7 +1087,7 @@ function createAwning(x,y,z,side,color){
 }
 
 /* =========================
-   ?啣?撱箇?蝡
+   台式建築立面
 ========================= */
 
 function buildBuildings(){
@@ -1643,7 +1460,7 @@ function buildFacadeDetails(facades){
 }
 
 /* =========================
-   ?收蝺?
+   斑馬線
 ========================= */
 
 function buildCrossings(){
@@ -1714,7 +1531,7 @@ function buildCrossings(){
 }
 
 /* =========================
-   璈?璅∪?
+   機車模型
 ========================= */
 
 function createScooter(x,z,rotation,color){
@@ -1803,12 +1620,12 @@ function createScooter(x,z,rotation,color){
 
   cityGroup.add(g);
 
-  // 璈?璅∪??瑁遘瘝?Z嚗???閫漲閮?蝣唳?蝭?
+  // 機車模型長軸沿 Z，依旋轉角度計算碰撞範圍
   addObstacleRotatedBox(x,z,1.05,1.55,rotation);
 }
 
 /* =========================
-   瘙質?璅∪?
+   汽車模型
 ========================= */
 
 function createCar(x,z,rotation,type="car"){
@@ -1912,12 +1729,12 @@ function createCar(x,z,rotation,type="car"){
   const length=isVan?4.3:4.1;
   const width=2.2;
 
-  // 瘙質?蝣唳?蝭????閫漲隤踵
+  // 汽車碰撞範圍會隨旋轉角度調整
   addObstacleRotatedBox(x,z,width,length,rotation);
 }
 
 /* =========================
-   摰??銵?摰嗅
+   安全生成街道家具
 ========================= */
 
 function buildStreetFurniture(){
@@ -1927,7 +1744,7 @@ function buildStreetFurniture(){
   const benchMat=mat(0x8b6956);
   const metalMat=mat(0x55585b);
 
-  // 頝舐??箏??刻?閫??踹??桐?摨蝡
+  // 路燈固定在街角，避免遮住店面立面
   for(let i=0;i<85;i++){
 
     const pos=findCornerPlacement(.45,.45,220);
@@ -1953,8 +1770,8 @@ function buildStreetFurniture(){
     addObstacleCircle(x,z,.28);
   }
 
-  // 銵?璅?
-  // 璅寞?箏??刻?閫?靽?摨?????嗥?閬?
+  // 行道樹
+  // 樹木固定在街角，保留店面招牌與窗戶的視線
   for(let i=0;i<95;i++){
 
     const pos=findCornerPlacement(.9,.9,240);
@@ -2004,7 +1821,7 @@ function buildStreetFurniture(){
     addObstacleCircle(x,z,.42);
   }
 
-  // ?獢?
+  // 垃圾桶
   for(let i=0;i<45;i++){
 
     const pos=findWallPlacement(.62,.62,120);
@@ -2019,8 +1836,8 @@ function buildStreetFurniture(){
     addObstacleBox(x,z,.62,.62);
   }
 
-  // ?瑟?
-  // 靘??函??Ｘ??頧?霈璊票????
+  // 長椅
+  // 依照所在牆面方向旋轉，讓長椅貼牆排列
   for(let i=0;i<22;i++){
 
     const pos=findWallPlacement(1.7,.6,160);
@@ -2045,7 +1862,7 @@ function buildStreetFurniture(){
     addObstacleRotatedBox(x,z,1.9,.9,rotation);
   }
 
-  // 璈?
+  // 機車
   const scooterColors=[
     0x242629,0xb9b6ad,0x8c6c72,
     0x536a77,0x9c423f,0xd5d0c5,0x4c514c
@@ -2065,8 +1882,8 @@ function buildStreetFurniture(){
     );
   }
 
-  // 銝?祆掃頠?
-  // ?芸?閮勗??典???????甇餃毽??
+  // 一般汽車
+  // 只允許停在只有一個開口的死巷格
   for(let i=0;i<16;i++){
 
     const pos=findCarPlacement(2.2,4.1);
@@ -2081,7 +1898,7 @@ function buildStreetFurniture(){
     );
   }
 
-  // 閮?頠?
+  // 計程車
   for(let i=0;i<6;i++){
 
     const pos=findCarPlacement(2.2,4.1);
@@ -2096,7 +1913,7 @@ function buildStreetFurniture(){
     );
   }
 
-  // 撱?頠?
+  // 廂型車
   for(let i=0;i<6;i++){
 
     const pos=findCarPlacement(2.2,4.3);
@@ -2113,7 +1930,7 @@ function buildStreetFurniture(){
 }
 
 /* =========================
-   ?餌?
+   電線
 ========================= */
 
 function buildWires(){
@@ -2145,7 +1962,7 @@ function buildWires(){
 }
 
 /* =========================
-   ?唳?澆??亙???
+   地板發光入口與出口
 ========================= */
 
 function createGroundMarker(x,z,label,isEntrance=false){
@@ -2260,7 +2077,7 @@ function buildEntrance(){
   entranceRing=createGroundMarker(
     wx(sx),
     wz(sz),
-    "韏琿??亙",
+    "起點入口",
     true
   );
 }
@@ -2272,7 +2089,7 @@ function buildExitPortals(){
     const marker=createGroundMarker(
       e.worldX,
       e.worldZ,
-      "?箏 "+String(i+1).padStart(2,"0")
+      "出口 "+String(i+1).padStart(2,"0")
     );
 
     e.group=marker.group;
@@ -2284,7 +2101,7 @@ function buildExitPortals(){
 }
 
 /* =========================
-   撱箇??游撐?賢?餈瑕悅
+   建立整張都市迷宮
 ========================= */
 
 function disposeCity(){
@@ -2323,7 +2140,7 @@ function createCity(){
   buildBuildings();
   buildCrossings();
 
-  // 撱箇???撱箇?摰?敺???憪??冽蝵株??隞?
+  // 建築牆壁建立完成後，才開始安全放置街道物件
   buildStreetFurniture();
 
   buildWires();
@@ -2338,39 +2155,24 @@ function createCity(){
   ground.rotation.x=-Math.PI/2;
   ground.position.y=-.43;
   cityGroup.add(ground);
-  rebuildCollisionIndexes();
 }
 
 /* =========================
-   蝣唳??菜葫
+   碰撞偵測
 ========================= */
 
 function collidesWithBounds(x,z,bounds){
 
-  if(!collisionIndexReady){
-    for(const bound of bounds){
-      if(overlapsPlayer(x,z,bound))return true;
-    }
-    return false;
-  }
+  for(const b of bounds){
 
-  const index=bounds===wallBounds?wallCollisionIndex:obstacleCollisionIndex;
-  const minCellX=Math.floor((x-PLAYER_RADIUS)/CELL);
-  const maxCellX=Math.floor((x+PLAYER_RADIUS)/CELL);
-  const minCellZ=Math.floor((z-PLAYER_RADIUS)/CELL);
-  const maxCellZ=Math.floor((z+PLAYER_RADIUS)/CELL);
-  const checkId=++collisionCheckId;
+    const closestX=Math.max(b.minX,Math.min(x,b.maxX));
+    const closestZ=Math.max(b.minZ,Math.min(z,b.maxZ));
 
-  for(let cellX=minCellX;cellX<=maxCellX;cellX++){
-    for(let cellZ=minCellZ;cellZ<=maxCellZ;cellZ++){
-      const candidates=index.get(`${cellX},${cellZ}`);
-      if(!candidates)continue;
+    const dx=x-closestX;
+    const dz=z-closestZ;
 
-      for(const bound of candidates){
-        if(bound.lastCollisionCheck===checkId)continue;
-        bound.lastCollisionCheck=checkId;
-        if(overlapsPlayer(x,z,bound))return true;
-      }
+    if(dx*dx+dz*dz<PLAYER_RADIUS*PLAYER_RADIUS){
+      return true;
     }
   }
 
@@ -2404,28 +2206,30 @@ function canMove(x,z){
 }
 
 /* =========================
-   ?拙振蝘餃?
+   玩家移動
 ========================= */
 
 function movePlayer(delta){
 
-  if(gameState!=="playing")return;
+  if(!controls.isLocked)return;
 
   const speed=5.2;
+  const forward=new THREE.Vector3();
 
-  camera.getWorldDirection(moveDirection);
-  moveDirection.y=0;
-  moveDirection.normalize();
+  camera.getWorldDirection(forward);
+  forward.y=0;
+  forward.normalize();
 
-  const rightX=-moveDirection.z;
-  const rightZ=moveDirection.x;
+  const right=new THREE.Vector3(
+    -forward.z,0,forward.x
+  );
 
   let dx=0,dz=0;
 
-  if(keys.KeyW){dx+=moveDirection.x;dz+=moveDirection.z}
-  if(keys.KeyS){dx-=moveDirection.x;dz-=moveDirection.z}
-  if(keys.KeyA){dx-=rightX;dz-=rightZ}
-  if(keys.KeyD){dx+=rightX;dz+=rightZ}
+  if(keys.KeyW){dx+=forward.x;dz+=forward.z}
+  if(keys.KeyS){dx-=forward.x;dz-=forward.z}
+  if(keys.KeyA){dx-=right.x;dz-=right.z}
+  if(keys.KeyD){dx+=right.x;dz+=right.z}
 
   const length=Math.hypot(dx,dz);
   if(!length)return;
@@ -2446,7 +2250,7 @@ function movePlayer(delta){
 }
 
 /* =========================
-   ?箏閫貊
+   出口觸發
 ========================= */
 
 function checkExit(){
@@ -2471,73 +2275,45 @@ function checkExit(){
 function showResult(exit){
 
   gameState="result";
-  document.body.classList.remove("tool-game-active");
-  document.body.classList.remove("mobile-playing");
-  resetMobileControls();
   controls.unlock();
 
   $("hud").style.display="none";
   $("resultPlace").textContent=exit.place.name;
   $("resultDesc").textContent=exit.place.desc;
   $("resultOverlay").style.display="flex";
-  setHomeLogoVisible(true);
-  window.PickMeWallet.awardToolCompletion("travel-maze");
 }
 
 /* =========================
-   ???
+   開始遊戲
 ========================= */
 
 function startGame(){
-  const loadingStartedAt=performance.now();
-  gameState="loading";
-  setHomeLogoVisible(false);
+
+  generateMaze();
+  generateExits();
+  createCity();
+
+  const sx=Math.floor(N/2);
+  const sz=N-1;
+
+  camera.position.set(wx(sx),PLAYER_HEIGHT,wz(sz));
+  camera.rotation.set(0,0,0);
+
+  startTime=performance.now();
   keys={};
+  gameState="playing";
+
   $("timer").textContent="00:00";
   $("startOverlay").style.display="none";
   $("pauseOverlay").style.display="none";
   $("resultOverlay").style.display="none";
-  $("hud").style.display="none";
-  $("loadingMessage").firstChild.textContent="甇?撱箇?餈瑕悅";
-  $("loadingOverlay").style.display="grid";
+  $("hud").style.display="block";
 
-  if(!touchDevice)controls.lock();
-
-  requestAnimationFrame(()=>setTimeout(()=>{
-    generateMaze();
-    generateExits();
-    $("loadingMessage").firstChild.textContent="甇?撣蔭???航?";
-
-    requestAnimationFrame(()=>{
-      createCity();
-
-      const minimumLoadingTime=350;
-      const remainingLoadingTime=Math.max(
-        0,
-        minimumLoadingTime-(performance.now()-loadingStartedAt)
-      );
-
-      setTimeout(()=>{
-        const sx=Math.floor(N/2);
-        const sz=N-1;
-
-        camera.position.set(wx(sx),PLAYER_HEIGHT,wz(sz));
-        camera.rotation.set(0,0,0);
-
-        startTime=performance.now();
-        keys={};
-        gameState="playing";
-        document.body.classList.add("tool-game-active");
-        document.body.classList.toggle("mobile-playing",touchDevice);
-        $("loadingOverlay").style.display="none";
-        $("hud").style.display="block";
-      },remainingLoadingTime);
-    });
-  },0));
+  controls.lock();
 }
 
 /* =========================
-   ?怠?????
+   暫停與返回
 ========================= */
 
 controls.addEventListener("unlock",()=>{
@@ -2545,7 +2321,6 @@ controls.addEventListener("unlock",()=>{
   if(gameState==="playing"){
     gameState="paused";
     $("pauseOverlay").style.display="flex";
-    setHomeLogoVisible(true);
   }
 });
 
@@ -2554,30 +2329,25 @@ controls.addEventListener("lock",()=>{
   if(gameState==="playing"){
     $("pauseOverlay").style.display="none";
     $("hud").style.display="block";
-    setHomeLogoVisible(false);
   }
 });
 
 function goHome(){
 
   gameState="menu";
-  document.body.classList.remove("tool-game-active");
-  document.body.classList.remove("mobile-playing");
-  resetMobileControls();
   controls.unlock();
 
   $("hud").style.display="none";
   $("pauseOverlay").style.display="none";
   $("resultOverlay").style.display="none";
   $("startOverlay").style.display="flex";
-  setHomeLogoVisible(true);
 
   disposeCity();
   clearCollisionData();
 }
 
 /* =========================
-   ?萇?批
+   鍵盤控制
 ========================= */
 
 window.addEventListener("keydown",e=>{
@@ -2600,10 +2370,7 @@ $("startBtn").onclick=startGame;
 
 $("resumeBtn").onclick=()=>{
   gameState="playing";
-  document.body.classList.add("tool-game-active");
-  document.body.classList.toggle("mobile-playing",touchDevice);
-  setHomeLogoVisible(false);
-  if(!touchDevice)controls.lock();
+  controls.lock();
 };
 
 $("restartBtn").onclick=startGame;
@@ -2612,7 +2379,7 @@ $("againBtn").onclick=startGame;
 $("resultHomeBtn").onclick=goHome;
 
 /* =========================
-   ?澆??
+   發光動畫
 ========================= */
 
 function animateMarkers(delta,time){
@@ -2637,7 +2404,7 @@ function animateMarkers(delta,time){
 }
 
 /* =========================
-   ?
+   動畫
 ========================= */
 
 function animate(){
@@ -2670,7 +2437,7 @@ function animate(){
 animate();
 
 /* =========================
-   ?恍撠箏站
+   畫面尺寸
 ========================= */
 
 window.addEventListener("resize",()=>{
@@ -2682,9 +2449,5 @@ window.addEventListener("resize",()=>{
   renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
 });
 </script>
-
-<script src="../cursor.js"></script>
-<script src="../token-economy.js"></script>
-<script src="../site-home-logo.js"></script>
 </body>
 </html>

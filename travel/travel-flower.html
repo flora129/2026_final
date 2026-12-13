@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="stylesheet" href="../tool-intro-notebook.css">
 <script src="../tool-intro-notebook.js"></script>
-<title>PickooL嚚?菜捱摰</title>
+<title>Pickool｜花朵決定器</title>
 
 <style>
 * {
@@ -29,7 +29,7 @@ body {
     overflow-x: hidden;
 }
 
-/* 銝餌??*/
+/* 主畫面 */
 
 .container {
     width: 100%;
@@ -41,7 +41,7 @@ body {
     align-items: center;
 }
 
-/* 憌憿舐內 */
+/* 食物顯示 */
 
 .food-card {
     background: rgba(255,255,255,0.8);
@@ -64,7 +64,7 @@ body {
     transform: scale(1.15);
 }
 
-/* ?望???*/
+/* 花朵區域 */
 
 .flower-area {
     width: min(90vw, 560px);
@@ -78,7 +78,7 @@ body {
     inset: 0;
 }
 
-/* ?梁 */
+/* 花瓣 */
 
 .petal {
     position: absolute;
@@ -94,7 +94,7 @@ body {
     border-radius: 50% 50% 45% 45%;
 
     background: #f3b2c5;
-    border: 2px solid #d87597;
+    border: 1px solid #e99eb6;
 
     box-shadow: none;
     filter: none;
@@ -109,14 +109,14 @@ body {
 
 .petal:nth-child(even) {
     background: #f8c5d3;
-    border-color: #d98ba5;
+    border-color: #edafc1;
 }
 
 .petal:hover:not(.removed) {
     filter: none;
 }
 
-/* ???梁 */
+/* 拔下花瓣 */
 
 .petal.removed {
     opacity: 0;
@@ -129,7 +129,7 @@ body {
     pointer-events: none;
 }
 
-/* ?勗? */
+/* 花心 */
 
 .flower-center {
     position: absolute;
@@ -153,13 +153,13 @@ body {
     pointer-events: none;
 }
 
-/* ?蝯???*/
+/* 最終結果 */
 
 .result-overlay {
     position: fixed;
     inset: 0;
 
-    background: rgba(66, 98, 105, 0.45);
+    background: rgba(105,66,83,0.45);
 
     display: none;
     justify-content: center;
@@ -192,7 +192,7 @@ body {
     pointer-events: none;
 }
 
-/* 蝯??梁 */
+/* 結果花瓣 */
 
 .result-petal {
     width: 190px;
@@ -202,7 +202,7 @@ body {
 
     background: #f3b2c5;
 
-    border: 2px solid #d87597;
+    border: 2px solid #e99eb6;
 
     border-radius: 60% 60% 48% 48%;
 
@@ -242,7 +242,7 @@ body {
     }
 }
 
-/* ????*/
+/* 手機版 */
 
 @media(max-width: 500px) {
 
@@ -271,23 +271,21 @@ body {
 }
 
 </style>
-  <link rel="stylesheet" href="../blue-tool-theme.css">
-  <link rel="stylesheet" href="../site-home-logo.css">
 </head>
 
-<body class="blue-tool-page">
+<body>
 
 <div class="container">
 
-    <!-- 憌?迂 -->
+    <!-- 食物名稱 -->
 
     <div class="food-card">
         <div class="food-name" id="foodName">
-            ?恍?
+            火鍋
         </div>
     </div>
 
-    <!-- ?望 -->
+    <!-- 花朵 -->
 
     <div class="flower-area">
         <div class="flower" id="flower"></div>
@@ -296,7 +294,7 @@ body {
 
 </div>
 
-<!-- ?敺???-->
+<!-- 最後結果 -->
 
 <div
     class="result-overlay"
@@ -308,7 +306,7 @@ body {
 
         <div class="result-petal">
             <div class="result-food" id="resultFood">
-                ?恍?
+                火鍋
             </div>
         </div>
 
@@ -316,19 +314,17 @@ body {
 
 </div>
 
-<script src="../auth.js"></script>
 <script>
 
-const defaultFoods = [
-    "?箏?撣?,
-    "?啁姘蝮?,
-    "敶啣?蝮?,
-    "擃?撣?,
-    "?箔葉撣?,
-    "?梯蝮?
+// 五種食物
+
+const foods = [
+    "火鍋",
+    "拉麵",
+    "壽司",
+    "義大利麵",
+    "韓式料理"
 ];
-window.PickMePageData = { options: defaultFoods };
-const foods = defaultFoods;
 
 let totalPetals = 0;
 let removedPetals = 0;
@@ -346,7 +342,7 @@ const resultFood =
     document.getElementById("resultFood");
 
 
-// 撱箇??梁
+// 建立花瓣
 
 function createPetals() {
 
@@ -358,19 +354,19 @@ function createPetals() {
 
         petal.className = "petal";
 
-        // ?梁撟喳??啁??勗???
+        // 花瓣平均環繞花心排列
 
         petal.style.transform =
             `rotate(${i * angle}deg)`;
 
-        // ?冽??雿蔭
+        // 隨機掉落位置
 
         petal.style.setProperty(
             "--fall-x",
             `${Math.random() * 120 - 60}px`
         );
 
-        // 瘥??梁?函?暺?
+        // 每片花瓣獨立點擊
 
         petal.addEventListener("click", function(event) {
 
@@ -385,7 +381,7 @@ function createPetals() {
 }
 
 
-// ??桃??梁
+// 拔除單片花瓣
 
 function removePetal(petal) {
 
@@ -397,26 +393,26 @@ function removePetal(petal) {
         return;
     }
 
-    // ??梁
+    // 拔除花瓣
 
     petal.classList.add("removed");
 
     removedPetals++;
 
-    // 憒??舀?敺???銝???憌
+    // 如果是最後一片，不再切換食物
 
     if (removedPetals === totalPetals) {
 
         isFinished = true;
 
-        // 靽??桀?憿舐內????
+        // 保留目前顯示的食物
 
         setTimeout(showResult, 600);
 
         return;
     }
 
-    // ??敺?????憌
+    // 非最後一片才切換食物
 
     foodIndex = (foodIndex + 1) % foods.length;
 
@@ -430,24 +426,23 @@ function removePetal(petal) {
 }
 
 
-// 憿舐內蝯?
+// 顯示結果
 
 function showResult() {
 
     if (!isFinished) return;
 
-    // ???敺???憌
+    // 取得最後保留的食物
 
     const finalFood = foodName.textContent;
 
     resultFood.textContent = finalFood;
 
     resultOverlay.classList.add("show");
-    window.PickMeWallet.awardToolCompletion("travel-flower");
 }
 
 
-// ??蝯?銝西??憪銝頛?
+// 關閉結果並自動開始新一輪
 
 function closeResult() {
 
@@ -455,35 +450,35 @@ function closeResult() {
 
     isRestarting = true;
 
-    // ??蝯??恍
+    // 關閉結果畫面
 
     resultOverlay.classList.remove("show");
 
-    // 蝑?蝯??恍瘛∪
+    // 等待結果畫面淡出
 
     setTimeout(() => {
 
-        // 皜???
+        // 清除舊花瓣
 
         flower.innerHTML = "";
 
-        // ?冽??Ｙ? 7嚚?5 ???
+        // 隨機產生 7～15 片花瓣
 
         totalPetals = Math.floor(Math.random() * 9) + 7;
 
-        // ?蔭??豢?
+        // 重置遊戲數據
 
         removedPetals = 0;
         foodIndex = 0;
         isFinished = false;
 
-        // ?蔭憌?迂
+        // 重置食物名稱
 
         foodName.textContent = foods[0];
 
         foodName.classList.remove("change");
 
-        // ???啗??
+        // 生成新花瓣
 
         createPetals();
 
@@ -493,7 +488,7 @@ function closeResult() {
 }
 
 
-// ??????
+// 初始化遊戲
 
 function initGame() {
 
@@ -513,7 +508,5 @@ initGame();
 
 </script>
 
-  <script src="../token-economy.js"></script>
-  <script src="../site-home-logo.js"></script>
 </body>
 </html>

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>PickooL嚚??/title>
+<title>PickooL｜拼圖</title>
 <link rel="stylesheet" href="../tool-intro-notebook.css">
 <link rel="stylesheet" href="../cursor.css">
 <link rel="stylesheet" href="../site-home-logo.css">
@@ -70,8 +70,17 @@ body{
   const N = 4, K = 0.17, M = 0.22, SZ = 1 + 2 * M, TOL = 0.18 * K;
   const NS = 'http://www.w3.org/2000/svg';
   const FONT = '"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif';
-  const OPTIONS = ['擐??','?湧???,'?駁◢??,'??','??憭?','霅瑟???,'霅瑕???,'擐偌','瘜⊥鴃??,'?拙','?望?','?剛?','?脩?','????','?啣???,'?粹ˇ','擐砍???,'鞎撠','餈瑚??','撌批???,'?極擗嗾','蝬?蝟?','蝎曉??','?嗾蝳桃?','瘜⊿熊','獢?','??敺?,'?桀璅?,'摮蝑?,'撽?蝞?];
+  const OPTIONS = ['香氛蠟燭','擴香石','電風扇','折傘','造型夜燈','護手霜','護唇膏','香水','泡澡球','玩偶','抱枕','扭蛋','盲盒','造型拖鞋','鑰匙圈','擺飾','馬克杯','貓咪小物','迷你盆栽','巧克力','手工餅乾','綜合糖果','精品咖啡','果乾禮盒','泡麵','桌遊','拍立得','刮刮樂','存錢筒','驚喜箱'];
   window.PickMePageData = { options: OPTIONS };
+  window.PickMePuzzleNotebook = {
+    choose(originalOption) {
+      const selected = window.PickMeIntroNotebook?.choose()?.[0]?.value;
+      return typeof selected === 'string' && selected.trim() ? selected : originalOption;
+    },
+    record(result) {
+      window.PickMeIntroNotebook?.record(result);
+    },
+  };
   const PARTNERS = ['cat','penguin','pink','white','rabbit','bear','fox'];
   const PALETTE = [['#fde3dc','#f8c9d4'],['#dcecf7','#c7d8f4'],['#e4f1dc','#c9e6d3'],['#fff0cf','#fbd9c0'],['#e9defa','#d3d0f5'],['#d8f1ef','#c3e3ee']];
   const DEFAULT_SCENE = {
@@ -125,7 +134,7 @@ body{
   const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const blobUrl = svg => { const u = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' })); urls.push(u); return u; };
 
-  /* ---------- 甇??? ---------- */
+  /* ---------- 正面圖片 ---------- */
   function frontSVG(id, design) {
     if (design === 'logo') {
       return `<rect width="400" height="400" fill="#dcecf7"/><image href="../images/pickme-logo.png" x="0" y="0" width="400" height="400" preserveAspectRatio="xMidYMid meet"/>`;
@@ -153,7 +162,7 @@ body{
 ${trees}${dots}${scene.decor}${artwork}`;
   }
 
-  /* ---------- ?嚗璈??---------- */
+  /* ---------- 背面：隨機選項 ---------- */
   function backSVG(opt) {
     const [c1, c2] = PALETTE[rnd(PALETTE.length)];
     const size = Math.min(84, 260 / opt.length);
@@ -163,13 +172,13 @@ ${trees}${dots}${scene.decor}${artwork}`;
 <rect x="29" y="29" width="342" height="342" rx="22" fill="none" stroke="#fff" stroke-width="2" opacity=".8"/>
 <circle cx="66" cy="66" r="22" fill="#fff" opacity=".25"/><circle cx="334" cy="334" r="28" fill="#fff" opacity=".22"/>
 <path d="M200 52l7 14 15 2-11 10 3 15-14-7-14 7 3-15-11-10 15-2z" fill="#fff" opacity=".75"/>
-<text x="200" y="173" text-anchor="middle" font-family='${FONT}' font-size="25" letter-spacing="5" fill="#6c6078">撠望捱摰</text>
+<text x="200" y="173" text-anchor="middle" font-family='${FONT}' font-size="25" letter-spacing="5" fill="#6c6078">就決定是</text>
 <rect x="48" y="194" width="304" height="92" rx="22" fill="#fff" opacity=".68" stroke="#fff" stroke-width="2"/>
 <text x="200" y="240" text-anchor="middle" dominant-baseline="middle" font-family='${FONT}' font-weight="700" font-size="${size}" fill="#4d4457">${opt}</text>
 <circle cx="64" cy="335" r="5" fill="#fff" opacity=".8"/><circle cx="336" cy="65" r="5" fill="#fff" opacity=".8"/></svg>`;
   }
 
-  /* ---------- ?澆?敶Ｙ?嚗??韏瑁??寞局嚗?---------- */
+  /* ---------- 拼圖形狀（半圓凸起與凹槽） ---------- */
   const f = n => +n.toFixed(4);
   function edge(ax, ay, dx, dy, s) {
     const R = 0.15, bx = ax + dx, by = ay + dy;
@@ -178,7 +187,7 @@ ${trees}${dots}${scene.decor}${artwork}`;
   }
   const shape = (t, r, b, l) => `M0 0${edge(0,0,1,0,t)}${edge(1,0,0,1,r)}${edge(1,1,-1,0,b)}${edge(0,1,0,-1,l)}Z`;
 
-  /* ---------- 撱箇?? ---------- */
+  /* ---------- 建立遊戲 ---------- */
   function build() {
     urls.forEach(URL.revokeObjectURL); urls = [];
     group.innerHTML = ''; P = []; order = [];
@@ -226,7 +235,7 @@ ${trees}${dots}${scene.decor}${artwork}`;
   }
   function applyZ() { order.forEach((p, k) => { p.el.style.transform = `translateZ(${k * 0.25}px)`; }); }
 
-  /* ---------- ? ---------- */
+  /* ---------- 拖曳 ---------- */
   function frac(e) {
     const b = board.getBoundingClientRect();
     return [(e.clientX - b.left) / b.width, (e.clientY - b.top) / b.height];
@@ -255,7 +264,7 @@ ${trees}${dots}${scene.decor}${artwork}`;
     if (m.best === N * N) finish(m.members);
   }
 
-  /* ---------- 隞亦撠?蝵桀摰?---------- */
+  /* ---------- 以相對位置判定 ---------- */
   function progress() {
     let best = 0, members = [];
     for (const a of P) {
@@ -266,7 +275,7 @@ ${trees}${dots}${scene.decor}${artwork}`;
     return { best, members };
   }
 
-  /* ---------- 摰?敺蝯?3D 蝧駁 ---------- */
+  /* ---------- 完成後整組 3D 翻面 ---------- */
   function finish(ms) {
     locked = true; resultShown = false; board.classList.add('done');
     window.PickMeWallet?.awardToolCompletion('gift-puzzle');
@@ -310,7 +319,7 @@ ${trees}${dots}${scene.decor}${artwork}`;
 
   document.addEventListener('click', event => {
     if (!resultShown) return;
-    if (event.target instanceof Element && event.target.closest('.extended-page-actions, .extended-notebook-overlay')) return;
+    if (event.target instanceof Element && event.target.closest('.tool-page-actions, .tool-notebook-overlay, .extended-page-actions, .extended-notebook-overlay')) return;
     restart();
   });
   window.addEventListener('pickme-puzzle-options-changed', restart);

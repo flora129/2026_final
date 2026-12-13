@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="stylesheet" href="../tool-intro-notebook.css">
 <script src="../tool-intro-notebook.js"></script>
-<title>PickooL嚚予蝛粹?銵?</title>
+<title>PickMe｜天空飛行選擇器</title>
 
 <script type="importmap">
 {
@@ -51,7 +51,7 @@ button{
   display:flex;
   justify-content:center;
   align-items:center;
-  background:rgba(244, 253, 255, .88);
+  background:rgba(255,244,248,.88);
   backdrop-filter:blur(8px);
   padding:20px;
 }
@@ -64,7 +64,7 @@ button{
   border:5px solid white;
   border-radius:28px;
   padding:30px;
-  box-shadow:0 12px 40px rgba(75, 117, 125, .18);
+  box-shadow:0 12px 40px rgba(125,75,100,.18);
   text-align:center;
 }
 
@@ -105,10 +105,10 @@ h1{
 
 .hidden{display:none!important}
 
-/* ???恍 */
+/* 開始畫面 */
 #startScreen{
   background:
-    linear-gradient(rgba(245, 253, 255, .82),rgba(245, 253, 255, .9)),
+    linear-gradient(rgba(255,245,249,.82),rgba(255,245,249,.9)),
     radial-gradient(circle at 20% 20%,#fff,transparent 45%);
 }
 
@@ -125,7 +125,7 @@ h1{
   color:#8c6678;
 }
 
-/* ?啣??豢? */
+/* 地圖選擇 */
 #mapScreen{display:none}
 #mapScreen.active{display:flex}
 .map-panel{width:min(1100px,100%)}
@@ -142,7 +142,7 @@ h1{
   position:relative;
   border-radius:13px;
   border:3px solid white;
-  box-shadow:0 4px 10px rgba(55, 84, 90, .15);
+  box-shadow:0 4px 10px rgba(90,55,70,.15);
   overflow:hidden;
   cursor:pointer;
   transition:.2s;
@@ -153,7 +153,7 @@ h1{
 
 .map-card:hover{
   transform:translateY(-5px) scale(1.025);
-  box-shadow:0 8px 16px rgba(55, 84, 90, .2);
+  box-shadow:0 8px 16px rgba(90,55,70,.2);
 }
 
 .parchment{
@@ -220,7 +220,7 @@ h1{
 }
 
 .map-card.selected::after{
-  content:"??;
+  content:"✓";
   position:absolute;
   top:6px;
   right:7px;
@@ -240,7 +240,7 @@ h1{
   margin:10px 0 20px;
 }
 
-/* 憌? HUD */
+/* 飛行 HUD */
 #hud{
   display:none;
   position:fixed;
@@ -311,7 +311,7 @@ h1{
   padding:9px 16px;
   border:1px solid rgba(255,83,83,.75);
   border-radius:12px;
-  background:rgba(24, 76, 86, .82);
+  background:rgba(86,24,31,.82);
   white-space:nowrap;
   font-size:14px;
   font-weight:700;
@@ -355,7 +355,7 @@ h1{
   transition:transform .12s linear;
 }
 
-/* 擏???*/
+/* 駕駛艙 */
 #cockpit{
   position:fixed;
   z-index:4;
@@ -501,7 +501,7 @@ h1{
   .cockpit-console{padding:4px}
 }
 
-/* 憌??萵??*/
+/* 飛機操縱盤 */
 #yokeArea{
   position:fixed;
   z-index:7;
@@ -596,7 +596,7 @@ h1{
   pointer-events:none;
 }
 
-/* 蝯? */
+/* 結果 */
 #resultScreen{display:none}
 #resultScreen.active{display:flex}
 
@@ -656,78 +656,77 @@ h1{
   #eventAlert{top:92px;max-width:92vw;white-space:normal;text-align:center}
 }
 </style>
-  <link rel="stylesheet" href="../blue-tool-theme.css">
 </head>
 
 <body>
 
 <div id="game"></div>
 
-<!-- ???恍 -->
+<!-- 開始畫面 -->
 <div id="startScreen" class="screen">
   <div class="panel start-card">
-
-    <h1>憭拍征憌??豢???/h1>
+    <div class="start-icon">✈️</div>
+    <h1>天空飛行選擇器</h1>
     <p class="subtitle">
-      ?豢?銝撘萇?蟡??擏?憌???憭拍征銝剔?瘚桀雀??
+      選擇一張神祕地圖，駕駛飛機前往天空中的浮島。
     </p>
 
     <div class="rule-list">
-      ???批遣 30 ????br>
-      ??瘥活??賣???冽???<br>
-      ???豢??啣?敺???摰?<br>
-      ??憌??葉銝?憿舐內?賊?<br>
-      ?????敺??????
+      ✦ 內建 30 個隱藏選項<br>
+      ✦ 每次遊戲都會重新隨機排列<br>
+      ✦ 選擇地圖後才會鎖定目的地<br>
+      ✦ 飛行途中不會顯示選項<br>
+      ✦ 成功降落後才會揭曉結果
     </div>
 
-    <button class="primary" id="startButton">???</button>
+    <button class="primary" id="startButton">開始遊戲</button>
   </div>
 </div>
 
-<!-- ?啣??豢? -->
+<!-- 地圖選擇 -->
 <div id="mapScreen" class="screen">
   <div class="panel map-panel">
-    <h1>?豢?雿?蟡??啣?</h1>
-    <p class="subtitle">30 撘萄?葉嚗??撘萎??粹活??銵???/p>
+    <h1>選擇你的神祕地圖</h1>
+    <p class="subtitle">30 張地圖中，選擇一張作為這次的飛行目的地。</p>
 
     <div class="map-grid" id="mapGrid"></div>
 
-    <p class="map-hint">?啣?銝?憿舐內撠??賊?嚗??閬粹??/p>
-    <button class="primary" id="confirmMap" disabled>蝣箄??啣?銝西絲憌?/button>
+    <p class="map-hint">地圖不會顯示對應選項，請憑直覺選擇。</p>
+    <button class="primary" id="confirmMap" disabled>確認地圖並起飛</button>
   </div>
 </div>
 
-<!-- 憌? HUD -->
+<!-- 飛行 HUD -->
 <div id="hud">
   <div class="hud-top">
     <div class="hud-box">
-      <div>憌??漲</div>
+      <div>飛行速度</div>
       <strong id="speedValue">0</strong> km/h
     </div>
 
     <div class="hud-box">
-      <div>憌?擃漲</div>
+      <div>飛行高度</div>
       <strong id="altitudeValue">0</strong> m
     </div>
 
     <div class="hud-box">
-      <div>?桃??啗???/div>
+      <div>目的地距離</div>
       <strong id="distanceValue">---</strong>
     </div>
 
     <div class="hud-box">
-      <div>憭拇除</div>
-      <strong id="weatherValue">?湔?</strong>
+      <div>天氣</div>
+      <strong id="weatherValue">晴朗</strong>
     </div>
   </div>
 
   <div class="crosshair"></div>
   <div id="navigation">
-    ?桃??唳??<span id="targetArrow">??/span>
-    <strong id="bearingValue">0簞</strong>
+    目的地方向 <span id="targetArrow">↑</span>
+    <strong id="bearingValue">0°</strong>
   </div>
   <div id="eventAlert" role="status" aria-live="polite">
-    <span class="event-alert-icon" aria-hidden="true">??/span>
+    <span class="event-alert-icon" aria-hidden="true">▲</span>
     <span id="eventAlertText"></span>
   </div>
 </div>
@@ -752,7 +751,7 @@ h1{
   </div>
 </div>
 
-<!-- 憌??萵??-->
+<!-- 飛機操縱盤 -->
 <div id="yokeArea" class="hidden">
   <div id="yoke">
     <svg viewBox="0 0 260 190" xmlns="http://www.w3.org/2000/svg">
@@ -776,11 +775,11 @@ h1{
         </linearGradient>
       </defs>
 
-      <!-- ?萵?支葉????-->
+      <!-- 操縱盤中間連接架 -->
       <path class="yoke-metal"
         d="M119 78 L119 145 Q119 158 130 158 Q141 158 141 145 L141 78 Z"/>
 
-      <!-- 撌血?⊥? -->
+      <!-- 左側握把 -->
       <path class="yoke-grip"
         d="M119 70
            C105 56 86 45 65 42
@@ -792,7 +791,7 @@ h1{
            C95 82 108 91 119 104
            Z"/>
 
-      <!-- ?喳?⊥? -->
+      <!-- 右側握把 -->
       <path class="yoke-grip"
         d="M141 70
            C155 56 174 45 195 42
@@ -804,45 +803,45 @@ h1{
            C165 82 152 91 141 104
            Z"/>
 
-      <!-- ?⊥??惇?批 -->
+      <!-- 握把金屬內側 -->
       <path class="yoke-detail"
         d="M23 48 Q55 43 91 70"/>
       <path class="yoke-detail"
         d="M237 48 Q205 43 169 70"/>
 
-      <!-- 銝剖亢????-->
+      <!-- 中央連接盤 -->
       <path class="yoke-center"
         d="M105 68 Q130 54 155 68 L153 111 Q130 126 107 111 Z"/>
 
-      <text x="130" y="91" class="yoke-logo">Pickool</text>
+      <text x="130" y="91" class="yoke-logo">PICKME</text>
       <path d="M115 101 Q130 107 145 101"
         fill="none" stroke="#e9bdcd" stroke-width="2"/>
 
-      <!-- 銝剖亢頠詨? -->
+      <!-- 中央軸心 -->
       <circle cx="130" cy="145" r="13"
         fill="#222938" stroke="#aeb5c3" stroke-width="4"/>
       <circle cx="130" cy="145" r="5" fill="#d6dbe4"/>
     </svg>
   </div>
-  <div id="yokeHint">撌血?頧?嚗??璈澈???甇?/div>
+  <div id="yokeHint">左右拖曳轉向，放開後機身會自動回正</div>
 </div>
 
 <div id="flightControls" class="hidden">
-  W / S嚗?雿A / D嚗???br>
-  ??/ ??瘝寥??L嚗???
+  W / S：高低　A / D：轉向<br>
+  ↑ / ↓：油門　L：降落
 </div>
 
-<button id="landingButton" class="primary">?岫?</button>
+<button id="landingButton" class="primary">嘗試降落</button>
 
-<!-- 蝯? -->
+<!-- 結果 -->
 <div id="resultScreen" class="screen">
   <div class="panel start-card">
-    <div class="result-icon">??儭?/div>
-    <h1>???菟??桃??堆?</h1>
-    <p class="result-label">?活?賭葉??</p>
-    <div class="result-value" id="resultValue">?賊?銝</div>
-    <p class="subtitle">憌?隞餃?摰???/p>
-    <button class="primary" id="restartButton">???</button>
+    <div class="result-icon">🏝️</div>
+    <h1>成功抵達目的地！</h1>
+    <p class="result-label">這次抽中的選項是</p>
+    <div class="result-value" id="resultValue">選項一</div>
+    <p class="subtitle">飛行任務完成。</p>
+    <button class="primary" id="restartButton">重新開始</button>
   </div>
 </div>
 
@@ -850,7 +849,7 @@ h1{
 import * as THREE from "three";
 
 /* =========================
-   ?箸閮剖?
+   基本設定
 ========================= */
 
 const game = document.getElementById("game");
@@ -882,17 +881,16 @@ sun.castShadow = true;
 scene.add(sun);
 
 /* =========================
-   ?鞈?
+   遊戲資料
 ========================= */
 
 const chineseNumbers = [
-  "銝","鈭?,"銝?,"??,"鈭?,"??,"銝?,"??,"銋?,"??,
-  "??","??","??","??","??","?","??","?","??","鈭?",
-  "鈭?銝","鈭?鈭?,"鈭?銝?,"鈭???,"鈭?鈭?,"鈭???,"鈭?銝?,"鈭???,"鈭?銋?,"銝?"
+  "一","二","三","四","五","六","七","八","九","十",
+  "十一","十二","十三","十四","十五","十六","十七","十八","十九","二十",
+  "二十一","二十二","二十三","二十四","二十五","二十六","二十七","二十八","二十九","三十"
 ];
 
-const options = chineseNumbers.map(n=>"?賊?"+n);
-window.PickMePageData = { options };
+const options = chineseNumbers.map(n=>"選項"+n);
 
 let maps = [];
 let selectedMap = null;
@@ -931,7 +929,7 @@ let situationWarningShown = false;
 let alertOwner = null;
 let alertTimeout = null;
 
-/* ?萵?斗?嗉???*/
+/* 操縱盤控制變數 */
 let yokeDragging = false;
 let yokeTurn = 0;
 let yokePointerStart = 0;
@@ -941,15 +939,15 @@ const yokeArea = document.getElementById("yokeArea");
 const yokeElement = document.getElementById("yoke");
 
 const weatherTypes = [
-  {name:"?湔?",fog:0x91c9ec,intensity:1},
-  {name:"?",fog:0xc2d4df,intensity:.7},
-  {name:"撘琿◢",fog:0x9ab7cc,intensity:.9},
-  {name:"憭",fog:0xf3b69d,intensity:.9},
-  {name:"?琿",fog:0x58677e,intensity:.5}
+  {name:"晴朗",fog:0x91c9ec,intensity:1},
+  {name:"薄霧",fog:0xc2d4df,intensity:.7},
+  {name:"強風",fog:0x9ab7cc,intensity:.9},
+  {name:"夕陽",fog:0xf3b69d,intensity:.9},
+  {name:"雷雨",fog:0x58677e,intensity:.5}
 ];
 
 /* =========================
-   ?冽?撌亙
+   隨機工具
 ========================= */
 
 function shuffle(array){
@@ -968,7 +966,7 @@ function random(min,max){
 }
 
 /* =========================
-   憌??萵?支???
+   飛機操縱盤互動
 ========================= */
 
 function updateYokeVisual(){
@@ -992,7 +990,7 @@ yokeArea.addEventListener("pointermove",e=>{
 
   const deltaX = e.clientX-yokePointerStart;
 
-  // 撌血?頝頧?????摨?
+  // 左右拖曳距離轉換成轉向幅度
   yokeTurn = THREE.MathUtils.clamp(
     yokeStartTurn+deltaX/85,
     -1,
@@ -1014,7 +1012,7 @@ yokeArea.addEventListener("pointercancel",releaseYoke);
 yokeArea.addEventListener("lostpointercapture",releaseYoke);
 
 /* =========================
-   ?啣??∠?
+   地圖卡片
 ========================= */
 
 const mapColors = [
@@ -1024,7 +1022,7 @@ const mapColors = [
 
 const sealColors = [
   "#c86e78","#9d81bb","#7da8b5","#d2a34f","#7eaa87",
-  "#d18d6c","#b76e83","#8e9fbd","#a88d75","#91b6bd"
+  "#d18d6c","#b76e83","#8e9fbd","#a88d75","#bd91ae"
 ];
 
 function createMapSVG(seed){
@@ -1094,7 +1092,7 @@ function renderMaps(){
 }
 
 /* =========================
-   憭拍征鋆ˇ
+   天空裝飾
 ========================= */
 
 function createCloud(x,y,z,scale=1){
@@ -1144,7 +1142,7 @@ for(let i=0;i<90;i++){
 }
 
 /* =========================
-   瘚桀雀撱箸?
+   浮島建構
 ========================= */
 
 function createIsland(x,y,z,size,isTarget=false){
@@ -1303,7 +1301,7 @@ function createWorldIslands(){
 }
 
 /* =========================
-   ?桃???
+   目的地
 ========================= */
 
 function createDestination(){
@@ -1329,7 +1327,7 @@ function createDestination(){
 }
 
 /* =========================
-   ?冽輕
+   雨滴
 ========================= */
 
 function createRain(){
@@ -1361,7 +1359,7 @@ function createRain(){
 }
 
 /* =========================
-   ?????
+   遊戲初始化
 ========================= */
 
 function resetFlight(){
@@ -1398,7 +1396,6 @@ function resetFlight(){
 }
 
 function startGame(){
-  document.body.classList.add("tool-game-active");
   maps=shuffle(options).map((option,index)=>({
     id:index,
     option
@@ -1435,7 +1432,7 @@ function beginFlight(){
 }
 
 /* =========================
-   憭拇除
+   天氣
 ========================= */
 
 function showEventAlert(message,type="warning",owner=""){
@@ -1481,7 +1478,7 @@ function updateWeather(delta){
   if(weatherTimer>=20&&!weatherWarningShown){
     const upcomingWeather=(weatherIndex+1)%weatherTypes.length;
     showEventAlert(
-      `?喳?頧${weatherTypes[upcomingWeather].name}`,
+      `即將轉為${weatherTypes[upcomingWeather].name}`,
       "warning",
       "weather"
     );
@@ -1498,11 +1495,11 @@ function updateWeather(delta){
 }
 
 const flightSituations=[
-  {name:"?湧◢蝒必",type:"crosswind",duration:7},
-  {name:"銝?瘞??",type:"downdraft",duration:6},
-  {name:"撘瑞?鈭?",type:"turbulence",duration:7},
-  {name:"銝?瘞??",type:"updraft",duration:6},
-  {name:"??◢?冽?",type:"gust",duration:6}
+  {name:"側風突襲",type:"crosswind",duration:7},
+  {name:"下沉氣流",type:"downdraft",duration:6},
+  {name:"強烈亂流",type:"turbulence",duration:7},
+  {name:"上升氣流",type:"updraft",duration:6},
+  {name:"陣風推擠",type:"gust",duration:6}
 ];
 
 function updateSituation(delta){
@@ -1526,7 +1523,7 @@ function updateSituation(delta){
       Math.floor(Math.random()*flightSituations.length)
     ];
     showEventAlert(
-      `瘜冽?嚗撠??{pendingSituation.name}`,
+      `注意！即將遭遇${pendingSituation.name}`,
       "warning",
       "situation"
     );
@@ -1547,7 +1544,7 @@ function updateSituation(delta){
 }
 
 /* =========================
-   憌??批
+   飛行控制
 ========================= */
 
 window.addEventListener("keydown",e=>{
@@ -1640,7 +1637,7 @@ function updateFlight(delta){
   camera.rotation.y=yaw+Math.sin(shakeTime*13)*.03*windShake;
   camera.rotation.x=-pitch+Math.sin(shakeTime*19)*.035*windShake;
 
-  // 憌?頧???閬??暹?
+  // 飛機轉彎時的視角傾斜
   camera.rotation.z=bank*.72+Math.sin(shakeTime*23)*.045*windShake;
 
   if(rainParticles&&rainParticles.visible){
@@ -1681,7 +1678,7 @@ function updateFlight(delta){
   document.getElementById("targetArrow").style.transform=
     `rotate(${THREE.MathUtils.radToDeg(relativeBearing)}deg)`;
   document.getElementById("bearingValue").textContent=
-    `${relativeBearing>=0?"+":"??}${Math.round(bearingDegrees)}簞`;
+    `${relativeBearing>=0?"+":"−"}${Math.round(bearingDegrees)}°`;
   const gaugeAngles={
     altitude:-130+(altitude/300)*260,
     bank:bank*145,
@@ -1695,7 +1692,7 @@ function updateFlight(delta){
     );
   });
   document.getElementById("cockpitReadout").textContent=
-    `${Math.round(speed*3.6)} KM/H 繚 ${Math.round(altitude*10)} M`;
+    `${Math.round(speed*3.6)} KM/H · ${Math.round(altitude*10)} M`;
 
   document.getElementById("speedValue").textContent=
     Math.round(speed*3.6);
@@ -1718,7 +1715,7 @@ function updateFlight(delta){
 }
 
 /* =========================
-   ??文?
+   降落判定
 ========================= */
 
 function tryLanding(){
@@ -1751,14 +1748,14 @@ function tryLanding(){
     },800);
 
   }else{
-    let message="撠?圈??拙????蝵柴?;
+    let message="尚未到達適合降落的位置。";
 
     if(horizontalDistance>=90){
-      message="隢匱蝥??筑撜園?銵????頝???;
+      message="請繼續朝向浮島飛行，靠近降落跑道。";
     }else if(heightDifference>=32){
       message=position.y>targetPosition.y+44
-        ?"擃漲憭芷?嚗???S 銝???
-        :"擃漲憭芯?嚗?蝔凝??W ?砍???;
+        ?"高度太高，請按 S 下降。"
+        :"高度太低，請稍微按 W 爬升。";
     }
 
     showEventAlert(message,"info","landing");
@@ -1767,11 +1764,10 @@ function tryLanding(){
 }
 
 /* =========================
-   ?剜?蝯?
+   揭曉結果
 ========================= */
 
 function showResult(){
-  document.body.classList.remove("tool-game-active");
   document.getElementById("hud").classList.remove("active");
   document.getElementById("cockpit").classList.add("hidden");
   document.getElementById("flightControls").classList.add("hidden");
@@ -1779,11 +1775,10 @@ function showResult(){
 
   document.getElementById("resultValue").textContent=lockedOption;
   document.getElementById("resultScreen").classList.add("active");
-  window.PickMeWallet.awardToolCompletion("food-sky");
 }
 
 /* =========================
-   鈭辣
+   事件
 ========================= */
 
 document.getElementById("startButton").addEventListener("click",startGame);
@@ -1802,14 +1797,14 @@ document.getElementById("restartButton").addEventListener("click",()=>{
 });
 
 /* =========================
-   ?湔撱箇?
+   場景建立
 ========================= */
 
 createWorldIslands();
 createRain();
 
 /* =========================
-   ?
+   動畫
 ========================= */
 
 const clock=new THREE.Clock();
@@ -1831,7 +1826,7 @@ function animate(){
 animate();
 
 /* =========================
-   ?恍撠箏站
+   畫面尺寸
 ========================= */
 
 window.addEventListener("resize",()=>{
@@ -1842,8 +1837,5 @@ window.addEventListener("resize",()=>{
 });
 </script>
 
-<script src="../cursor.js"></script>
-<script src="../token-economy.js"></script>
-<script src="../site-home-logo.js"></script>
 </body>
 </html>

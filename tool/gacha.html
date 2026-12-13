@@ -3,17 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PickooL｜扭蛋機</title>
+<title>PickMe｜扭蛋機教學</title>
 <link rel="stylesheet" href="../tool-transition.css">
+<link rel="stylesheet" href="../tool-intro-notebook.css">
 <script src="../tool-transition.js"></script>
+<script src="../tool-intro-notebook.js"></script>
 
 <link rel="stylesheet" href="gacha.css">
-  <link rel="stylesheet" href="../blue-tool-theme.css">
-  <link rel="stylesheet" href="../gacha-art.css">
-  <link rel="stylesheet" href="../site-home-logo.css">
 </head>
 
-<body class="blue-tool-page">
+<body>
 
 <div class="ambient-decorations">
     <span class="deco deco-star">✦</span>
@@ -29,7 +28,6 @@
 
 
 <div class="gachapon-machine" id="machine">
-    <img class="gacha-machine-art" src="../images/tool-gacha.png" alt="" draggable="false">
 
     <div class="machine-top">
         <div class="lights">
@@ -42,6 +40,10 @@
             <span class="light"></span>
             <span class="light"></span>
         </div>
+    </div>
+
+    <div class="gachapon-window" id="window">
+        <canvas id="gachaCanvas"></canvas>
     </div>
 
     <div class="control-panel" id="controlPanel">
@@ -66,7 +68,12 @@
 
 <!-- 滾出來的扭蛋 -->
 <div class="gacha-drop-container" id="eggContainer">
-        <canvas class="egg-shell" id="eggShell" width="140" height="140" aria-hidden="true"></canvas>
+    <div class="egg-shell" id="eggShell">
+        <div class="shell-top" id="eggTop">
+            <span class="egg-face" id="eggFace">ᵔᴥᵔ</span>
+        </div>
+        <div class="shell-bottom"></div>
+    </div>
 </div>
 
 <!-- 點擊任意位置關閉結果 -->
@@ -80,10 +87,47 @@
     <div class="card-number" id="cardNumber">選項一</div>
 </div>
 
-<script src="../gacha-art.js"></script>
+<!-- 新手教學面板 -->
+<div class="tutorial-overlay show" id="tutorialOverlay">
+    <div class="tutorial-box">
+
+        <div class="tutorial-step" id="tutorialStep">新手教學</div>
+
+        <div class="tutorial-title" id="tutorialTitle">
+            歡迎來到 PickMe扭蛋機！
+        </div>
+
+        <div class="tutorial-text" id="tutorialText">
+            喜歡轉扭蛋嗎？快來轉一個吧！
+        </div>
+
+        <div class="tutorial-progress" id="tutorialProgress">
+            <span class="tutorial-dot active"></span>
+            <span class="tutorial-dot"></span>
+            <span class="tutorial-dot"></span>
+            <span class="tutorial-dot"></span>
+        </div>
+
+        <div class="tutorial-actions">
+            <button
+                class="tutorial-button"
+                id="tutorialButton"
+            >
+                開始教學
+            </button>
+
+            <button
+                class="tutorial-skip-button"
+                id="tutorialSkip"
+            >
+                跳過教學
+            </button>
+        </div>
+
+    </div>
+</div>
+
 <script src="gacha.js"></script>
 
-  <script src="../token-economy.js"></script>
-  <script src="../site-home-logo.js"></script>
 </body>
 </html>

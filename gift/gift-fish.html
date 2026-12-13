@@ -1,6 +1,6 @@
 <!DOCTYPE html>
-<html lang="zh-Hant"><head><meta charset="utf-8"><title>PickooL嚚?擳?/title>
-<meta name="claude:search" content="蝚砌?鈭箇迂 3D 瘚瑕?擳????嚗??臭???20 ?賊??璈??擳黎銝剜虜瘜喋?皞蒂撠?嚗??啁洵銝?餃葆瘛⊥楚?????撠望??剜?撠????隡潭蝐扎??斤?????研?>
+<html lang="zh-Hant"><head><meta charset="utf-8"><title>PickooL｜捕魚</title>
+<meta name="claude:search" content="第一人稱 3D 海底魚叉捕魚遊戲，也是一個 20 選項的隨機選擇器。在魚群中游泳、瞄準並射擊，捕到第一隻帶淡淡金色光暈的魚就會揭曉對應的選項。類似抽籤、轉盤的遊戲化版本。">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="stylesheet" href="../tool-intro-notebook.css">
 <link rel="stylesheet" href="../site-home-logo.css">
@@ -24,23 +24,23 @@ small{opacity:.75;line-height:1.6;display:block;margin-top:8px}
 body.mobile-playing #mobile-controls{display:block}
 #res{font-size:34px;font-weight:800;color:#ffd466;margin:10px 0;word-break:break-all}
 </style></head><body>
-<header class="pickme-tool-nav" aria-label="PickMe 撠汗">
-<a class="pickme-tool-logo" href="../index.html" aria-label="? PickMe 擐?">
+<header class="pickme-tool-nav" aria-label="PickMe 導覽">
+<a class="pickme-tool-logo" href="../index.html" aria-label="回到 PickMe 首頁">
 <img src="../images/pickme-logo.png" alt="PickMe" draggable="false">
 </a>
 </header>
 <div id="stage"></div><div id="cross"></div>
 <div id="hud"><div id="hint"></div></div>
 <div id="toast"></div>
-<div id="mobile-controls" aria-label="蝘餃??▼">
+<div id="mobile-controls" aria-label="移動搖桿">
   <div id="joystick-base"><div id="joystick-knob"></div></div>
 </div>
 <div class="panel" id="start"><div class="card">
-<h2 style="margin:0 0 8px">?? ??</h2>
-<small>?批遣 20 ???br><span id="control-help">WASD 蝘餃??艋pace 銝筑?艋hift 銝??餅?曌??撌阡撠?</span><br>?虜皛?30 ?砍偕嚗??脤????箇???脩洵銝?駁??脤??單????/small>
-<button id="go">??</button></div></div>
+<h2 style="margin:0 0 8px">🐟 捕魚</h2>
+<small>內建 20 個選項。<br><span id="control-help">WASD 移動・Space 上浮・Shift 下潛・滑鼠轉向・左鍵射擊</span><br>先游滿 30 公尺，金色魚才會出現。捕獲第一隻金色魚即揭曉結果。</small>
+<button id="go">開始</button></div></div>
 <div class="panel" id="end" style="display:none"><div class="card">
-<div>? ??擳?</div><div id="res"></div><small>暺??恍隞餅?????憪??/small></div></div>
+<div>🎯 捕獲金色魚！</div><div id="res"></div><small>點擊畫面任意處返回開始畫面</small></div></div>
 <script src="../token-economy.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -48,13 +48,13 @@ const $=id=>document.getElementById(id), R=Math.random, rr=(a,b)=>a+R()*(b-a), V
 const logoNav=document.querySelector('.pickme-tool-nav');
 const showLogo=visible=>{logoNav.style.display=visible?'':'none'};
 const OPTION_COUNT=20;
-const BUILT_IN_OPTIONS=Array.from({length:OPTION_COUNT},(_,i)=>'?賊? '+(i+1));
+const BUILT_IN_OPTIONS=Array.from({length:OPTION_COUNT},(_,i)=>'選項 '+(i+1));
 window.PickMePageData={options:BUILT_IN_OPTIONS};
 let opts=[],bag=[],playing=false,dist=0,armed=false,nextSpawn=0,gold=null,T=0,lastShot=0,recoil=0;
 const touchDevice=window.matchMedia('(pointer: coarse)').matches||navigator.maxTouchPoints>0||window.matchMedia('(max-width: 768px)').matches;
 if(touchDevice){
  document.body.classList.add('touch-device');
- $('control-help').textContent='摨?蝘餃??餅???Ｚ??暺??恍?澆?擳?';
+ $('control-help').textContent='底部圓盤移動・滑動畫面轉向・點擊畫面發射魚槍';
 }
 const BX=48,YMIN=-30,YMAX=-2;
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x06324a);scene.fog=new THREE.FogExp2(0x06324a,0.036);
@@ -147,7 +147,7 @@ addEventListener('keydown',e=>{keys[e.code]=1;if(e.code==='Space')e.preventDefau
 let locked=false,dragMode=false,drag=false,moved=0;const cv=ren.domElement;
 document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockElement===cv;hint()});
 document.addEventListener('pointerlockerror',()=>{if(!touchDevice){dragMode=true;hint()}});
-function hint(){$('hint').textContent=!playing?'':touchDevice?'摨?蝘餃??餅????暺?撠?':locked?'':dragMode?'???頧?嚗?暺???:'暺??恍隞仿?摰?曌?}
+function hint(){$('hint').textContent=!playing?'':touchDevice?'底部圓盤移動・滑動轉向・點擊射擊':locked?'':dragMode?'按住拖曳轉向，輕點射擊':'點擊畫面以鎖定滑鼠'}
 cv.addEventListener('mousedown',e=>{if(touchDevice||!playing)return;if(locked)shoot();else if(dragMode){drag=true;moved=0}else{try{const r=cv.requestPointerLock();if(r&&r.catch)r.catch(()=>{dragMode=true;hint()})}catch(_){dragMode=true;hint()}}});
 addEventListener('mouseup',()=>{if(drag&&moved<4)shoot();drag=false});
 addEventListener('mousemove',e=>{if(touchDevice||!playing||!(locked||drag))return;moved+=Math.abs(e.movementX)+Math.abs(e.movementY);
@@ -232,7 +232,7 @@ function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.
   if(w.lengthSq())w.normalize().multiplyScalar(4.5);P.vel.lerp(w,Math.min(1,dt*6));
   const old=P.pos.clone();P.pos.addScaledVector(P.vel,dt);P.pos.x=Math.max(-BX,Math.min(BX,P.pos.x));P.pos.z=Math.max(-BX,Math.min(BX,P.pos.z));P.pos.y=Math.max(YMIN,Math.min(-1,P.pos.y));
   dist+=P.pos.distanceTo(old);
-  if(!armed&&dist>=30){armed=true;nextSpawn=T+rr(3,12);$('hint').textContent='瘚瑁ㄐ隡潔???暻澆????;setTimeout(()=>{if(playing&&!locked&&!dragMode)hint();else if(playing)$('hint').textContent=''},3000)}
+  if(!armed&&dist>=30){armed=true;nextSpawn=T+rr(3,12);$('hint').textContent='海裡似乎有什麼在閃光…';setTimeout(()=>{if(playing&&!locked&&!dragMode)hint();else if(playing)$('hint').textContent=''},3000)}
   if(armed){if(!gold&&T>=nextSpawn)spawnGold();else if(gold){steer(gold,dt);gold.userData.life-=dt;if(gold.userData.life<=0)dropGold()}}
   for(let i=spears.length-1;i>=0;i--){const s=spears[i],step=48*dt,np=s.prev.clone().addScaledVector(s.dir,step);let hit=null;
    if(gold&&segDist(s.prev,np,gold.position)<gold.userData.r)hit=gold;
@@ -240,7 +240,7 @@ function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.
    s.m.position.copy(np);s.prev.copy(np);s.d+=step;
    if(hit){scene.remove(s.m);spears.splice(i,1);
     if(hit===gold){const id=gold.userData.id;dropGold();finish(id);break}
-    hit.position.set(rr(-BX,BX),rr(YMIN,YMAX),rr(-BX,BX));toast('?芣?桅???)}
+    hit.position.set(rr(-BX,BX),rr(YMIN,YMAX),rr(-BX,BX));toast('只是普通魚…')}
    else if(s.d>50){scene.remove(s.m);spears.splice(i,1)}}
  }
  cam.position.copy(P.pos);cam.rotation.set(P.pitch,P.yaw,0);

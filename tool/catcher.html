@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="stylesheet" href="../tool-intro-notebook.css">
 <script src="../tool-intro-notebook.js"></script>
-<title>PickooL嚚????質?蝐???/title>
+<title>PickMe｜食材掉落菜籃遊戲</title>
 
 <style>
 *{box-sizing:border-box}
@@ -16,7 +16,7 @@
     --deep:#d77f9e;
     --light:#ffe8ef;
     --cream:#fff9f5;
-    --dark:#485e63;
+    --dark:#634858;
 }
 
 body{
@@ -56,7 +56,7 @@ button{font-family:inherit;cursor:pointer}
     border-top:3px solid #e8b3c8;
 }
 
-/* ?鞈? */
+/* 頂部資訊 */
 
 .top-bar{
     position:absolute;
@@ -103,7 +103,7 @@ button{font-family:inherit;cursor:pointer}
     color:#bd6687;
 }
 
-/* ?憌? */
+/* 掉落食材 */
 
 .ingredient{
     position:absolute;
@@ -124,7 +124,7 @@ button{font-family:inherit;cursor:pointer}
     filter:none;
 }
 
-/* ?? */
+/* 菜籃 */
 
 #basket{
     position:absolute;
@@ -212,7 +212,7 @@ button{font-family:inherit;cursor:pointer}
     white-space:nowrap;
 }
 
-/* ???恍 */
+/* 開始畫面 */
 
 .overlay{
     position:absolute;
@@ -259,7 +259,7 @@ button{font-family:inherit;cursor:pointer}
     margin-top:15px;
 }
 
-/* 蝯??恍 */
+/* 結算畫面 */
 
 #result-screen{
     display:none;
@@ -298,7 +298,7 @@ button{font-family:inherit;cursor:pointer}
     margin:25px 0 15px;
 }
 
-/* ?園?憌? */
+/* 收集食材 */
 
 .ingredient-list{
     display:grid;
@@ -325,10 +325,10 @@ button{font-family:inherit;cursor:pointer}
 .collected-item p{
     margin:5px 0 0;
     font-size:14px;
-    color:#547076;
+    color:#765469;
 }
 
-/* ???∠? */
+/* 料理卡片 */
 
 .recipe-list{
     display:grid;
@@ -409,11 +409,9 @@ button{font-family:inherit;cursor:pointer}
     .recipe-image{width:150px;height:130px}
 }
 </style>
-  <link rel="stylesheet" href="../blue-tool-theme.css">
-  <link rel="stylesheet" href="../site-home-logo.css">
 </head>
 
-<body class="blue-tool-page">
+<body>
 
 <div id="game">
 
@@ -424,12 +422,12 @@ button{font-family:inherit;cursor:pointer}
 
         <div class="info-group">
             <div class="info-card">
-                <small>?拚???</small>
+                <small>剩餘時間</small>
                 <strong id="timer">30</strong>
             </div>
 
             <div class="info-card">
-                <small>?園?蝔桅?</small>
+                <small>收集種類</small>
                 <strong id="count">0</strong>
             </div>
         </div>
@@ -443,37 +441,37 @@ button{font-family:inherit;cursor:pointer}
     </div>
 
     <div class="controls-hint">
-        雿輻 ??????A? 蝘餃???嚗??臭誑???
+        使用 ← → 或 A、D 移動菜籃，也可以拖曳菜籃
     </div>
 
 </div>
 
 <div class="overlay" id="start-screen">
     <div class="start-card">
-        <h1>憌??園?憭找???/h1>
+        <h1>食材收集大作戰</h1>
         <p>
-            ?車憌???憭拍征???br>
-            蝘餃???嚗???車憿?憌???br>
-            30 蝘???嚗??蝯??箏鈭???
+            各種食材會從天空掉落。<br>
+            移動菜籃，收集不同種類的食材。<br>
+            30 秒結束後，看看能組合出哪些料理！
         </p>
-        <button class="main-button" onclick="startGame()">???</button>
+        <button class="main-button" onclick="startGame()">開始遊戲</button>
     </div>
 </div>
 
 <div id="result-screen">
     <div class="result-container">
 
-        <h1 class="result-title">憌??園?摰?</h1>
+        <h1 class="result-title">食材收集完成</h1>
         <p class="result-subtitle" id="result-summary"></p>
 
-        <h2 class="section-title">?祆活?園?????/h2>
+        <h2 class="section-title">本次收集的食材</h2>
         <div class="ingredient-list" id="collected-list"></div>
 
-        <h2 class="section-title">?臭誑鋆賭?????/h2>
+        <h2 class="section-title">可以製作的料理</h2>
         <div class="recipe-list" id="recipe-list"></div>
 
         <button class="main-button result-button" onclick="restartGame()">
-            ?銝甈?
+            再玩一次
         </button>
 
     </div>
@@ -484,51 +482,51 @@ button{font-family:inherit;cursor:pointer}
 <script>
 
 /* =========================
-   憌?鞈?
+   食材資料
 ========================= */
 
 const ingredients = [
-    {id:"tomato",name:"?芾?",color:"#e85c55",type:"round"},
-    {id:"potato",name:"擐祇??,color:"#c79b60",type:"round"},
-    {id:"carrot",name:"蝝??,color:"#ef9a43",type:"long"},
-    {id:"corn",name:"?掖",color:"#f2ca4b",type:"long"},
-    {id:"cabbage",name:"擃???,color:"#80bd83",type:"leaf"},
-    {id:"broccoli",name:"?望什??,color:"#66a96e",type:"broccoli"},
-    {id:"eggplant",name:"??",color:"#9571ac",type:"long"},
-    {id:"mushroom",name:"擐?",color:"#bc9577",type:"mushroom"},
-    {id:"onion",name:"瘣",color:"#bd83a4",type:"round"},
-    {id:"pumpkin",name:"??",color:"#e89b4b",type:"pumpkin"},
-    {id:"cucumber",name:"撠???,color:"#6eaa69",type:"long"},
-    {id:"pepper",name:"??",color:"#77a85e",type:"pepper"},
+    {id:"tomato",name:"番茄",color:"#e85c55",type:"round"},
+    {id:"potato",name:"馬鈴薯",color:"#c79b60",type:"round"},
+    {id:"carrot",name:"紅蘿蔔",color:"#ef9a43",type:"long"},
+    {id:"corn",name:"玉米",color:"#f2ca4b",type:"long"},
+    {id:"cabbage",name:"高麗菜",color:"#80bd83",type:"leaf"},
+    {id:"broccoli",name:"花椰菜",color:"#66a96e",type:"broccoli"},
+    {id:"eggplant",name:"茄子",color:"#9571ac",type:"long"},
+    {id:"mushroom",name:"香菇",color:"#bc9577",type:"mushroom"},
+    {id:"onion",name:"洋蔥",color:"#bd83a4",type:"round"},
+    {id:"pumpkin",name:"南瓜",color:"#e89b4b",type:"pumpkin"},
+    {id:"cucumber",name:"小黃瓜",color:"#6eaa69",type:"long"},
+    {id:"pepper",name:"青椒",color:"#77a85e",type:"pepper"},
 
-    {id:"apple",name:"??",color:"#e75c61",type:"round"},
-    {id:"strawberry",name:"??",color:"#ed647b",type:"strawberry"},
-    {id:"banana",name:"擐?",color:"#efcf61",type:"banana"},
+    {id:"apple",name:"蘋果",color:"#e75c61",type:"round"},
+    {id:"strawberry",name:"草莓",color:"#ed647b",type:"strawberry"},
+    {id:"banana",name:"香蕉",color:"#efcf61",type:"banana"},
 
-    {id:"chicken",name:"??",color:"#e5ad81",type:"meat"},
-    {id:"pork",name:"鞊祈?",color:"#eaa3a3",type:"meat"},
-    {id:"beef",name:"??",color:"#a95e5d",type:"meat"},
-    {id:"bacon",name:"?寞",color:"#d77c79",type:"bacon"},
+    {id:"chicken",name:"雞肉",color:"#e5ad81",type:"meat"},
+    {id:"pork",name:"豬肉",color:"#eaa3a3",type:"meat"},
+    {id:"beef",name:"牛肉",color:"#a95e5d",type:"meat"},
+    {id:"bacon",name:"培根",color:"#d77c79",type:"bacon"},
 
-    {id:"fish",name:"擳?",color:"#79a9c8",type:"fish"},
-    {id:"shrimp",name:"?血?",color:"#e98d7e",type:"shrimp"},
-    {id:"squid",name:"?望?",color:"#d8b4bd",type:"fish"},
+    {id:"fish",name:"魚肉",color:"#79a9c8",type:"fish"},
+    {id:"shrimp",name:"蝦子",color:"#e98d7e",type:"shrimp"},
+    {id:"squid",name:"花枝",color:"#d8b4bd",type:"fish"},
 
-    {id:"egg",name:"??",color:"#fff0cb",type:"egg"},
-    {id:"cheese",name:"韏瑕",color:"#f2c957",type:"cheese"},
-    {id:"milk",name:"?扒",color:"#e8edf1",type:"bottle"},
-    {id:"butter",name:"憟嗆硃",color:"#f1d27a",type:"butter"},
+    {id:"egg",name:"雞蛋",color:"#fff0cb",type:"egg"},
+    {id:"cheese",name:"起司",color:"#f2c957",type:"cheese"},
+    {id:"milk",name:"牛奶",color:"#e8edf1",type:"bottle"},
+    {id:"butter",name:"奶油",color:"#f1d27a",type:"butter"},
 
-    {id:"flour",name:"暻萇?",color:"#eee0c4",type:"bag"},
-    {id:"rice",name:"蝐?,color:"#f4eddb",type:"rice"},
-    {id:"noodles",name:"暻菜?",color:"#e5c77e",type:"noodles"},
-    {id:"bread",name:"暻萄?",color:"#c99561",type:"bread"},
+    {id:"flour",name:"麵粉",color:"#eee0c4",type:"bag"},
+    {id:"rice",name:"米",color:"#f4eddb",type:"rice"},
+    {id:"noodles",name:"麵條",color:"#e5c77e",type:"noodles"},
+    {id:"bread",name:"麵包",color:"#c99561",type:"bread"},
 
-    {id:"tofu",name:"鞊?",color:"#f3e8d2",type:"cube"}
+    {id:"tofu",name:"豆腐",color:"#f3e8d2",type:"cube"}
 ];
 
 /* =========================
-   ?⊿???SVG ??
+   卡通食材 SVG 圖片
 ========================= */
 
 function cartoonSVG(item){
@@ -749,63 +747,62 @@ function ingredientImage(item){
 }
 
 /* =========================
-   ??鞈?
+   料理資料
 ========================= */
 
 const recipes = [
-    {name:"擐祇?舐???,ingredients:["potato","carrot","pork"]},
-    {name:"???",ingredients:["chicken","potato","carrot"]},
-    {name:"??憌?,ingredients:["beef","rice","onion"]},
-    {name:"擙株?ㄞ",ingredients:["rice","shrimp","egg"]},
-    {name:"?貉惇??,ingredients:["pork","flour","egg"]},
-    {name:"????",ingredients:["strawberry","flour","egg","milk"]},
-    {name:"擐?擛?",ingredients:["banana","flour","egg","milk"]},
-    {name:"?掖瞈僖",ingredients:["corn","milk","butter"]},
-    {name:"鞊祈?瘞湧?",ingredients:["pork","cabbage","flour"]},
-    {name:"??暻?,ingredients:["beef","noodles","tomato"]},
-    {name:"?寞????,ingredients:["bacon","egg","bread"]},
-    {name:"??瞈僖",ingredients:["pumpkin","milk","butter"]},
-    {name:"?芾??暻?,ingredients:["tomato","beef","noodles"]},
-    {name:"憟嗆硃??暻?,ingredients:["mushroom","milk","butter","noodles"]},
-    {name:"?掖??",ingredients:["corn","egg","flour"]},
-    {name:"?虫??熊",ingredients:["shrimp","noodles","cabbage"]},
-    {name:"?望??ㄞ",ingredients:["squid","rice","egg"]},
-    {name:"擐祇?舀???,ingredients:["potato","carrot","egg"]},
-    {name:"??瘣?,ingredients:["apple","flour","butter"]},
-    {name:"擐??ㄞ",ingredients:["mushroom","rice","egg"]},
-    {name:"擃?????,ingredients:["cabbage","pork","onion"]},
-    {name:"???祈?皝?,ingredients:["chicken","carrot","potato","onion"]},
-    {name:"?芾?????,ingredients:["tomato","beef","carrot","onion"]},
-    {name:"瘚琿悅?熊",ingredients:["shrimp","squid","noodles","cabbage"]},
-    {name:"韏瑕?ㄞ",ingredients:["rice","cheese","milk"]},
-    {name:"??銝?瘝?,ingredients:["chicken","bread","cheese"]},
-    {name:"擐?擳?",ingredients:["fish","butter","flour"]},
-    {name:"鞊??祈?皝?,ingredients:["tofu","carrot","cabbage"]},
-    {name:"????蝯?,ingredients:["pepper","pork","onion"]},
-    {name:"?芾???蝢拙之?拚熊",ingredients:["tomato","chicken","noodles"]},
-    {name:"憟嗆硃?寞蝢拙之?拚熊",ingredients:["bacon","milk","butter","noodles"]},
-    {name:"?望?瘚琿悅皝?,ingredients:["squid","shrimp","fish","onion"]},
-    {name:"?掖??憌?,ingredients:["corn","chicken","rice"]},
-    {name:"???虜",ingredients:["tomato","beef","egg"]},
-    {name:"擃??惇?僖",ingredients:["cabbage","pork","tofu"]},
+    {name:"馬鈴薯燉肉",ingredients:["potato","carrot","pork"]},
+    {name:"雞肉咖哩",ingredients:["chicken","potato","carrot"]},
+    {name:"牛肉飯",ingredients:["beef","rice","onion"]},
+    {name:"鮮蝦炒飯",ingredients:["rice","shrimp","egg"]},
+    {name:"炸豬排",ingredients:["pork","flour","egg"]},
+    {name:"草莓蛋糕",ingredients:["strawberry","flour","egg","milk"]},
+    {name:"香蕉鬆餅",ingredients:["banana","flour","egg","milk"]},
+    {name:"玉米濃湯",ingredients:["corn","milk","butter"]},
+    {name:"豬肉水餃",ingredients:["pork","cabbage","flour"]},
+    {name:"牛肉麵",ingredients:["beef","noodles","tomato"]},
+    {name:"培根蛋吐司",ingredients:["bacon","egg","bread"]},
+    {name:"南瓜濃湯",ingredients:["pumpkin","milk","butter"]},
+    {name:"番茄肉醬麵",ingredients:["tomato","beef","noodles"]},
+    {name:"奶油蘑菇麵",ingredients:["mushroom","milk","butter","noodles"]},
+    {name:"玉米蛋餅",ingredients:["corn","egg","flour"]},
+    {name:"蝦仁炒麵",ingredients:["shrimp","noodles","cabbage"]},
+    {name:"花枝炒飯",ingredients:["squid","rice","egg"]},
+    {name:"馬鈴薯沙拉",ingredients:["potato","carrot","egg"]},
+    {name:"蘋果派",ingredients:["apple","flour","butter"]},
+    {name:"香菇炒飯",ingredients:["mushroom","rice","egg"]},
+    {name:"高麗菜炒肉",ingredients:["cabbage","pork","onion"]},
+    {name:"雞肉蔬菜湯",ingredients:["chicken","carrot","potato","onion"]},
+    {name:"番茄燉牛肉",ingredients:["tomato","beef","carrot","onion"]},
+    {name:"海鮮炒麵",ingredients:["shrimp","squid","noodles","cabbage"]},
+    {name:"起司焗飯",ingredients:["rice","cheese","milk"]},
+    {name:"雞肉三明治",ingredients:["chicken","bread","cheese"]},
+    {name:"香煎魚排",ingredients:["fish","butter","flour"]},
+    {name:"豆腐蔬菜湯",ingredients:["tofu","carrot","cabbage"]},
+    {name:"青椒炒肉絲",ingredients:["pepper","pork","onion"]},
+    {name:"番茄雞肉義大利麵",ingredients:["tomato","chicken","noodles"]},
+    {name:"奶油培根義大利麵",ingredients:["bacon","milk","butter","noodles"]},
+    {name:"花枝海鮮湯",ingredients:["squid","shrimp","fish","onion"]},
+    {name:"玉米雞肉飯",ingredients:["corn","chicken","rice"]},
+    {name:"茄汁肉丸",ingredients:["tomato","beef","egg"]},
+    {name:"高麗菜豬肉湯",ingredients:["cabbage","pork","tofu"]},
 
-    /* ?拍車憌??? */
+    /* 兩種食材料理 */
 
-    {name:"?芾???",ingredients:["tomato","egg"]},
-    {name:"擐??扒",ingredients:["banana","milk"]},
-    {name:"韏瑕?",ingredients:["cheese","bread"]},
-    {name:"憟嗆硃?掖",ingredients:["corn","butter"]},
-    {name:"???扒",ingredients:["apple","milk"]},
-    {name:"鞊???",ingredients:["tofu","egg"]},
-    {name:"擐???暻?",ingredients:["mushroom","cabbage"]},
-    {name:"擐祇?航絲??,ingredients:["potato","cheese"]},
-    {name:"?寞??",ingredients:["bacon","egg"]},
-    {name:"???扒",ingredients:["strawberry","milk"]}
+    {name:"番茄炒蛋",ingredients:["tomato","egg"]},
+    {name:"香蕉牛奶",ingredients:["banana","milk"]},
+    {name:"起司吐司",ingredients:["cheese","bread"]},
+    {name:"奶油玉米",ingredients:["corn","butter"]},
+    {name:"蘋果牛奶",ingredients:["apple","milk"]},
+    {name:"豆腐煎蛋",ingredients:["tofu","egg"]},
+    {name:"香菇炒高麗菜",ingredients:["mushroom","cabbage"]},
+    {name:"馬鈴薯起司",ingredients:["potato","cheese"]},
+    {name:"培根炒蛋",ingredients:["bacon","egg"]},
+    {name:"草莓牛奶",ingredients:["strawberry","milk"]}
 ];
-window.PickMePageData = { options: recipes.map(recipe => recipe.name) };
 
 /* =========================
-   ???⊿?
+   料理卡通圖
 ========================= */
 
 function recipeSVG(recipe){
@@ -846,7 +843,7 @@ function recipeImage(recipe){
 }
 
 /* =========================
-   ?霈
+   遊戲變數
 ========================= */
 
 const playArea = document.getElementById("play-area");
@@ -869,7 +866,7 @@ let keys = {};
 const GAME_TIME = 30;
 
 /* =========================
-   ??雿蔭
+   菜籃位置
 ========================= */
 
 function setBasketPosition(x){
@@ -890,7 +887,7 @@ function initializeBasket(){
 }
 
 /* =========================
-   ???
+   開始遊戲
 ========================= */
 
 function startGame(){
@@ -934,7 +931,7 @@ function startGame(){
 }
 
 /* =========================
-   ?Ｙ?憌?
+   產生食材
 ========================= */
 
 function createIngredient(){
@@ -980,7 +977,7 @@ function createIngredient(){
 }
 
 /* =========================
-   ??１?摰?
+   動畫與碰撞判定
 ========================= */
 
 function animate(){
@@ -988,9 +985,9 @@ function animate(){
     if(!gameRunning)return;
 
     /*
-      ??瘞游像蝐?祕??蝵柴?
-      雿輻 basket-rim ?敶Ｖ?蝵殷?
-      銝?雿輻蝐??祇?銝楠????蝵柴?
+      取得水平籃口的實際位置。
+      使用 basket-rim 的矩形位置，
+      不再使用籃子本體上緣或提把位置。
     */
 
     const playRect = playArea.getBoundingClientRect();
@@ -1017,11 +1014,11 @@ function animate(){
         const itemRight=item.x+item.width;
 
         /*
-          ?文?憌??臬蝣啣瘞游像蝐嚗?
+          判定食材是否碰到水平籃口：
 
-          1. 憌?摨?曹?敺銝１?啁????摨艾?
-          2. 憌?撌血蝭??偌撟喟???椰?喟?????
-          3. 銝蝙?刻?蝐擃??其?蝺????雿?文?雿蔭??
+          1. 食材底部由上往下碰到籃口高度。
+          2. 食材左右範圍與水平籃口左右範圍重疊。
+          3. 不使用菜籃本體底部上緣或提把作為判定位置。
         */
 
         const touchesBasketOpening =
@@ -1049,7 +1046,7 @@ function animate(){
         }
     }
 
-    /* ?萇?批 */
+    /* 鍵盤控制 */
 
     if(keys["ArrowLeft"]||keys["a"]||keys["A"]){
         setBasketPosition(basketX-6);
@@ -1063,7 +1060,7 @@ function animate(){
 }
 
 /* =========================
-   ?園?憌?
+   收集食材
 ========================= */
 
 function collectIngredient(item){
@@ -1078,7 +1075,7 @@ function collectIngredient(item){
 }
 
 /* =========================
-   ?萇??
+   鍵盤操作
 ========================= */
 
 window.addEventListener("keydown",e=>{
@@ -1095,7 +1092,7 @@ window.addEventListener("keyup",e=>{
 });
 
 /* =========================
-   ???
+   拖曳菜籃
 ========================= */
 
 let dragging=false;
@@ -1132,7 +1129,7 @@ basket.addEventListener("pointercancel",()=>{
 });
 
 /* =========================
-   蝯??
+   結束遊戲
 ========================= */
 
 function endGame(){
@@ -1153,16 +1150,15 @@ function endGame(){
 }
 
 /* =========================
-   憿舐內蝯?
+   顯示結算
 ========================= */
 
 function showResults(){
 
     document.getElementById("result-screen").style.display="block";
-    window.PickMeWallet.awardToolCompletion("food-catcher");
 
     document.getElementById("result-summary").textContent=
-        "蝮賢?園???"+collected.size+" 蝔桐?????;
+        "總共收集到 "+collected.size+" 種不同食材";
 
     const collectedList=document.getElementById("collected-list");
 
@@ -1176,7 +1172,7 @@ function showResults(){
 
         collectedList.innerHTML=`
         <div class="empty-message">
-            ?活瘝??園??圈????岫銝甈∪嚗?
+            這次沒有收集到食材，再試一次吧！
         </div>`;
 
     }else{
@@ -1201,9 +1197,9 @@ function showResults(){
     }
 
     /*
-      ??閫??璇辣嚗?
-      1. ???喳??閬蝔桐?????
-      2. 敹??園??啗府????冽?摰???
+      料理解鎖條件：
+      1. 料理至少需要兩種不同食材。
+      2. 必須收集到該料理的全部指定食材。
     */
 
     const availableRecipes=recipes.filter(recipe=>{
@@ -1221,8 +1217,8 @@ function showResults(){
 
         recipeList.innerHTML=`
         <div class="empty-message">
-            ?桀????圾????br>
-            ?園??唳?????撠蝔桐?????撠梯閫??蝯?嚗?
+            目前還沒有解鎖料理。<br>
+            收集到料理所需的至少兩種不同食材，就能解鎖組合！
         </div>`;
 
     }else{
@@ -1275,7 +1271,7 @@ function showResults(){
 }
 
 /* =========================
-   ???
+   重新開始
 ========================= */
 
 function restartGame(){
@@ -1293,7 +1289,5 @@ window.addEventListener("resize",()=>{
 
 </script>
 
-  <script src="../token-economy.js"></script>
-  <script src="../site-home-logo.js"></script>
 </body>
 </html>

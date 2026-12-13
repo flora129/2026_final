@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="stylesheet" href="../tool-intro-notebook.css">
 <script src="../tool-intro-notebook.js"></script>
-<title>PickooL嚚兢?狐摮捱摰</title>
+<title>PickMe｜幸運骰子決定器</title>
 
 <style>
 *{box-sizing:border-box}
@@ -105,7 +105,7 @@ h1{
   font-weight:bold;
   padding:14px 40px;
   cursor:pointer;
-  box-shadow:0 5px 12px rgba(117, 199, 216, .2);
+  box-shadow:0 5px 12px rgba(216,117,151,.2);
   transition:.2s;
 }
 
@@ -153,7 +153,7 @@ h1{
   width:75px;
   height:14px;
   border-radius:50%;
-  background:rgba(105, 157, 167, .15);
+  background:rgba(167,105,132,.15);
   bottom:23px;
   filter:blur(5px);
   transform:scaleX(1);
@@ -215,7 +215,7 @@ h1{
 
 .final-label{
   font-size:15px;
-  color:#779298;
+  color:#98778b;
 }
 
 .final-number{
@@ -228,7 +228,7 @@ h1{
 .final-option{
   font-size:27px;
   font-weight:bold;
-  color:#5c7f86;
+  color:#865c77;
   margin-top:8px;
   word-break:break-word;
 }
@@ -259,36 +259,34 @@ h1{
   }
 }
 </style>
-  <link rel="stylesheet" href="../blue-tool-theme.css">
-  <link rel="stylesheet" href="../site-home-logo.css">
 </head>
 
-<body class="blue-tool-page">
+<body>
 
 <div class="container">
 
-  <!-- 璅∪??豢? -->
+  <!-- 模式選擇 -->
   <section class="panel" id="modeScreen">
 
-    <h1>隢?仿??蝞撘?/h1>
+    <h1>請直接選擇計算方式</h1>
 
     <div class="mode-options">
 
       <button class="mode-btn" onclick="selectMode('add')">
-        <span class="mode-symbol">嚗?/span>
-        <span class="mode-name">??</span>
+        <span class="mode-symbol">＋</span>
+        <span class="mode-name">加法</span>
       </button>
 
       <button class="mode-btn" onclick="selectMode('multiply')">
-        <span class="mode-symbol">?</span>
-        <span class="mode-name">銋?</span>
+        <span class="mode-symbol">×</span>
+        <span class="mode-name">乘法</span>
       </button>
 
     </div>
   </section>
 
 
-  <!-- 撉啣??恍 -->
+  <!-- 骰子畫面 -->
   <section class="panel hidden" id="gameScreen">
 
 
@@ -297,25 +295,25 @@ h1{
 
       <div class="dice-box">
         <div class="dice-stage">
-          <canvas class="dice-canvas" id="dice1" aria-label="撉啣?"></canvas>
+          <canvas class="dice-canvas" id="dice1" aria-label="骰子"></canvas>
           <div class="dice-shadow"></div>
         </div>
       </div>
 
-      <div class="operator" id="operator1">嚗?/div>
+      <div class="operator" id="operator1">＋</div>
 
       <div class="dice-box">
         <div class="dice-stage">
-          <canvas class="dice-canvas" id="dice2" aria-label="撉啣?"></canvas>
+          <canvas class="dice-canvas" id="dice2" aria-label="骰子"></canvas>
           <div class="dice-shadow"></div>
         </div>
       </div>
 
-      <div class="operator" id="operator2">嚗?/div>
+      <div class="operator" id="operator2">＋</div>
 
       <div class="dice-box">
         <div class="dice-stage">
-          <canvas class="dice-canvas" id="dice3" aria-label="撉啣?"></canvas>
+          <canvas class="dice-canvas" id="dice3" aria-label="骰子"></canvas>
           <div class="dice-shadow"></div>
         </div>
       </div>
@@ -323,15 +321,15 @@ h1{
     </div>
 
     <button class="main-btn" id="rollBtn" onclick="rollDice()">
-      ???脤狐
+      開始擲骰
     </button>
 
     <div class="status" id="status"></div>
 
-    <!-- 閮?蝯? -->
+    <!-- 計算結果 -->
     <div class="result-box hidden" id="resultBox">
 
-      <div class="result-label">撉啣?閮?蝯?</div>
+      <div class="result-label">骰子計算結果</div>
 
       <div class="result-number" id="rawResult">0</div>
 
@@ -339,7 +337,7 @@ h1{
 
       <div class="final-result">
 
-        <div class="final-option" id="finalOption">?賊?銝</div>
+        <div class="final-option" id="finalOption">選項一</div>
 
       </div>
     </div>
@@ -351,12 +349,11 @@ h1{
 
 <script>
 
-/* ?????*/
+/* 十個對應選項 */
 const options=[
-  "?賊?銝","?賊?鈭?,"?賊?銝?,"?賊???,"?賊?鈭?,
-  "?賊???,"?賊?銝?,"?賊???,"?賊?銋?,"?賊???
+  "選項一","選項二","選項三","選項四","選項五",
+  "選項六","選項七","選項八","選項九","選項十"
 ];
-window.PickMePageData = { options };
 
 let selectedMode=null;
 let isRolling=false;
@@ -364,7 +361,7 @@ let diceObjects=[];
 let animationFrame=null;
 
 
-/* 撉啣?閮剖? */
+/* 骰子設定 */
 const diceConfigs=[
   {
     id:"dice1",
@@ -390,7 +387,7 @@ const diceConfigs=[
 ];
 
 
-/* ?豢?璅∪? */
+/* 選擇模式 */
 function selectMode(mode){
 
   if(isRolling)return;
@@ -409,7 +406,7 @@ function enterGame(){
 
   document.getElementById("gameScreen").classList.remove("hidden");
 
-  const symbol=selectedMode==="add"?"嚗?:"?";
+  const symbol=selectedMode==="add"?"＋":"×";
 
 
 
@@ -422,7 +419,7 @@ function enterGame(){
 }
 
 
-/* 撱箇?撉啣?撟曆? */
+/* 建立骰子幾何 */
 function makeGeometry(type){
 
   if(type==="d8"){
@@ -533,7 +530,7 @@ function makeGeometry(type){
 }
 
 
-/* ???狐摮?*/
+/* 初始化骰子 */
 function initializeDice(){
 
   diceObjects=diceConfigs.map(cfg=>{
@@ -578,7 +575,7 @@ function initializeDice(){
 }
 
 
-/* 閬?撠箏站霈? */
+/* 視窗尺寸變化 */
 function resizeDice(){
 
   if(
@@ -595,7 +592,7 @@ function resizeDice(){
 window.addEventListener("resize",resizeDice);
 
 
-/* 3D ?? */
+/* 3D 旋轉 */
 function rotatePoint(p,rx,ry,rz){
 
   let [x,y,z]=p;
@@ -629,7 +626,7 @@ function rotatePoint(p,rx,ry,rz){
 }
 
 
-/* 閮??? */
+/* 計算向量 */
 function getFaceInfo(obj,face,rotated){
 
   const a=rotated[face[0]];
@@ -689,7 +686,7 @@ function getFaceInfo(obj,face,rotated){
 }
 
 
-/* ???敺???剔???*/
+/* 取得最後朝向鏡頭的面 */
 function getVisibleLabel(obj){
 
   const rotated=obj.geometry.v.map(p=>
@@ -723,7 +720,7 @@ function getVisibleLabel(obj){
 }
 
 
-/* 蝜芾ˊ蝡?撉啣? */
+/* 繪製立體骰子 */
 function drawDie(obj){
 
   const {ctx,canvas,geometry}=obj;
@@ -833,7 +830,7 @@ function drawDie(obj){
     ctx.stroke();
 
 
-    /* 憿舐內??雿輻???詨? */
+    /* 顯示朝向使用者的數字 */
     const faceArea=Math.abs(cross)/2;
 
     if(
@@ -886,7 +883,7 @@ function drawDie(obj){
 }
 
 
-/* 憿隤踵 */
+/* 顏色調整 */
 function lighten(hex,amount){
 
   const n=parseInt(hex.slice(1),16);
@@ -904,7 +901,7 @@ function lighten(hex,amount){
 }
 
 
-/* ?身撉啣? */
+/* 重設骰子 */
 function resetGame(){
 
   if(isRolling)return;
@@ -916,7 +913,7 @@ function resetGame(){
   const btn=document.getElementById("rollBtn");
 
   btn.disabled=false;
-  btn.textContent="???脤狐";
+  btn.textContent="開始擲骰";
 
   if(!diceObjects.length){
     initializeDice();
@@ -944,7 +941,7 @@ function resetGame(){
 }
 
 
-/* ???脤狐 */
+/* 開始擲骰 */
 function rollDice(){
 
   if(isRolling)return;
@@ -960,10 +957,10 @@ function rollDice(){
   btn.disabled=true;
 
   document.getElementById("resultBox").classList.add("hidden");
-  document.getElementById("status").textContent="甇??脤狐...";
+  document.getElementById("status").textContent="正在擲骰...";
 
 
-  /* 閮剖?瘥?撉啣??蕃皛暸漲 */
+  /* 設定每顆骰子的翻滾速度 */
   diceObjects.forEach((d,i)=>{
 
     d.spin=true;
@@ -1010,7 +1007,7 @@ function rollDice(){
 
         allDone=false;
 
-        /* ????????*/
+        /* 先上升，再下降 */
         const flight=Math.sin(progress*Math.PI);
 
         d.lift=flight*2.3;
@@ -1026,7 +1023,7 @@ function rollDice(){
 
       }else{
 
-        /* ?賢敺?甇Ｘ?頧?*/
+        /* 落地後停止旋轉 */
         const settle=Math.min(
           (t-d.duration)/260,
           1
@@ -1057,7 +1054,7 @@ function rollDice(){
         d.lift=0;
         d.scale=1;
 
-        /* 隞亙祕???蝙?刻??Ｖ??箇???*/
+        /* 以實際朝向使用者的面作為結果 */
         d.value=getVisibleLabel(d);
 
         d.spin=false;
@@ -1078,7 +1075,7 @@ function rollDice(){
 }
 
 
-/* 憿舐內閮?蝯? */
+/* 顯示計算結果 */
 function finishRoll(){
 
   const values=diceObjects.map(d=>d.value);
@@ -1090,10 +1087,10 @@ function finishRoll(){
     :values.reduce((a,b)=>a*b,1);
 
 
-  /* 撠????*/
+  /* 對應十個選項 */
   const optionIndex=((total-1)%options.length)+1;
 
-  const symbol=selectedMode==="add"?"+":"?";
+  const symbol=selectedMode==="add"?"+":"×";
 
 
   document.getElementById("rawResult").textContent=total;
@@ -1101,25 +1098,24 @@ function finishRoll(){
   document.getElementById("calculation").textContent=
     values.join(" "+symbol+" ")+" = "+total;
 
-  /* 憿舐內?賊?蝺刻? */
+  /* 顯示選項編號 */
 document.getElementById("finalOption").textContent=
   options[optionIndex-1];
 
-  /* 憿舐內撠??賊? */
+  /* 顯示對應選項 */
   document.getElementById("finalOption").textContent=
     options[optionIndex-1];
 
 
   document.getElementById("resultBox").classList.remove("hidden");
 
-  document.getElementById("status").textContent="?脤狐摰?嚗?;
-  window.PickMeWallet.awardToolCompletion("challenge-dice");
+  document.getElementById("status").textContent="擲骰完成！";
 
 
   const btn=document.getElementById("rollBtn");
 
   btn.disabled=false;
-  btn.textContent="?銝甈?;
+  btn.textContent="再擲一次";
 
   isRolling=false;
 
@@ -1127,7 +1123,5 @@ document.getElementById("finalOption").textContent=
 
 </script>
 
-  <script src="../token-economy.js"></script>
-  <script src="../site-home-logo.js"></script>
 </body>
 </html>
