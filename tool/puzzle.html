@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <title>PickooL｜拼圖</title>
-<link rel="stylesheet" href="../tool-intro-notebook.css">
+<link rel="stylesheet" href="../extended-notebook.css">
 <link rel="stylesheet" href="../cursor.css">
-<script src="../tool-intro-notebook.js"></script>
+<script src="../extended-notebook.js"></script>
 <script src="../token-economy.js"></script>
 <style>
 :root{
@@ -70,15 +70,6 @@ body{
   const FONT = '"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif';
   const OPTIONS = ['選項一','選項二','選項三','選項四','選項五','選項六','選項七','選項八','選項九','選項十','選項十一','選項十二','選項十三','選項十四','選項十五'];
   window.PickMePageData = { options: OPTIONS };
-  window.PickMePuzzleNotebook = {
-    choose(originalOption) {
-      const selected = window.PickMeIntroNotebook?.choose()?.[0]?.value;
-      return typeof selected === 'string' && selected.trim() ? selected : originalOption;
-    },
-    record(result) {
-      window.PickMeIntroNotebook?.record(result);
-    },
-  };
 
   const PARTNERS = ['cat','penguin','pink','white','rabbit','bear','fox'];
   const PALETTE = [['#fde3dc','#f8c9d4'],['#dcecf7','#c7d8f4'],['#e4f1dc','#c9e6d3'],['#fff0cf','#fbd9c0'],['#e9defa','#d3d0f5'],['#d8f1ef','#c3e3ee']];
@@ -318,7 +309,7 @@ ${trees}${dots}${scene.decor}${artwork}`;
 
   document.addEventListener('click', event => {
     if (!resultShown) return;
-    if (event.target instanceof Element && event.target.closest('.tool-page-actions, .tool-notebook-overlay, .extended-page-actions, .extended-notebook-overlay')) return;
+    if (event.target instanceof Element && event.target.closest('.extended-page-actions, .extended-notebook-overlay')) return;
     restart();
   });
   window.addEventListener('pickme-puzzle-options-changed', restart);

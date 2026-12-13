@@ -4,9 +4,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="stylesheet" href="../tool-intro-notebook.css">
-<script src="../tool-intro-notebook.js"></script>
-<title>Pickool｜天空飛行選擇器</title>
+<link rel="stylesheet" href="../extended-notebook.css">
+<script src="../extended-notebook.js"></script>
+<script src="../auth.js"></script>
+<script src="../topics-data.js"></script>
+<script src="../travel-location.js"></script>
+<title>PickooL｜天空飛行選擇器</title>
 
 <script type="importmap">
 {
@@ -51,7 +54,7 @@ button{
   display:flex;
   justify-content:center;
   align-items:center;
-  background:rgba(255,244,248,.88);
+  background:rgba(244, 253, 255, .88);
   backdrop-filter:blur(8px);
   padding:20px;
 }
@@ -64,7 +67,7 @@ button{
   border:5px solid white;
   border-radius:28px;
   padding:30px;
-  box-shadow:0 12px 40px rgba(125,75,100,.18);
+  box-shadow:0 12px 40px rgba(75, 117, 125, .18);
   text-align:center;
 }
 
@@ -108,7 +111,7 @@ h1{
 /* 開始畫面 */
 #startScreen{
   background:
-    linear-gradient(rgba(255,245,249,.82),rgba(255,245,249,.9)),
+    linear-gradient(rgba(245, 253, 255, .82),rgba(245, 253, 255, .9)),
     radial-gradient(circle at 20% 20%,#fff,transparent 45%);
 }
 
@@ -142,7 +145,7 @@ h1{
   position:relative;
   border-radius:13px;
   border:3px solid white;
-  box-shadow:0 4px 10px rgba(90,55,70,.15);
+  box-shadow:0 4px 10px rgba(55, 84, 90, .15);
   overflow:hidden;
   cursor:pointer;
   transition:.2s;
@@ -153,7 +156,7 @@ h1{
 
 .map-card:hover{
   transform:translateY(-5px) scale(1.025);
-  box-shadow:0 8px 16px rgba(90,55,70,.2);
+  box-shadow:0 8px 16px rgba(55, 84, 90, .2);
 }
 
 .parchment{
@@ -311,7 +314,7 @@ h1{
   padding:9px 16px;
   border:1px solid rgba(255,83,83,.75);
   border-radius:12px;
-  background:rgba(86,24,31,.82);
+  background:rgba(24, 76, 86, .82);
   white-space:nowrap;
   font-size:14px;
   font-weight:700;
@@ -604,10 +607,13 @@ h1{
 .result-label{color:#a17b8b;margin-top:25px}
 
 .result-value{
+  max-width:100%;
   font-size:clamp(30px,7vw,52px);
   color:#c96f91;
   font-weight:bold;
   margin:15px 0 30px;
+  overflow-wrap:anywhere;
+  text-align:center;
 }
 
 #landingButton{
@@ -656,6 +662,7 @@ h1{
   #eventAlert{top:92px;max-width:92vw;white-space:normal;text-align:center}
 }
 </style>
+  <link rel="stylesheet" href="../blue-tool-theme.css">
 </head>
 
 <body>
@@ -672,7 +679,7 @@ h1{
     </p>
 
     <div class="rule-list">
-      ✦ 內建 30 個隱藏選項<br>
+      ✦ <span id="optionDescription">內建 30 個隱藏選項</span><br>
       ✦ 每次遊戲都會重新隨機排列<br>
       ✦ 選擇地圖後才會鎖定目的地<br>
       ✦ 飛行途中不會顯示選項<br>
@@ -687,7 +694,7 @@ h1{
 <div id="mapScreen" class="screen">
   <div class="panel map-panel">
     <h1>選擇你的神祕地圖</h1>
-    <p class="subtitle">30 張地圖中，選擇一張作為這次的飛行目的地。</p>
+    <p class="subtitle" id="mapSubtitle">30 張地圖中，選擇一張作為這次的飛行目的地。</p>
 
     <div class="map-grid" id="mapGrid"></div>
 
@@ -813,7 +820,7 @@ h1{
       <path class="yoke-center"
         d="M105 68 Q130 54 155 68 L153 111 Q130 126 107 111 Z"/>
 
-      <text x="130" y="91" class="yoke-logo">Pickool</text>
+      <text x="130" y="91" class="yoke-logo">PickooL</text>
       <path d="M115 101 Q130 107 145 101"
         fill="none" stroke="#e9bdcd" stroke-width="2"/>
 
@@ -884,13 +891,22 @@ scene.add(sun);
    遊戲資料
 ========================= */
 
-const chineseNumbers = [
-  "一","二","三","四","五","六","七","八","九","十",
-  "十一","十二","十三","十四","十五","十六","十七","十八","十九","二十",
-  "二十一","二十二","二十三","二十四","二十五","二十六","二十七","二十八","二十九","三十"
-];
 
-const options = chineseNumbers.map(n=>"選項"+n);
+const locationPreference = window.PickMeTravelLocation.getPreference()
+  || {city:"臺北市",region:"北部"};
+const localFoods = locationPreference
+  ? window.PickMeTravelLocation.getFoods(locationPreference.city)
+  : [];
+const options = localFoods.length
+  ? localFoods.map(food => food.name)
+  : defaultFoods;
+window.PickMePageData = { options };
+
+document.getElementById("optionDescription").textContent = localFoods.length
+  ? `${locationPreference.city}在地美食，共 ${options.length} 項`
+  : `內建 ${options.length} 個隱藏選項`;
+document.getElementById("mapSubtitle").textContent =
+  `${options.length} 張地圖中，選擇一張作為這次的飛行目的地。`;
 
 let maps = [];
 let selectedMap = null;
@@ -1022,7 +1038,7 @@ const mapColors = [
 
 const sealColors = [
   "#c86e78","#9d81bb","#7da8b5","#d2a34f","#7eaa87",
-  "#d18d6c","#b76e83","#8e9fbd","#a88d75","#bd91ae"
+  "#d18d6c","#b76e83","#8e9fbd","#a88d75","#91b6bd"
 ];
 
 function createMapSVG(seed){
@@ -1396,6 +1412,7 @@ function resetFlight(){
 }
 
 function startGame(){
+  document.body.classList.add("tool-game-active");
   maps=shuffle(options).map((option,index)=>({
     id:index,
     option
@@ -1768,6 +1785,7 @@ function tryLanding(){
 ========================= */
 
 function showResult(){
+  document.body.classList.remove("tool-game-active");
   document.getElementById("hud").classList.remove("active");
   document.getElementById("cockpit").classList.add("hidden");
   document.getElementById("flightControls").classList.add("hidden");
@@ -1775,6 +1793,7 @@ function showResult(){
 
   document.getElementById("resultValue").textContent=lockedOption;
   document.getElementById("resultScreen").classList.add("active");
+  window.PickMeWallet.awardToolCompletion("food-sky");
 }
 
 /* =========================
@@ -1837,5 +1856,8 @@ window.addEventListener("resize",()=>{
 });
 </script>
 
+<script src="../cursor.js"></script>
+<script src="../token-economy.js"></script>
+<script src="../site-home-logo.js"></script>
 </body>
 </html>

@@ -4,9 +4,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="stylesheet" href="../tool-intro-notebook.css">
-<script src="../tool-intro-notebook.js"></script>
-<title>PickMe｜商店街八角形抽獎機</title>
+<link rel="stylesheet" href="../extended-notebook.css">
+<script src="../extended-notebook.js"></script>
+<title>PickooL｜商店街八角形抽獎機</title>
 
 <style>
 *{box-sizing:border-box}
@@ -22,7 +22,7 @@ body{
   margin:0;
   min-height:100vh;
   font-family:Arial,"Noto Sans TC",sans-serif;
-  background:radial-gradient(circle at 50% 35%,#fffafd,#ffe8ef 65%,#f8d8e3);
+  background:radial-gradient(circle at 50% 35%,#fafeff,#ffe8ef 65%,#f8d8e3);
   color:var(--dark);
   display:flex;
   justify-content:center;
@@ -110,7 +110,7 @@ body{
     0 8%,45% 0,100% 14%,100% 86%,
     45% 100%,0 92%
   );
-  filter:drop-shadow(5px 8px 5px rgba(100,50,70,.2));
+  filter:drop-shadow(5px 8px 5px rgba(50, 92, 100, .2));
   z-index:-1;
 }
 
@@ -123,7 +123,7 @@ body{
   );
   background:linear-gradient(145deg,#e9a9bf,#cf7798 48%,#b96183);
   filter:drop-shadow(0 12px 0 #a95778)
-         drop-shadow(0 18px 13px rgba(120,65,85,.22));
+         drop-shadow(0 18px 13px rgba(65, 111, 120, .22));
 }
 
 .drum-face{
@@ -145,7 +145,7 @@ body{
     0deg,
     transparent 0px,
     transparent 44px,
-    rgba(157,82,112,.12) 45px,
+    rgba(82, 144, 157, .12) 45px,
     transparent 48px
   );
 }
@@ -168,7 +168,7 @@ body{
   background:#fff0b8;
   border:2px solid #fff;
   border-radius:50%;
-  box-shadow:0 2px 4px rgba(100,50,70,.15);
+  box-shadow:0 2px 4px rgba(50, 92, 100, .15);
   z-index:2;
 }
 
@@ -214,7 +214,7 @@ body{
   border:6px solid #fff0f5;
   box-shadow:
     inset 0 0 0 3px #d18ba5,
-    0 4px 8px rgba(100,50,70,.3);
+    0 4px 8px rgba(50, 92, 100, .3);
   z-index:1;
 }
 
@@ -241,7 +241,7 @@ body{
     #b96b89 100%
   );
   border:2px solid #fff0f5;
-  box-shadow:0 3px 5px rgba(80,40,60,.25);
+  box-shadow:0 3px 5px rgba(40, 73, 80, .25);
   transform-origin:7px 50%;
   z-index:3;
 }
@@ -260,7 +260,7 @@ body{
     #bd718f
   );
   border:3px solid #fff0f5;
-  box-shadow:0 4px 7px rgba(80,40,60,.25);
+  box-shadow:0 4px 7px rgba(40, 73, 80, .25);
   transform:rotate(90deg);
   z-index:4;
 }
@@ -274,7 +274,7 @@ body{
   border-radius:50%;
   background:radial-gradient(circle at 30% 25%,#fff,#e6a9c0 60%,#ad5d7c);
   border:3px solid white;
-  box-shadow:0 2px 5px rgba(80,40,60,.25);
+  box-shadow:0 2px 5px rgba(40, 73, 80, .25);
   z-index:5;
 }
 
@@ -317,7 +317,7 @@ body{
   background:linear-gradient(#fff1f6,#d98ca9);
   border:4px solid #fff;
   border-radius:10px 10px 24px 24px;
-  box-shadow:0 5px 8px rgba(110,60,80,.2);
+  box-shadow:0 5px 8px rgba(60, 102, 110, .2);
   z-index:5;
 }
 
@@ -389,7 +389,7 @@ body{
   overflow:hidden;
   cursor:pointer;
   background:
-    radial-gradient(circle at 50% 65%,#fffafd,#ffeaf1 65%,#edc4d3);
+    radial-gradient(circle at 50% 65%,#fafeff,#ffeaf1 65%,#edc4d3);
 }
 
 .result-view.show{
@@ -427,7 +427,7 @@ body{
     6% 100%,0 25%
   );
   border-bottom:10px solid #a95778;
-  filter:drop-shadow(0 10px 10px rgba(100,50,70,.2));
+  filter:drop-shadow(0 10px 10px rgba(50, 92, 100, .2));
 }
 
 .camera-exit{
@@ -440,7 +440,7 @@ body{
   background:linear-gradient(90deg,#b96887,#f8d1df,#bd718f);
   border:5px solid #fff0f5;
   border-radius:8px 8px 17px 17px;
-  box-shadow:0 8px 12px rgba(100,50,70,.2);
+  box-shadow:0 8px 12px rgba(50, 92, 100, .2);
 }
 
 .camera-exit::after{
@@ -466,7 +466,7 @@ body{
   background:linear-gradient(#fff1f6,#d98ca9);
   border:5px solid white;
   border-radius:10px 10px 30px 30px;
-  box-shadow:0 7px 12px rgba(110,60,80,.2);
+  box-shadow:0 7px 12px rgba(60, 102, 110, .2);
 }
 
 /* 結果球體 */
@@ -486,9 +486,9 @@ body{
   border-radius:50%;
   border:7px solid rgba(255,255,255,.9);
   box-shadow:
-    inset -18px -22px 28px rgba(70,40,50,.2),
+    inset -18px -22px 28px rgba(40, 65, 70, .2),
     inset 13px 13px 24px rgba(255,255,255,.85),
-    0 25px 55px rgba(120,70,90,.25);
+    0 25px 55px rgba(70, 112, 120, .25);
   display:flex;
   align-items:center;
   justify-content:center;
@@ -521,7 +521,7 @@ body{
   z-index:2;
   width:80%;
   text-align:center;
-  color:rgba(90,53,65,.85);
+  color:rgba(53, 84, 90, .85);
   font-size:clamp(25px,6vw,38px);
   font-weight:bold;
   letter-spacing:3px;
@@ -574,9 +574,11 @@ body.resulting #game{
   }
 }
 </style>
+  <link rel="stylesheet" href="../blue-tool-theme.css">
+  <link rel="stylesheet" href="../site-home-logo.css">
 </head>
 
-<body>
+<body class="blue-tool-page">
 
 <div id="game">
 
@@ -669,6 +671,9 @@ const options=[
   {option:"選項九",css:"lavender",level:"B｜基本",count:5},
   {option:"選項十",css:"lemon",level:"B｜基本",count:5}
 ];
+window.PickMePageData = {
+  options: options.map(({option, count}) => ({value: option, quantity: count}))
+};
 
 let started=false;
 let spinning=false;
@@ -864,6 +869,7 @@ function showResult(){
   resultText.textContent=selected.option;
 
   resultView.classList.add("show");
+  window.PickMeWallet.awardToolCompletion("gift-gachagacha");
 
   requestAnimationFrame(()=>{
     requestAnimationFrame(()=>{
@@ -915,5 +921,7 @@ requestAnimationFrame(animate);
 
 </script>
 
+  <script src="../token-economy.js"></script>
+  <script src="../site-home-logo.js"></script>
 </body>
 </html>

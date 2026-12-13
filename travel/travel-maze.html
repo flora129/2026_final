@@ -4,9 +4,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
-<link rel="stylesheet" href="../tool-intro-notebook.css">
-<script src="../tool-intro-notebook.js"></script>
-<title>Pickool｜散步迷宮</title>
+<link rel="stylesheet" href="../extended-notebook.css">
+<link rel="stylesheet" href="../tool-transition.css">
+<script src="../extended-notebook.js"></script>
+<title id="mazePageTitle">PickooL｜都市散步迷宮</title>
 
 <script type="importmap">
 {
@@ -16,6 +17,9 @@
   }
 }
 </script>
+<script src="../auth.js"></script>
+<script src="../topics-data.js"></script>
+<script src="../travel-location.js"></script>
 
 <style>
 *{box-sizing:border-box}
@@ -33,7 +37,7 @@ body{
   font-family:Arial,"Noto Sans TC",sans-serif;
 }
 #game{position:fixed;inset:0}
-canvas{display:block}
+canvas{display:block;touch-action:none}
 #hud{
   position:fixed;
   inset:0;
@@ -72,13 +76,17 @@ canvas{display:block}
   position:absolute;
   right:20px;
   bottom:20px;
-  background:#28212cbd;
+  background:#454592;
   padding:12px 16px;
   border-radius:10px;
   color:white;
   font-size:12px;
   line-height:1.9;
 }
+#mobile-controls{display:none;position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));width:132px;height:132px;z-index:6;transform:translateX(-50%);touch-action:none;user-select:none;-webkit-user-select:none}
+#joystick-base{position:absolute;inset:0;border:2px solid rgba(255,255,255,.55);border-radius:50%;background:rgba(40,33,44,.58);box-shadow:0 4px 18px #0007}
+#joystick-knob{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px;border:2px solid #fff9;border-radius:50%;background:rgba(243,181,201,.84);box-shadow:0 2px 8px #0007;transform:translate(0,0);pointer-events:none}
+body.mobile-playing #mobile-controls{display:block}
 .overlay{
   position:fixed;
   inset:0;
@@ -87,7 +95,7 @@ canvas{display:block}
   justify-content:center;
   align-items:center;
   padding:20px;
-  background:#17141cbd;
+  background:#2e2e45;
   backdrop-filter:blur(9px);
 }
 .panel{
@@ -155,6 +163,9 @@ h1{
   color:#b05d7c;
   border:1px solid #e8bdcc;
 }
+#loadingOverlay{
+  display:none;
+}
 #pauseOverlay,#resultOverlay{display:none}
 .result-place{
   font-size:34px;
@@ -174,16 +185,18 @@ h1{
   #tips{display:none}
 }
 </style>
+  <link rel="stylesheet" href="../blue-tool-theme.css">
 </head>
 
 <body>
 
 <div id="game"></div>
+<div id="mobile-controls" aria-label="移動搖桿"><div id="joystick-base"><div id="joystick-knob"></div></div></div>
 
 <div id="hud">
   <div class="hud-top">
     <div class="hud-box">
-      <strong>台北都市迷宮</strong>
+      <strong><span id="hudCity">臺北市</span>都市迷宮</strong>
       <span>｜單張地圖</span>
     </div>
     <div class="hud-box">
@@ -201,27 +214,35 @@ h1{
 
 <div class="overlay" id="startOverlay">
   <div class="panel">
-    <div class="logo">PICKME · TAIPEI WALK</div>
-    <h1>台北都市散步迷宮</h1>
+    <h1><span id="startTitleCity">臺北市</span>迷宮</h1>
     <div class="subtitle">
-      在台北的街道與巷弄中探索。<br>
-      從唯一的入口出發，尋找十五個不同的出口。
+      在<span id="startDescriptionCity">臺北市</span>的街道與巷弄中探索。<br>
+      從唯一的入口出發，尋找不同的出口。
     </div>
-    <div class="info">
-      <div><strong>1</strong><span>張迷宮</span></div>
-      <div><strong>15</strong><span>個出口</span></div>
-      <div><strong>15</strong><span>台北景點</span></div>
-    </div>
-    <button class="btn" id="startBtn">開始都市探索</button>
-    <div class="subtitle" style="margin:17px 0 0;font-size:11px">
-      建議使用電腦與滑鼠遊玩
-    </div>
+    <div class="subtitle" id="touch-instructions" hidden>底部圓盤移動・滑動畫面控制方向</div>
+    <button class="btn" id="startBtn">開始</button>
   </div>
+</div>
+
+<div class="pickme-curtain-loader" id="loadingOverlay" role="status" aria-live="polite" aria-busy="true">
+  <div class="pickme-curtain-body">
+    <img class="pickme-curtain-logo" src="../images/pickme-logo.png" alt="PickMe!" draggable="false">
+    <div class="pickme-curtain-tools" aria-hidden="true">
+      <img src="../images/tool-gacha.png" alt="" draggable="false" style="--i:0">
+      <img src="../images/tool-slot.png" alt="" draggable="false" style="--i:1">
+      <img src="../images/tool-claw.png" alt="" draggable="false" style="--i:2">
+      <img src="../images/tool-wheel.png" alt="" draggable="false" style="--i:3">
+      <img src="../images/tool-card.png" alt="" draggable="false" style="--i:4">
+    </div>
+    <p class="pickme-curtain-text" id="loadingMessage">正在建立迷宮<span>.</span><span>.</span><span>.</span></p>
+  </div>
+  <svg class="pickme-curtain-wave" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 0H1440V50C1360 100 1280 100 1200 60S1040 20 960 60 800 110 720 70 560 20 480 60 320 105 240 70 80 30 0 70Z"/>
+  </svg>
 </div>
 
 <div class="overlay" id="pauseOverlay">
   <div class="panel">
-    <div class="logo">PICKME · PAUSE</div>
     <h1>探索暫停中</h1>
     <div class="subtitle">你可以繼續探索，或重新生成這張迷宮。</div>
     <button class="btn" id="resumeBtn">繼續探索</button>
@@ -232,9 +253,8 @@ h1{
 
 <div class="overlay" id="resultOverlay">
   <div class="panel">
-    <div class="logo">PICKME · DESTINATION</div>
     <h1>成功抵達出口</h1>
-    <div class="subtitle">本次抵達的台北景點</div>
+    <div class="subtitle">本次抵達的<span id="resultCity">臺北市</span>景點</div>
     <div class="result-place" id="resultPlace"></div>
     <div class="result-sub" id="resultDesc"></div>
     <button class="btn" id="againBtn">重新探索</button>
@@ -250,7 +270,7 @@ import {PointerLockControls} from "three/addons/controls/PointerLockControls.js"
    景點資料
 ========================= */
 
-const places=[
+const defaultPlaces=[
   {name:"台北101",desc:"台北最具代表性的摩天大樓，可以欣賞信義區的都市景觀。"},
   {name:"西門町",desc:"充滿流行文化、街頭表演與特色商店的熱鬧商圈。"},
   {name:"象山",desc:"可以從步道高處欣賞台北市區與台北101的景色。"},
@@ -267,6 +287,44 @@ const places=[
   {name:"北投溫泉",desc:"以溫泉文化、溫泉旅館與自然景觀聞名。"},
   {name:"貓空",desc:"以茶文化、山景與纜車景觀聞名。"}
 ];
+const travelLocation=window.PickMeTravelLocation.getPreference();
+const destinationCity=travelLocation?.city||"臺北市";
+const localPlaces=travelLocation
+  ? window.PickMeTravelLocation.getAttractions(travelLocation.city)
+    .map(place=>({name:place.name,desc:place.description||place.address||""}))
+    .filter(place=>place.name)
+  : [];
+const places=localPlaces.length?localPlaces:defaultPlaces;
+window.PickMePageData = { options: places.map(({name}) => name) };
+
+function applyDestinationCity(city){
+  const destinationName=city||"臺北市";
+  document.title=`PickooL｜${destinationName}都市散步迷宮`;
+  const pageTitle=document.getElementById("mazePageTitle");
+  if(pageTitle)pageTitle.textContent=document.title;
+
+  ["hudCity","startTitleCity","startDescriptionCity","startPlacesCity","resultCity"]
+    .forEach(id=>{
+      const element=document.getElementById(id);
+      if(element)element.textContent=destinationName;
+    });
+
+  const startLogoCity=document.getElementById("startLogoCity");
+  if(startLogoCity)startLogoCity.textContent=`${destinationName}散步`;
+}
+
+applyDestinationCity(destinationCity);
+
+window.addEventListener("pickme-location-city-changed",event=>{
+  const city=event.detail?.city;
+  if(city)applyDestinationCity(city);
+});
+
+window.addEventListener("storage",event=>{
+  if(event.key!=="pickme_session")return;
+  const updatedLocation=window.PickMeTravelLocation?.getPreference();
+  if(updatedLocation?.city)applyDestinationCity(updatedLocation.city);
+});
 
 const N=35;
 const CELL=5;
@@ -276,13 +334,102 @@ const WALL_T=.42;
 
 let scene,camera,renderer,controls,cityGroup;
 let cells=[],exits=[],wallBounds=[],obstacleBounds=[];
+let wallCollisionIndex=new Map(),obstacleCollisionIndex=new Map();
+let collisionIndexReady=false,collisionCheckId=0;
 let entranceRing=null;
 let gameState="menu";
 let startTime=0;
 let keys={};
+const $=id=>document.getElementById(id);
+const touchDevice=window.matchMedia("(pointer: coarse)").matches||navigator.maxTouchPoints>0||window.matchMedia("(max-width: 768px)").matches;
+const mobileControls=$("mobile-controls");
+const joystickBase=$("joystick-base");
+const joystickKnob=$("joystick-knob");
+let joystickPointer=null;
+let lookPointer=null;
+let lookX=0;
+let lookY=0;
 
 const clock=new THREE.Clock();
-const $=id=>document.getElementById(id);
+const moveDirection=new THREE.Vector3();
+
+if(touchDevice){
+  document.body.classList.add("touch-device");
+  $("touch-instructions").hidden=false;
+}
+
+function resetJoystick(){
+  joystickPointer=null;
+  joystickKnob.style.transform="translate(0,0)";
+  keys.KeyW=keys.KeyA=keys.KeyS=keys.KeyD=false;
+}
+
+function resetMobileControls(){
+  resetJoystick();
+  lookPointer=null;
+}
+
+function moveJoystick(event){
+  const rect=joystickBase.getBoundingClientRect();
+  const radius=Math.max(0,Math.min(rect.width,rect.height)/2-joystickKnob.offsetWidth/2-2);
+  const dx=event.clientX-(rect.left+rect.width/2);
+  const dy=event.clientY-(rect.top+rect.height/2);
+  const length=Math.hypot(dx,dy);
+  const scale=length>radius?radius/length:1;
+  const x=dx*scale;
+  const y=dy*scale;
+  joystickKnob.style.transform=`translate(${x}px,${y}px)`;
+  keys.KeyW=y < -radius*.22;
+  keys.KeyS=y > radius*.22;
+  keys.KeyA=x < -radius*.22;
+  keys.KeyD=x > radius*.22;
+}
+
+mobileControls.addEventListener("pointerdown",event=>{
+  if(!touchDevice||gameState!=="playing")return;
+  event.preventDefault();
+  joystickPointer=event.pointerId;
+  mobileControls.setPointerCapture(event.pointerId);
+  moveJoystick(event);
+});
+mobileControls.addEventListener("pointermove",event=>{
+  if(event.pointerId===joystickPointer){event.preventDefault();moveJoystick(event)}
+});
+mobileControls.addEventListener("pointerup",event=>{
+  if(event.pointerId===joystickPointer)resetJoystick();
+});
+mobileControls.addEventListener("pointercancel",event=>{
+  if(event.pointerId===joystickPointer)resetJoystick();
+});
+
+function bindTouchLook(canvas){
+  canvas.addEventListener("pointerdown",event=>{
+    if(!touchDevice||gameState!=="playing")return;
+    event.preventDefault();
+    lookPointer=event.pointerId;
+    lookX=event.clientX;
+    lookY=event.clientY;
+    canvas.setPointerCapture(event.pointerId);
+  });
+  canvas.addEventListener("pointermove",event=>{
+    if(event.pointerId!==lookPointer)return;
+    event.preventDefault();
+    const dx=event.clientX-lookX;
+    const dy=event.clientY-lookY;
+    camera.rotation.y+=dx*.002;
+    camera.rotation.x=Math.max(-Math.PI/2+.1,Math.min(Math.PI/2-.1,camera.rotation.x+dy*.002));
+    lookX=event.clientX;
+    lookY=event.clientY;
+  });
+  const releaseLook=event=>{if(event.pointerId===lookPointer)lookPointer=null};
+  canvas.addEventListener("pointerup",releaseLook);
+  canvas.addEventListener("pointercancel",releaseLook);
+}
+
+function setHomeLogoVisible(visible){
+  const logo=document.querySelector(".pickme-tool-nav");
+  if(logo)logo.style.display=visible?"":"none";
+}
 
 function rand(a,b){return Math.random()*(b-a)+a}
 
@@ -358,6 +505,47 @@ function addObstacleRotatedBox(x,z,width,depth,rotation){
 function clearCollisionData(){
   wallBounds=[];
   obstacleBounds=[];
+  wallCollisionIndex.clear();
+  obstacleCollisionIndex.clear();
+  collisionIndexReady=false;
+}
+
+function buildCollisionIndex(bounds){
+
+  const index=new Map();
+
+  for(const bound of bounds){
+    const minCellX=Math.floor(bound.minX/CELL);
+    const maxCellX=Math.floor(bound.maxX/CELL);
+    const minCellZ=Math.floor(bound.minZ/CELL);
+    const maxCellZ=Math.floor(bound.maxZ/CELL);
+
+    for(let x=minCellX;x<=maxCellX;x++){
+      for(let z=minCellZ;z<=maxCellZ;z++){
+        const key=`${x},${z}`;
+        if(!index.has(key))index.set(key,[]);
+        index.get(key).push(bound);
+      }
+    }
+  }
+
+  return index;
+}
+
+function rebuildCollisionIndexes(){
+  wallCollisionIndex=buildCollisionIndex(wallBounds);
+  obstacleCollisionIndex=buildCollisionIndex(obstacleBounds);
+  collisionIndexReady=true;
+}
+
+function overlapsPlayer(x,z,bound){
+
+  const closestX=Math.max(bound.minX,Math.min(x,bound.maxX));
+  const closestZ=Math.max(bound.minZ,Math.min(z,bound.maxZ));
+  const dx=x-closestX;
+  const dz=z-closestZ;
+
+  return dx*dx+dz*dz<PLAYER_RADIUS*PLAYER_RADIUS;
 }
 
 // 矩形重疊檢查
@@ -658,24 +846,19 @@ renderer=new THREE.WebGLRenderer({
   powerPreference:"high-performance"
 });
 renderer.setSize(innerWidth,innerHeight);
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
-renderer.shadowMap.enabled=true;
-renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.25));
+renderer.shadowMap.enabled=false;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure=1.15;
 $("game").appendChild(renderer.domElement);
+bindTouchLook(renderer.domElement);
 
 controls=new PointerLockControls(camera,document.body);
+controls.pointerSpeed=2.5;
 scene.add(new THREE.HemisphereLight(0xffffff,0x77716b,1.5));
 
 const sun=new THREE.DirectionalLight(0xffe8d1,2);
 sun.position.set(45,65,25);
-sun.castShadow=true;
-sun.shadow.mapSize.set(2048,2048);
-sun.shadow.camera.left=-100;
-sun.shadow.camera.right=100;
-sun.shadow.camera.top=100;
-sun.shadow.camera.bottom=-100;
 scene.add(sun);
 
 /* =========================
@@ -772,7 +955,7 @@ function generateExits(){
   const sz=N-1;
 
   const pool=shuffle(candidates.filter(p=>
-    !(p.x===sx&&p.z===sz)
+    Math.abs(p.x-sx)+Math.abs(p.z-sz)>=4
   ));
 
   const selected=[];
@@ -811,7 +994,7 @@ function generateExits(){
     return{
       x:p.x,z:p.z,side:p.side,
       worldX:x,worldZ:z,
-      place:shuffledPlaces[i],
+      place:shuffledPlaces[i%shuffledPlaces.length],
       group:null,ring:null,triggered:false
     };
   });
@@ -2155,6 +2338,7 @@ function createCity(){
   ground.rotation.x=-Math.PI/2;
   ground.position.y=-.43;
   cityGroup.add(ground);
+  rebuildCollisionIndexes();
 }
 
 /* =========================
@@ -2163,16 +2347,30 @@ function createCity(){
 
 function collidesWithBounds(x,z,bounds){
 
-  for(const b of bounds){
+  if(!collisionIndexReady){
+    for(const bound of bounds){
+      if(overlapsPlayer(x,z,bound))return true;
+    }
+    return false;
+  }
 
-    const closestX=Math.max(b.minX,Math.min(x,b.maxX));
-    const closestZ=Math.max(b.minZ,Math.min(z,b.maxZ));
+  const index=bounds===wallBounds?wallCollisionIndex:obstacleCollisionIndex;
+  const minCellX=Math.floor((x-PLAYER_RADIUS)/CELL);
+  const maxCellX=Math.floor((x+PLAYER_RADIUS)/CELL);
+  const minCellZ=Math.floor((z-PLAYER_RADIUS)/CELL);
+  const maxCellZ=Math.floor((z+PLAYER_RADIUS)/CELL);
+  const checkId=++collisionCheckId;
 
-    const dx=x-closestX;
-    const dz=z-closestZ;
+  for(let cellX=minCellX;cellX<=maxCellX;cellX++){
+    for(let cellZ=minCellZ;cellZ<=maxCellZ;cellZ++){
+      const candidates=index.get(`${cellX},${cellZ}`);
+      if(!candidates)continue;
 
-    if(dx*dx+dz*dz<PLAYER_RADIUS*PLAYER_RADIUS){
-      return true;
+      for(const bound of candidates){
+        if(bound.lastCollisionCheck===checkId)continue;
+        bound.lastCollisionCheck=checkId;
+        if(overlapsPlayer(x,z,bound))return true;
+      }
     }
   }
 
@@ -2211,25 +2409,23 @@ function canMove(x,z){
 
 function movePlayer(delta){
 
-  if(!controls.isLocked)return;
+  if(gameState!=="playing")return;
 
   const speed=5.2;
-  const forward=new THREE.Vector3();
 
-  camera.getWorldDirection(forward);
-  forward.y=0;
-  forward.normalize();
+  camera.getWorldDirection(moveDirection);
+  moveDirection.y=0;
+  moveDirection.normalize();
 
-  const right=new THREE.Vector3(
-    -forward.z,0,forward.x
-  );
+  const rightX=-moveDirection.z;
+  const rightZ=moveDirection.x;
 
   let dx=0,dz=0;
 
-  if(keys.KeyW){dx+=forward.x;dz+=forward.z}
-  if(keys.KeyS){dx-=forward.x;dz-=forward.z}
-  if(keys.KeyA){dx-=right.x;dz-=right.z}
-  if(keys.KeyD){dx+=right.x;dz+=right.z}
+  if(keys.KeyW){dx+=moveDirection.x;dz+=moveDirection.z}
+  if(keys.KeyS){dx-=moveDirection.x;dz-=moveDirection.z}
+  if(keys.KeyA){dx-=rightX;dz-=rightZ}
+  if(keys.KeyD){dx+=rightX;dz+=rightZ}
 
   const length=Math.hypot(dx,dz);
   if(!length)return;
@@ -2275,12 +2471,17 @@ function checkExit(){
 function showResult(exit){
 
   gameState="result";
+  document.body.classList.remove("tool-game-active");
+  document.body.classList.remove("mobile-playing");
+  resetMobileControls();
   controls.unlock();
 
   $("hud").style.display="none";
   $("resultPlace").textContent=exit.place.name;
   $("resultDesc").textContent=exit.place.desc;
   $("resultOverlay").style.display="flex";
+  setHomeLogoVisible(true);
+  window.PickMeWallet.awardToolCompletion("travel-maze");
 }
 
 /* =========================
@@ -2288,28 +2489,51 @@ function showResult(exit){
 ========================= */
 
 function startGame(){
-
-  generateMaze();
-  generateExits();
-  createCity();
-
-  const sx=Math.floor(N/2);
-  const sz=N-1;
-
-  camera.position.set(wx(sx),PLAYER_HEIGHT,wz(sz));
-  camera.rotation.set(0,0,0);
-
-  startTime=performance.now();
+  const loadingStartedAt=performance.now();
+  gameState="loading";
+  setHomeLogoVisible(false);
   keys={};
-  gameState="playing";
-
   $("timer").textContent="00:00";
   $("startOverlay").style.display="none";
   $("pauseOverlay").style.display="none";
   $("resultOverlay").style.display="none";
-  $("hud").style.display="block";
+  $("hud").style.display="none";
+  $("loadingMessage").firstChild.textContent="正在建立迷宮";
+  $("loadingOverlay").style.display="grid";
 
-  controls.lock();
+  if(!touchDevice)controls.lock();
+
+  requestAnimationFrame(()=>setTimeout(()=>{
+    generateMaze();
+    generateExits();
+    $("loadingMessage").firstChild.textContent="正在布置城市景觀";
+
+    requestAnimationFrame(()=>{
+      createCity();
+
+      const minimumLoadingTime=350;
+      const remainingLoadingTime=Math.max(
+        0,
+        minimumLoadingTime-(performance.now()-loadingStartedAt)
+      );
+
+      setTimeout(()=>{
+        const sx=Math.floor(N/2);
+        const sz=N-1;
+
+        camera.position.set(wx(sx),PLAYER_HEIGHT,wz(sz));
+        camera.rotation.set(0,0,0);
+
+        startTime=performance.now();
+        keys={};
+        gameState="playing";
+        document.body.classList.add("tool-game-active");
+        document.body.classList.toggle("mobile-playing",touchDevice);
+        $("loadingOverlay").style.display="none";
+        $("hud").style.display="block";
+      },remainingLoadingTime);
+    });
+  },0));
 }
 
 /* =========================
@@ -2321,6 +2545,7 @@ controls.addEventListener("unlock",()=>{
   if(gameState==="playing"){
     gameState="paused";
     $("pauseOverlay").style.display="flex";
+    setHomeLogoVisible(true);
   }
 });
 
@@ -2329,18 +2554,23 @@ controls.addEventListener("lock",()=>{
   if(gameState==="playing"){
     $("pauseOverlay").style.display="none";
     $("hud").style.display="block";
+    setHomeLogoVisible(false);
   }
 });
 
 function goHome(){
 
   gameState="menu";
+  document.body.classList.remove("tool-game-active");
+  document.body.classList.remove("mobile-playing");
+  resetMobileControls();
   controls.unlock();
 
   $("hud").style.display="none";
   $("pauseOverlay").style.display="none";
   $("resultOverlay").style.display="none";
   $("startOverlay").style.display="flex";
+  setHomeLogoVisible(true);
 
   disposeCity();
   clearCollisionData();
@@ -2370,7 +2600,10 @@ $("startBtn").onclick=startGame;
 
 $("resumeBtn").onclick=()=>{
   gameState="playing";
-  controls.lock();
+  document.body.classList.add("tool-game-active");
+  document.body.classList.toggle("mobile-playing",touchDevice);
+  setHomeLogoVisible(false);
+  if(!touchDevice)controls.lock();
 };
 
 $("restartBtn").onclick=startGame;
@@ -2449,5 +2682,9 @@ window.addEventListener("resize",()=>{
   renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
 });
 </script>
+
+<script src="../cursor.js"></script>
+<script src="../token-economy.js"></script>
+<script src="../site-home-logo.js"></script>
 </body>
 </html>

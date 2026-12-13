@@ -4,9 +4,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="stylesheet" href="../tool-intro-notebook.css">
-<script src="../tool-intro-notebook.js"></script>
-<title>Flower Decision</title>
+<link rel="stylesheet" href="../extended-notebook.css">
+<script src="../extended-notebook.js"></script>
+<title>PickooL｜花朵決定器</title>
 
 <style>
 * {
@@ -159,7 +159,7 @@ body {
     position: fixed;
     inset: 0;
 
-    background: rgba(105,66,83,0.45);
+    background: rgba(66, 98, 105, 0.45);
 
     display: none;
     justify-content: center;
@@ -271,9 +271,11 @@ body {
 }
 
 </style>
+  <link rel="stylesheet" href="../blue-tool-theme.css">
+  <link rel="stylesheet" href="../site-home-logo.css">
 </head>
 
-<body>
+<body class="blue-tool-page">
 
 <div class="container">
 
@@ -325,6 +327,7 @@ const foods = [
     "義大利麵",
     "韓式料理"
 ];
+window.PickMePageData = { options: foods };
 
 let totalPetals = 0;
 let removedPetals = 0;
@@ -439,6 +442,7 @@ function showResult() {
     resultFood.textContent = finalFood;
 
     resultOverlay.classList.add("show");
+    window.PickMeWallet.awardToolCompletion("travel-flower");
 }
 
 
@@ -508,5 +512,7 @@ initGame();
 
 </script>
 
+  <script src="../token-economy.js"></script>
+  <script src="../site-home-logo.js"></script>
 </body>
 </html>

@@ -4,9 +4,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="stylesheet" href="../tool-intro-notebook.css">
-<script src="../tool-intro-notebook.js"></script>
-<title>PickMe｜冰棒刮刮樂</title>
+<link rel="stylesheet" href="../extended-notebook.css">
+<script src="../extended-notebook.js"></script>
+<title>PickooL｜冰棒刮刮樂</title>
 
 <style>
 *{box-sizing:border-box}
@@ -161,8 +161,8 @@ header p{
         90deg,
         #ad91a1 0px,
         #ad91a1 3px,
-        #e7dce3 3px,
-        #e7dce3 8px
+        #dce5e7 3px,
+        #dce5e7 8px
     );
     box-shadow:0 2px 5px #8d718055;
 }
@@ -249,7 +249,7 @@ header p{
     border:1px solid #ffffffbb;
     box-shadow:
         inset 3px 0 5px #ffffff77,
-        inset -3px 0 5px #8b557733;
+        inset -3px 0 5px #55828b33;
 }
 
 .mini-bag::before{
@@ -352,7 +352,7 @@ header p{
     );
     border:5px solid #e3b2c4;
     box-shadow:
-        8px 12px 20px #79556a55,
+        8px 12px 20px #55737955,
         inset 0 0 10px #ffffff88;
 }
 
@@ -637,9 +637,11 @@ header p{
     }
 }
 </style>
+  <link rel="stylesheet" href="../blue-tool-theme.css">
+  <link rel="stylesheet" href="../site-home-logo.css">
 </head>
 
-<body>
+<body class="blue-tool-page">
 
 
 
@@ -731,6 +733,9 @@ header p{
 <script>
 
 const TOTAL=50;
+window.PickMePageData = {
+    options: Array.from({length: TOTAL}, (_, index) => String(index + 1))
+};
 
 let assignment={};
 let used=new Set();
@@ -754,10 +759,10 @@ const colors=[
     ["#f3c5a1","#ffe3c7","#dca27c"],
     ["#b9d9d0","#e1f1e9","#8bb7a8"],
     ["#d2b9e9","#eee2fa","#ad91d1"],
-    ["#edc5c9","#f9e0e2","#d89da4"],
+    ["#edc5c9","#e0f5f9","#d89da4"],
     ["#e6d49c","#f8ecc6","#c9ae72"],
     ["#c3d7ed","#e6f0fa","#91b2d3"],
-    ["#e9a6a8","#f8d1d2","#ce7e83"]
+    ["#a6dee9","#d1f2f8","#7ec1ce"]
 ];
 
 function shuffle(array){
@@ -1089,6 +1094,7 @@ function revealResult(){
         `恭喜！你抽到了選項 ${selectedOption}`;
 
     document.getElementById("continueBtn").disabled=false;
+    window.PickMeWallet.awardToolCompletion("draw-popsicle");
 }
 
 function backToFridge(){
@@ -1105,5 +1111,7 @@ newGame();
 
 </script>
 
+  <script src="../token-economy.js"></script>
+  <script src="../site-home-logo.js"></script>
 </body>
 </html>

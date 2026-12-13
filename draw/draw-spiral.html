@@ -4,9 +4,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="stylesheet" href="../tool-intro-notebook.css">
-<script src="../tool-intro-notebook.js"></script>
-<title>Pickool｜3D 螺旋球球決定器</title>
+<link rel="stylesheet" href="../extended-notebook.css">
+<script src="../extended-notebook.js"></script>
+<title>PickooL｜螺旋球球</title>
 
 <style>
 * {
@@ -16,7 +16,7 @@
 :root {
     --pink: #f3b5c9;
     --deep-pink: #d77f9e;
-    --dark: #735366;
+    --dark: #536e73;
 }
 
 html,
@@ -27,7 +27,7 @@ body {
     padding: 0;
     overflow: hidden;
     font-family: Arial, "Microsoft JhengHei", sans-serif;
-    background: #f7e4ed;
+    background: #aed7dd;
     color: var(--dark);
 }
 
@@ -46,7 +46,7 @@ body {
     overflow: hidden;
     border: none;
     border-radius: 0;
-    background: #f7e4ed;
+    background: #aed7dd;
     box-shadow: none;
 }
 
@@ -63,7 +63,7 @@ body {
 .result-overlay {
     position: fixed;
     inset: 0;
-    background: rgba(91, 54, 75, 0.38);
+    background: rgba(54, 85, 91, 0.38);
     display: none;
     align-items: center;
     justify-content: center;
@@ -81,7 +81,7 @@ body {
 .result-card {
     width: min(320px, 88vw);
     aspect-ratio: 1;
-    background: linear-gradient(145deg, #fffafd, #ffeaf1);
+    background: linear-gradient(145deg, #fafeff, #ffeaf1);
     border: 6px solid white;
     border-radius: 50%;
     padding: 30px;
@@ -90,7 +90,7 @@ body {
     justify-content: center;
     box-shadow:
         0 10px 0 #e0a1b7,
-        0 18px 35px rgba(80, 40, 60, 0.2);
+        0 18px 35px rgba(40, 73, 80, 0.2);
     animation: popIn 0.4s ease;
     text-align: center;
 }
@@ -132,9 +132,10 @@ body {
     }
 }
 </style>
+  <link rel="stylesheet" href="../blue-tool-theme.css">
 </head>
 
-<body>
+<body class="blue-tool-page">
 
 <div class="container">
     <div class="scene-wrapper" id="sceneWrapper">
@@ -187,10 +188,23 @@ const FALL_DURATION = 900;
    預設選項
 ===================================== */
 
-const defaultOptions = Array.from(
-    { length: 30 },
-    (_, i) => `選項 ${i + 1}`
-);
+const defaultOptions = [
+    "祭司", "傀儡師", "怪盜", "死神",
+    "國王", "魔法師", "反派", "將軍",
+    "間諜", "刺客", "特務", "傭兵",
+    "超能力者", "精靈",
+    "法醫", "保鏢", "機長", "賽車手",
+    "調香師", "軍醫", "航海士", "藥劑師",
+    "馴獸師", "修女", "騎士", "駭客",
+    "拳擊手", "律師", "偵探", "獸醫",
+    "芭蕾舞者", "獵人", "向導",
+    "廚師", "理髮師", "木匠", "保全",
+    "記者", "清潔工", "園藝師", "咖啡師",
+    "水電工", "保姆", "老師", "泳將",
+    "烘焙師", "快遞員", "裁縫師", "調酒師",
+    "外送員"
+];
+window.PickMePageData = { options: defaultOptions };
 
 let assignments = [];
 
@@ -239,8 +253,8 @@ const roadColors = [
 
 const scene = new THREE.Scene();
 
-scene.background = new THREE.Color("#f7e4ed");
-scene.fog = new THREE.Fog("#f7e4ed", 30, 75);
+scene.background = new THREE.Color("#aed7dd");
+scene.fog = new THREE.Fog("#aed7dd", 30, 75);
 
 const camera = new THREE.PerspectiveCamera(
     55,
@@ -625,22 +639,22 @@ const shadowGradient = shadowContext.createRadialGradient(
 
 shadowGradient.addColorStop(
     0,
-    "rgba(105, 65, 85, 0.42)"
+    "rgba(65, 98, 105, 0.42)"
 );
 
 shadowGradient.addColorStop(
     0.35,
-    "rgba(105, 65, 85, 0.25)"
+    "rgba(65, 98, 105, 0.25)"
 );
 
 shadowGradient.addColorStop(
     0.7,
-    "rgba(105, 65, 85, 0.08)"
+    "rgba(65, 98, 105, 0.08)"
 );
 
 shadowGradient.addColorStop(
     1,
-    "rgba(105, 65, 85, 0)"
+    "rgba(65, 98, 105, 0)"
 );
 
 shadowContext.fillStyle = shadowGradient;
@@ -904,6 +918,7 @@ function startGame() {
 
     if (isRunning) return;
 
+    document.body.classList.add("tool-game-active");
     isRunning = true;
     isStopping = false;
     isFalling = false;
@@ -1045,6 +1060,7 @@ function fallBall() {
     isFalling = false;
 
     sceneWrapper.classList.remove("running");
+    document.body.classList.remove("tool-game-active");
 
     resultValue.textContent = "請提早按";
 
@@ -1098,6 +1114,7 @@ function finishGame(index) {
     isRunning = false;
     isStopping = false;
     isFalling = false;
+    document.body.classList.remove("tool-game-active");
 
     sceneWrapper.classList.remove("running");
 
@@ -1106,6 +1123,7 @@ function finishGame(index) {
     resultValue.textContent = selectedOption;
 
     resultOverlay.classList.add("show");
+    window.PickMeWallet.awardToolCompletion("draw-spiral");
 }
 
 
@@ -1216,5 +1234,8 @@ render();
 
 </script>
 
+<script src="../cursor.js"></script>
+<script src="../token-economy.js"></script>
+<script src="../site-home-logo.js"></script>
 </body>
 </html>

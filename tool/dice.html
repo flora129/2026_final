@@ -4,9 +4,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="stylesheet" href="../tool-intro-notebook.css">
-<script src="../tool-intro-notebook.js"></script>
-<title>PickMe｜幸運骰子決定器</title>
+<link rel="stylesheet" href="../extended-notebook.css">
+<script src="../extended-notebook.js"></script>
+<title>PickooL｜幸運骰子決定器</title>
 
 <style>
 *{box-sizing:border-box}
@@ -105,7 +105,7 @@ h1{
   font-weight:bold;
   padding:14px 40px;
   cursor:pointer;
-  box-shadow:0 5px 12px rgba(216,117,151,.2);
+  box-shadow:0 5px 12px rgba(117, 199, 216, .2);
   transition:.2s;
 }
 
@@ -153,7 +153,7 @@ h1{
   width:75px;
   height:14px;
   border-radius:50%;
-  background:rgba(167,105,132,.15);
+  background:rgba(105, 157, 167, .15);
   bottom:23px;
   filter:blur(5px);
   transform:scaleX(1);
@@ -215,7 +215,7 @@ h1{
 
 .final-label{
   font-size:15px;
-  color:#98778b;
+  color:#779298;
 }
 
 .final-number{
@@ -228,7 +228,7 @@ h1{
 .final-option{
   font-size:27px;
   font-weight:bold;
-  color:#865c77;
+  color:#5c7f86;
   margin-top:8px;
   word-break:break-word;
 }
@@ -259,9 +259,11 @@ h1{
   }
 }
 </style>
+  <link rel="stylesheet" href="../blue-tool-theme.css">
+  <link rel="stylesheet" href="../site-home-logo.css">
 </head>
 
-<body>
+<body class="blue-tool-page">
 
 <div class="container">
 
@@ -354,6 +356,7 @@ const options=[
   "選項一","選項二","選項三","選項四","選項五",
   "選項六","選項七","選項八","選項九","選項十"
 ];
+window.PickMePageData = { options };
 
 let selectedMode=null;
 let isRolling=false;
@@ -1110,6 +1113,7 @@ document.getElementById("finalOption").textContent=
   document.getElementById("resultBox").classList.remove("hidden");
 
   document.getElementById("status").textContent="擲骰完成！";
+  window.PickMeWallet.awardToolCompletion("challenge-dice");
 
 
   const btn=document.getElementById("rollBtn");
@@ -1123,5 +1127,7 @@ document.getElementById("finalOption").textContent=
 
 </script>
 
+  <script src="../token-economy.js"></script>
+  <script src="../site-home-logo.js"></script>
 </body>
 </html>

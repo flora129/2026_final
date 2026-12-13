@@ -915,7 +915,6 @@
       showPage(0);
     }, 850);
   }
-  window.PickMeOpenNotebook = openNotebook;
 
   function closeNotebook() {
     if (overlay.hidden) return;
