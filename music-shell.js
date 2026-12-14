@@ -2,6 +2,72 @@
   'use strict';
 
   const frame = document.getElementById('appContent');
+  const DEFAULT_PAGE = 'home.html';
+  const PAGE_PARAM = 'page';
+  const shellBase = new URL('.', window.location.href);
+
+  // Only pages that live next to index.html (same origin, same folder or below) may be restored.
+  const resolveInnerPage = (value) => {
+    if (!value) return null;
+    try {
+      const target = new URL(value, shellBase);
+      if (target.protocol !== shellBase.protocol || target.host !== shellBase.host) return null;
+      if (!target.pathname.startsWith(shellBase.pathname)) return null;
+      if (!/\.html$/i.test(target.pathname)) return null;
+      if (/(?:^|\/)index\.html$/i.test(target.pathname.slice(shellBase.pathname.length))) return null;
+      return target;
+    } catch (error) {
+      return null;
+    }
+  };
+
+  const toShellRelative = (url) => `${url.pathname.slice(shellBase.pathname.length)}${url.search}${url.hash}`;
+
+  // Open the page the address bar points at, so a browser reload stays on the same page.
+  const requestedPage = resolveInnerPage(new URLSearchParams(window.location.search).get(PAGE_PARAM));
+  frame.src = requestedPage ? toShellRelative(requestedPage) : DEFAULT_PAGE;
+
+  // Last page reported by the iframe. Pages opened from file:// count as another origin,
+  // so the shell cannot read the iframe's location: each page reports it via page-sync.js.
+  let lastInnerHref = null;
+
+  const syncAddressBar = (reportedHref, reportedTitle) => {
+    let href = reportedHref;
+    let title = reportedTitle;
+    if (!href) {
+      try {
+        href = frame.contentWindow.location.href;
+        title = frame.contentDocument && frame.contentDocument.title;
+      } catch (error) {
+        return;
+      }
+    }
+    const inner = resolveInnerPage(href);
+    if (!inner) return;
+    lastInnerHref = inner.href;
+
+    const relative = toShellRelative(inner);
+    const shellUrl = new URL(window.location.href);
+    if (relative === DEFAULT_PAGE) shellUrl.searchParams.delete(PAGE_PARAM);
+    else shellUrl.searchParams.set(PAGE_PARAM, relative);
+    shellUrl.hash = '';
+    if (shellUrl.href !== window.location.href) {
+      try {
+        window.history.replaceState(window.history.state, '', shellUrl.href);
+      } catch (error) {
+        console.warn('Unable to remember the current page in the address bar.', error);
+      }
+    }
+    if (title) document.title = title;
+  };
+
+  window.addEventListener('message', (event) => {
+    if (event.source !== frame.contentWindow) return;
+    const data = event.data;
+    if (!data || data.type !== 'pickme:page' || typeof data.href !== 'string') return;
+    syncAddressBar(data.href, typeof data.title === 'string' ? data.title : '');
+    updateTheme();
+  });
   const musicToggle = document.createElement('button');
   musicToggle.className = 'music-toggle';
   musicToggle.id = 'musicToggle';
@@ -33,6 +99,7 @@
       const pathname = frame.contentWindow.location.pathname;
       return HOME_PAGE_PATH.test(pathname);
     } catch (error) {
+      if (lastInnerHref) return HOME_PAGE_PATH.test(new URL(lastInnerHref).pathname);
       console.warn('Unable to determine the embedded page; disabling site music.', error);
       return false;
     }
@@ -175,6 +242,12 @@
   });
 
   frame.addEventListener('load', () => {
+    syncAddressBar();
+    try {
+      frame.contentWindow.addEventListener('hashchange', syncAddressBar);
+    } catch (error) {
+      // Cross-origin pages cannot be observed.
+    }
     updateTheme();
 
     try {
