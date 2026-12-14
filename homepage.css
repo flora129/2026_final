@@ -385,8 +385,110 @@ body.homepage-redesign.is-night .home-night-cloud {
 }
 
 .home-art-wheel-night {
-  filter: drop-shadow(0 0 calc(var(--su) * 6) rgba(255, 207, 90, .75)) drop-shadow(0 0 calc(var(--su) * 16) rgba(245, 185, 61, .45));
+  filter: drop-shadow(0 0 calc(var(--su) * 6) var(--wheel-glow)) drop-shadow(0 0 calc(var(--su) * 16) color-mix(in srgb, var(--wheel-glow) 58%, transparent));
 }
+
+/* 黑夜模式：摩天輪的發光顏色慢慢循環變色（桌機與手機共用；減少動態效果時固定金色） */
+@property --wheel-glow {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: rgba(255, 207, 90, .8);
+}
+
+body.homepage-redesign.is-night .home-scene-frame {
+  animation: wheel-glow-cycle 10s linear infinite;
+}
+
+@keyframes wheel-glow-cycle {
+  0%, 100% { --wheel-glow: rgba(255, 207, 90, .8); }
+  20% { --wheel-glow: rgba(255, 140, 196, .8); }
+  40% { --wheel-glow: rgba(110, 214, 255, .8); }
+  60% { --wheel-glow: rgba(178, 150, 255, .8); }
+  80% { --wheel-glow: rgba(126, 236, 180, .8); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.homepage-redesign.is-night .home-scene-frame {
+    animation: none;
+  }
+}
+/* ---------- 黑夜：摩天輪燈條 ----------
+   亮光從中心沿輪輻往外流（4.8 秒一輪），抵達外圈時整圈一起亮起。
+   顏色跟著 --wheel-glow 循環變色。 */
+.wheel-lights {
+  display: none;
+  position: absolute;
+  overflow: hidden;
+  pointer-events: none;
+  will-change: transform;
+}
+
+body.homepage-redesign.is-night .wheel-lights {
+  display: block;
+}
+
+.wheel-lights-desktop {
+  z-index: 1;
+  top: 27.3148%;
+  left: 23.75%;
+  width: 51.875%;
+  height: auto;
+  aspect-ratio: 996 / 785;
+}
+
+.wheel-lights-mobile {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.wl-glow {
+  filter: url("#wlGlow");
+}
+
+.wl-run {
+  fill: none;
+  stroke: color-mix(in srgb, var(--wheel-glow, rgb(255, 207, 90)) 70%, #fff);
+  stroke-width: 11;
+  stroke-linecap: round;
+  stroke-dasharray: 34 166;
+  stroke-dashoffset: 28;
+  animation: wl-run 4.8s cubic-bezier(.45, 0, .7, 1) infinite;
+}
+
+.wl-rim-flash {
+  fill: none;
+  stroke: color-mix(in srgb, var(--wheel-glow, rgb(255, 207, 90)) 65%, #fff);
+  stroke-width: 9;
+  opacity: 0;
+  animation: wl-flash 4.8s ease-out infinite;
+}
+
+@keyframes wl-run {
+  from { stroke-dashoffset: 28; }
+  to { stroke-dashoffset: -100; }
+}
+
+/* 輪輻的光在每輪約 70% 時抵達外圈：外圈在那一刻一起亮起，再慢慢暗下 */
+@keyframes wl-flash {
+  0%, 69% { opacity: 0; }
+  74% { opacity: .95; }
+  100% { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wl-run,
+  .wl-rim-flash {
+    animation: none;
+  }
+
+  .wl-run {
+    stroke-dasharray: none;
+    opacity: .45;
+  }
+}
+
 
 body.homepage-redesign.is-night .home-art-wheel-day {
   display: none;
@@ -897,11 +999,11 @@ body.homepage-redesign.is-night .mw-rotor-shadow {
 }
 
 body.homepage-redesign.is-night .mw-ring {
-  filter: drop-shadow(0 0 5px rgba(255, 207, 90, .75)) drop-shadow(0 0 14px rgba(245, 185, 61, .45));
+  filter: drop-shadow(0 0 5px var(--wheel-glow)) drop-shadow(0 0 14px color-mix(in srgb, var(--wheel-glow) 58%, transparent));
 }
 
 body.homepage-redesign.is-night .mw-hub-front {
-  filter: drop-shadow(0 0 8px rgba(255, 213, 106, .7));
+  filter: drop-shadow(0 0 8px var(--wheel-glow));
 }
 
 body.homepage-redesign.is-night .mw-hub-back {
@@ -1002,7 +1104,8 @@ body.homepage-redesign.is-night .mw-bag-body {
 
   /* 手機版改用可轉動的摩天輪；不顯示雲霄飛車與原本的靜態摩天輪 */
   .home-roller-coaster,
-  .home-art-wheel-object {
+  .home-art-wheel-object,
+  .wheel-lights-desktop {
     display: none !important;
   }
 
