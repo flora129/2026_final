@@ -3,9 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="stylesheet" href="../topic-notebook.css">
-<title>PickooL｜畫畫沒靈感夾娃娃機</title>
+<link rel="stylesheet" href="../tool-intro-notebook.css">
+<title>PickooL｜娃娃機</title>
 <script src="../page-sync.js"></script>
+<script src="../page-loader.js"></script>
 
 
 
@@ -472,7 +473,32 @@ function fall() {
     t.vy += .25; t.y += t.vy;
     if (t.y >= t.ty) { t.y = t.ty; t.vy = t.vy > 1.5 ? -t.vy*.25 : 0; } }
 }
-function nextDeck() { if (deckIdx >= deck.length) { deck = shuffle(species.map(s => ({species:s}))); deckIdx = 0; } return deck[deckIdx++]; }
+// ===== 工具介紹自訂筆記本串接 =====
+let clawCustomMode = false, customClawOptions = [], customClawKey = "", clawStarted = false;
+function clawPool() { return clawCustomMode ? customClawOptions : species; }
+function relabelToys() {
+  const pool = clawPool();
+  if (!pool.length) return;
+  deck = []; deckIdx = 0;
+  if (!toys.length) { if (clawStarted) createToys(); return; }   // 圖片載入前由 init() 建立娃娃
+  const paired = shuffle(pool);
+  toys.forEach((toy, index) => { toy.combination = {species: paired[index % paired.length]}; });
+}
+window.PickMeIntroTool = {
+  configure(config) { clawCustomMode = true; this.refresh(config); return true; },
+  refresh(config) {
+    customClawOptions = config.groups.flatMap(group => group.options
+      .filter(option => !config.noReplacement || !group.used.includes(option.id))
+      .map(option => option.value));
+    // 「抽取後放回」時把夾到的娃娃補回原位；「不放回」時夾走就不再出現
+    window.PickMePageData.returnAfterDraw = !config.noReplacement;
+    const key = customClawOptions.join("\u0000");
+    if (key !== customClawKey) { customClawKey = key; relabelToys(); }
+  },
+};
+// 這段程式在 DOMContentLoaded 才執行，筆記本可能已先初始化，因此主動同步一次
+if (window.PickMeIntroNotebook?.getConfig) window.PickMeIntroTool.configure(window.PickMeIntroNotebook.getConfig());
+function nextDeck() { if (deckIdx >= deck.length) { deck = shuffle(clawPool().map(s => ({species:s}))); deckIdx = 0; } return deck[deckIdx++]; }
 function createToys() { toys = []; held = null; deck = []; deckIdx = 0; for (const s of slots) toys.push(new Toy(s, nextDeck(), true)); settle(); toys.forEach(t => t.y = t.ty); }
 // 只有自訂筆記本設定「抽取後放回」時，才把娃娃（同一個題目）補回原本的位置
 function putBack(slot, comb) { if (window.PickMePageData.returnAfterDraw !== true) return; toys.push(new Toy(slot, comb, false)); settle(); }
@@ -485,6 +511,11 @@ let needNeutral = false;
 const COIN_FALLBACK = "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#d9dbe0" stroke="#14101a" stroke-width="5"/><circle cx="50" cy="50" r="33" fill="#eef0f4" stroke="#a9adb8" stroke-width="3"/><rect x="45" y="30" width="10" height="40" rx="4" fill="#a9adb8"/></svg>');
 function insertCoin() {
   if (!toys.length) return;          // 沒有娃娃就不投幣
+  if (clawCustomMode && !customClawOptions.length) {
+    needNeutral = true;
+    resultBox.textContent = "請先開啟自訂筆記本新增或補回選項";
+    return;
+  }
   state = "COIN"; resultBox.textContent = "投入銀幣……";
   const r = cv.getBoundingClientRect(), k = r.width/297, size = Math.round(r.width*.17);
   const coinX = r.left + BX*k, coinY = r.top + BY*k, slotX = r.left + 206*k, slotY = r.top + 322*k;
@@ -506,7 +537,7 @@ function start() {
   resultBox.textContent = "開始！" + (TIME_LIMIT/1000) + " 秒內移動夾爪，再按左邊白色按鈕抓取";
 }
 function startGrab() {
-  if (state === "READY" || state === "TIMEUP") { resultBox.textContent = "請先推動右邊把手開始！"; return; }
+  if (state === "READY" || state === "TIMEUP") { resultBox.textContent = clawCustomMode && !customClawOptions.length ? "請先開啟自訂筆記本新增或補回選項" : "請先推動右邊把手開始！"; return; }
   if (state !== "PLAYING") return;
   cand = findToy(); dropDist = Math.max(10, (cand ? cand.top-8 : rowBottom(claw.z)-30) - REST - claw.z*ZOFF);
   state = "DROPPING"; resultBox.textContent = "夾爪正在下降……"; }
@@ -728,6 +759,10 @@ function init() {
     const item = rewardReveal.species;
     rewardReveal = null;
     endRound(item);
+    if (clawCustomMode) {
+      window.PickMeIntroNotebook?.markUsed?.(item);
+      window.PickMeIntroNotebook?.record(item);
+    }
     e.preventDefault();
     e.stopPropagation();
   }, true);
@@ -738,10 +773,10 @@ function init() {
   cv.addEventListener("pointermove", e => { if (dragging) setStick(e); });
   ["pointerup","pointercancel","lostpointercapture"].forEach(n => cv.addEventListener(n, resetStick));
   ["pointerup","pointercancel","blur"].forEach(n => window.addEventListener(n, () => btnHeld = false));
-  window.addEventListener("keydown", e => { if (e.target instanceof Element && e.target.closest(".topic-notebook-overlay")) return;
+  window.addEventListener("keydown", e => { if (e.target instanceof Element && e.target.closest(".topic-notebook-overlay, .tool-notebook-overlay")) return;
     keys[e.code] = true; if (e.code === "Space") { e.preventDefault(); if (!e.repeat) pressBtn(); } });
   window.addEventListener("keyup", e => { keys[e.code] = false; if (e.code === "Space") btnHeld = false; });
-  createToys(); requestAnimationFrame(loop);
+  createToys(); clawStarted = true; requestAnimationFrame(loop);
 }
 });
 </script>
@@ -1325,6 +1360,6 @@ function init() {
 
 </script>
 <script src="../auth.js"></script>
-<script src="../topic-notebook.js"></script>
+<script src="../tool-intro-notebook.js"></script>
 </body>
 </html>

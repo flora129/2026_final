@@ -126,8 +126,6 @@
   const title = document.querySelector('#selectionTitle');
   const grid = document.querySelector('#toolChoices');
   const error = document.querySelector('#selectionError');
-  const loader = document.querySelector('#toolNavigationLoader');
-  const loaderLabel = document.querySelector('#toolNavigationLabel');
   let navigating = false;
 
   if (!category) {
@@ -165,21 +163,15 @@
     if (navigating) return;
 
     navigating = true;
-    loaderLabel.textContent = `正在前往${card.getAttribute('aria-label').replace('選擇', '')}`;
-    loader.hidden = false;
-    document.body.classList.add('loading');
     card.setAttribute('aria-busy', 'true');
-
-    const destination = new URL(card.href);
-    destination.searchParams.set('curtain', 'open');
-    const delay = matchMedia('(prefers-reduced-motion: reduce)').matches ? 200 : 1500;
-    setTimeout(() => location.assign(destination.href), delay);
+    // 換頁 loader：用這個主題的配色，文字顯示要去的工具（page-loader.js）
+    const text = `前往${card.getAttribute('aria-label').replace('選擇', '')}`;
+    if (window.PickMeLoader) window.PickMeLoader.go(card.href, { type: categoryId, tool: null, text });
+    else location.assign(card.href);
   });
 
   window.addEventListener('pageshow', () => {
     navigating = false;
-    loader.hidden = true;
-    document.body.classList.remove('loading');
     grid.querySelectorAll('[aria-busy="true"]').forEach((card) => card.removeAttribute('aria-busy'));
   });
 })();

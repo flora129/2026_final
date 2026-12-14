@@ -4,6 +4,7 @@
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>PickooL｜設定</title>
 <script src="page-sync.js"></script>
+<script src="page-loader.js"></script>
 <script>
 (()=>{const KEY='pickme_theme';const apply=()=>{let saved=null;try{saved=localStorage.getItem(KEY)}catch(e){}const h=new Date().getHours();document.documentElement.classList.toggle('is-night',saved==='night'||(saved!=='day'&&(h>=18||h<6)))};apply();addEventListener('storage',e=>{if(e.key===KEY||e.key===null)apply()});setInterval(apply,60000)})();
 </script>
@@ -345,7 +346,7 @@ const profileUser=Auth.user();
 logoutButton.hidden=!profileUser?.email;
 logoutButton.addEventListener('click',()=>{
   Auth.logout();
-  window.location.href='index.html';
+  (window.PickMeLoader ? window.PickMeLoader.go : (u) => { location.href = u; })('index.html'); // 換頁 loader（page-loader.js）
 });
 function setPage(id){
   const target=document.getElementById(id);
@@ -653,7 +654,7 @@ favoriteContent.addEventListener('click',event=>{
       renderFavoriteCollection();
       return;
     }
-    location.href=`tool/${encodeURIComponent(config.tool)}.html?favorite=${encodeURIComponent(config.id)}&curtain=open`;
+    (window.PickMeLoader ? window.PickMeLoader.go : (u) => { location.href = u; })(`tool/${encodeURIComponent(config.tool)}.html?favorite=${encodeURIComponent(config.id)}`); // 換頁 loader（page-loader.js）
     return;
   }
   const removeCustom=event.target.closest('[data-remove-custom-favorite]');

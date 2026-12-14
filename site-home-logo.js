@@ -40,46 +40,6 @@
 
   if (isHomePage) return;
 
-  const loader = document.createElement('div');
-  loader.className = 'pickme-home-loader';
-  loader.hidden = true;
-  loader.setAttribute('role', 'status');
-  loader.setAttribute('aria-live', 'polite');
-  loader.setAttribute('aria-label', '正在返回首頁');
-
-  const body = document.createElement('div');
-  body.className = 'pickme-home-loader-body';
-
-  const loaderLogo = document.createElement('iframe');
-  loaderLogo.className = 'pickme-home-loader-logo pickme-home-loader-logo-animation';
-  loaderLogo.src = assetUrl('loading.html');
-  loaderLogo.title = 'Loading 小動物互動畫面';
-  body.appendChild(loaderLogo);
-
-  const tools = document.createElement('div');
-  tools.className = 'pickme-home-loader-tools';
-  tools.setAttribute('aria-hidden', 'true');
-  ['gacha', 'slot', 'claw', 'wheel', 'card'].forEach((tool, index) => {
-    const image = document.createElement('img');
-    image.src = assetUrl(`images/tool-${tool}.png`);
-    image.alt = '';
-    image.style.setProperty('--i', index);
-    tools.appendChild(image);
-  });
-  body.appendChild(tools);
-
-  const text = document.createElement('p');
-  text.className = 'pickme-home-loader-text';
-  text.append('正在回到首頁');
-  for (let index = 0; index < 3; index += 1) {
-    const dot = document.createElement('span');
-    dot.textContent = '.';
-    text.appendChild(dot);
-  }
-  body.appendChild(text);
-  loader.appendChild(body);
-  document.body.appendChild(loader);
-
   document.querySelectorAll('a[href]').forEach((link) => {
     if (!link.matches('.pickme-tool-logo, .logo, [aria-label*="首頁"]')) return;
 
@@ -96,10 +56,9 @@
     link.addEventListener('click', (event) => {
       if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
-      loader.hidden = false;
-      window.setTimeout(() => {
-        window.location.assign(destination.href);
-      }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 200 : 1100);
+      // 回首頁的換頁 loader（page-loader.js）
+      if (window.PickMeLoader) window.PickMeLoader.go(destination.href);
+      else window.location.assign(destination.href);
     });
   });
 })();

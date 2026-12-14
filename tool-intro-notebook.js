@@ -34,7 +34,8 @@
   };
   const pageStateKey = `pickme_tool_notebook:${tool}:`;
   const user = window.Auth?.user?.();
-  const pageStateId = user?.email ? `${pageStateKey}${encodeURIComponent(user.email)}` : null;
+  // 未登入時以訪客身分保存在此瀏覽器，與其他工具的筆記本一致。
+  const pageStateId = `${pageStateKey}${user?.email ? encodeURIComponent(user.email) : 'guest'}`;
   const favorites = window.Auth?.customFavorites?.() || [];
   const params = new URLSearchParams(location.search);
   const topicId = params.get('topic');
@@ -257,7 +258,7 @@
       favoriteButton.addEventListener('click', () => {
         if (!window.Auth?.user?.()) {
           const next = `tool/${tool}.html?topic=${encodeURIComponent(topicId)}`;
-          location.href = `../login.html?next=${encodeURIComponent(next)}`;
+          (window.PickMeLoader ? window.PickMeLoader.go : (u) => { location.href = u; })(`../login.html?next=${encodeURIComponent(next)}`);
           return;
         }
         const target = `${location.pathname.split('/').filter(Boolean).slice(-2).join('/')}${location.search}${location.hash}`;
@@ -372,7 +373,7 @@
           <button class="tool-notebook-save-favorite" type="button">☆ 儲存目前設定至 Favorite</button>
           <label class="tool-notebook-favorite-name">收藏名稱<input type="text" maxlength="60" placeholder="${toolNames[tool]}自訂設定"></label>
           <button class="tool-notebook-refill" type="button">補回所有抽取選項</button>
-          <p class="tool-notebook-help">儲存到 Favorite 需要先登入；登入者的筆記本設定會保存在此瀏覽器。</p>
+          <p class="tool-notebook-help">儲存到 Favorite 需要先登入；筆記本設定與抽取記錄會保存在此瀏覽器。</p>
         </section>
       </div>
       <p class="tool-notebook-status" aria-live="polite"></p>`;
@@ -669,7 +670,11 @@
       persist();
       return [{ value: selected.value, rarity: selected.group.label, group: selected.group, id: selected.id, index: available.findIndex((option) => option.id === selected.id) }];
     }
-    for (const group of targets) {
+    // 拉霸「同類連連看」：三個轉輪各自從同一類抽，三項相同才算連線。
+    const drawTargets = tool === 'slot' && state.mode === 'matching'
+      ? [targets[0], targets[0], targets[0]]
+      : targets;
+    for (const group of drawTargets) {
       let available = group.options.filter((option) => option.value.trim());
       if (state.noReplacement) available = available.filter((option) => !group.used.includes(option.id));
       if (!available.length) {
@@ -678,13 +683,12 @@
       }
       const selected = available[Math.floor(Math.random() * available.length)];
       selections.push({ value: selected.value, rarity: tool === 'card' ? group.label : null, group, id: selected.id, index: available.findIndex((option) => option.id === selected.id) });
-      if (state.noReplacement) {
-        group.used ||= [];
-        group.used.push(selected.id);
-      }
     }
-    if (tool === 'slot' && state.mode === 'matching' && selections.length) {
-      selections.push({ ...selections[0] }, { ...selections[0] });
+    if (state.noReplacement) {
+      selections.forEach(({ group, id }) => {
+        group.used ||= [];
+        if (!group.used.includes(id)) group.used.push(id);
+      });
     }
     if (state.sound) playSound();
     persist();
@@ -699,6 +703,19 @@
     const targets = tool === 'slot' && state.mode === 'matching' ? state.groups.slice(0, 1) : state.groups;
     return targets.length > 0 && targets.every((group) => group.options.some((option) =>
       option.value.trim() && (!state.noReplacement || !group.used.includes(option.id))));
+  }
+
+  // 結果不是由 choose() 決定的工具（例如娃娃機）在不放回模式下標記已抽出的選項
+  function markUsed(value) {
+    if (!state.noReplacement) return;
+    for (const group of state.groups) {
+      const option = group.options.find((item) => item.value === value && !group.used.includes(item.id));
+      if (option) {
+        group.used.push(option.id);
+        persist();
+        return;
+      }
+    }
   }
 
   function record(result) {
@@ -734,7 +751,7 @@
   function saveFavorite() {
     if (!window.Auth?.user?.()) {
       const next = `tool/${tool}.html?draft=${encodeURIComponent(JSON.stringify(getConfig()))}`;
-      location.href = `../login.html?next=${encodeURIComponent(next)}`;
+      (window.PickMeLoader ? window.PickMeLoader.go : (u) => { location.href = u; })(`../login.html?next=${encodeURIComponent(next)}`);
       return;
     }
     if (!state.groups.some((group) => group.options.some((option) => option.value.trim()))) {
@@ -757,7 +774,7 @@
   }
 
   function installGlobalApi() {
-    window.PickMeIntroNotebook = { choose, canChoose, record, getConfig };
+    window.PickMeIntroNotebook = { choose, canChoose, record, markUsed, getConfig };
   }
 
   loadState();

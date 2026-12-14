@@ -13,6 +13,7 @@
     })();
   </script>
   <link rel="stylesheet" href="music-shell.css?v=night-iframe-background">
+  <link rel="stylesheet" href="opening-loader.css">
   <script>
     if (window.self !== window.top) {
       window.location.replace(`home.html${window.location.search}${window.location.hash}`);
@@ -20,6 +21,13 @@
   </script>
 </head>
 <body class="music-shell">
+  <!-- 開場動畫：每次進入或重新整理網站都會播放，內容載入好後往上捲起 -->
+  <div class="pickme-opening" id="openingLoader" role="status" aria-live="polite" aria-busy="true">
+    <iframe class="pickme-opening-scene" src="loading.html" title="PickooL 開場動畫：小動物們的蠟筆遊樂園" tabindex="-1"></iframe>
+    <p class="pickme-opening-text">遊樂園開門囉</p>
+    <button class="pickme-opening-skip" type="button">跳過 ›</button>
+    <svg class="pickme-opening-wave" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0H1440V50C1360 100 1280 100 1200 60S1040 20 960 60 800 110 720 70 560 20 480 60 320 105 240 70 80 30 0 70Z"/></svg>
+  </div>
   <iframe
     id="appContent"
     name="pickme-app-content"
@@ -29,5 +37,6 @@
   <audio id="nightMusic" src="nightmusic.mp3" preload="none" loop></audio>
   <p class="sr-only" id="musicStatus" aria-live="polite"></p>
   <script src="music-shell.js?v=reload-keeps-page-2"></script>
+  <script src="opening-loader.js"></script>
 </body>
 </html>

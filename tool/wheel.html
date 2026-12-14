@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>PickooL｜轉盤</title>
 <script src="../page-sync.js"></script>
+<script src="../page-loader.js"></script>
 <link rel="stylesheet" href="../tool-transition.css">
 <script src="../tool-transition.js"></script>
 <meta name="claude:search" content="A hand-drawn crayon-style prize wheel with 24 pink and orange slots, a teal penguin waving at the lower right, and a round badge in the middle. Tap anywhere on the screen to spin; the slot at the penguin's hand is the result. Like a lucky draw or spin-the-wheel picker.">
@@ -58,6 +59,30 @@ window.setNotebookWheelOptions=(nextOptions)=>{
   step=2*Math.PI/N;
   draw();
   return true;
+};
+// ===== 工具介紹自訂筆記本串接 =====
+let customMode=false;
+function applyWheelOptions(values){
+  if(!values.length)return false;
+  OPTIONS.splice(0,OPTIONS.length,...values);
+  N=OPTIONS.length;
+  step=2*Math.PI/N;
+  draw();
+  return true;
+}
+window.PickMeIntroTool={
+  configure(config){
+    customMode=true;
+    this.refresh(config);
+    return true;
+  },
+  refresh(config){
+    const group=config.groups[0];
+    const values=(group?.options||[])
+      .filter(option=>!config.noReplacement||!group.used.includes(option.id))
+      .map(option=>option.value);
+    applyWheelOptions(values);
+  }
 };
 function rnd(s){s=Math.sin(s)*10000;return s-Math.floor(s);}
 function draw(){
@@ -113,18 +138,34 @@ function spin(event){
     resultOverlay.classList.remove('is-visible');
     return;
   }
-  if(event?.target instanceof Element&&event.target.closest('.topic-page-actions,.topic-notebook-overlay,.pickme-tool-logo'))return;
-  if(busy)return;busy=true;
+  if(event?.target instanceof Element&&event.target.closest('.topic-page-actions,.topic-notebook-overlay,.tool-page-actions,.tool-notebook-overlay,.pickme-tool-logo'))return;
+  if(busy)return;
+  const customSelection=customMode?window.PickMeIntroNotebook?.choose()?.[0]||null:null;
+  if(customMode&&!customSelection){
+    document.getElementById('resultText').textContent='請先開啟自訂筆記本新增或補回選項';
+    resultOverlay.classList.add('is-visible');
+    return;
+  }
+  busy=true;
   document.getElementById('resultText').textContent='轉轉轉…';
   peng.classList.remove('go');void peng.offsetWidth;peng.classList.add('go');
-  rot+=360*6+Math.random()*360;
+  if(customSelection){
+    // 讓轉盤停在筆記本抽出的那一格（idx() 的反推）
+    const angle=(customSelection.index+.2+Math.random()*.6)*step;
+    const target=(((P-angle)*180/Math.PI)%360+360)%360;
+    const base=rot+360*6;
+    rot=base+((target-base)%360+360)%360;
+  }else{
+    rot+=360*6+Math.random()*360;
+  }
   cv.style.transform='rotate('+rot+'deg)';
   setTimeout(()=>{
     busy=false;
-    const result=OPTIONS[idx()];
+    const result=customSelection?customSelection.value:OPTIONS[idx()];
     document.getElementById('resultText').textContent=result;
     window.PickMeWallet?.awardToolCompletion('gift-wheel');
     resultOverlay.classList.add('is-visible');
+    if(customSelection)window.PickMeIntroNotebook?.record(result);
   },5300);
 }
 document.body.addEventListener('click',spin);

@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>PickooL｜社牛大挑戰拉霸機</title>
 <script src="../page-sync.js"></script>
+<script src="../page-loader.js"></script>
 <link rel="stylesheet" href="../tool-transition.css">
 <script src="../tool-transition.js"></script>
 
@@ -411,6 +412,41 @@ window.setNotebookSlotOptions = (optionsByGroup) => {
     return true;
 };
 
+/* ===== 工具介紹自訂筆記本串接 ===== */
+
+let customMode = false;
+let customSlotMode = "matching";
+let customReelGroups = [[], [], []];
+let currentCustomResults = [];
+let hasSpun = false;
+
+window.PickMeIntroTool = {
+    configure(config) {
+        customMode = true;
+        this.refresh(config);
+        return true;
+    },
+    refresh(config) {
+        const pools = config.groups.map((group) =>
+            group.options
+                .filter((option) => !config.noReplacement || !group.used.includes(option.id))
+                .map((option) => option.value)
+        );
+        customSlotMode = config.mode === "combination" ? "combination" : "matching";
+        customReelGroups = customSlotMode === "combination"
+            ? [0, 1, 2].map((index) => pools[index] || [])
+            : [0, 1, 2].map(() => pools[0] || []);
+        // 只在還沒轉過時顯示預覽；轉完後保留轉輪實際停下的項目，才會和結果一致。
+        if (!spinning && !hasSpun) {
+            customReelGroups.forEach((pool, index) => showItem(index, pool[index % Math.max(pool.length, 1)] || "？"));
+        }
+    }
+};
+
+function reelPool(index) {
+    return customMode ? customReelGroups[index] : groups[index];
+}
+
 /* ===== DOM ===== */
 
 const msg = document.getElementById("msg");
@@ -479,13 +515,21 @@ function spin() {
 
     if (spinning) return;
     msg.classList.remove("is-visible", "win");
-    if (groups.some(group => group.length === 0)) {
+    if (customMode) {
+        currentCustomResults = window.PickMeIntroNotebook?.choose()?.map((item) => item.value) || [];
+        if (currentCustomResults.length < 3) {
+            msg.textContent = "請先開啟自訂筆記本新增或補回選項。";
+            msg.classList.add("is-visible");
+            return;
+        }
+    } else if (groups.some(group => group.length === 0)) {
         msg.textContent = "本輪自訂選項已抽完，請至筆記本補回所有抽取選項。";
         msg.classList.add("is-visible");
         return;
     }
 
     spinning = true;
+    hasSpun = true;
     results = [null, null, null];
 
     wrapper.classList.add("spinning");
@@ -496,7 +540,7 @@ function spin() {
     // 三個轉輪開始快速變換
     reels.forEach((reel, index) => {
         intervals[index] = setInterval(() => {
-            showItem(index, randomItem(groups[index]));
+            showItem(index, randomItem(reelPool(index)) || "？");
         }, 75);
         stopTimers[index] = setTimeout(() => stopReel(index), AUTO_STOP_MS[index]);
     });
@@ -514,7 +558,9 @@ function stopReel(index) {
     reels[index].classList.add("stopped");
     setButtonPressed(index, true);
 
-    const finalValue = randomItem(groups[index]);
+    const finalValue = customMode
+        ? currentCustomResults[index]
+        : randomItem(groups[index]);
     results[index] = finalValue;
     showItem(index, finalValue);
 
@@ -536,6 +582,18 @@ stopButtons.forEach(btn => {
 function showResult(results) {
 
     spinning = false;
+
+    if (customMode) {
+        const isLine = customSlotMode === "matching" && results.every((value) => value === results[0]);
+        const text = isLine ? `連線！${results.join(" × ")}` : results.join(" × ");
+        msg.innerHTML = `<span class="result-bounce"></span>`;
+        msg.querySelector(".result-bounce").textContent = text;
+        msg.style.color = "#c4631c";
+        msg.classList.add("win", "is-visible");
+        window.PickMeWallet?.awardToolCompletion("challenge-slot");
+        window.PickMeIntroNotebook?.record(text);
+        return;
+    }
 
     const [peopleCount, location, activity] = results;
     const count = Number(peopleCount);

@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PickooL｜穿什麼抽卡</title>
 <script src="../page-sync.js"></script>
+<script src="../page-loader.js"></script>
 <link rel="stylesheet" href="../tool-transition.css">
 <script src="../tool-transition.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -318,6 +319,34 @@ window.PickMePageData.cardPool = cardPool;
 
 let isDrawing = false;
 let cardShowing = false;
+
+/* ================================
+   工具介紹自訂筆記本串接
+================================ */
+let customMode = false;
+
+function showCardNotice(text) {
+    let notice = document.getElementById("card-notice");
+    if (!notice) {
+        notice = document.createElement("p");
+        notice.id = "card-notice";
+        notice.setAttribute("role", "status");
+        notice.style.cssText = "position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:9999;margin:0;padding:10px 18px;border-radius:999px;background:#fff;color:#6a6076;font-weight:700;box-shadow:0 6px 18px rgba(0,0,0,.15)";
+        document.body.appendChild(notice);
+    }
+    notice.textContent = text;
+    notice.hidden = false;
+    clearTimeout(showCardNotice.timer);
+    showCardNotice.timer = setTimeout(() => { notice.hidden = true; }, 2200);
+}
+
+window.PickMeIntroTool = {
+    configure() {
+        customMode = true;
+        return true;
+    },
+    refresh() {}
+};
 let audioContext = null;
 
 
@@ -549,6 +578,15 @@ async function draw() {
 
     }
 
+    const customSelection = customMode
+        ? window.PickMeIntroNotebook?.choose()?.[0] || null
+        : null;
+
+    if (customMode && !customSelection) {
+        showCardNotice("請先開啟自訂筆記本新增或補回卡牌");
+        return;
+    }
+
     isDrawing = true;
 
     const cardOutput =
@@ -616,11 +654,11 @@ async function draw() {
 
 
     // 5. 決定稀有度
-    const rarity = getRarity();
+    const rarity = customSelection?.rarity || getRarity();
 
 
     // 6. 抽取穿搭風格
-    const optionName = getRandomOption(rarity);
+    const optionName = customSelection?.value || getRandomOption(rarity);
 
 
     console.log("抽中稀有度：", rarity);
@@ -679,6 +717,9 @@ async function draw() {
 
     cardShowing = true;
     window.PickMeWallet.awardToolCompletion("outfit-card");
+    if (customSelection) {
+        window.PickMeIntroNotebook?.record(`${optionName}（${rarity}）`);
+    }
 
     drawButton.disabled = false;
 

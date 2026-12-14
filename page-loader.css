@@ -1,0 +1,176 @@
+/* =========================================================
+   一般換頁的簡單 loader（page-loader.js）
+   - 依「要去的頁面」換中間的小動畫與文字（底色白天、夜晚各一種，和開場動畫一樣）：主題（三餐、旅行、畫畫、社牛、送禮、穿搭）、
+     工具遊戲、首頁、主題推薦、工具介紹、登入／設定
+   - 離開時從下方捲上來蓋住畫面，到新頁面後再往上捲走
+   - 進入網站時的滿版遊樂園開場在 opening-loader.css，與這裡無關
+   ========================================================= */
+.pickme-loader {
+  --pl-bg: #bfe7fb;   /* 開場動畫白天的天空色 */
+  --pl-ink: #3d6a85;
+  --pl-soft: #fffaf0;
+  position: fixed;
+  inset: 0;
+  z-index: 2147483646;
+  display: grid;
+  place-items: center;
+  color: var(--pl-ink);
+  background-color: var(--pl-bg);
+  background-image:
+    radial-gradient(circle at 14px 14px, rgba(255, 255, 255, .6) 0 2.6px, transparent 3.2px),
+    radial-gradient(circle at 40px 36px, rgba(255, 255, 255, .35) 0 2px, transparent 2.6px);
+  background-size: 54px 54px, 70px 70px;
+  transform: translateY(0);
+  transition: transform .62s cubic-bezier(.76, 0, .24, 1);
+  font-family: 'Huninn', 'Chiron GoRound TC', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+  pointer-events: auto;
+}
+
+/* 蠟筆紙張紋理 */
+.pickme-loader::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: .32;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .42 0 0 0 0 .36 0 0 0 -1.3 .9'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.pickme-loader.is-below { transform: translateY(calc(100% + 92px)); }
+.pickme-loader.is-above { transform: translateY(calc(-100% - 92px)); pointer-events: none; }
+.pickme-loader.is-instant { transition: none; }
+
+/* 迷宮頁在頁面內使用的載入畫面（由該頁自己控制顯示） */
+.pickme-loader.is-static { transition: none; }
+
+.pickme-loader-wave {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 90px;
+  fill: var(--pl-bg);
+}
+.pickme-loader-wave.is-bottom { top: 100%; margin-top: -1px; }
+.pickme-loader-wave.is-top { bottom: 100%; margin-bottom: -1px; transform: scaleY(-1); }
+.pickme-loader.is-static .pickme-loader-wave { display: none; }
+
+.pickme-loader-body {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 22px;
+  padding: 24px;
+  text-align: center;
+}
+
+/* 新頁面抵達時，貼紙在上一頁已經出現過，直接完整顯示 */
+.pickme-loader.pl-arrived .pickme-loader-doodle { animation: none; }
+
+/* 中間的小貼紙：白底、蠟筆虛線框，裡面是依頁面類型變化的小動畫 */
+.pickme-loader-doodle {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: clamp(150px, 30vmin, 210px);
+  aspect-ratio: 1;
+  border-radius: 46% 54% 50% 50% / 52% 46% 54% 48%;
+  background: var(--pl-soft);
+  box-shadow: 0 8px 0 rgba(0, 0, 0, .08);
+  animation: pl-sticker-in .5s cubic-bezier(.34, 1.56, .64, 1) .15s both;
+}
+.pickme-loader-doodle::after {
+  content: '';
+  position: absolute;
+  inset: 7px;
+  border: 3.5px dashed var(--pl-ink);
+  border-radius: inherit;
+  opacity: .45;
+}
+.pickme-loader-doodle svg,
+.pickme-loader-doodle .pl-tool {
+  width: 76%;
+  height: 76%;
+  overflow: visible;
+}
+.pickme-loader-doodle .pl-tool {
+  object-fit: contain;
+  transform-origin: 50% 100%;
+  animation: pl-hop 1s ease-in-out infinite;
+}
+.pickme-loader-doodle .pl-tools {
+  display: flex;
+  align-items: flex-end;
+  gap: 4%;
+  width: 82%;
+}
+.pickme-loader-doodle .pl-tools img {
+  width: 30%;
+  object-fit: contain;
+  transform-origin: 50% 100%;
+  animation: pl-hop 1s ease-in-out infinite;
+}
+.pickme-loader-doodle .pl-tools img:nth-child(2) { animation-delay: .15s; }
+.pickme-loader-doodle .pl-tools img:nth-child(3) { animation-delay: .3s; }
+
+.pickme-loader-text {
+  margin: 0;
+  max-width: min(86vw, 520px);
+  color: var(--pl-ink);
+  font-size: clamp(19px, 2.6vw, 24px);
+  font-weight: 700;
+  letter-spacing: .14em;
+  line-height: 1.5;
+  text-shadow: 0 2px 0 rgba(255, 255, 255, .7);
+  overflow-wrap: anywhere;
+}
+.pickme-loader-text span { animation: pl-dot 1.2s infinite; }
+.pickme-loader-text span:nth-child(2) { animation-delay: .2s; }
+.pickme-loader-text span:nth-child(3) { animation-delay: .4s; }
+
+/* ---------- 配色：和進入網站的開場動畫一樣，白天一種、夜晚一種 ---------- */
+/* 各類型只換中間的小插畫與文字，底色統一 */
+.pickme-loader.pl-night { --pl-bg: #1a2550; --pl-ink: #ffe9b8; }
+.pickme-loader.pl-night .pickme-loader-text { text-shadow: 0 2px 0 rgba(0, 0, 0, .35); }
+.pickme-loader.pl-night .pickme-loader-doodle { --pl-ink: #6b5a8f; }
+
+/* ---------- 小動畫 ---------- */
+.pickme-loader-doodle svg * { transform-box: fill-box; }
+.pl-spin   { transform-origin: center; animation: pl-spin 4s linear infinite; }
+.pl-bob    { transform-origin: center; animation: pl-bob 1.6s ease-in-out infinite; }
+.pl-hopping { transform-origin: 50% 100%; animation: pl-hop 1s ease-in-out infinite; }
+.pl-swing  { transform-origin: 50% 0; animation: pl-swing 1.8s ease-in-out infinite; }
+.pl-pulse  { transform-origin: center; animation: pl-pulse 1.1s ease-in-out infinite; }
+.pl-steam  { animation: pl-steam 1.8s ease-in-out infinite; }
+.pl-steam:nth-of-type(2) { animation-delay: .5s; }
+.pl-steam:nth-of-type(3) { animation-delay: 1s; }
+.pl-wave   { animation: pl-fade 1.2s ease-in-out infinite; }
+.pl-wave.d2 { animation-delay: .2s; }
+.pl-wave.d3 { animation-delay: .4s; }
+.pl-lid    { transform-origin: 50% 100%; animation: pl-lid 1.4s ease-in-out infinite; }
+.pl-drift  { animation: pl-drift 3s ease-in-out infinite; }
+.pl-twinkle { transform-origin: center; animation: pl-twinkle 1.4s ease-in-out infinite; }
+.pl-twinkle.d2 { animation-delay: .5s; }
+.pl-line   { stroke-dasharray: 120; animation: pl-draw 2.2s ease-in-out infinite; }
+.pl-pencil { offset-path: path('M18 78 Q34 56 50 74 T82 70 T104 60'); offset-rotate: 0deg; animation: pl-pencil 2.2s ease-in-out infinite; }
+
+@keyframes pl-sticker-in { from { opacity: 0; transform: scale(.6) rotate(-8deg); } to { opacity: 1; transform: scale(1) rotate(0); } }
+@keyframes pl-spin { to { transform: rotate(360deg); } }
+@keyframes pl-bob { 50% { transform: translateY(-7px); } }
+@keyframes pl-hop { 0%, 100% { transform: translateY(0) scale(1, 1); } 15% { transform: translateY(0) scale(1.06, .92); } 50% { transform: translateY(-16%) scale(.96, 1.05); } 85% { transform: translateY(0) scale(1.04, .95); } }
+@keyframes pl-swing { 0%, 100% { transform: rotate(-9deg); } 50% { transform: rotate(9deg); } }
+@keyframes pl-pulse { 0%, 100% { transform: scale(1); } 40% { transform: scale(1.12); } }
+@keyframes pl-steam { 0% { opacity: 0; transform: translateY(6px); } 40% { opacity: .9; } 100% { opacity: 0; transform: translateY(-12px); } }
+@keyframes pl-fade { 0%, 100% { opacity: .15; } 50% { opacity: 1; } }
+@keyframes pl-lid { 0%, 55%, 100% { transform: translateY(0) rotate(0); } 70% { transform: translateY(-12px) rotate(-8deg); } 82% { transform: translateY(-4px) rotate(4deg); } }
+@keyframes pl-drift { 50% { transform: translateX(8px); } }
+@keyframes pl-twinkle { 0%, 100% { opacity: .3; transform: scale(.7); } 50% { opacity: 1; transform: scale(1.1); } }
+@keyframes pl-draw { 0% { stroke-dashoffset: 120; } 70%, 100% { stroke-dashoffset: 0; } }
+@keyframes pl-pencil { 0% { offset-distance: 0%; } 70%, 100% { offset-distance: 100%; } }
+@keyframes pl-dot { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .pickme-loader { transition-duration: .01s; }
+  .pickme-loader *, .pickme-loader-doodle { animation: none !important; }
+  .pl-line { stroke-dashoffset: 0; }
+}

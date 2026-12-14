@@ -1,0 +1,101 @@
+/* =========================================================
+   進入網站時的開場：滿版蠟筆遊樂園（loading.html）
+   每次進入或重新整理 index.html 都會播放；網站內容載入好、
+   也至少播放一小段後，整幅畫像布幕一樣往上捲起。
+   一般換頁仍使用各頁面原本較簡單的 loader。
+   ========================================================= */
+.pickme-opening {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: linear-gradient(#bfe7fb 0 52%, #c7ebb4 52%);
+  transition: transform 1s cubic-bezier(.76, 0, .24, 1);
+}
+
+.pickme-opening.done {
+  transform: translateY(-112%);
+  pointer-events: none;
+}
+
+.pickme-opening-scene {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: transparent;
+}
+
+/* 招牌上會顯示這段文字（loading.html 讀取），這裡只留給螢幕閱讀器 */
+.pickme-opening-text {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* 捲起時下緣是草地顏色的波浪 */
+.pickme-opening-wave {
+  position: absolute;
+  left: 0;
+  top: 100%;
+  width: 100%;
+  height: 90px;
+  margin-top: -1px;
+  fill: #bfe6a8;
+}
+
+.pickme-opening-skip {
+  position: absolute;
+  right: clamp(14px, 2.4vw, 32px);
+  top: clamp(14px, 2.4vw, 28px);
+  padding: 8px 18px;
+  border: 3px solid #e0b070;
+  border-radius: 999px;
+  background: #fff8ec;
+  box-shadow: 0 4px 0 #e0b070;
+  color: #8a5a46;
+  cursor: pointer;
+  font: 700 16px/1.2 'Huninn', 'Noto Sans TC', 'PingFang TC', sans-serif;
+  letter-spacing: .12em;
+  opacity: 0;
+  animation: pickme-opening-skip-in .4s ease 1s forwards;
+}
+
+.pickme-opening-skip:hover {
+  transform: translateY(-2px);
+}
+
+.pickme-opening-skip:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #e0b070;
+}
+
+.pickme-opening-skip:focus-visible {
+  outline: 3px dashed #8a5a46;
+  outline-offset: 3px;
+}
+
+@keyframes pickme-opening-skip-in {
+  to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pickme-opening { transition-duration: .01s; }
+  .pickme-opening-skip { animation: none; opacity: 1; }
+}
+
+/* 夜晚：loading.html 會畫夜晚版遊樂園；載入前的底色和捲起時的波浪也換成夜色 */
+html.is-night .pickme-opening {
+  background: linear-gradient(#1a2550 0 52%, #2f5448 52%);
+}
+
+html.is-night .pickme-opening-wave {
+  fill: #2f5448;
+}

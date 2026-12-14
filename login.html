@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>登入｜PickMe</title>
 <script src="page-sync.js"></script>
+<script src="page-loader.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&display=swap" rel="stylesheet">
@@ -81,7 +82,7 @@
         if (pw.length < 6) return fail('密碼至少要 6 個字元。', $('#pw'));
         try {
           await (mode === 'login' ? Auth.login(email, pw) : Auth.register(name, email, pw));
-          location.href = next;
+          (window.PickMeLoader ? window.PickMeLoader.go : (u) => { location.href = u; })(next); // 換頁 loader（page-loader.js）
         } catch (ex) { fail(ex.message); }
       });
     })();

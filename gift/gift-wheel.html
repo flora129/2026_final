@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>PickooL｜轉盤</title>
 <script src="../page-sync.js"></script>
+<script src="../page-loader.js"></script>
 <link rel="stylesheet" href="../tool-transition.css">
 <script src="../tool-transition.js"></script>
 <meta name="claude:search" content="A hand-drawn crayon-style prize wheel with 24 pink and orange slots, a teal penguin waving at the lower right, and a round badge in the middle. Tap anywhere on the screen to spin; the slot at the penguin's hand is the result. Like a lucky draw or spin-the-wheel picker.">
@@ -45,6 +46,8 @@ let OPTIONS=[
  '手工皮件','限定日曆','餅乾','傳統髮簪','磁吸書籤','限定郵票',
  '果乾','傳統香包','特色耳環','限定周邊','特色印章','城市地圖'
 ];
+// 提供給主題自訂筆記本讀取預設選項
+window.PickMePageData=Object.assign(window.PickMePageData||{},{options:OPTIONS.slice()});
 // 12 種底色：粉紅與橘黃的相近色系，24 格輪流使用
 const COLORS=['#ffb1af','#ffd696','#ffc4c2','#ffc77a','#f9a7ae','#ffdca8','#ffbfb5','#ffcf8a','#f7b6c0','#ffbd6e','#ffd0cc','#ffe0ae'];
 const P=Math.PI/4;

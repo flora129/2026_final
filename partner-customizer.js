@@ -133,7 +133,7 @@
       : null;
     if (purchase) {
       if (!wallet.currentEmail()) {
-        window.location.href = 'login.html?next=setting.html';
+        (window.PickMeLoader ? window.PickMeLoader.go : (u) => { location.href = u; })('login.html?next=setting.html');
         return;
       }
       try {

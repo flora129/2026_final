@@ -18,6 +18,11 @@
     spiral: '螺旋抽選',
     teeth: '小貓牙齒抽選',
   };
+  // 封面圖檔名與工具代號不同的工具
+  const toolImages = {
+    sky: 'flight',
+    gachagacha: 'gacha',
+  };
   const topicNames = {
     challenge: '社牛大挑戰',
     draw: '畫畫沒靈感',
@@ -95,6 +100,7 @@
   let locationSelect;
   let focusedElement;
   let resultTimer;
+  let settleTimer;
   let lastSource = '';
   let lastApplied = '';
 
@@ -343,7 +349,7 @@
       favorite.addEventListener('click', () => {
         if (!window.Auth?.user?.()) {
           const next = `${path.split('/').slice(-2).join('/')}${location.search}${location.hash}`;
-          location.href = `../login.html?next=${encodeURIComponent(next)}`;
+          (window.PickMeLoader ? window.PickMeLoader.go : (u) => { location.href = u; })(`../login.html?next=${encodeURIComponent(next)}`);
           return;
         }
         const target = `${path.split('/').filter(Boolean).slice(-2).join('/')}${location.search}${location.hash}`;
@@ -398,7 +404,7 @@
       <header class="extended-notebook-header">
         <span>PickooL / NOTEBOOK</span>
         <h2 id="extended-notebook-title">${toolNames[tool]}</h2>
-        <img src="${assetUrl(`images/tool-${tool}.png`)}" alt="" draggable="false">
+        <img src="${assetUrl(`images/tool-${toolImages[tool] || tool}.png`)}" alt="" draggable="false">
         <p>自訂選項筆記本</p>
       </header>
       <nav class="extended-notebook-tabs" aria-label="筆記本頁面">
@@ -429,7 +435,7 @@
       <p class="extended-notebook-status" aria-live="polite"></p>
       <div class="extended-notebook-opening-cover" aria-hidden="true">
         <strong>${toolNames[tool]}</strong>
-        <img src="${assetUrl(`images/tool-${tool}.png`)}" alt="" draggable="false">
+        <img src="${assetUrl(`images/tool-${toolImages[tool] || tool}.png`)}" alt="" draggable="false">
         <span>自訂選項筆記本</span>
       </div>`;
 
@@ -501,14 +507,14 @@
 
     cover = document.createElement('div');
     cover.className = 'topic-notebook-cover';
-    cover.innerHTML = `<span class="topic-notebook-cover-kicker">PICKME / NOTEBOOK</span><strong>${topicNames[topic]}</strong><img src="${assetUrl(`images/tool-${tool}.png`)}" alt="${toolNames[tool]}" draggable="false"><span>${toolNames[tool]}・自訂手帳</span>`;
+    cover.innerHTML = `<span class="topic-notebook-cover-kicker">PICKME / NOTEBOOK</span><strong>${topicNames[topic]}</strong><img src="${assetUrl(`images/tool-${toolImages[tool] || tool}.png`)}" alt="${toolNames[tool]}" draggable="false"><span>${toolNames[tool]}・自訂手帳</span>`;
     openingCover = document.createElement('div');
     openingCover.className = 'topic-notebook-opening-cover';
     openingCover.setAttribute('aria-hidden', 'true');
     const openingTitle = document.createElement('strong');
     openingTitle.textContent = topicNames[topic];
     const openingImage = document.createElement('img');
-    openingImage.src = assetUrl(`images/tool-${tool}.png`);
+    openingImage.src = assetUrl(`images/tool-${toolImages[tool] || tool}.png`);
     openingImage.alt = '';
     openingCover.append(openingTitle, openingImage, document.createTextNode('自訂選項筆記本'));
 
@@ -945,6 +951,14 @@
     return selected;
   }
 
+  // Tied winners (e.g. 打地鼠) are rendered as one element per option.
+  function readResultText(target) {
+    const items = [...target.children]
+      .map((child) => child.textContent.trim())
+      .filter(Boolean);
+    return items.length > 1 ? items.join('、') : target.textContent.trim();
+  }
+
   function applyResult() {
     const result = results[tool];
     const target = document.querySelector(result.target);
@@ -954,7 +968,7 @@
       lastApplied = '';
       return;
     }
-    const original = target.textContent.trim();
+    const original = readResultText(target);
     if (!original || original === lastApplied || original === lastSource) return;
     lastSource = original;
     const selected = chooseOption(original);
@@ -974,9 +988,18 @@
       console.error(`找不到「${toolNames[tool]}」的結果欄位，自訂結果不會套用。`);
       return;
     }
+    // Throttle instead of debounce: games that animate a HUD every frame would
+    // otherwise keep pushing the check back and the result would never be recorded.
+    // A trailing check also runs once the page settles, so a result overlay that
+    // fades out (no further mutations) is still seen as closed before the next round.
     new MutationObserver(() => {
-      window.clearTimeout(resultTimer);
-      resultTimer = window.setTimeout(applyResult, 220);
+      window.clearTimeout(settleTimer);
+      settleTimer = window.setTimeout(applyResult, 900);
+      if (resultTimer) return;
+      resultTimer = window.setTimeout(() => {
+        resultTimer = 0;
+        applyResult();
+      }, 220);
     }).observe(document.body, {
       childList: true,
       characterData: true,

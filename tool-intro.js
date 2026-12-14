@@ -76,7 +76,7 @@
       favoriteButton.addEventListener('click', (event) => {
         event.stopPropagation();
         if (!window.Auth?.user()) {
-          window.location.assign(`login.html?next=${encodeURIComponent('tool-intro.html')}`);
+          (window.PickMeLoader ? window.PickMeLoader.go : (u) => { location.href = u; })(`login.html?next=${encodeURIComponent('tool-intro.html')}`);
           return;
         }
         window.Auth.toggleFav(toolId);

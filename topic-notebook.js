@@ -40,9 +40,8 @@
   };
   const storageKey = `pickme_notebook:${encodeURIComponent(topic)}:${encodeURIComponent(tool)}:`;
   const signedInUser = window.Auth?.user?.();
-  const persistentKey = signedInUser?.email
-    ? `${storageKey}${encodeURIComponent(signedInUser.email)}`
-    : null;
+  // 未登入時以訪客身分保存在此瀏覽器，與其他工具的筆記本一致。
+  const persistentKey = `${storageKey}${signedInUser?.email ? encodeURIComponent(signedInUser.email) : 'guest'}`;
   const legacyOptionLimits = { gacha: 10, wheel: 5, claw: 5 };
   const pageData = window.PickMePageData || {};
   let selectedCity = getInitialLocationCity();
@@ -262,8 +261,11 @@
     });
   }
 
+  function isPlaceholderOption(value) {
+    return /^(?:選項\s*(?:\d+|[一二三四五六七八九十百]+)|請新增自訂選項)$/.test(String(value).trim());
+  }
+
   function loadSavedState() {
-    if (!persistentKey) return;
     let raw;
     try {
       raw = localStorage.getItem(persistentKey);
@@ -303,6 +305,17 @@
           state.options = restored.options;
           state.remaining = restored.remaining;
         }
+      }
+      // 早期頁面讀不到主題預設資料時，筆記本只會存到「選項幾」之類的佔位項目；
+      // 如果存檔裡全是佔位項目，就改回此主題工具的預設內容。
+      if (
+        !state.groups.length &&
+        state.options.length &&
+        state.options.every(({ value }) => isPlaceholderOption(value)) &&
+        defaultOptions.some(({ value }) => !isPlaceholderOption(value))
+      ) {
+        state.options = defaultOptions.map((option) => ({ ...option }));
+        state.remaining = expandOptions(state.options);
       }
       clampState();
     } catch (error) {
@@ -466,13 +479,9 @@
       state.locationCity = selectedCity;
       state.locationOptionsByCity[selectedCity] = state.options.map((option) => ({ ...option }));
     }
-    if (!persistentKey) {
-      updateStatus('未登入：自訂內容只會保留在目前頁面。');
-      return;
-    }
     try {
       localStorage.setItem(persistentKey, JSON.stringify(state));
-      updateStatus('已儲存於此帳號的瀏覽器資料。');
+      updateStatus(signedInUser?.email ? '已儲存於此帳號的瀏覽器資料。' : '已儲存於此瀏覽器（訪客）。');
     } catch (error) {
       console.error('儲存自訂筆記本資料失敗。', error);
       updateStatus('儲存失敗，請檢查瀏覽器儲存空間設定。');
@@ -501,7 +510,7 @@
       favoriteButton.addEventListener('click', () => {
         if (!window.Auth?.user?.()) {
           const next = `${path.split('/').slice(-2).join('/')}${location.search}${location.hash}`;
-          location.href = `${assetUrl('login.html')}?next=${encodeURIComponent(next)}`;
+          (window.PickMeLoader ? window.PickMeLoader.go : (u) => { location.href = u; })(`${assetUrl('login.html')}?next=${encodeURIComponent(next)}`);
           return;
         }
         const target = `${path.split('/').filter(Boolean).slice(-2).join('/')}${location.search}${location.hash}`;
@@ -981,7 +990,7 @@
   }
 
   function isInProgress(text) {
-    return !text || /READY TO PLAY|開始！20 秒內移動夾爪|正在|旋轉中|生成中|抽選中|等待|重新開始|娃娃已重新排列|娃娃從出貨口掉出來|抓一隻娃娃|抓娃娃來決定|本輪.*已全部使用|自訂選項已抽完|沒有抓到/.test(text);
+    return !text || /READY TO PLAY|開始！\d+ 秒內移動夾爪|投入銀幣|請先推動|時間到了|正在|旋轉中|轉轉轉|生成中|抽選中|等待|重新開始|娃娃已重新排列|娃娃從出貨口掉出來|抓一隻娃娃|抓娃娃來決定|本輪.*已全部使用|自訂選項已抽完|沒有抓到|沒有夾到/.test(text);
   }
 
   function installResultTracking() {
@@ -990,9 +999,12 @@
       console.error(`找不到${toolNames[tool]}的抽取結果區，無法記錄自訂結果。`);
       return;
     }
+    // The slot keeps the previous sentence in #msg while spinning and only hides it,
+    // so a hidden message counts as "in progress" to allow identical results again.
+    const watchesVisibility = tool === 'slot';
     resultObserver = new MutationObserver(() => {
       const text = readResultText(target);
-      if (isInProgress(text)) {
+      if (isInProgress(text) || (watchesVisibility && !target.classList.contains('is-visible'))) {
         lastAppliedResult = '';
         return;
       }
@@ -1004,8 +1016,8 @@
       childList: true,
       characterData: true,
       subtree: true,
-      attributes: target.tagName === 'IMG',
-      attributeFilter: target.tagName === 'IMG' ? ['src', 'alt'] : undefined,
+      attributes: target.tagName === 'IMG' || watchesVisibility,
+      attributeFilter: target.tagName === 'IMG' ? ['src', 'alt'] : watchesVisibility ? ['class'] : undefined,
     });
   }
 
