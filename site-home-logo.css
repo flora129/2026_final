@@ -4,7 +4,6 @@
   left: 2.29vw;
   z-index: 1000;
   display: block;
-  pointer-events: none;
 }
 
 .pickme-tool-nav > * {
@@ -69,7 +68,6 @@
   border: 0;
   overflow: hidden;
   background: #cdeeff;
-  pointer-events: none;
 }
 .pickme-home-loader-logo.pickme-home-loader-logo-animation {
   animation: none;

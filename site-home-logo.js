@@ -53,9 +53,7 @@
   const loaderLogo = document.createElement('iframe');
   loaderLogo.className = 'pickme-home-loader-logo pickme-home-loader-logo-animation';
   loaderLogo.src = assetUrl('loading.html');
-  loaderLogo.title = 'PickMe!';
-  loaderLogo.setAttribute('aria-hidden', 'true');
-  loaderLogo.tabIndex = -1;
+  loaderLogo.title = 'Loading 小動物互動畫面';
   body.appendChild(loaderLogo);
 
   const tools = document.createElement('div');

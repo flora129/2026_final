@@ -196,9 +196,7 @@
   const logo = document.createElement('iframe');
   logo.className = 'pickme-curtain-logo pickme-curtain-logo-animation';
   logo.src = assetUrl('loading.html');
-  logo.title = 'PickMe!';
-  logo.setAttribute('aria-hidden', 'true');
-  logo.tabIndex = -1;
+  logo.title = 'Loading 小動物互動畫面';
 
   const tools = document.createElement('div');
   tools.className = 'pickme-curtain-tools';
