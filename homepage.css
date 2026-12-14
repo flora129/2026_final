@@ -368,9 +368,24 @@ body.homepage-redesign.is-night .home-night-cloud {
 
 .home-art-wheel-night {
   display: none;
-  top: 24.8148%;
-  left: 22.9167%;
-  width: 53.3854%;
+  /* 黑夜改用同一張（已去掉內建陰影的）白天摩天輪，位置與白天相同，發光用 CSS 做 */
+  top: 27.3148%;
+  left: 23.75%;
+  width: 51.875%;
+}
+
+/* 桌機版摩天輪：固定不轉。白天加上和手機版一樣往左下的陰影；黑夜只有金色發光、沒有陰影。
+   --su = 場景的 1/1920，讓陰影與發光跟著畫面等比例縮放 */
+.home-scene-frame {
+  --su: calc(max(100vw, 177.7778vh) / 1920);
+}
+
+.home-art-wheel-day {
+  filter: drop-shadow(calc(var(--su) * -12) calc(var(--su) * 16) calc(var(--su) * 3) rgba(58, 98, 122, .38));
+}
+
+.home-art-wheel-night {
+  filter: drop-shadow(0 0 calc(var(--su) * 6) rgba(255, 207, 90, .75)) drop-shadow(0 0 calc(var(--su) * 16) rgba(245, 185, 61, .45));
 }
 
 body.homepage-redesign.is-night .home-art-wheel-day {
@@ -577,6 +592,45 @@ body.homepage-redesign.is-night .fireworks-layer {
 .case-hotspot:focus-visible .case-bag {
   --bag-sway-angle: 6deg;
   animation-duration: 1.5s;
+}
+
+/* 福袋改成手機版的樣式：前後兩層 J 鉤（鏡像，扣環在左），提把壓過鉤底，整組以扣環為支點擺動 */
+.case-car {
+  overflow: visible;
+  filter: drop-shadow(calc(var(--su) * -12) calc(var(--su) * 16) calc(var(--su) * 3) rgba(58, 98, 122, .38));
+}
+
+.case-bag-img {
+  position: absolute;
+  z-index: 1;
+  left: var(--bag-img-l);
+  top: var(--bag-img-t);
+  width: var(--bag-img-w);
+  height: var(--bag-img-h);
+  max-width: none;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.case-hook {
+  position: absolute;
+  z-index: 0;
+  left: var(--hook-l);
+  top: var(--hook-t);
+  width: var(--hook-w);
+  height: var(--hook-h);
+  overflow: visible;
+  transform: scaleX(-1);
+  pointer-events: none;
+}
+
+.case-hook-front {
+  z-index: 2;
+}
+
+body.homepage-redesign.is-night .case-car {
+  filter: brightness(.88) drop-shadow(0 0 calc(var(--su) * 6) rgba(255, 214, 120, .35));
 }
 
 @keyframes home-bag-sway {
