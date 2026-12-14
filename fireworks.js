@@ -16,6 +16,9 @@
 
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const random = (min, max) => min + Math.random() * (max - min);
+  const mobileWheelQuery = document.querySelector('.mobile-wheel')
+    ? window.matchMedia('(max-width: 760px)')
+    : null;
   const choose = (items) => items[Math.floor(Math.random() * items.length)];
   const palette = ['#ff5b6e', '#ffd23f', '#ff9ec4', '#41d9c0', '#5fc8ff', '#b98cff', '#ffa23a'];
   const effects = {
@@ -62,6 +65,35 @@
       { x: 1764, y: 911, w: 97, h: 153, mouthX: 1811, mouthY: 934, time: 0, pending: 0 },
     ]
     : [];
+  // 手機直向（工具介紹頁）：沖天炮只留中間三個並移進畫面，煙花筒只留右下角那個。
+  // sx/sy 是道具圖上的裁切位置，x/y 是畫在舞台上的位置。
+  rocketSlots.forEach((slot) => { slot.sx = slot.x; slot.sy = slot.y; slot.homeX = slot.x; });
+  const compactPropsQuery = hasCrackers ? window.matchMedia('(max-width: 760px)') : null;
+  let propsLayoutKey = '';
+  function layoutProps(force = true) {
+    if (!hasCrackers) return;
+    const compact = compactPropsQuery.matches;
+    // 用舞台的縮放比例算可視範圍（舞台置中於視窗）：不受頁面滑入轉場的位移影響
+    const scale = canvas.getBoundingClientRect().width / WIDTH || 1;
+    const halfView = Math.min(WIDTH / 2, window.innerWidth / 2 / scale);
+    const bounds = { left: WIDTH / 2 - halfView, right: WIDTH / 2 + halfView };
+    const key = `${compact}|${Math.round(bounds.left)}`;
+    if (!force && key === propsLayoutKey) return;
+    propsLayoutKey = key;
+    const width = bounds.right - bounds.left;
+    const kept = [1, 2, 3];
+    const spots = [0.32, 0.5, 0.68]; // 避開左下角的返回鍵與右下角的煙花筒
+    rocketSlots.forEach((slot, index) => {
+      const spot = kept.indexOf(index);
+      slot.off = compact && spot < 0;
+      slot.x = compact && spot >= 0
+        ? Math.round(bounds.left + width * spots[spot] - slot.w / 2)
+        : slot.homeX;
+    });
+    fountains.forEach((fountain, index) => { fountain.off = compact && index === 0; });
+    if (active) drawProps();
+  }
+
   let rockets = [];
   let sparks = [];
   let propCanvas;
@@ -287,8 +319,13 @@
     const radius = fitBurstRadius(burstRadius(type), bounds, type);
     const [safeLeft, safeTop] = safePosition(bounds, radius, 0, 0, type);
     const [safeRight, safeBottom] = safePosition(bounds, radius, 1, 1, type);
-    const minY = Math.max(230, safeTop);
-    const maxY = Math.min(565, safeBottom);
+    // 手機版首頁的摩天輪佔滿畫面中下方（外圈頂端約 y 292）：自動煙火多半在它上方的天空爆開，
+    // 偶爾（約 20%）在矮一點的地方施放；桌機版維持原本的高度範圍。
+    const autoRange = mobileWheelQuery?.matches
+      ? (Math.random() < 0.8 ? [150, 300] : [300, 460])
+      : [230, 565];
+    const minY = Math.max(autoRange[0], safeTop);
+    const maxY = Math.min(autoRange[1], safeBottom);
     const targetX = Number.isFinite(x)
       ? Math.min(safeRight, Math.max(safeLeft, x))
       : random(safeLeft, safeRight);
@@ -340,8 +377,8 @@
   function drawSprite(sprite, x, y) {
     propContext.drawImage(
       crackerImage,
-      sprite.x,
-      sprite.y,
+      sprite.sx ?? sprite.x,
+      sprite.sy ?? sprite.y,
       sprite.w,
       sprite.h,
       x,
@@ -355,6 +392,7 @@
     propContext.clearRect(0, 0, WIDTH, HEIGHT);
     if (!crackerImage.complete || !crackerImage.naturalWidth) return;
     fountains.forEach((fountain, index) => {
+      if (fountain.off) return;
       const position = fountainPosition(fountain, index);
       drawSprite(fountain, position.x, position.y);
     });
@@ -370,7 +408,7 @@
     });
     propContext.restore();
     rocketSlots.forEach((slot) => {
-      if (slot.wait <= 0) drawSprite(slot, slot.x, slot.y);
+      if (!slot.off && slot.wait <= 0) drawSprite(slot, slot.x, slot.y);
     });
     rockets.forEach((rocket) => {
       propContext.save();
@@ -430,8 +468,8 @@
   }
 
   function igniteCracker(x, y) {
-    const slot = rocketSlots.find((item) => hitTest(item, x, y));
-    const fountainIndex = fountains.findIndex((item, index) => hitTest(fountainPosition(item, index), x, y));
+    const slot = rocketSlots.find((item) => !item.off && hitTest(item, x, y));
+    const fountainIndex = fountains.findIndex((item, index) => !item.off && hitTest(fountainPosition(item, index), x, y));
     const fountain = fountains[fountainIndex];
     if (!slot && !fountain) return false;
 
@@ -708,6 +746,7 @@
     });
 
     if (hasCrackers) {
+      layoutProps(false);
       updateCrackers(delta);
       drawProps();
     }
@@ -728,6 +767,7 @@
     active = true;
     canvas.style.display = 'block';
     if (propCanvas) propCanvas.style.display = 'block';
+    layoutProps();
     if (reducedMotion) {
       drawReducedMotionScene();
       return;
@@ -813,6 +853,7 @@
   });
 
   window.addEventListener('resize', () => {
+    layoutProps();
     if (active && reducedMotion) drawReducedMotionScene();
   });
   const themeObserver = new MutationObserver(syncTheme);

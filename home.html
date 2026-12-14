@@ -25,7 +25,7 @@
       }
     })();
   </script>
-  <link rel="stylesheet" href="homepage.css?v=day-night-cloud-layers-9">
+  <link rel="stylesheet" href="homepage.css?v=mobile-wheel-14">
   <link rel="stylesheet" href="cursor.css">
 </head>
 <body class="homepage-redesign">
@@ -49,8 +49,59 @@
       <img class="home-cloud home-night-cloud home-cloud-three" src="images/homepage/home-night-cloud-three.png" alt="" draggable="false">
       <img class="home-art-wheel-object home-art-wheel-day" src="images/homepage/home-day-wheel-object.png" alt="" draggable="false">
       <img class="home-art-wheel-object home-art-wheel-night" src="images/homepage/home-night-wheel-object.png" alt="" draggable="false">
+      <!-- 手機版：可轉動的摩天輪（後支架 → 圓環 → 前支架 → 福袋 → 人物在最前方） -->
+      <div class="mobile-wheel mw-art" aria-hidden="true">
+        <img class="mw-hub mw-hub-back" src="images/mobile-wheel/wheel-hub-wide.png" alt="" draggable="false">
+        <!-- 轉輪陰影：同步旋轉、固定往左下偏移的剪影 -->
+        <div class="mw-rotor mw-rotor-shadow"><img class="mw-ring mw-ring-shadow" src="images/mobile-wheel/wheel-ring.png" alt="" draggable="false"></div>
+        <div class="mw-rotor">
+          <img class="mw-ring" src="images/mobile-wheel/wheel-ring.png" alt="" draggable="false">
+        </div>
+        <img class="mw-hub mw-hub-front" src="images/mobile-wheel/wheel-hub-narrow.png" alt="" draggable="false">
+      </div>
       <div class="home-character-window">
         <div class="home-character-preview" id="homeCharacterPreview" role="img" aria-label="使用者自訂人物"></div>
+      </div>
+      <svg class="mw-defs" aria-hidden="true" focusable="false">
+        <defs>
+          <!-- 轉輪陰影（白天）：把轉輪外形整片填成灰藍陰影色 -->
+          <filter id="mwShadowDay" color-interpolation-filters="sRGB"><feFlood flood-color="#3a627a" flood-opacity=".38"/><feComposite in2="SourceAlpha" operator="in"/></filter>
+          <filter id="mwCrayon" x="-40%" y="-20%" width="180%" height="140%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="3" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.6" xChannelSelector="R" yChannelSelector="G"/></filter>
+        </defs>
+        <clipPath id="mwHookFrontClip" clipPathUnits="userSpaceOnUse"><rect x="-10" y="14" width="22.5" height="46"/></clipPath>
+        <!-- 後層：完整鉤子（在福袋後面） -->
+        <symbol id="mwHook" viewBox="0 0 40 54" overflow="visible">
+          <g filter="url(#mwCrayon)" fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <ellipse cx="23" cy="9" rx="8" ry="7" stroke="#4a2b1d" stroke-width="8.5"/>
+            <path d="M23 16V24C23 46 2 48 2 28" stroke="#4a2b1d" stroke-width="9.5"/>
+            <ellipse cx="23" cy="9" rx="8" ry="7" stroke="#e39a3e" stroke-width="4.6"/>
+            <path d="M23 16V24C23 46 2 48 2 28" stroke="#e39a3e" stroke-width="5.4"/>
+            <path d="M21.4 19V26" stroke="#ffd28a" stroke-width="1.5" opacity=".85"/>
+          </g>
+        </symbol>
+        <!-- 前層：只有 J 形鉤底到鉤尖那一段，蓋在提把前面，讓提把像穿進鉤子裡 -->
+        <symbol id="mwHookFront" viewBox="0 0 40 54" overflow="visible">
+          <g clip-path="url(#mwHookFrontClip)">
+            <g filter="url(#mwCrayon)" fill="none" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M23 16V24C23 46 2 48 2 28" stroke="#4a2b1d" stroke-width="9.5"/>
+              <path d="M23 16V24C23 46 2 48 2 28" stroke="#e39a3e" stroke-width="5.4"/>
+            </g>
+          </g>
+        </symbol>
+      </svg>
+      <div class="mw-cars-layer mw-art">
+        <nav class="mw-cars" aria-label="選擇案件">
+          <a class="mw-bag" href="select.html?category=challenge" aria-label="社牛大挑戰" data-angle="0.4" style="--w:19.194%;--ar:238.0/270.0;--ox:60.63%;--oy:3.33%;--bag-l:0.00%;--bag-t:7.41%;--bag-w:100.00%;--bag-h:92.59%;--hook-l:50.97%;--hook-w:16.81%;--hook-h:20.00%"><svg class="mw-hook" viewBox="0 0 40 54" aria-hidden="true" focusable="false"><use href="#mwHook"/></svg><span class="mw-bag-body"><img src="images/mobile-wheel/bag-challenge.png" alt="" draggable="false"></span><svg class="mw-hook mw-hook-front" viewBox="0 0 40 54" aria-hidden="true" focusable="false"><use href="#mwHookFront"/></svg></a>
+          <a class="mw-bag" href="select.html?category=gift" aria-label="禮物選什麼" data-angle="39.9" style="--w:19.677%;--ar:244.0/278.0;--ox:56.56%;--oy:3.24%;--bag-l:0.00%;--bag-t:7.91%;--bag-w:100.00%;--bag-h:92.09%;--hook-l:47.13%;--hook-w:16.39%;--hook-h:19.42%"><svg class="mw-hook" viewBox="0 0 40 54" aria-hidden="true" focusable="false"><use href="#mwHook"/></svg><span class="mw-bag-body"><img src="images/mobile-wheel/bag-gift.png" alt="" draggable="false"></span><svg class="mw-hook mw-hook-front" viewBox="0 0 40 54" aria-hidden="true" focusable="false"><use href="#mwHookFront"/></svg></a>
+          <a class="mw-bag" href="select.html?category=outfit" aria-label="出門穿什麼" data-angle="72.2" style="--w:19.194%;--ar:238.0/274.0;--ox:60.21%;--oy:3.28%;--bag-l:0.00%;--bag-t:8.76%;--bag-w:100.00%;--bag-h:91.24%;--hook-l:50.55%;--hook-w:16.81%;--hook-h:19.71%"><svg class="mw-hook" viewBox="0 0 40 54" aria-hidden="true" focusable="false"><use href="#mwHook"/></svg><span class="mw-bag-body"><img src="images/mobile-wheel/bag-outfit.png" alt="" draggable="false"></span><svg class="mw-hook mw-hook-front" viewBox="0 0 40 54" aria-hidden="true" focusable="false"><use href="#mwHookFront"/></svg></a>
+          <a class="mw-bag" href="select.html?category=travel" aria-label="假日去哪裡玩" data-angle="112.5" style="--w:19.194%;--ar:238.0/271.0;--ox:59.87%;--oy:3.32%;--bag-l:0.00%;--bag-t:7.75%;--bag-w:100.00%;--bag-h:92.25%;--hook-l:50.21%;--hook-w:16.81%;--hook-h:19.93%"><svg class="mw-hook" viewBox="0 0 40 54" aria-hidden="true" focusable="false"><use href="#mwHook"/></svg><span class="mw-bag-body"><img src="images/mobile-wheel/bag-travel.png" alt="" draggable="false"></span><svg class="mw-hook mw-hook-front" viewBox="0 0 40 54" aria-hidden="true" focusable="false"><use href="#mwHookFront"/></svg></a>
+          <a class="mw-bag" href="select.html?category=food" aria-label="等會要吃什麼" data-angle="146.8" style="--w:19.677%;--ar:244.0/271.0;--ox:59.55%;--oy:3.32%;--bag-l:0.00%;--bag-t:7.75%;--bag-w:100.00%;--bag-h:92.25%;--hook-l:50.12%;--hook-w:16.39%;--hook-h:19.93%"><svg class="mw-hook" viewBox="0 0 40 54" aria-hidden="true" focusable="false"><use href="#mwHook"/></svg><span class="mw-bag-body"><img src="images/mobile-wheel/bag-food.png" alt="" draggable="false"></span><svg class="mw-hook mw-hook-front" viewBox="0 0 40 54" aria-hidden="true" focusable="false"><use href="#mwHookFront"/></svg></a>
+          <a class="mw-bag" href="select.html?category=draw" aria-label="畫畫沒靈感" data-angle="182.3" style="--w:19.194%;--ar:238.0/270.0;--ox:58.61%;--oy:3.33%;--bag-l:0.00%;--bag-t:7.41%;--bag-w:100.00%;--bag-h:92.59%;--hook-l:48.95%;--hook-w:16.81%;--hook-h:20.00%"><svg class="mw-hook" viewBox="0 0 40 54" aria-hidden="true" focusable="false"><use href="#mwHook"/></svg><span class="mw-bag-body"><img src="images/mobile-wheel/bag-draw.png" alt="" draggable="false"></span><svg class="mw-hook mw-hook-front" viewBox="0 0 40 54" aria-hidden="true" focusable="false"><use href="#mwHookFront"/></svg></a>
+          <a class="mw-bag" href="select.html?category=travel" aria-label="假日去哪裡玩" data-angle="216.0" style="--w:19.194%;--ar:238.0/271.0;--ox:59.87%;--oy:3.32%;--bag-l:0.00%;--bag-t:7.75%;--bag-w:100.00%;--bag-h:92.25%;--hook-l:50.21%;--hook-w:16.81%;--hook-h:19.93%"><svg class="mw-hook" viewBox="0 0 40 54" aria-hidden="true" focusable="false"><use href="#mwHook"/></svg><span class="mw-bag-body"><img src="images/mobile-wheel/bag-travel.png" alt="" draggable="false"></span><svg class="mw-hook mw-hook-front" viewBox="0 0 40 54" aria-hidden="true" focusable="false"><use href="#mwHookFront"/></svg></a>
+          <a class="mw-bag" href="select.html?category=gift" aria-label="禮物選什麼" data-angle="253.4" style="--w:19.677%;--ar:244.0/278.0;--ox:56.56%;--oy:3.24%;--bag-l:0.00%;--bag-t:7.91%;--bag-w:100.00%;--bag-h:92.09%;--hook-l:47.13%;--hook-w:16.39%;--hook-h:19.42%"><svg class="mw-hook" viewBox="0 0 40 54" aria-hidden="true" focusable="false"><use href="#mwHook"/></svg><span class="mw-bag-body"><img src="images/mobile-wheel/bag-gift.png" alt="" draggable="false"></span><svg class="mw-hook mw-hook-front" viewBox="0 0 40 54" aria-hidden="true" focusable="false"><use href="#mwHookFront"/></svg></a>
+          <a class="mw-bag" href="select.html?category=outfit" aria-label="出門穿什麼" data-angle="290.8" style="--w:19.194%;--ar:238.0/274.0;--ox:60.21%;--oy:3.28%;--bag-l:0.00%;--bag-t:8.76%;--bag-w:100.00%;--bag-h:91.24%;--hook-l:50.55%;--hook-w:16.81%;--hook-h:19.71%"><svg class="mw-hook" viewBox="0 0 40 54" aria-hidden="true" focusable="false"><use href="#mwHook"/></svg><span class="mw-bag-body"><img src="images/mobile-wheel/bag-outfit.png" alt="" draggable="false"></span><svg class="mw-hook mw-hook-front" viewBox="0 0 40 54" aria-hidden="true" focusable="false"><use href="#mwHookFront"/></svg></a>
+          <a class="mw-bag" href="select.html?category=food" aria-label="等會要吃什麼" data-angle="325.7" style="--w:19.677%;--ar:244.0/271.0;--ox:59.55%;--oy:3.32%;--bag-l:0.00%;--bag-t:7.75%;--bag-w:100.00%;--bag-h:92.25%;--hook-l:50.12%;--hook-w:16.39%;--hook-h:19.93%"><svg class="mw-hook" viewBox="0 0 40 54" aria-hidden="true" focusable="false"><use href="#mwHook"/></svg><span class="mw-bag-body"><img src="images/mobile-wheel/bag-food.png" alt="" draggable="false"></span><svg class="mw-hook mw-hook-front" viewBox="0 0 40 54" aria-hidden="true" focusable="false"><use href="#mwHookFront"/></svg></a>
+        </nav>
       </div>
       <canvas class="fireworks-layer" width="1920" height="1080" aria-hidden="true"></canvas>
 
@@ -106,22 +157,6 @@
 
   </div>
 
-  <nav class="mobile-nav" aria-label="主要導覽">
-    <a href="topics.html">Topic</a>
-    <a href="tool-intro.html?from=home">Tools</a>
-    <a class="mobile-account-link" href="login.html" aria-label="登入">
-      <span class="mobile-login-label">Login</span>
-      <span class="account-avatar" hidden><span class="account-avatar-character"></span></span>
-    </a>
-  </nav>
-  <nav class="mobile-cases" aria-label="選擇案件">
-    <a href="select.html?category=gift">禮物選什麼？</a>
-    <a href="select.html?category=outfit">出門穿什麼？</a>
-    <a href="select.html?category=travel">假日去哪裡玩？</a>
-    <a href="select.html?category=food">等會要吃什麼？</a>
-    <a href="select.html?category=draw">畫畫沒靈感…</a>
-    <a href="select.html?category=challenge">社牛大挑戰？！</a>
-  </nav>
 </main>
 
 <script src="auth.js"></script>
@@ -130,6 +165,7 @@
 <script src="cursor.js"></script>
 <script src="homepage.js?v=night-transition-1"></script>
 <script src="home-intro-navigation.js?v=4"></script>
-<script src="fireworks.js?v=night-cracker-3"></script>
+<script src="fireworks.js?v=night-cracker-6"></script>
+<script src="mobile-wheel.js?v=7"></script>
 </body>
 </html>

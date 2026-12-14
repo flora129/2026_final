@@ -655,6 +655,209 @@ body.homepage-redesign.is-night .account-hotspot.is-authenticated::before {
   display: none;
 }
 
+/* ---------- 手機版：可轉動的摩天輪 ---------- */
+/* 新素材畫布 2666×1500；轉軸 = 支架圓盤中心 (1321.3, 842.8)。
+   轉輪圖已修正成以此點為圓心的正圓（原檔保留為 wheel-ring-source.png）。
+   放成場景寬度 135%，讓轉軸落在原本摩天輪軸心 (49.27%, 77.78%)，大小與原本一致；
+   超出畫面的部分靠旋轉慢慢顯現。 */
+.mw-art {
+  display: none;
+  position: absolute;
+  left: -17.64%;
+  /* --mw-lift：整個摩天輪往上移，讓頂端福袋的字不被人物頭部擋住 */
+  top: calc(1.91% - var(--mw-lift, 7.5%));
+  width: 135%;
+  aspect-ratio: 2666 / 1500;
+  pointer-events: none;
+}
+
+.mobile-wheel {
+  z-index: 1;
+}
+
+/* 陰影（仿桌機版摩天輪往左下的陰影）：1 個素材單位 ≈ .09dvh */
+.mobile-wheel,
+.mw-cars-layer {
+  --mw-shadow: rgba(58, 98, 122, .38);
+  --mw-shadow-x: -1.1dvh;
+  --mw-shadow-y: 1.5dvh;
+  --mw-shadow-blur: .25dvh;
+}
+
+/* 黑夜模式不加陰影（只保留金色光暈） */
+body.homepage-redesign.is-night .mobile-wheel,
+body.homepage-redesign.is-night .mw-cars-layer {
+  --mw-shadow: transparent;
+}
+
+/* 福袋在支架之上、人物（z-index 2）之下；人物不接收點擊，所以不影響點福袋 */
+.mw-cars-layer {
+  z-index: 1;
+}
+
+.mw-hub {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  max-width: none;
+  height: auto;
+  /* 以支架圓盤中心為基準放大，讓中心圓蓋過輪輻內端的縫隙 */
+  transform: scale(1.14);
+  transform-origin: 49.56% 56.19%;
+  pointer-events: none;
+}
+
+.mw-hub-back {
+  filter: brightness(.84) saturate(.9) drop-shadow(var(--mw-shadow-x) var(--mw-shadow-y) var(--mw-shadow-blur) var(--mw-shadow));
+}
+
+.mw-hub-front {
+  filter: drop-shadow(var(--mw-shadow-x) var(--mw-shadow-y) var(--mw-shadow-blur) var(--mw-shadow));
+}
+
+/* 圓環與福袋分兩層，用同一個角度一起轉 */
+.mw-rotor,
+.mw-cars {
+  position: absolute;
+  left: 26.31%;
+  top: 14.85%;
+  width: 46.51%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  transform: rotate(var(--spin, 0deg));
+}
+
+.mw-rotor {
+  pointer-events: auto;
+  touch-action: none;
+  cursor: grab;
+}
+
+.mw-cars {
+  pointer-events: none;
+}
+
+/* 轉輪剪影：同步旋轉、固定往左下偏移；轉動時只移動圖層，不重算濾鏡 */
+.mw-rotor,
+.mw-cars {
+  will-change: transform;
+}
+
+.mw-rotor-shadow {
+  transform: translate(var(--mw-shadow-x), var(--mw-shadow-y)) rotate(var(--spin, 0deg));
+  pointer-events: none;
+}
+
+.mw-ring-shadow {
+  filter: url("#mwShadowDay");
+}
+
+body.homepage-redesign.is-night .mw-rotor-shadow {
+  display: none;
+}
+
+.mw-ring {
+  position: absolute;
+  left: -56.56%;
+  top: -17.97%;
+  width: 215%;
+  max-width: none;
+  height: auto;
+  pointer-events: none;
+}
+
+.mw-bag {
+  position: absolute;
+  width: var(--w);
+  aspect-ratio: var(--ar);
+  transform-origin: var(--ox) var(--oy);
+  transform: translate(calc(-1 * var(--ox)), calc(-1 * var(--oy))) rotate(calc(var(--swing, 0deg) - var(--spin, 0deg)));
+  pointer-events: auto;
+  touch-action: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  user-select: none;
+}
+
+.is-wheel-dragging .mw-rotor,
+.is-wheel-dragging .mw-bag {
+  cursor: grabbing;
+}
+
+.mw-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+/* 鉤子扣在外圈上（轉軸點 = 鉤子頂端扣環）；福袋疊在鉤子上方，提把壓過 J 形鉤底 */
+.mw-hook {
+  position: absolute;
+  z-index: 0;
+  left: var(--hook-l);
+  top: 0;
+  width: var(--hook-w);
+  height: var(--hook-h);
+  overflow: visible;
+  pointer-events: none;
+}
+
+.mw-hook-front {
+  z-index: 2;
+}
+
+.mw-bag-body {
+  position: absolute;
+  left: var(--bag-l);
+  top: var(--bag-t);
+  width: var(--bag-w);
+  height: var(--bag-h);
+  z-index: 1;
+  display: block;
+  transform-origin: 50% 0;
+  filter: drop-shadow(var(--mw-shadow-x) var(--mw-shadow-y) var(--mw-shadow-blur) var(--mw-shadow));
+  transition: transform .18s ease, filter .18s ease;
+}
+
+.mw-bag img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.mw-bag:active .mw-bag-body {
+  transform: scale(1.06);
+}
+
+.mw-bag:focus-visible {
+  outline: none;
+}
+
+.mw-bag:focus-visible .mw-bag-body {
+  transform: scale(1.08);
+  filter: drop-shadow(0 0 5px #fff8c7) drop-shadow(0 0 2px #173d51);
+}
+
+body.homepage-redesign.is-night .mw-ring {
+  filter: drop-shadow(0 0 5px rgba(255, 207, 90, .75)) drop-shadow(0 0 14px rgba(245, 185, 61, .45));
+}
+
+body.homepage-redesign.is-night .mw-hub-front {
+  filter: drop-shadow(0 0 8px rgba(255, 213, 106, .7));
+}
+
+body.homepage-redesign.is-night .mw-hub-back {
+  filter: brightness(.6) saturate(.85);
+}
+
+body.homepage-redesign.is-night .mw-bag-body {
+  filter: brightness(.88) drop-shadow(0 0 6px rgba(255, 214, 120, .35));
+}
+
 @media (min-width: 761px) {
   .mobile-nav,
   .mobile-cases {
@@ -663,19 +866,19 @@ body.homepage-redesign.is-night .account-hotspot.is-authenticated::before {
 }
 
 @media (max-width: 760px) {
+  /* 手機版只有一個滿版畫面，不需要捲動，也不留底部空白 */
   body.homepage-redesign {
-    height: auto;
-    min-height: 100%;
-    overflow: auto;
+    height: 100%;
+    overflow: hidden;
   }
 
   .home-experience {
     position: relative;
     inset: auto;
-    min-height: 100vh;
-    min-height: 100dvh;
-    overflow: visible;
-    padding-bottom: 24px;
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+    padding-bottom: 0;
   }
 
   .home-stage {
@@ -688,14 +891,42 @@ body.homepage-redesign.is-night .account-hotspot.is-authenticated::before {
     transform: none;
   }
 
+  /* 場景高度跟可視高度（dvh）一致，並貼齊視窗底部：人物和摩天輪支架都貼到底 */
+  .home-scene-frame {
+    top: auto;
+    bottom: 0;
+    width: max(100vw, 177.7778vh);
+    width: max(100vw, 177.7778dvh);
+    transform: translateX(-50%);
+  }
+
   .home-logo {
     width: clamp(170px, 16vw, 200px);
   }
 
+  /* 右上角按鈕的垂直中心對齊 logo 中心：
+     logo 上緣 + logo 高度的一半（logo 圖 585×208，高 = 寬 × .3556） */
   .home-nav {
-    top: clamp(12px, 1.8vh, 20px);
+    top: calc(clamp(12px, 3.333vh, 36px) + clamp(170px, 16vw, 200px) * .17778);
     right: clamp(12px, 2vw, 20px);
+    align-items: center;
     gap: clamp(6px, 1.5vw, 10px);
+    transform: translateY(-50%);
+  }
+
+  /* 窄螢幕：logo 與按鈕縮小一點，避免撞在一起（對齊公式跟著 logo 寬度一起改） */
+  @media (max-width: 380px) {
+    .home-logo {
+      width: min(150px, 40vw);
+    }
+
+    .home-nav {
+      top: calc(clamp(12px, 3.333vh, 36px) + min(150px, 40vw) * .17778);
+    }
+
+    .home-nav .home-nav-link {
+      flex-basis: min(58px, 17vw);
+    }
   }
 
   .home-nav-link {
@@ -704,6 +935,25 @@ body.homepage-redesign.is-night .account-hotspot.is-authenticated::before {
 
   .home-hotspots {
     display: none;
+  }
+
+  .mw-art {
+    display: block;
+  }
+
+  /* 夜間煙火放在摩天輪與人物後面（仍在雲的前面）：天空 → 雲 → 煙火 → 摩天輪 → 福袋 → 人物 */
+  .fireworks-layer {
+    z-index: 0;
+  }
+
+  /* 手機版改用可轉動的摩天輪；不顯示雲霄飛車與原本的靜態摩天輪 */
+  .home-roller-coaster,
+  .home-art-wheel-object {
+    display: none !important;
+  }
+
+  .mobile-cases {
+    display: none !important;
   }
 
   .case-hotspot {
