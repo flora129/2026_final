@@ -4,7 +4,11 @@
   const scriptUrl = document.currentScript.src;
   const assetUrl = (path) => new URL(path, scriptUrl).href;
   const path = location.pathname;
-  const match = path.match(/\/(travel|food|draw|challenge|outfit)\/\1-(card|claw|gacha|slot|wheel)\.html$|\/gift\/gift-wheel\.html$/);
+  const toolMatch = path.match(/\/tool\/(card|claw|gacha|slot|wheel)\.html$/);
+  const topicMatch = path.match(/\/(travel|food|draw|challenge|outfit)\/\1-(card|claw|gacha|slot|wheel)\.html$|\/gift\/gift-wheel\.html$/);
+  const match = toolMatch
+    ? [toolMatch[0], 'draw', toolMatch[1]]
+    : topicMatch;
   if (!match) return;
 
   const [, matchedTopic, matchedTool] = match;
@@ -488,32 +492,35 @@
     button.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3.5h12a2 2 0 0 1 2 2v14a1 1 0 0 1-1 1H5a2 2 0 0 1-2-2v-13a2 2 0 0 1 2-2Z"/><path d="M7 3.5v17M9 8h7M9 12h7"/></svg><span>自訂</span>';
     button.addEventListener('click', openNotebook);
 
-    const favoriteButton = document.createElement('button');
-    favoriteButton.className = 'topic-favorite-button';
-    favoriteButton.type = 'button';
-    favoriteButton.dataset.topicFavorite = `category-${topic}`;
-    favoriteButton.setAttribute('aria-label', `收藏${topicFavoriteNames[topic]}`);
-    favoriteButton.addEventListener('click', () => {
-      if (!window.Auth?.user?.()) {
-        const next = `${path.split('/').slice(-2).join('/')}${location.search}${location.hash}`;
-        location.href = `${assetUrl('login.html')}?next=${encodeURIComponent(next)}`;
-        return;
+    if (!(tool === 'claw' && toolMatch)) {
+      const favoriteButton = document.createElement('button');
+      favoriteButton.className = 'topic-favorite-button';
+      favoriteButton.type = 'button';
+      favoriteButton.dataset.topicFavorite = `category-${topic}`;
+      favoriteButton.setAttribute('aria-label', `收藏${topicFavoriteNames[topic]}`);
+      favoriteButton.addEventListener('click', () => {
+        if (!window.Auth?.user?.()) {
+          const next = `${path.split('/').slice(-2).join('/')}${location.search}${location.hash}`;
+          location.href = `${assetUrl('login.html')}?next=${encodeURIComponent(next)}`;
+          return;
+        }
+        const target = `${path.split('/').filter(Boolean).slice(-2).join('/')}${location.search}${location.hash}`;
+        window.Auth.toggleTopicFav(favoriteButton.dataset.topicFavorite, target);
+        updateTopicFavorite();
+      });
+
+      function updateTopicFavorite() {
+        const saved = window.Auth?.isTopicFavorite?.(favoriteButton.dataset.topicFavorite) || false;
+        favoriteButton.setAttribute('aria-pressed', String(saved));
+        favoriteButton.classList.toggle('is-saved', saved);
+        favoriteButton.textContent = saved ? '★ 已收藏主題' : '☆ 收藏主題';
       }
-      const target = `${path.split('/').filter(Boolean).slice(-2).join('/')}${location.search}${location.hash}`;
-      window.Auth.toggleTopicFav(favoriteButton.dataset.topicFavorite, target);
+
+      window.addEventListener('storage', updateTopicFavorite);
       updateTopicFavorite();
-    });
-
-    function updateTopicFavorite() {
-      const saved = window.Auth?.isTopicFavorite?.(favoriteButton.dataset.topicFavorite) || false;
-      favoriteButton.setAttribute('aria-pressed', String(saved));
-      favoriteButton.classList.toggle('is-saved', saved);
-      favoriteButton.textContent = saved ? '★ 已收藏主題' : '☆ 收藏主題';
+      actions.append(favoriteButton);
     }
-
-    window.addEventListener('storage', updateTopicFavorite);
-    updateTopicFavorite();
-    actions.append(favoriteButton, button);
+    actions.append(button);
     document.body.appendChild(actions);
 
     overlay = document.createElement('div');
