@@ -599,6 +599,16 @@ header p{
     .fridge-scene{
         padding:10px 35px 15px 5px;
     }
+}
+
+/* 手機版：冰箱往下移，讓出左上角 logo 的位置 */
+@media(max-width:720px){
+    .fridge-scene{
+        padding-top:var(--logo-clearance, 72px);
+    }
+}
+
+@media(max-width:850px){
 
     .fridge-door{
         width:45px;

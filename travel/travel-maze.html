@@ -84,7 +84,7 @@ canvas{display:block;touch-action:none}
   font-size:12px;
   line-height:1.9;
 }
-#mobile-controls{display:none;position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));width:132px;height:132px;z-index:6;transform:translateX(-50%);touch-action:none;user-select:none;-webkit-user-select:none}
+#mobile-controls{display:none;position:fixed;left:max(18px,env(safe-area-inset-left));bottom:max(18px,env(safe-area-inset-bottom));width:132px;height:132px;z-index:6;touch-action:none;user-select:none;-webkit-user-select:none} /* 手機版方向搖桿放在左下角 */
 #joystick-base{position:absolute;inset:0;border:2px solid rgba(255,255,255,.55);border-radius:50%;background:rgba(40,33,44,.58);box-shadow:0 4px 18px #0007}
 #joystick-knob{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px;border:2px solid #fff9;border-radius:50%;background:rgba(243,181,201,.84);box-shadow:0 2px 8px #0007;transform:translate(0,0);pointer-events:none}
 body.mobile-playing #mobile-controls{display:block}
@@ -185,6 +185,7 @@ h1{
   h1{font-size:24px}
   #tips{display:none}
 }
+body.tool-game-active .pickme-tool-nav{display:none} /* 遊戲進行中不顯示左上角 logo，回到開始／結算畫面再出現 */
 </style>
   <link rel="stylesheet" href="../blue-tool-theme.css">
 </head>

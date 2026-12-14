@@ -119,14 +119,16 @@
   }
 }
 
-/* 工具選擇頁（select.html）手機版：logo 放大到好點的尺寸（高度至少約 48px） */
+/* 手機版：工具選擇頁與各工具遊戲頁左上角的 logo 放大到好點的尺寸（高度約 48–53px）。
+   用 body 提高權重，蓋過 tool-transition.css 的同名規則；主題推薦頁有自己的 logo 規則，不套用。 */
 @media (max-width: 720px) {
-  .tool-select-page .pickme-tool-nav {
+  body:not(.topics-page) .pickme-tool-nav {
     top: 10px;
     left: 12px;
+    padding: 0; /* 部分頁面有通用的 header 內距，會把 logo 往右下推 */
   }
 
-  .tool-select-page .pickme-tool-logo img {
+  body:not(.topics-page) .pickme-tool-logo img {
     width: clamp(112px, 32vw, 150px);
     height: auto;
   }

@@ -22,6 +22,8 @@ html,body{
 canvas{display:block;width:100%;height:100%;touch-action:none}
 
 #hud{position:fixed;top:18px;left:18px;z-index:5;pointer-events:none}
+@media(max-width:720px){body:not(.tool-game-active) #hud{top:74px}} /* 手機版：遊戲開始前讓出左上角 logo 的位置；進入遊戲後 logo 不顯示，面板回到原位 */
+body.tool-game-active .pickme-tool-nav{display:none} /* 遊戲進行中不顯示左上角 logo，回到開始／結算畫面再出現 */
 .panel{
   background:rgba(20,17,24,.9);
   border:1px solid rgba(255,255,255,.15);
@@ -44,7 +46,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
   border:1px solid #ffffff20;padding:12px 20px;border-radius:30px;
   color:#f8dbe5;font-size:13px;white-space:nowrap;pointer-events:none;
 }
-#mobile-controls{display:none;position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));width:132px;height:132px;z-index:6;transform:translateX(-50%);touch-action:none;user-select:none;-webkit-user-select:none}
+#mobile-controls{display:none;position:fixed;left:max(18px,env(safe-area-inset-left));bottom:max(18px,env(safe-area-inset-bottom));width:132px;height:132px;z-index:6;touch-action:none;user-select:none;-webkit-user-select:none} /* 手機版方向搖桿放在左下角 */
 #joystick-base{position:absolute;inset:0;border:2px solid rgba(248,219,229,.55);border-radius:50%;background:rgba(24,18,27,.64);box-shadow:0 4px 18px #0007}
 #joystick-knob{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px;border:2px solid #fff9;border-radius:50%;background:rgba(174,215,221,.8);box-shadow:0 2px 8px #0007;transform:translate(0,0);pointer-events:none}
 body.mobile-playing #mobile-controls{display:block}

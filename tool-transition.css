@@ -23,6 +23,20 @@
   .pickme-tool-logo img { height: auto; }
 }
 
+/* 手機版：工具遊戲頁左上角的 logo 放大到好點的尺寸（同 site-home-logo.css） */
+@media (max-width: 720px) {
+  body:not(.topics-page) .pickme-tool-nav {
+    top: 10px;
+    left: 12px;
+    padding: 0; /* 部分頁面有通用的 header 內距，會把 logo 往右下推 */
+  }
+
+  body:not(.topics-page) .pickme-tool-logo img {
+    width: clamp(112px, 32vw, 150px);
+    height: auto;
+  }
+}
+
 .pickme-curtain-loader {
   position: fixed;
   inset: 0;
