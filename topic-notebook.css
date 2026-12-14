@@ -94,7 +94,6 @@
   overflow: visible;
   background:
     linear-gradient(90deg, transparent calc(50% - 1px), rgba(185, 137, 130, .2) 50%, transparent calc(50% + 1px)),
-    repeating-linear-gradient(0deg, transparent 0 31px, rgba(162, 191, 197, .2) 32px),
     #fffdf5;
   border: 6px solid #f4dfc5;
   border-radius: 18px 28px 28px 18px;
@@ -182,7 +181,28 @@
 .topic-notebook-reset-options { flex: 0 0 auto; align-self: flex-end; margin-top: -7px; }
 .topic-notebook-reset-pool-row { display: flex; align-items: center; gap: 12px; }
 .topic-notebook-reset-pool-row small { color: #92786d; font-size: 12px; line-height: 1.5; }
-.topic-notebook-option-list { display: grid; align-content: start; gap: 5px; }
+.topic-notebook-option-list {
+  display: grid;
+  align-content: start;
+  gap: 5px;
+  flex: 0 1 auto;
+  height: clamp(150px, 38vh, 300px);
+  overflow-x: hidden;
+  overflow-y: scroll;
+  scrollbar-color: #aeb0b3 #ececec;
+  scrollbar-width: thin;
+}
+.topic-notebook-option-list::-webkit-scrollbar { width: 8px; }
+.topic-notebook-option-list::-webkit-scrollbar-track {
+  background: #ececec;
+  border-radius: 999px;
+}
+.topic-notebook-option-list::-webkit-scrollbar-thumb {
+  background: #aeb0b3;
+  border: 2px solid #ececec;
+  border-radius: 999px;
+}
+.topic-notebook-option-list::-webkit-scrollbar-thumb:hover { background: #92969a; }
 .topic-notebook-option-list.is-grouped-options { gap: 12px; }
 .topic-notebook-option-group { display: grid; align-content: start; gap: 5px; }
 .topic-notebook-option-group h3 { margin: 0; padding: 3px 8px; color: #825a5b; font-size: 13px; font-weight: 700; background: rgba(212,139,160,.14); border-left: 3px solid #d48ba0; border-radius: 4px; }
@@ -564,4 +584,10 @@
 .topic-notebook-page-number { display: none; }
 @media (prefers-reduced-motion: reduce) {
   .topic-notebook-page.is-active { animation: none; }
+}
+.topic-notebook,
+.topic-notebook *,
+.topic-notebook *::before,
+.topic-notebook *::after {
+  font-family: "Microsoft JhengHei", "Noto Sans TC", "PingFang TC", sans-serif !important;
 }

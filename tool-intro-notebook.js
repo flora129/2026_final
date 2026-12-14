@@ -159,6 +159,15 @@
     return true;
   }
 
+  function commitOptions() {
+    if (tool === 'card' && typeof window.PickMeIntroTool?.configure !== 'function') {
+      persist();
+      renderOptions();
+      return;
+    }
+    synchronize();
+  }
+
   function persist() {
     if (!pageStateId) return;
     try {
@@ -305,7 +314,9 @@
     overlay.addEventListener('click', closeNotebook);
 
     book = document.createElement('section');
-    book.className = 'tool-notebook';
+    book.className = tool === 'card'
+      ? 'tool-notebook tool-notebook-card-layout'
+      : 'tool-notebook';
     book.tabIndex = -1;
     book.setAttribute('role', 'dialog');
     book.setAttribute('aria-modal', 'true');
@@ -313,8 +324,18 @@
     book.addEventListener('click', (event) => event.stopPropagation());
 
     const categoryEditor = tool === 'card'
-      ? `<div class="tool-notebook-rarities">
-          ${['SSR', 'SR', 'R'].map((rarity, index) => `<section class="tool-notebook-rarity is-${rarity}"><h4>${rarity}</h4><div class="tool-notebook-option-list" data-rarity="${index}"></div><button class="tool-notebook-add-option" data-add-option="${index}" type="button">＋ 新增${rarity}選項</button></section>`).join('')}
+      ? `<div class="tool-notebook-card-editor">
+          <div class="tool-notebook-card-options-list" data-card-options-list></div>
+          <form class="tool-notebook-card-add-form">
+            <input type="text" maxlength="500" aria-label="新卡牌選項" placeholder="留白會自動新增「選項」">
+            <select aria-label="新卡牌等級">
+              <option value="0">SSR 等級</option>
+              <option value="1">SR 等級</option>
+              <option value="2" selected>R 等級</option>
+            </select>
+            <button type="submit">新增選項</button>
+          </form>
+          <button class="tool-notebook-card-reset" type="button">重設項目</button>
         </div>`
       : `<div class="tool-notebook-groups"></div>
          <button class="tool-notebook-add-group" type="button">＋ 新增類別</button>`;
@@ -339,7 +360,9 @@
         </section>
         <section class="tool-notebook-page" data-page-panel="edit">
           <h3>選項編輯</h3>
-          <p class="tool-notebook-help">內容完全依照你輸入的選項抽取，不會以預設項目補足。可調整每個項目的數量，數量越多越容易抽中。</p>
+          <p class="tool-notebook-help">${tool === 'card'
+            ? '設定每個項目放入工具的數量，數量越多，抽中的機率越高。'
+            : '內容完全依照你輸入的選項抽取，不會以預設項目補足。可調整每個項目的數量，數量越多越容易抽中。'}</p>
           ${slotMode}${categoryEditor}
         </section>
         <section class="tool-notebook-page" data-page-panel="settings">
@@ -353,6 +376,13 @@
         </section>
       </div>
       <p class="tool-notebook-status" aria-live="polite"></p>`;
+
+    if (tool === 'card') {
+      const pageNumber = document.createElement('div');
+      pageNumber.className = 'tool-notebook-card-page-number';
+      pageNumber.innerHTML = '<span>PickMe</span><b>01 / 03</b>';
+      book.querySelector('.tool-notebook-content').appendChild(pageNumber);
+    }
 
     const openingCover = document.createElement('div');
     openingCover.className = 'tool-notebook-opening-cover';
@@ -393,9 +423,19 @@
       book.querySelector('.tool-notebook-favorite-name input').value = favoriteConfig.name;
     }
     book.querySelector('.tool-notebook-add-group')?.addEventListener('click', addGroup);
-    book.querySelectorAll('[data-add-option]').forEach((button) => button.addEventListener('click', () => {
-      addOption(state.groups[Number(button.dataset.addOption)]);
-    }));
+    book.querySelector('.tool-notebook-card-add-form')?.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const form = event.currentTarget;
+      const input = form.querySelector('input');
+      const group = state.groups[Number(form.querySelector('select').value)];
+      addOption(group, input.value);
+      input.value = '';
+    });
+    book.querySelector('.tool-notebook-card-reset')?.addEventListener('click', () => {
+      state.groups = initialGroups();
+      setStatus('項目已還原為預設內容及數量。');
+      commitOptions();
+    });
     book.querySelectorAll('.tool-notebook-mode input').forEach((input) => {
       input.checked = input.value === state.mode;
       input.addEventListener('change', () => {
@@ -414,22 +454,48 @@
     return { id: newId(), label: `類別 ${state.groups.length + 1}`, options: [], used: [] };
   }
 
-  function addOption(group) {
-    group.options.push({ id: newId(), value: nextOptionName(group) });
-    renderOptions();
-    synchronize();
+  function addOption(group, value = '') {
+    group.options.push({ id: newId(), value: value.trim() || nextOptionName(group) });
+    commitOptions();
   }
 
-  function renderOptionList(group, container) {
-    container.replaceChildren();
+  function createAddOptionForm(group) {
+    const form = document.createElement('form');
+    form.className = 'tool-notebook-add-option-form';
+    const input = document.createElement('input');
+    input.type = 'text';
+    input.maxLength = 500;
+    input.placeholder = '留白會自動新增選項';
+    input.setAttribute('aria-label', `新增至${group.label}`);
+    const button = document.createElement('button');
+    button.className = 'tool-notebook-add-option';
+    button.type = 'submit';
+    button.textContent = '新增選項';
+    form.append(input, button);
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      addOption(group, input.value);
+      input.value = '';
+    });
+    return form;
+  }
+
+  function renderOptionList(group, container, rarity = null, startIndex = 0, clear = true) {
+    if (clear) container.replaceChildren();
     const grouped = new Map();
     group.options.forEach((option) => {
       if (!grouped.has(option.value)) grouped.set(option.value, []);
       grouped.get(option.value).push(option);
     });
+    let rowIndex = startIndex;
     grouped.forEach((options, value) => {
+      rowIndex += 1;
       const row = document.createElement('div');
-      row.className = 'tool-notebook-option-row';
+      row.className = 'tool-notebook-option-row tool-notebook-numbered-option-row';
+      const number = document.createElement('span');
+      number.className = 'tool-notebook-option-number';
+      number.textContent = String(rowIndex).padStart(2, '0');
+
       const name = document.createElement('input');
       name.className = 'tool-notebook-option-value';
       name.type = 'text';
@@ -444,12 +510,9 @@
         } else {
           options.forEach((option) => { option.value = nextValue; });
         }
-        synchronize();
+        commitOptions();
       });
 
-      const quantityLabel = document.createElement('label');
-      quantityLabel.className = 'tool-notebook-quantity';
-      quantityLabel.appendChild(document.createTextNode('數量'));
       const quantity = document.createElement('input');
       quantity.type = 'number';
       quantity.min = '1';
@@ -464,22 +527,29 @@
         const resized = current.slice(0, count);
         while (resized.length < count) resized.push({ id: newId(), value });
         group.options.push(...resized);
-        synchronize();
+        commitOptions();
       });
-      quantityLabel.appendChild(quantity);
 
       const remove = document.createElement('button');
       remove.type = 'button';
       remove.className = 'tool-notebook-remove-option';
-      remove.textContent = '刪除';
+      remove.textContent = '×';
       remove.setAttribute('aria-label', `刪除${value || '新選項'}`);
       remove.addEventListener('click', () => {
         group.options = group.options.filter((option) => option.value !== value);
-        synchronize();
+        commitOptions();
       });
-      row.append(name, quantityLabel, remove);
+      row.append(number, name);
+      if (rarity) {
+        const rarityLabel = document.createElement('span');
+        rarityLabel.className = `tool-notebook-card-rarity is-${rarity}`;
+        rarityLabel.textContent = rarity;
+        row.appendChild(rarityLabel);
+      }
+      row.append(quantity, remove);
       container.appendChild(row);
     });
+    return rowIndex;
   }
 
   function addGroup() {
@@ -499,15 +569,19 @@
 
   function renderOptions() {
     if (tool === 'card') {
-      book.querySelectorAll('[data-rarity]').forEach((container, index) => {
-        renderOptionList(state.groups[index], container);
+      const container = book.querySelector('[data-card-options-list]');
+      let rowIndex = 0;
+      state.groups.forEach((group, index) => {
+        rowIndex = renderOptionList(group, container, group.label, rowIndex, index === 0);
       });
       return;
     }
     optionsPanel.replaceChildren();
     state.groups.forEach((group, index) => {
       const section = document.createElement('section');
-      section.className = 'tool-notebook-group';
+      section.className = tool === 'gacha'
+        ? 'tool-notebook-group tool-notebook-numbered-group tool-notebook-gacha-group'
+        : 'tool-notebook-group tool-notebook-numbered-group';
       section.hidden = tool === 'slot' && state.mode === 'matching' && index > 0;
       const heading = document.createElement('div');
       heading.className = 'tool-notebook-group-heading';
@@ -535,12 +609,8 @@
       const optionList = document.createElement('div');
       optionList.className = 'tool-notebook-option-list';
       renderOptionList(group, optionList);
-      const addOptionButton = document.createElement('button');
-      addOptionButton.className = 'tool-notebook-add-option';
-      addOptionButton.type = 'button';
-      addOptionButton.textContent = '＋ 新增選項';
-      addOptionButton.addEventListener('click', () => addOption(group));
-      section.append(heading, optionList, addOptionButton);
+      const addOptionForm = createAddOptionForm(group);
+      section.append(heading, optionList, addOptionForm);
       optionsPanel.appendChild(section);
     });
     book.querySelector('.tool-notebook-add-group').hidden =
@@ -554,6 +624,10 @@
     book.querySelectorAll('.tool-notebook-page').forEach((panel) => {
       panel.classList.toggle('is-active', panel.dataset.pagePanel === page);
     });
+    const pageNumber = book.querySelector('.tool-notebook-card-page-number b');
+    if (pageNumber) {
+      pageNumber.textContent = `${String(['records', 'edit', 'settings'].indexOf(page) + 1).padStart(2, '0')} / 03`;
+    }
     if (page === 'records') renderRecords();
   }
 

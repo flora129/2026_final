@@ -87,11 +87,11 @@
   let closeTimer;
   let openingTimer;
   let activeTab = 0;
-  let editor;
   let optionList;
   let optionDraft = [];
   let status;
   let records;
+  let plainOptionDraft = [];
   let locationSelect;
   let focusedElement;
   let resultTimer;
@@ -254,7 +254,7 @@
       state.options = Array.isArray(saved.options)
         ? topic
           ? readSavedTopicOptions(saved.options)
-          : saved.options.filter((value) => typeof value === 'string').map((value) => value.trim()).filter(Boolean).slice(0, 100)
+          : saved.options.filter((value) => typeof value === 'string').map((value) => value.trim()).filter(Boolean).slice(0, 100000)
         : [];
       state.hasCustomOptions = saved.hasCustomOptions === true || state.options.length > 0;
       if (
@@ -412,10 +412,12 @@
         <button class="extended-notebook-clear" type="button">清除記錄</button>
       </section>
       <section class="extended-notebook-page" data-page-panel="options">
-        <p class="extended-notebook-help">每行輸入一個自訂結果；留白時會沿用遊戲原有結果。</p>
-        <label class="extended-notebook-label" for="extendedNotebookOptions">自訂抽選結果</label>
-        <textarea id="extendedNotebookOptions" rows="8" maxlength="5000" placeholder="例如：選項一&#10;選項二&#10;選項三"></textarea>
-        <button class="extended-notebook-save" type="button">儲存選項</button>
+        <p class="extended-notebook-help">設定每個項目放入工具的數量；數量越多，抽中的機率越高。</p>
+        <div class="extended-notebook-option-list"></div>
+        <form class="extended-notebook-add-form">
+          <input type="text" maxlength="500" placeholder="留白會自動新增「選項1」" aria-label="新選項">
+          <button type="submit">新增選項</button>
+        </form>
       </section>
       <section class="extended-notebook-page" data-page-panel="settings">
         <label class="extended-notebook-switch">
@@ -433,7 +435,7 @@
 
     overlay.appendChild(dialog);
     document.body.appendChild(overlay);
-    editor = dialog.querySelector('#extendedNotebookOptions');
+    optionList = dialog.querySelector('.extended-notebook-option-list');
     status = dialog.querySelector('.extended-notebook-status');
     records = dialog.querySelector('.extended-notebook-records');
 
@@ -441,14 +443,19 @@
     dialog.querySelectorAll('.extended-notebook-tabs button').forEach((tab) => {
       tab.addEventListener('click', () => showPage(tab.dataset.page));
     });
-    dialog.querySelector('.extended-notebook-save').addEventListener('click', () => {
-      state.options = editor.value.split(/\r?\n/).map((value) => value.trim()).filter(Boolean).slice(0, 100);
-      state.remaining = state.options.slice();
-      persist();
-      setStatus(state.options.length
-        ? `已儲存 ${state.options.length} 個自訂結果。`
-        : '已清除自訂選項，將沿用遊戲原有結果。');
-      if (tool === 'puzzle') window.dispatchEvent(new Event('pickme-puzzle-options-changed'));
+    dialog.querySelector('.extended-notebook-add-form').addEventListener('submit', (event) => {
+      event.preventDefault();
+      const input = event.currentTarget.querySelector('input');
+      if (new Set(plainOptionDraft).size >= 100) {
+        setStatus('最多可設定 100 個選項。');
+        return;
+      }
+      const value = input.value.trim() || nextPlainOptionName();
+      plainOptionDraft.push(value);
+      savePlainOptions();
+      input.value = '';
+      renderPlainOptionEditor();
+      setStatus(`已新增「${value}」。`);
     });
     dialog.querySelector('.extended-notebook-clear').addEventListener('click', () => {
       state.records = [];
@@ -647,6 +654,7 @@
         `${String(page + 1).padStart(2, '0')} / 03`;
     }
     if (page === (topic ? 0 : 'records')) renderRecords();
+    if (!topic && page === 'options') renderPlainOptionEditor();
   }
 
   function renderRecords() {
@@ -677,7 +685,13 @@
       optionDraft = copyOptions(state.options.length ? state.options : defaultOptions);
       renderOptionEditor();
     } else {
-      editor.value = state.options.join('\n');
+      if (!defaultOptions.length && Array.isArray(window.PickMePageData?.options)) {
+        defaultOptions = readDefaultOptions();
+      }
+      plainOptionDraft = state.hasCustomOptions
+        ? state.options.slice()
+        : expandOptions(defaultOptions);
+      renderPlainOptionEditor();
     }
     overlay.hidden = false;
     document.body.classList.add('extended-notebook-open');
@@ -706,6 +720,94 @@
       dialog.focus();
       renderRecords();
     }
+  }
+
+  function renderPlainOptionEditor() {
+    if (!optionList) return;
+    optionList.replaceChildren();
+    if (!plainOptionDraft.length) {
+      const empty = document.createElement('p');
+      empty.className = 'extended-notebook-options-empty';
+      empty.textContent = '目前沒有自訂選項，將沿用遊戲原有結果。';
+      optionList.appendChild(empty);
+      return;
+    }
+
+    const grouped = new Map();
+    plainOptionDraft.forEach((value) => grouped.set(value, (grouped.get(value) || 0) + 1));
+    let rowIndex = 0;
+    grouped.forEach((quantityValue, value) => {
+      rowIndex += 1;
+      const row = document.createElement('div');
+      row.className = 'extended-notebook-option-row';
+
+      const number = document.createElement('span');
+      number.className = 'extended-notebook-option-number';
+      number.textContent = String(rowIndex).padStart(2, '0');
+
+      const name = document.createElement('input');
+      name.className = 'extended-notebook-option-value';
+      name.type = 'text';
+      name.maxLength = 500;
+      name.value = value;
+      name.setAttribute('aria-label', `${value}選項內容`);
+      name.addEventListener('change', () => {
+        const nextValue = name.value.trim();
+        plainOptionDraft = nextValue
+          ? plainOptionDraft.map((option) => option === value ? nextValue : option)
+          : plainOptionDraft.filter((option) => option !== value);
+        savePlainOptions();
+        renderPlainOptionEditor();
+      });
+
+      const quantity = document.createElement('input');
+      quantity.className = 'extended-notebook-option-quantity';
+      quantity.type = 'number';
+      quantity.min = '1';
+      quantity.max = '999';
+      quantity.value = String(quantityValue);
+      quantity.setAttribute('aria-label', `${value}的抽選數量`);
+      quantity.addEventListener('change', () => {
+        const nextQuantity = Number(quantity.value);
+        if (!Number.isInteger(nextQuantity) || nextQuantity < 1 || nextQuantity > 999) {
+          setStatus('項目數量請設定為 1 到 999。');
+          quantity.value = String(quantityValue);
+          return;
+        }
+        plainOptionDraft = plainOptionDraft.filter((option) => option !== value);
+        plainOptionDraft.push(...Array(nextQuantity).fill(value));
+        savePlainOptions();
+        renderPlainOptionEditor();
+      });
+
+      const remove = document.createElement('button');
+      remove.className = 'extended-notebook-remove-option';
+      remove.type = 'button';
+      remove.textContent = '×';
+      remove.setAttribute('aria-label', `刪除選項：${value}`);
+      remove.addEventListener('click', () => {
+        plainOptionDraft = plainOptionDraft.filter((option) => option !== value);
+        savePlainOptions();
+        renderPlainOptionEditor();
+      });
+
+      row.append(number, name, quantity, remove);
+      optionList.appendChild(row);
+    });
+  }
+
+  function savePlainOptions() {
+    state.options = plainOptionDraft.slice();
+    state.hasCustomOptions = true;
+    state.remaining = state.options.slice();
+    persist();
+    if (tool === 'puzzle') window.dispatchEvent(new Event('pickme-puzzle-options-changed'));
+  }
+
+  function nextPlainOptionName() {
+    let number = 1;
+    while (plainOptionDraft.includes(`選項${number}`)) number += 1;
+    return `選項${number}`;
   }
 
   function renderOptionEditor() {
