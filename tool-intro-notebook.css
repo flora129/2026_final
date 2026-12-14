@@ -309,171 +309,6 @@ body.tool-notebook-open { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
   .tool-topic-favorite-button, .tool-notebook-button, .tool-notebook-page.is-active { transition: none; animation: none; }
 }
-.tool-notebook-card-layout {
-  display: block;
-  width: min(810px, 88vw);
-  height: min(610px, 82vh);
-  min-height: 410px;
-  max-height: none;
-  overflow: visible;
-  color: #684a45;
-  background: transparent;
-  border: 0;
-  border-radius: 0;
-  box-shadow: none;
-  filter: drop-shadow(0 22px 24px rgba(44, 29, 34, .3));
-}
-.tool-notebook-card-layout .tool-notebook-cover {
-  position: absolute;
-  inset: 0;
-  z-index: 4;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 18px;
-  overflow: hidden;
-  padding: 24px;
-  color: #fffdf6;
-  text-align: center;
-  background:
-    radial-gradient(circle at 85% 20%, rgba(255,255,255,.16) 0 2px, transparent 3px) 0 0 / 24px 24px,
-    linear-gradient(145deg, #d8879d, #b95f7f 62%, #9f4d70);
-  border: 7px solid #fff0d6;
-  border-radius: 22px 34px 34px 22px;
-  box-shadow: inset 9px 0 0 rgba(92, 48, 65, .16), inset 0 0 0 2px rgba(255,255,255,.28);
-  transform-origin: left center;
-  backface-visibility: hidden;
-}
-.tool-notebook-card-layout .tool-notebook-cover > span:first-child {
-  font: 700 13px/1 'Caveat', cursive;
-  letter-spacing: .22em;
-  opacity: .8;
-}
-.tool-notebook-card-layout .tool-notebook-cover h2 {
-  max-width: 80%;
-  margin: 0;
-  font: 400 clamp(30px, 6vw, 52px)/1.2 'Huninn', 'Noto Sans TC', 'PingFang TC', sans-serif;
-}
-.tool-notebook-card-layout .tool-notebook-cover img {
-  width: clamp(90px, 16vw, 145px);
-  height: clamp(90px, 16vw, 145px);
-  object-fit: contain;
-  filter: drop-shadow(0 8px 0 rgba(77, 42, 52, .16));
-}
-.tool-notebook-card-layout .tool-notebook-cover p {
-  margin: 0;
-  padding: 8px 18px;
-  font-size: 15px;
-  background: rgba(255,255,255,.14);
-  border: 1px solid rgba(255,255,255,.46);
-  border-radius: 999px;
-}
-.tool-notebook-card-layout.is-opening .tool-notebook-cover {
-  animation: tool-notebook-card-cover-flip .62s cubic-bezier(.68, 0, .35, 1) forwards;
-}
-.tool-notebook-card-layout.is-opened .tool-notebook-cover { visibility: hidden; }
-.tool-notebook-card-layout .tool-notebook-opening-cover { display: none; }
-.tool-notebook-card-layout .tool-notebook-tabs {
-  position: absolute;
-  top: 58px;
-  right: -39px;
-  z-index: 2;
-  display: grid;
-  gap: 7px;
-  padding: 0;
-  background: transparent;
-  border: 0;
-}
-.tool-notebook-card-layout .tool-notebook-tabs button {
-  width: 42px;
-  min-height: 108px;
-  padding: 10px 8px;
-  color: #72534a;
-  font: 400 14px/1.3 'Huninn', 'Noto Sans TC', 'PingFang TC', sans-serif;
-  writing-mode: vertical-rl;
-  background: #f4d99e;
-  border: 2px solid #9d725f;
-  border-left: 0;
-  border-radius: 0 12px 12px 0;
-  box-shadow: 3px 3px 0 rgba(86, 59, 52, .14);
-  transition: transform .2s, filter .2s;
-}
-.tool-notebook-card-layout .tool-notebook-tabs button:nth-child(2) { background: #cce4dc; }
-.tool-notebook-card-layout .tool-notebook-tabs button:nth-child(3) { background: #d7d0ed; }
-.tool-notebook-card-layout .tool-notebook-tabs button.is-active {
-  transform: translateX(7px);
-  filter: saturate(1.2);
-}
-.tool-notebook-card-layout .tool-notebook-content {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  padding: 0;
-  background:
-    linear-gradient(90deg, transparent calc(50% - 1px), rgba(185, 137, 130, .2) 50%, transparent calc(50% + 1px)),
-    #fffdf5;
-  border: 6px solid #f4dfc5;
-  border-radius: 18px 28px 28px 18px;
-  box-shadow: inset 8px 0 0 rgba(126, 87, 72, .12), 0 6px 0 #d9b7a5;
-}
-.tool-notebook-card-layout .tool-notebook-content::before {
-  content: '';
-  position: absolute;
-  z-index: 1;
-  top: 0;
-  bottom: 0;
-  left: 18px;
-  width: 20px;
-  background: radial-gradient(circle, #bd8f88 0 4px, transparent 4.5px) center 22px / 18px 48px repeat-y;
-  opacity: .55;
-  pointer-events: none;
-}
-.tool-notebook-card-layout .tool-notebook-page {
-  position: absolute;
-  inset: 0;
-  display: none;
-  flex-direction: column;
-  gap: 15px;
-  overflow: auto;
-  padding: 34px 58px 54px 62px;
-  transform-origin: left center;
-  backface-visibility: hidden;
-}
-.tool-notebook-card-layout .tool-notebook-page.is-active {
-  display: flex;
-  animation: tool-notebook-card-page-flip .42s cubic-bezier(.2, .75, .3, 1) both;
-}
-.tool-notebook-card-layout .tool-notebook-page h3 {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin: 0;
-  padding-bottom: 12px;
-  color: #714d47;
-  font: 400 25px/1.2 'Huninn', 'Noto Sans TC', 'PingFang TC', sans-serif;
-  border-bottom: 2px dashed #d7b6a4;
-}
-.tool-notebook-card-layout .tool-notebook-page[data-page-panel="records"] h3::before { content: "01"; }
-.tool-notebook-card-layout .tool-notebook-page[data-page-panel="edit"] h3::before { content: "02"; }
-.tool-notebook-card-layout .tool-notebook-page[data-page-panel="settings"] h3::before { content: "03"; }
-.tool-notebook-card-layout .tool-notebook-page h3::before {
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  color: #fff;
-  font: 700 14px/1 'Caveat', cursive;
-  background: #bd7088;
-  border-radius: 50%;
-}
-.tool-notebook-card-layout .tool-notebook-help {
-  margin: -4px 0 0;
-  color: #8e7168;
-  font-size: 14px;
-  line-height: 1.6;
-}
-.tool-notebook-card-layout .tool-notebook-page[data-page-panel="edit"] { gap: 11px; }
 .tool-notebook-card-editor {
   display: flex;
   flex: 1 1 auto;
@@ -560,78 +395,11 @@ body.tool-notebook-open { overflow: hidden; }
   white-space: nowrap;
 }
 .tool-notebook-card-reset { align-self: flex-end; }
-.tool-notebook-card-layout .tool-notebook-records {
-  min-height: 0;
-  margin: 0;
-  padding: 0 8px 0 0;
-  overflow: auto;
-  list-style: none;
-}
-.tool-notebook-card-layout .tool-notebook-records li {
-  display: grid;
-  gap: 4px;
-  padding: 10px 14px;
-  background: rgba(255,255,255,.78);
-  border-left: 4px solid #d48ba0;
-  border-radius: 7px 12px 12px 7px;
-  box-shadow: 0 2px 5px rgba(97, 69, 58, .08);
-}
-.tool-notebook-card-layout .tool-notebook-records time { color: #a48a7a; }
-.tool-notebook-card-layout .tool-notebook-records strong {
-  color: #684a45;
-  font-size: 15px;
-  font-weight: 400;
-  line-height: 1.5;
-}
 .tool-notebook-card-layout .tool-notebook-card-page-number {
-  position: absolute;
-  z-index: 2;
-  right: 24px;
-  bottom: 12px;
-  left: 62px;
-  display: flex;
-  justify-content: space-between;
-  color: #987b6f;
-  font: 700 13px/1 'Caveat', cursive;
-  pointer-events: none;
+  display: none;
 }
-.tool-notebook-card-layout .tool-notebook-status {
-  position: absolute;
-  z-index: 3;
-  right: 52px;
-  bottom: 4px;
-  left: 120px;
-  min-height: 18px;
-  padding: 0;
-  color: #a34d68;
-  font-size: 11px;
-}
-@keyframes tool-notebook-card-cover-flip { to { opacity: 0; transform: rotateY(-105deg); } }
-@keyframes tool-notebook-card-page-flip { from { opacity: .35; transform: rotateY(-9deg) translateX(12px); } to { opacity: 1; transform: rotateY(0) translateX(0); } }
 @media (max-width: 620px) {
-  .tool-notebook-overlay { padding: 16px 42px 16px 12px; }
-  .tool-notebook-card-layout {
-    width: 100%;
-    height: min(690px, 86vh);
-    min-height: 430px;
-    grid-template-columns: none;
-    grid-template-rows: none;
-  }
-  .tool-notebook-card-layout .tool-notebook-cover { gap: 14px; padding: 20px; border-width: 5px; }
-  .tool-notebook-card-layout .tool-notebook-cover > span:first-child,
-  .tool-notebook-card-layout .tool-notebook-cover p { display: none; }
-  .tool-notebook-card-layout .tool-notebook-cover h2 { font-size: clamp(27px, 8vw, 40px); }
-  .tool-notebook-card-layout .tool-notebook-cover img { width: 100px; height: 100px; }
-  .tool-notebook-card-layout .tool-notebook-content { border-width: 4px; }
-  .tool-notebook-card-layout .tool-notebook-content::before { left: 9px; width: 14px; background-size: 14px 44px; }
-  .tool-notebook-card-layout .tool-notebook-tabs { right: -30px; top: 48px; gap: 5px; }
-  .tool-notebook-card-layout .tool-notebook-tabs button { width: 33px; min-height: 88px; padding: 7px 5px; font-size: 12px; }
-  .tool-notebook-card-layout .tool-notebook-page { gap: 11px; padding: 25px 20px 52px 36px; }
-  .tool-notebook-card-layout .tool-notebook-page h3 { gap: 8px; padding-bottom: 9px; font-size: 21px; }
-  .tool-notebook-card-layout .tool-notebook-page h3::before { width: 30px; height: 30px; }
-  .tool-notebook-card-layout .tool-notebook-help { font-size: 12px; }
-  .tool-notebook-card-layout .tool-notebook-records strong { font-size: 13px; }
-  .tool-notebook-card-layout   .tool-notebook-card-layout .tool-notebook-option-row {
+  .tool-notebook-card-layout .tool-notebook-option-row {
     grid-template-columns: 22px minmax(0, 1fr) 32px 42px 24px;
     gap: 3px;
   }
@@ -643,8 +411,6 @@ body.tool-notebook-open { overflow: hidden; }
   .tool-notebook-card-add-form select { flex-basis: 87px; padding: 7px 4px; font-size: 12px; }
   .tool-notebook-card-add-form button,
   .tool-notebook-card-reset { padding: 7px 9px; font-size: 12px; }
-  .tool-notebook-card-layout .tool-notebook-card-page-number { right: 16px; left: 36px; }
-  .tool-notebook-card-layout .tool-notebook-status { right: 45px; left: 100px; font-size: 9px; }
 }
 @media (max-width: 440px) {
   .tool-notebook-card-add-form { flex-wrap: wrap; }
@@ -652,7 +418,7 @@ body.tool-notebook-open { overflow: hidden; }
   .tool-notebook-card-add-form select { flex: 1 1 0; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .tool-notebook-card-layout .tool-notebook-cover,
+  .tool-notebook-card-layout .tool-notebook-opening-cover,
   .tool-notebook-card-layout .tool-notebook-page.is-active { animation-duration: .01ms !important; }
 }
 .tool-notebook,
