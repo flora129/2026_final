@@ -62,6 +62,19 @@
     pickme-home-loader-bob 2.5s ease-in-out .7s infinite;
 }
 
+.pickme-home-loader-logo-animation {
+  display: block;
+  width: min(440px, 75vw);
+  height: min(248px, 42.1875vw);
+  border: 0;
+  overflow: hidden;
+  background: #cdeeff;
+  pointer-events: none;
+}
+.pickme-home-loader-logo.pickme-home-loader-logo-animation {
+  animation: none;
+}
+
 .pickme-home-loader-tools {
   display: flex;
   gap: clamp(8px, 2vw, 18px);
@@ -117,6 +130,7 @@
   .pickme-tool-logo img {
     height: auto;
   }
+
 }
 
 /* 手機版：工具選擇頁與各工具遊戲頁左上角的 logo 放大到好點的尺寸（高度約 48–53px）。

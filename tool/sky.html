@@ -1640,7 +1640,7 @@ function updateFlight(delta){
   );
   camera.rotation.order="YXZ";
   camera.rotation.y=yaw+Math.sin(shakeTime*13)*.03*windShake;
-  camera.rotation.x=-pitch+Math.sin(shakeTime*19)*.035*windShake;
+  camera.rotation.x=pitch+Math.sin(shakeTime*19)*.035*windShake;
 
   // 飛機轉彎時的視角傾斜
   camera.rotation.z=bank*.72+Math.sin(shakeTime*23)*.045*windShake;

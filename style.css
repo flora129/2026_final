@@ -302,6 +302,8 @@ body {
 .loader-wave { position: absolute; left: 0; top: 100%; width: 100%; height: 90px; fill: #fdd070; margin-top: -1px; }
 .loader-body { display: grid; justify-items: center; gap: 28px; padding: 24px; }
 .loader-logo { width: min(520px, 78vw); height: auto; user-select: none; animation: logo-pop .9s var(--pop) .1s backwards, bob 3s ease-in-out 1s infinite; }
+.loader-logo-animation { display: block; border: 0; width: min(520px, 78vw); height: min(293px, 43.875vw); overflow: hidden; background: #cdeeff; pointer-events: none; }
+.loader-logo.loader-logo-animation { animation: none; }
 .loader-tools { display: flex; gap: clamp(8px, 2vw, 18px); }
 .loader-tools img { width: clamp(38px, 7vw, 64px); height: clamp(38px, 7vw, 64px); object-fit: contain; animation: load-hop 1.2s ease-in-out calc(var(--i) * .14s) infinite; }
 .loader-text { font-size: 22px; letter-spacing: .18em; color: #6b3a2e; }

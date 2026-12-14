@@ -33,7 +33,6 @@
     logo.src = assetUrl('images/pickme-logo.png');
     logo.alt = 'PickMe';
     logo.draggable = false;
-
     link.appendChild(logo);
     nav.appendChild(link);
     document.body.prepend(nav);
@@ -51,11 +50,12 @@
   const body = document.createElement('div');
   body.className = 'pickme-home-loader-body';
 
-  const loaderLogo = document.createElement('img');
-  loaderLogo.className = 'pickme-home-loader-logo';
-  loaderLogo.src = assetUrl('images/pickme-logo.png');
-  loaderLogo.alt = 'PickMe!';
-  loaderLogo.draggable = false;
+  const loaderLogo = document.createElement('iframe');
+  loaderLogo.className = 'pickme-home-loader-logo pickme-home-loader-logo-animation';
+  loaderLogo.src = assetUrl('loading.html');
+  loaderLogo.title = 'PickMe!';
+  loaderLogo.setAttribute('aria-hidden', 'true');
+  loaderLogo.tabIndex = -1;
   body.appendChild(loaderLogo);
 
   const tools = document.createElement('div');

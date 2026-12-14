@@ -55,6 +55,8 @@
 .pickme-curtain-wave { position: absolute; left: 0; top: 100%; width: 100%; height: 90px; fill: #fdd070; margin-top: -1px; }
 .pickme-curtain-body { display: grid; justify-items: center; gap: 28px; padding: 24px; }
 .pickme-curtain-logo { width: min(520px, 78vw); height: auto; user-select: none; animation: pickme-logo-pop .9s cubic-bezier(.34, 1.56, .64, 1) .1s backwards, pickme-bob 3s ease-in-out 1s infinite; }
+.pickme-curtain-logo-animation { display: block; border: 0; width: min(520px, 78vw); height: min(293px, 43.875vw); overflow: hidden; background: #cdeeff; pointer-events: none; }
+.pickme-curtain-logo.pickme-curtain-logo-animation { animation: none; }
 .pickme-curtain-tools { display: flex; gap: clamp(8px, 2vw, 18px); }
 .pickme-curtain-tools img { width: clamp(38px, 7vw, 64px); height: clamp(38px, 7vw, 64px); object-fit: contain; animation: pickme-load-hop 1.2s ease-in-out calc(var(--i) * .14s) infinite; }
 .pickme-curtain-text { font: 22px/1.5 'Huninn', 'Noto Sans TC', 'PingFang TC', sans-serif; letter-spacing: .18em; color: #6b3a2e; }

@@ -193,11 +193,12 @@
   const body = document.createElement('div');
   body.className = 'pickme-curtain-body';
 
-  const logo = document.createElement('img');
-  logo.className = 'pickme-curtain-logo';
-  logo.src = assetUrl('images/pickme-logo.png');
-  logo.alt = 'PickMe!';
-  logo.draggable = false;
+  const logo = document.createElement('iframe');
+  logo.className = 'pickme-curtain-logo pickme-curtain-logo-animation';
+  logo.src = assetUrl('loading.html');
+  logo.title = 'PickMe!';
+  logo.setAttribute('aria-hidden', 'true');
+  logo.tabIndex = -1;
 
   const tools = document.createElement('div');
   tools.className = 'pickme-curtain-tools';
