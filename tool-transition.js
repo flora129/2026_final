@@ -90,7 +90,7 @@
     new MutationObserver(() => {
       const message = result.textContent.trim();
       if (!message) return;
-      if (/正在|來看看會夾到什麼|抓娃娃來決定|重新開始！抓一隻娃娃吧|娃娃已重新排列|本輪.*已全部使用|自訂選項已抽完/.test(message)) {
+      if (/正在|來看看會夾到什麼|抓娃娃來決定|重新開始！抓一隻娃娃吧|娃娃已重新排列/.test(message)) {
         window.clearTimeout(resultTimer);
         return;
       }

@@ -52,7 +52,8 @@
   const state = {
     groups: initialGroups(),
     mode: 'matching',
-    noReplacement: false,
+    noReplacement: true,
+    noReplacementExplicit: false,
     sound: true,
     records: [],
   };
@@ -135,6 +136,7 @@
   function getConfig() {
     return {
       tool,
+      ...(Object.hasOwn(topicNames, topicId) ? { topic: topicId } : {}),
       groups: state.groups.map((group) => ({
         id: group.id,
         label: group.label,
@@ -143,6 +145,7 @@
       })),
       mode: state.mode,
       noReplacement: state.noReplacement,
+      noReplacementExplicit: state.noReplacementExplicit,
       sound: state.sound,
     };
   }
@@ -180,20 +183,25 @@
       console.error('儲存工具自訂筆記本失敗。', error);
       setStatus('設定無法儲存，請檢查瀏覽器儲存空間。');
     }
+    updateFavoriteButton();
   }
 
   function loadState() {
     if (favoriteConfig) {
       state.groups = normalizeGroups(favoriteConfig.groups);
       state.mode = favoriteConfig.mode === 'combination' ? 'combination' : 'matching';
-      state.noReplacement = favoriteConfig.noReplacement === true;
+      state.noReplacementExplicit = favoriteConfig.noReplacementExplicit === true
+        && typeof favoriteConfig.noReplacement === 'boolean';
+      state.noReplacement = state.noReplacementExplicit ? favoriteConfig.noReplacement : true;
       state.sound = favoriteConfig.sound !== false;
       return;
     }
     if (draftConfig) {
       state.groups = normalizeGroups(draftConfig.groups);
       state.mode = draftConfig.mode === 'combination' ? 'combination' : 'matching';
-      state.noReplacement = draftConfig.noReplacement === true;
+      state.noReplacementExplicit = draftConfig.noReplacementExplicit === true
+        && typeof draftConfig.noReplacement === 'boolean';
+      state.noReplacement = state.noReplacementExplicit ? draftConfig.noReplacement : true;
       state.sound = draftConfig.sound !== false;
       return;
     }
@@ -203,7 +211,9 @@
       if (!saved) return;
       state.groups = normalizeGroups(saved.groups);
       state.mode = saved.mode === 'combination' ? 'combination' : 'matching';
-      state.noReplacement = saved.noReplacement === true;
+      state.noReplacementExplicit = saved.noReplacementExplicit === true
+        && typeof saved.noReplacement === 'boolean';
+      state.noReplacement = state.noReplacementExplicit ? saved.noReplacement : true;
       state.sound = saved.sound !== false;
       state.records = Array.isArray(saved.records) ? saved.records.slice(-100) : [];
     } catch (error) {
@@ -368,12 +378,12 @@
         </section>
         <section class="tool-notebook-page" data-page-panel="settings">
           <h3>其他設定</h3>
+          <p class="tool-notebook-help">調整抽取方式與筆記本提示音效。</p>
           <label class="tool-notebook-switch"><span><strong>抽取後不放回</strong><small>抽過的選項在補回前不會重複。</small></span><input type="checkbox" data-setting="noReplacement"><i></i></label>
           <label class="tool-notebook-switch"><span><strong>提示音效</strong><small>自訂抽取結果時播放輕柔提示音。</small></span><input type="checkbox" data-setting="sound"><i></i></label>
           <button class="tool-notebook-save-favorite" type="button">☆ 儲存目前設定至 Favorite</button>
           <label class="tool-notebook-favorite-name">收藏名稱<input type="text" maxlength="60" placeholder="${toolNames[tool]}自訂設定"></label>
           <button class="tool-notebook-refill" type="button">補回所有抽取選項</button>
-          <p class="tool-notebook-help">儲存到 Favorite 需要先登入；筆記本設定與抽取記錄會保存在此瀏覽器。</p>
         </section>
       </div>
       <p class="tool-notebook-status" aria-live="polite"></p>`;
@@ -412,6 +422,7 @@
     book.querySelector('[data-setting="sound"]').checked = state.sound;
     book.querySelectorAll('[data-setting]').forEach((input) => input.addEventListener('change', () => {
       state[input.dataset.setting] = input.checked;
+      if (input.dataset.setting === 'noReplacement') state.noReplacementExplicit = true;
       synchronize();
     }));
     book.querySelector('.tool-notebook-refill').addEventListener('click', () => {
@@ -423,6 +434,7 @@
     if (favoriteConfig?.name) {
       book.querySelector('.tool-notebook-favorite-name input').value = favoriteConfig.name;
     }
+    updateFavoriteButton();
     book.querySelector('.tool-notebook-add-group')?.addEventListener('click', addGroup);
     book.querySelector('.tool-notebook-card-add-form')?.addEventListener('submit', (event) => {
       event.preventDefault();
@@ -660,10 +672,7 @@
     if (tool === 'card') {
       const available = targets.filter(({ group, id, value }) =>
         value.trim() && (!state.noReplacement || !group.used.includes(id)));
-      if (!available.length) {
-        setStatus('沒有可抽取卡牌，請編輯或補回選項。');
-        return null;
-      }
+      if (!available.length) return null;
       const selected = available[Math.floor(Math.random() * available.length)];
       if (state.noReplacement) selected.group.used.push(selected.id);
       if (state.sound) playSound();
@@ -677,10 +686,7 @@
     for (const group of drawTargets) {
       let available = group.options.filter((option) => option.value.trim());
       if (state.noReplacement) available = available.filter((option) => !group.used.includes(option.id));
-      if (!available.length) {
-        setStatus(`「${group.label}」沒有可抽取項目，請編輯或補回選項。`);
-        return null;
-      }
+      if (!available.length) return null;
       const selected = available[Math.floor(Math.random() * available.length)];
       selections.push({ value: selected.value, rarity: tool === 'card' ? group.label : null, group, id: selected.id, index: available.findIndex((option) => option.id === selected.id) });
     }
@@ -759,6 +765,11 @@
       return;
     }
     const config = getConfig();
+    if (window.Auth.findMatchingCustomFavorite?.(config)) {
+      updateFavoriteButton();
+      setStatus('已存檔過。');
+      return;
+    }
     config.groups.forEach((group) => { group.used = []; });
     const saved = window.Auth.saveCustomFavorite({
       ...(favoriteConfig?.id ? { id: favoriteConfig.id } : {}),
@@ -771,6 +782,19 @@
       return;
     }
     setStatus('已儲存至「自訂收藏」。');
+    updateFavoriteButton();
+  }
+
+  function updateFavoriteButton() {
+    const button = book?.querySelector('.tool-notebook-save-favorite');
+    if (!button) return;
+    const saved = window.Auth?.user?.()
+      ? window.Auth.findMatchingCustomFavorite?.(getConfig())
+      : null;
+    button.disabled = Boolean(saved);
+    button.textContent = saved
+      ? '★ 已存檔過'
+      : '☆ 儲存目前設定至 Favorite';
   }
 
   function installGlobalApi() {

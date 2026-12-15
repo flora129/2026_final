@@ -53,8 +53,8 @@
 
 .pickme-opening-skip {
   position: absolute;
-  right: clamp(14px, 2.4vw, 32px);
-  top: clamp(14px, 2.4vw, 28px);
+  right: max(14px, calc(env(safe-area-inset-right, 0px) + 14px));
+  bottom: max(14px, calc(env(safe-area-inset-bottom, 0px) + 14px));
   padding: 8px 18px;
   border: 3px solid #e0b070;
   border-radius: 999px;

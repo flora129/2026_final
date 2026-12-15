@@ -744,6 +744,14 @@ function init() {
   window.addEventListener("keyup", e => { keys[e.code] = false; if (e.code === "Space") btnHeld = false; });
   createToys(); requestAnimationFrame(loop);
 }
+window.PickMeDrawClaw = {
+  refill() {
+    toyOut = null;
+    rewardReveal = null;
+    createToys();
+    endRound("娃娃已補回，推動右邊把手開始！");
+  },
+};
 });
 </script>
 

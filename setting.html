@@ -372,6 +372,7 @@ const profileLocation=$('profileLocation');
 const locationButton=$('locationButton');
 const locationMessage=$('locationMessage');
 let lastGeocoderRequestAt=0;
+locationButton.hidden=!profileUser?.email;
 if(profileUser?.email){
   $('profileEmail').value=profileUser.email;
   $('profileName').value=profileUser.name||'';
@@ -456,45 +457,6 @@ async function requestLocation(){
   }
 }
 locationButton.addEventListener('click',requestLocation);
-
-locationButton.hidden=true;
-
-if(profileUser?.email&&!window.PickMeTravelLocation.getPreference(profileUser)){
-  let locationRequested=false;
-  let grantedLocationStarted=false;
-
-  const requestLocationOnce=()=>{
-    if(locationRequested) return;
-    locationRequested=true;
-    grantedLocationStarted=true;
-    document.removeEventListener('pointerdown',requestLocationOnce);
-    document.removeEventListener('keydown',requestLocationOnce);
-    requestLocation();
-  };
-
-  if(navigator.permissions&&typeof navigator.permissions.query==='function'){
-    navigator.permissions.query({name:'geolocation'}).then(permission=>{
-      if(permission.state==='granted'){
-        requestLocationOnce();
-      }else{
-        document.addEventListener('pointerdown',requestLocationOnce,{once:true});
-        document.addEventListener('keydown',requestLocationOnce,{once:true});
-      }
-      permission.addEventListener('change',()=>{
-        if(permission.state==='granted'&&!grantedLocationStarted){
-          grantedLocationStarted=true;
-          requestLocationOnce();
-        }
-      });
-    }).catch(()=>{
-      document.addEventListener('pointerdown',requestLocationOnce,{once:true});
-      document.addEventListener('keydown',requestLocationOnce,{once:true});
-    });
-  }else{
-    document.addEventListener('pointerdown',requestLocationOnce,{once:true});
-    document.addEventListener('keydown',requestLocationOnce,{once:true});
-  }
-}
 profileForm.addEventListener('submit',async event=>{
   event.preventDefault();
   profileMessage.textContent='';
@@ -654,7 +616,9 @@ favoriteContent.addEventListener('click',event=>{
       renderFavoriteCollection();
       return;
     }
-    (window.PickMeLoader ? window.PickMeLoader.go : (u) => { location.href = u; })(`tool/${encodeURIComponent(config.tool)}.html?favorite=${encodeURIComponent(config.id)}`); // 換頁 loader（page-loader.js）
+    const params=new URLSearchParams({favorite:config.id});
+    if(config.topic) params.set('topic',config.topic);
+    (window.PickMeLoader ? window.PickMeLoader.go : (u) => { location.href = u; })(`tool/${encodeURIComponent(config.tool)}.html?${params}`); // 換頁 loader（page-loader.js）
     return;
   }
   const removeCustom=event.target.closest('[data-remove-custom-favorite]');

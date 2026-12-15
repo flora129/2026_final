@@ -597,7 +597,9 @@
         renderFavorites();
         return;
       }
-      location.href = `tool/${encodeURIComponent(config.tool)}.html?favorite=${encodeURIComponent(config.id)}&curtain=open`;
+      const params = new URLSearchParams({ favorite: config.id, curtain: 'open' });
+      if (config.topic) params.set('topic', config.topic);
+      location.href = `tool/${encodeURIComponent(config.tool)}.html?${params}`;
       return;
     }
     const removeFavorite = event.target.closest('[data-remove-favorite]');

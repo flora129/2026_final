@@ -65,6 +65,7 @@
   const topic = topicMatch?.[1]
     || (topicNames[topicFromQuery] && topicPages[topicFromQuery]?.includes(tool) ? topicFromQuery : null);
   if (!tool || !toolNames[tool]) return;
+  const maxCustomOptionCount = tool === 'poke' ? 16 : 100;
 
   const locationKind = topic === 'food' && tool === 'sky'
     ? 'foods'
@@ -73,11 +74,15 @@
       : null;
   const storageKey = `pickme_extended_notebook:${tool}:${topic ? `${encodeURIComponent(topic)}:` : ''}`;
   let persistentKey;
+  let favoriteConfig = null;
+  let favoriteSaveButton;
+  let favoriteNameInput;
   const state = {
     options: [],
     records: [],
     remaining: [],
-    noReplacement: false,
+    noReplacement: true,
+    noReplacementExplicit: false,
     sound: true,
     hasCustomOptions: false,
     locationCity: '',
@@ -130,7 +135,7 @@
       if (seen.has(normalized)) return [];
       seen.add(normalized);
       return [{ value: normalized, quantity }];
-    });
+    }).slice(0, maxCustomOptionCount);
   }
 
   function getLocationCities() {
@@ -235,6 +240,36 @@
     return options.flatMap(({ value, quantity }) => Array(quantity).fill(value));
   }
 
+  function limitPlainOptionCount(options) {
+    if (tool !== 'poke') return options;
+    const seen = new Set();
+    return options.filter((value) => {
+      if (seen.has(value)) return true;
+      if (seen.size >= maxCustomOptionCount) return false;
+      seen.add(value);
+      return true;
+    });
+  }
+
+  function optionPool(options) {
+    return limitPlainOptionCount(options.flatMap((option) => {
+      const value = typeof option === 'string' ? option : option?.value;
+      const quantity = typeof option === 'string' ? 1 : Number(option?.quantity ?? 1);
+      return typeof value === 'string' && value.trim() &&
+        Number.isInteger(quantity) && quantity > 0 && quantity <= 999
+        ? Array(quantity).fill(value.trim())
+        : [];
+    }));
+  }
+
+  function activeOptions() {
+    return state.hasCustomOptions || state.options.length ? state.options : defaultOptions;
+  }
+
+  function resetRemainingOptions() {
+    state.remaining = optionPool(activeOptions());
+  }
+
   function copyOptions(options) {
     return options.map((option) => ({ ...option }));
   }
@@ -247,7 +282,10 @@
       console.error('讀取自訂筆記本失敗。', error);
       return;
     }
-    if (!raw) return;
+    if (!raw) {
+      state.remaining = optionPool(defaultOptions);
+      return;
+    }
     try {
       const saved = JSON.parse(raw);
       if (locationKind) {
@@ -260,7 +298,7 @@
       state.options = Array.isArray(saved.options)
         ? topic
           ? readSavedTopicOptions(saved.options)
-          : saved.options.filter((value) => typeof value === 'string').map((value) => value.trim()).filter(Boolean).slice(0, 100000)
+          : limitPlainOptionCount(saved.options.filter((value) => typeof value === 'string').map((value) => value.trim()).filter(Boolean))
         : [];
       state.hasCustomOptions = saved.hasCustomOptions === true || state.options.length > 0;
       if (
@@ -272,14 +310,18 @@
         state.hasCustomOptions = true;
       }
       state.records = Array.isArray(saved.records) ? saved.records.slice(-100) : [];
-      state.noReplacement = saved.noReplacement === true;
+      state.noReplacementExplicit = saved.noReplacementExplicit === true
+        && typeof saved.noReplacement === 'boolean';
+      state.noReplacement = state.noReplacementExplicit ? saved.noReplacement : true;
       state.sound = saved.sound !== false;
-      const optionPool = topic ? expandOptions(state.options) : state.options;
+      const availableOptions = activeOptions();
+      const availablePool = optionPool(availableOptions);
       state.remaining = Array.isArray(saved.remaining)
-        ? saved.remaining.filter((value) => optionPool.includes(value))
-        : optionPool.slice();
+        ? saved.remaining.filter((value) => availablePool.includes(value))
+        : availablePool.slice();
     } catch (error) {
       console.error('讀取自訂筆記本失敗。', error);
+      state.remaining = optionPool(defaultOptions);
       try {
         localStorage.removeItem(persistentKey);
       } catch (removeError) {
@@ -300,7 +342,7 @@
       return value && Number.isInteger(quantity) && quantity >= 0 && quantity <= 999
         ? [{ value, quantity }]
         : [];
-    }).slice(0, 100);
+    }).slice(0, maxCustomOptionCount);
   }
 
   function persist() {
@@ -316,25 +358,101 @@
       console.error('儲存自訂筆記本失敗。', error);
       setStatus('儲存失敗，請檢查瀏覽器儲存空間設定。');
     }
+    updateFavoriteButton();
   }
 
   function setStatus(message) {
     status.textContent = message;
   }
 
-  function showToast(message) {
-    let toast = document.querySelector('.extended-notebook-toast');
-    if (!toast) {
-      toast = document.createElement('p');
-      toast.className = 'extended-notebook-toast';
-      toast.setAttribute('role', 'status');
-      toast.setAttribute('aria-live', 'polite');
-      document.body.appendChild(toast);
+  function getFavoriteConfig() {
+    return {
+      tool,
+      ...(topic ? { topic } : {}),
+      ...(locationKind ? { locationCity: selectedCity } : {}),
+      options: topic ? copyOptions(activeOptions()) : optionPool(activeOptions()),
+      noReplacement: state.noReplacement,
+      noReplacementExplicit: state.noReplacementExplicit,
+      sound: state.sound,
+    };
+  }
+
+  function updateFavoriteButton() {
+    if (!favoriteSaveButton) return;
+    const config = getFavoriteConfig();
+    const saved = window.Auth?.user?.()
+      ? window.Auth.findMatchingCustomFavorite?.(config)
+      : null;
+    favoriteSaveButton.disabled = Boolean(saved);
+    favoriteSaveButton.textContent = saved
+      ? '★ 已存檔過'
+      : '☆ 儲存目前設定至 Favorite';
+  }
+
+  function saveFavorite() {
+    if (!window.Auth?.user?.()) {
+      setStatus('儲存到 Favorite 需要先登入。');
+      return;
     }
-    toast.textContent = message;
-    toast.classList.add('is-visible');
-    window.clearTimeout(showToast.timer);
-    showToast.timer = window.setTimeout(() => toast.classList.remove('is-visible'), 3200);
+
+    const config = getFavoriteConfig();
+    if (!config.options.length) {
+      setStatus('請先保留至少一個抽選選項，再儲存 Favorite。');
+      return;
+    }
+    if (window.Auth.findMatchingCustomFavorite?.(config)) {
+      updateFavoriteButton();
+      setStatus('已存檔過。');
+      return;
+    }
+
+    const name = favoriteNameInput.value.trim() || `${toolNames[tool]}自訂設定`;
+    const saved = window.Auth.saveCustomFavorite({ ...config, name });
+    if (!saved) {
+      setStatus('儲存 Favorite 失敗，請確認登入狀態。');
+      return;
+    }
+    setStatus('已儲存至 Favorite。');
+    updateFavoriteButton();
+  }
+
+  function setupFavoriteControls(saveSelector, nameSelector) {
+    favoriteSaveButton = dialog.querySelector(saveSelector);
+    favoriteNameInput = dialog.querySelector(nameSelector);
+    favoriteNameInput.value = favoriteConfig?.name || '';
+    favoriteSaveButton.addEventListener('click', saveFavorite);
+    updateFavoriteButton();
+  }
+
+  function loadFavoriteConfig() {
+    const favoriteId = new URLSearchParams(location.search).get('favorite');
+    if (!favoriteId) return;
+
+    favoriteConfig = window.Auth?.customFavorites?.().find((item) =>
+      item.id === favoriteId && item.tool === tool) || null;
+    if (!favoriteConfig) {
+      console.warn('找不到此工具的自訂收藏。');
+      return;
+    }
+
+    if (locationKind && favoriteConfig.locationCity) {
+      const city = window.PickMeTravelLocation?.canonicalCity?.(favoriteConfig.locationCity);
+      if (city) {
+        selectedCity = city;
+        defaultOptions = getLocationDefaults(city);
+      }
+    }
+    if (Array.isArray(favoriteConfig.options)) {
+      state.options = topic
+        ? readSavedTopicOptions(favoriteConfig.options)
+        : optionPool(favoriteConfig.options);
+      state.hasCustomOptions = true;
+      state.remaining = optionPool(state.options);
+    }
+    state.noReplacementExplicit = favoriteConfig.noReplacementExplicit === true
+      && typeof favoriteConfig.noReplacement === 'boolean';
+    state.noReplacement = state.noReplacementExplicit ? favoriteConfig.noReplacement : true;
+    state.sound = favoriteConfig.sound !== false;
   }
 
   function createButton() {
@@ -413,11 +531,13 @@
         <button type="button" data-page="settings">其他設定</button>
       </nav>
       <section class="extended-notebook-page is-active" data-page-panel="records">
-        <p class="extended-notebook-help">遊戲結算結果會記錄在這裡。</p>
+        <h3>抽取記錄</h3>
+        <p class="extended-notebook-help">每次完成抽取後，結果會記錄在這裡。</p>
         <ol class="extended-notebook-records"></ol>
         <button class="extended-notebook-clear" type="button">清除記錄</button>
       </section>
       <section class="extended-notebook-page" data-page-panel="options">
+        <h3>選項編輯</h3>
         <p class="extended-notebook-help">設定每個項目放入工具的數量；數量越多，抽中的機率越高。</p>
         <div class="extended-notebook-option-list"></div>
         <form class="extended-notebook-add-form">
@@ -426,9 +546,19 @@
         </form>
       </section>
       <section class="extended-notebook-page" data-page-panel="settings">
+        <h3>其他設定</h3>
+        <p class="extended-notebook-help">調整抽取方式與筆記本提示音效。</p>
         <label class="extended-notebook-switch">
-          <span><strong>抽取後不放回</strong><small>自訂結果抽過後暫不重複。</small></span>
-          <input type="checkbox">
+          <span><strong>抽取後不放回</strong><small>抽過的選項在補回前不會重複。</small></span>
+          <input type="checkbox" data-setting="noReplacement">
+        </label>
+        <label class="extended-notebook-switch">
+          <span><strong>提示音效</strong><small>自訂抽取結果時播放輕柔提示音。</small></span>
+          <input type="checkbox" data-setting="sound">
+        </label>
+        <button class="extended-notebook-save-favorite" type="button">☆ 儲存目前設定至 Favorite</button>
+        <label class="extended-notebook-favorite-name">收藏名稱
+          <input type="text" maxlength="60" placeholder="${toolNames[tool]}自訂設定">
         </label>
         <button class="extended-notebook-refill" type="button">補回所有抽取選項</button>
       </section>
@@ -452,8 +582,8 @@
     dialog.querySelector('.extended-notebook-add-form').addEventListener('submit', (event) => {
       event.preventDefault();
       const input = event.currentTarget.querySelector('input');
-      if (new Set(plainOptionDraft).size >= 100) {
-        setStatus('最多可設定 100 個選項。');
+      if (new Set(plainOptionDraft).size >= maxCustomOptionCount) {
+        setStatus(`最多可設定 ${maxCustomOptionCount} 個選項。`);
         return;
       }
       const value = input.value.trim() || nextPlainOptionName();
@@ -469,18 +599,26 @@
       renderRecords();
       setStatus('已清除抽取記錄。');
     });
-    dialog.querySelector('.extended-notebook-switch input').checked = state.noReplacement;
-    dialog.querySelector('.extended-notebook-switch input').addEventListener('change', (event) => {
-      state.noReplacement = event.currentTarget.checked;
-      state.remaining = state.options.slice();
-      persist();
-      setStatus(state.noReplacement ? '已開啟抽取後不放回。' : '已關閉抽取後不放回。');
+    dialog.querySelectorAll('[data-setting]').forEach((input) => {
+      input.checked = state[input.dataset.setting];
+      input.addEventListener('change', () => {
+        state[input.dataset.setting] = input.checked;
+        if (input.dataset.setting === 'noReplacement') {
+          state.noReplacementExplicit = true;
+          resetRemainingOptions();
+        }
+        persist();
+        setStatus(input.dataset.setting === 'noReplacement'
+          ? state.noReplacement ? '已開啟抽取後不放回。' : '已關閉抽取後不放回。'
+          : state.sound ? '已開啟提示音效。' : '已關閉提示音效。');
+      });
     });
     dialog.querySelector('.extended-notebook-refill').addEventListener('click', () => {
-      state.remaining = state.options.slice();
+      resetRemainingOptions();
       persist();
       setStatus('已補回所有自訂抽選結果。');
     });
+    setupFavoriteControls('.extended-notebook-save-favorite', '.extended-notebook-favorite-name input');
     document.addEventListener('keydown', (event) => {
       if (event.key === 'Escape' && !overlay.hidden) closeNotebook();
     });
@@ -556,10 +694,11 @@
             <input type="checkbox" role="switch" data-setting="sound">
             <i aria-hidden="true"></i>
           </label>
-          <div class="topic-notebook-reset-pool-row">
-            <button type="button" class="topic-notebook-reset-pool">補回所有抽取選項</button>
-            <small>抽完後按此按鈕，可將已抽取的項目重新放回抽選池。</small>
-          </div>
+          <button type="button" class="topic-notebook-save-favorite">☆ 儲存目前設定至 Favorite</button>
+          <label class="topic-notebook-favorite-name">收藏名稱
+            <input type="text" maxlength="60" placeholder="${toolNames[tool]}自訂設定">
+          </label>
+          <button type="button" class="topic-notebook-reset-pool">補回所有抽取選項</button>
         </article>
       </div>
       <div class="topic-notebook-page-number"><span>PickMe</span><b>01 / 03</b></div>
@@ -592,8 +731,8 @@
       event.preventDefault();
       const input = event.currentTarget.querySelector('input');
       const value = input.value.trim() || nextOptionName(optionDraft);
-      if (optionDraft.length >= 100) {
-        setStatus('最多可設定 100 個選項。');
+      if (optionDraft.length >= maxCustomOptionCount) {
+        setStatus(`最多可設定 ${maxCustomOptionCount} 個選項。`);
         return;
       }
       if (optionDraft.some((option) => option.value === value)) {
@@ -622,17 +761,19 @@
       input.checked = state[input.dataset.setting];
       input.addEventListener('change', () => {
         state[input.dataset.setting] = input.checked;
-        if (input.dataset.setting === 'noReplacement') {
-          state.remaining = expandOptions(state.options);
-        }
+        if (input.dataset.setting === 'noReplacement') resetRemainingOptions();
         persist();
+        setStatus(input.dataset.setting === 'noReplacement'
+          ? state.noReplacement ? '已開啟抽取後不放回。' : '已關閉抽取後不放回。'
+          : state.sound ? '已開啟提示音效。' : '已關閉提示音效。');
       });
     });
     dialog.querySelector('.topic-notebook-reset-pool').addEventListener('click', () => {
-      state.remaining = expandOptions(state.options);
+      resetRemainingOptions();
       persist();
       setStatus('已補回所有抽取選項。');
     });
+    setupFavoriteControls('.topic-notebook-save-favorite', '.topic-notebook-favorite-name input');
     document.addEventListener('keydown', (event) => {
       if (event.key === 'Escape' && !overlay.hidden) closeNotebook();
     });
@@ -699,6 +840,7 @@
         : expandOptions(defaultOptions);
       renderPlainOptionEditor();
     }
+    updateFavoriteButton();
     overlay.hidden = false;
     document.body.classList.add('extended-notebook-open');
     if (topic) {
@@ -911,7 +1053,7 @@
     });
     if (state.records.length > 100) state.records.splice(0, state.records.length - 100);
     persist();
-    if (topic && state.sound) playNotebookSound();
+    if (state.sound) playNotebookSound();
   }
 
   function playNotebookSound() {
@@ -936,16 +1078,10 @@
   }
 
   function chooseOption(original) {
-    if (!state.options.length) return original;
-    const pool = state.noReplacement
-      ? state.remaining
-      : topic ? expandOptions(state.options) : state.options;
-    if (!pool.length) {
-      const message = '自訂結果已抽完，請開啟筆記本補回選項。';
-      setStatus(message);
-      showToast(message);
-      return original;
-    }
+    if (!topic && !state.hasCustomOptions && !state.noReplacement) return original;
+    const options = activeOptions();
+    const pool = state.noReplacement ? state.remaining : optionPool(options);
+    if (!pool.length) return original;
     const index = Math.floor(Math.random() * pool.length);
     const [selected] = state.noReplacement ? pool.splice(index, 1) : [pool[index]];
     return selected;
@@ -1011,8 +1147,9 @@
 
   function initialize() {
     if (locationKind) selectedCity = getInitialLocationCity();
-    if (topic) defaultOptions = readDefaultOptions();
+    defaultOptions = readDefaultOptions();
     loadState();
+    loadFavoriteConfig();
     if (locationKind) notifyLocationCityChanged();
     createNotebook();
     createButton();

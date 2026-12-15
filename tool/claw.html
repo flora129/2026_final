@@ -513,7 +513,6 @@ function insertCoin() {
   if (!toys.length) return;          // 沒有娃娃就不投幣
   if (clawCustomMode && !customClawOptions.length) {
     needNeutral = true;
-    resultBox.textContent = "請先開啟自訂筆記本新增或補回選項";
     return;
   }
   state = "COIN"; resultBox.textContent = "投入銀幣……";
@@ -537,7 +536,11 @@ function start() {
   resultBox.textContent = "開始！" + (TIME_LIMIT/1000) + " 秒內移動夾爪，再按左邊白色按鈕抓取";
 }
 function startGrab() {
-  if (state === "READY" || state === "TIMEUP") { resultBox.textContent = clawCustomMode && !customClawOptions.length ? "請先開啟自訂筆記本新增或補回選項" : "請先推動右邊把手開始！"; return; }
+  if (state === "READY" || state === "TIMEUP") {
+    if (clawCustomMode && !customClawOptions.length) return;
+    resultBox.textContent = "請先推動右邊把手開始！";
+    return;
+  }
   if (state !== "PLAYING") return;
   cand = findToy(); dropDist = Math.max(10, (cand ? cand.top-8 : rowBottom(claw.z)-30) - REST - claw.z*ZOFF);
   state = "DROPPING"; resultBox.textContent = "夾爪正在下降……"; }

@@ -141,11 +141,7 @@ function spin(event){
   if(event?.target instanceof Element&&event.target.closest('.topic-page-actions,.topic-notebook-overlay,.tool-page-actions,.tool-notebook-overlay,.pickme-tool-logo'))return;
   if(busy)return;
   const customSelection=customMode?window.PickMeIntroNotebook?.choose()?.[0]||null:null;
-  if(customMode&&!customSelection){
-    document.getElementById('resultText').textContent='請先開啟自訂筆記本新增或補回選項';
-    resultOverlay.classList.add('is-visible');
-    return;
-  }
+  if(customMode&&!customSelection)return;
   busy=true;
   document.getElementById('resultText').textContent='轉轉轉…';
   peng.classList.remove('go');void peng.offsetWidth;peng.classList.add('go');

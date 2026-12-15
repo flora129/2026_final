@@ -11,6 +11,7 @@
     : topicMatch;
   if (!match) return;
 
+  const isTopicPage = Boolean(topicMatch);
   const [, matchedTopic, matchedTool] = match;
   const topic = matchedTopic || 'gift';
   const tool = matchedTool || 'wheel';
@@ -61,7 +62,8 @@
       remaining: expandOptions(group.options),
     })),
     slotOverrides: [],
-    noReplacement: false,
+    noReplacement: true,
+    noReplacementExplicit: false,
     sound: true,
     remaining: expandOptions(defaultOptions),
     records: [],
@@ -82,6 +84,8 @@
   let closeTimer;
   let resultTimer;
   let locationSelect;
+  let favoriteSaveButton;
+  let favoriteNameInput;
 
   function readPageOptions() {
     if (locationKind) {
@@ -289,7 +293,9 @@
         state.slotOverrides = saved.slotOverrides.filter((key) =>
           state.groups.some((group) => group.key === key));
       }
-      if (typeof saved.noReplacement === 'boolean') state.noReplacement = saved.noReplacement;
+      state.noReplacementExplicit = saved.noReplacementExplicit === true
+        && typeof saved.noReplacement === 'boolean';
+      state.noReplacement = state.noReplacementExplicit ? saved.noReplacement : true;
       if (typeof saved.sound === 'boolean') state.sound = saved.sound;
       if (Array.isArray(saved.remaining)) state.remaining = saved.remaining;
       else if (Array.isArray(saved.options)) state.remaining = expandOptions(state.options);
@@ -486,10 +492,12 @@
       console.error('儲存自訂筆記本資料失敗。', error);
       updateStatus('儲存失敗，請檢查瀏覽器儲存空間設定。');
     }
+    updateFavoriteButton();
   }
 
   function createNotebook() {
     loadSavedState();
+    syncClawDrawSettings();
     const actions = document.createElement('div');
     actions.className = 'topic-page-actions';
 
@@ -597,10 +605,11 @@
             <input type="checkbox" role="switch" data-setting="sound">
             <i aria-hidden="true"></i>
           </label>
-          <div class="topic-notebook-reset-pool-row">
-            <button type="button" class="topic-notebook-reset-pool">補回所有抽取選項</button>
-            <small>抽完後按此按鈕，可將已抽取的項目重新放回抽選池。</small>
-          </div>
+          <button type="button" class="topic-notebook-save-favorite">☆ 儲存目前設定至 Favorite</button>
+          <label class="topic-notebook-favorite-name">收藏名稱
+            <input type="text" maxlength="60" placeholder="娃娃機自訂設定">
+          </label>
+          <button type="button" class="topic-notebook-reset-pool">補回所有抽取選項</button>
         </article>
       </div>
       <div class="topic-notebook-page-number"><span>PickMe</span><b>01 / 03</b></div>
@@ -626,6 +635,10 @@
       book.querySelector('.topic-notebook-slot-note').hidden = false;
     }
     if (tool === 'card') optionsList.classList.add('is-card-options');
+    favoriteSaveButton = book.querySelector('.topic-notebook-save-favorite');
+    favoriteNameInput = book.querySelector('.topic-notebook-favorite-name input');
+    favoriteSaveButton.addEventListener('click', saveFavorite);
+    updateFavoriteButton();
     let groupSelect;
     if (state.groups.length) {
       optionsList.classList.add('is-grouped-options');
@@ -744,8 +757,10 @@
       input.addEventListener('change', () => {
         state[input.dataset.setting] = input.checked;
         if (input.dataset.setting === 'noReplacement') {
+          state.noReplacementExplicit = true;
           state.remaining = expandOptions(state.options);
           state.groups.forEach((group) => { group.remaining = expandOptions(group.options); });
+          syncClawDrawSettings();
           syncWheelOptions();
         }
         saveState();
@@ -754,6 +769,14 @@
     book.querySelector('.topic-notebook-reset-pool').addEventListener('click', () => {
       state.remaining = expandOptions(state.options);
       state.groups.forEach((group) => { group.remaining = expandOptions(group.options); });
+      if (topic === 'draw' && tool === 'claw') {
+        if (typeof window.PickMeDrawClaw?.refill !== 'function') {
+          console.error('找不到娃娃機補回功能，無法重設娃娃機。');
+          updateStatus('補回失敗，請重新載入頁面後再試。');
+          return;
+        }
+        window.PickMeDrawClaw.refill();
+      }
       saveState();
       syncWheelOptions();
       updateStatus('已補回所有參與抽選的選項。');
@@ -798,8 +821,79 @@
     window.setNotebookWheelOptions(options);
   }
 
+  function syncClawDrawSettings() {
+    if (topic !== 'draw' || tool !== 'claw') return;
+    window.PickMePageData = window.PickMePageData || {};
+    window.PickMePageData.returnAfterDraw = !state.noReplacement;
+  }
+
   function updateStatus(message) {
     if (noteStatus) noteStatus.textContent = message;
+  }
+
+  function getFavoriteConfig() {
+    const groups = state.groups.length
+      ? state.groups.map((group) => ({
+        label: group.label,
+        options: group.options.flatMap((option) =>
+          Array(option.quantity).fill({ value: option.value })),
+        used: [],
+      }))
+      : [{
+        label: '自訂選項',
+        options: state.options.flatMap((option) =>
+          Array(option.quantity).fill({ value: option.value })),
+        used: [],
+      }];
+    return {
+      tool,
+      ...(isTopicPage ? { topic } : {}),
+      groups,
+      noReplacement: state.noReplacement,
+      noReplacementExplicit: state.noReplacementExplicit,
+      sound: state.sound,
+    };
+  }
+
+  function updateFavoriteButton() {
+    if (!favoriteSaveButton) return;
+    const config = getFavoriteConfig();
+    const saved = window.Auth?.user?.()
+      ? window.Auth.findMatchingCustomFavorite?.(config)
+      : null;
+    favoriteSaveButton.disabled = Boolean(saved);
+    favoriteSaveButton.textContent = saved
+      ? '★ 已存檔過'
+      : '☆ 儲存目前設定至 Favorite';
+  }
+
+  function saveFavorite() {
+    if (!window.Auth?.user?.()) {
+      updateStatus('儲存到 Favorite 需要先登入。');
+      return;
+    }
+
+    const config = getFavoriteConfig();
+    if (!config.groups.some((group) => group.options.length)) {
+      updateStatus('請先保留至少一個抽選選項，再儲存 Favorite。');
+      return;
+    }
+    if (window.Auth.findMatchingCustomFavorite?.(config)) {
+      updateFavoriteButton();
+      updateStatus('已存檔過。');
+      return;
+    }
+
+    const saved = window.Auth.saveCustomFavorite({
+      ...config,
+      name: favoriteNameInput.value.trim() || `${toolNames[tool]}自訂設定`,
+    });
+    if (!saved) {
+      updateStatus('儲存 Favorite 失敗，請確認登入狀態。');
+      return;
+    }
+    updateFavoriteButton();
+    updateStatus('已儲存至 Favorite。');
   }
 
   function nextOptionName(options) {
@@ -990,7 +1084,7 @@
   }
 
   function isInProgress(text) {
-    return !text || /READY TO PLAY|開始！\d+ 秒內移動夾爪|投入銀幣|請先推動|時間到了|正在|旋轉中|轉轉轉|生成中|抽選中|等待|重新開始|娃娃已重新排列|娃娃從出貨口掉出來|抓一隻娃娃|抓娃娃來決定|本輪.*已全部使用|自訂選項已抽完|沒有抓到|沒有夾到/.test(text);
+    return !text || /READY TO PLAY|開始！\d+ 秒內移動夾爪|投入銀幣|請先推動|時間到了|正在|旋轉中|轉轉轉|生成中|抽選中|等待|重新開始|娃娃已重新排列|娃娃從出貨口掉出來|抓一隻娃娃|抓娃娃來決定|沒有抓到|沒有夾到/.test(text);
   }
 
   function installResultTracking() {
@@ -1043,7 +1137,6 @@
           continue;
         }
         if (!group.remaining.length) {
-          updateStatus(`「${group.label}」分類已抽完，請至設定頁補回所有抽取選項。`);
           return [];
         }
         const index = Math.floor(Math.random() * group.remaining.length);
@@ -1051,9 +1144,6 @@
       }
       if (state.noReplacement) {
         saveState();
-        if (state.groups.some((group) => !group.remaining.length)) {
-          updateStatus('有分類的選項已抽完；可在設定頁補回所有抽取選項。');
-        }
       }
       return selected;
     }
@@ -1074,7 +1164,6 @@
       selected.push(state.remaining.splice(position, 1)[0]);
     }
     saveState();
-    if (!state.remaining.length) updateStatus('選項已抽完；可在設定頁補回所有選項。');
     return selected;
   }
 
@@ -1095,9 +1184,6 @@
           const position = remaining?.indexOf(value) ?? -1;
           if (position >= 0) remaining.splice(position, 1);
         });
-        if (state.groups.some((group) => !group.remaining.length)) {
-          updateStatus('有分類的選項已抽完；可在設定頁補回所有抽取選項。');
-        }
         saveState();
         syncWheelOptions();
       }
@@ -1118,7 +1204,6 @@
       if (state.noReplacement) {
         const index = state.remaining.indexOf(original);
         if (index >= 0) state.remaining.splice(index, 1);
-        if (!state.remaining.length) updateStatus('選項已抽完；可在設定頁補回所有選項。');
         syncWheelOptions();
       }
       state.records.push({

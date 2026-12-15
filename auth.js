@@ -47,6 +47,46 @@
     } catch { return 'plain:' + s; }   // 非 https / localhost 時沒有 crypto.subtle
   };
   const norm = (e) => e.trim().toLowerCase();
+  const customFavoriteSignature = (config) => {
+    if (!config || typeof config.tool !== 'string' || !config.tool) return null;
+
+    const normalizeOptions = (options) => {
+      if (!Array.isArray(options)) return null;
+      const quantities = new Map();
+      for (const option of options) {
+        const value = typeof option === 'string'
+          ? option.trim()
+          : typeof option?.value === 'string' ? option.value.trim() : '';
+        if (!value) continue;
+        const quantity = typeof option === 'string' ? 1 : Number(option.quantity ?? 1);
+        if (!Number.isInteger(quantity) || quantity < 0 || quantity > 999) return null;
+        quantities.set(value, (quantities.get(value) || 0) + quantity);
+      }
+      return [...quantities.entries()].sort(([left], [right]) => left.localeCompare(right, 'zh-TW'));
+    };
+
+    let options;
+    if (Array.isArray(config.groups) && config.groups.length > 1) {
+      options = config.groups.map((group) => ({
+        label: String(group?.label || group?.key || ''),
+        options: normalizeOptions(group?.options),
+      }));
+      if (options.some((group) => group.options === null)) return null;
+    } else if (Array.isArray(config.groups) && config.groups.length === 1) {
+      options = normalizeOptions(config.groups[0]?.options);
+    } else {
+      options = normalizeOptions(config.options);
+    }
+    if (!options || (Array.isArray(config.groups) && config.groups.length > 1 && !options.length)) return null;
+
+    return JSON.stringify({
+      tool: config.tool,
+      options,
+      mode: config.mode === 'combination' ? 'combination' : 'matching',
+      noReplacement: config.noReplacement === true,
+      sound: config.sound !== false,
+    });
+  };
 
   window.Auth = {
     user: () => read(K_SESSION, null),
@@ -156,6 +196,12 @@
     customFavorites() {
       const key = keyed('pickme_custom_favorites:');
       return key ? read(key, []) : [];
+    },
+    findMatchingCustomFavorite(config) {
+      const signature = customFavoriteSignature(config);
+      const favorites = this.customFavorites();
+      if (!signature || !Array.isArray(favorites)) return null;
+      return favorites.find((favorite) => customFavoriteSignature(favorite) === signature) || null;
     },
     saveCustomFavorite(config) {
       const key = keyed('pickme_custom_favorites:');

@@ -110,9 +110,11 @@ body.tool-game-active .topic-page-actions { display: none !important; }
 .extended-notebook-tabs button.is-active { color: #6a3e4c; background: #fffaf1; }
 .extended-notebook-page { display: none; overflow: auto; padding: 22px clamp(16px, 4vw, 30px); }
 .extended-notebook-page.is-active { display: block; }
-.extended-notebook-help { color: #8d7273; font-size: 14px; line-height: 1.65; }
+.extended-notebook-page h3 { margin: 0 0 9px; color: #af6079; font-size: 24px; }
+.extended-notebook-help { margin: 0 0 14px; color: #8d7273; font-size: 14px; line-height: 1.65; }
 .extended-notebook-clear,
-.extended-notebook-refill {
+.extended-notebook-refill,
+.extended-notebook-save-favorite {
   display: block;
   width: 100%;
   margin-top: 14px;
@@ -125,6 +127,10 @@ body.tool-game-active .topic-page-actions { display: none !important; }
   font-weight: 700;
   cursor: pointer;
 }
+.extended-notebook-save-favorite { color: #fff; background: #a65d75; }
+.extended-notebook-save-favorite:disabled { opacity: .75; cursor: default; }
+.extended-notebook-favorite-name { display: grid; gap: 5px; margin-top: 8px; color: #724a55; font-size: 13px; font-weight: 700; }
+.extended-notebook-favorite-name input { width: 100%; padding: 9px 10px; border: 1px solid #d5b9aa; border-radius: 9px; color: #604651; font: inherit; }
 .extended-notebook-switch { display: flex; justify-content: space-between; gap: 12px; padding: 12px 3px; border-bottom: 1px dashed #d9bfb3; }
 .extended-notebook-switch span { display: grid; gap: 4px; }
 .extended-notebook-switch small { color: #8d7273; font-size: 12px; }
@@ -137,30 +143,11 @@ body.tool-game-active .topic-page-actions { display: none !important; }
 .extended-notebook-empty { color: #9f8584; font-size: 13px; }
 .extended-notebook-records strong { overflow-wrap: anywhere; }
 .extended-notebook-status { min-height: 22px; margin: 0; padding: 0 24px 12px; color: #a34d68; font-size: 13px; }
-.extended-notebook-toast {
-  position: fixed;
-  z-index: 21000;
-  right: max(20px, env(safe-area-inset-right));
-  bottom: max(88px, calc(env(safe-area-inset-bottom) + 70px));
-  max-width: min(420px, calc(100vw - 40px));
-  margin: 0;
-  padding: 12px 18px;
-  color: #fff;
-  background: #724a55;
-  border-radius: 14px;
-  box-shadow: 0 6px 18px rgba(40, 20, 33, .24);
-  opacity: 0;
-  pointer-events: none;
-  transform: translateY(8px);
-  transition: opacity .2s, transform .2s;
-}
-.extended-notebook-toast.is-visible { opacity: 1; transform: translateY(0); }
 body.extended-notebook-open { overflow: hidden; }
 @media (max-width: 560px) {
   .extended-page-actions { right: 12px; bottom: max(12px, env(safe-area-inset-bottom)); gap: 7px; }
   .extended-topic-favorite,
   .extended-notebook-button { min-height: 44px; padding: 8px 12px; font-size: 14px; }
-  .extended-notebook-toast { right: 12px; bottom: max(70px, calc(env(safe-area-inset-bottom) + 62px)); }
   .extended-notebook-tabs { gap: 4px; padding: 9px 7px 0; }
   .extended-notebook-tabs button { flex: 1; padding: 8px 4px; font-size: 13px; }
 }
@@ -455,4 +442,30 @@ body.extended-notebook-open { overflow: hidden; }
 .extended-notebook *::before,
 .extended-notebook *::after {
   font-family: "Microsoft JhengHei", "Noto Sans TC", "PingFang TC", sans-serif !important;
+}
+.extended-notebook-page[data-page-panel="settings"] { padding-top: 18px; }
+.extended-notebook-page[data-page-panel="settings"] h3 { margin-bottom: 6px; }
+.extended-notebook-page[data-page-panel="settings"] .extended-notebook-help { margin-bottom: 12px; }
+.extended-notebook-page[data-page-panel="settings"] .extended-notebook-switch {
+  align-items: center;
+  padding: 12px 3px;
+  border-bottom: 1px dashed #d9bfb3;
+}
+.extended-notebook-page[data-page-panel="settings"] .extended-notebook-save-favorite {
+  min-height: 46px;
+  margin-top: 14px;
+  padding: 11px 14px;
+}
+.extended-notebook-page[data-page-panel="settings"] .extended-notebook-favorite-name {
+  gap: 4px;
+  margin-top: 7px;
+}
+.extended-notebook-page[data-page-panel="settings"] .extended-notebook-favorite-name input {
+  box-sizing: border-box;
+  height: 38px;
+}
+.extended-notebook-page[data-page-panel="settings"] .extended-notebook-refill {
+  min-height: 40px;
+  margin-top: 14px;
+  padding: 8px 13px;
 }
