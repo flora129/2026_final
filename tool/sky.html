@@ -6,9 +6,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="stylesheet" href="../extended-notebook.css">
 <script src="../extended-notebook.js"></script>
-<title>PickooL｜天空飛行選擇器</title>
+<script src="../auth.js"></script>
+<script src="../topics-data.js"></script>
+<title>PickooL｜飛行模擬器</title>
 <script src="../page-sync.js"></script>
-<script src="../page-loader.js"></script>
 
 <script type="importmap">
 {
@@ -57,6 +58,8 @@ button{
   backdrop-filter:blur(8px);
   padding:20px;
 }
+
+#startScreen{display:none!important}
 
 .panel{
   width:min(900px,100%);
@@ -107,25 +110,7 @@ h1{
 
 .hidden{display:none!important}
 
-/* 開始畫面 */
-#startScreen{
-  background:
-    linear-gradient(rgba(245, 253, 255, .82),rgba(245, 253, 255, .9)),
-    radial-gradient(circle at 20% 20%,#fff,transparent 45%);
-}
-
 .start-card{max-width:560px}
-.start-icon{font-size:76px;margin-bottom:12px}
-
-.rule-list{
-  text-align:left;
-  line-height:2;
-  background:#fff0f5;
-  border-radius:18px;
-  padding:18px 25px;
-  margin:22px 0;
-  color:#8c6678;
-}
 
 /* 地圖選擇 */
 #mapScreen{display:none}
@@ -221,19 +206,16 @@ h1{
   transform:scale(1.05);
 }
 
-.map-card.selected::after{
+.map-card.selected .map-seal::after{
   content:"✓";
   position:absolute;
-  top:6px;
-  right:7px;
-  width:25px;
-  height:25px;
-  background:#d77f9e;
+  inset:0;
   color:white;
-  border-radius:50%;
   display:grid;
   place-items:center;
   font-weight:bold;
+  font-size:16px;
+  text-shadow:0 1px 2px rgba(0,0,0,.4);
 }
 
 .map-hint{
@@ -305,7 +287,7 @@ h1{
 #eventAlert{
   position:absolute;
   left:50%;
-  top:132px;
+  top:calc(12% + 8px);
   transform:translateX(-50%);
   display:none;
   align-items:center;
@@ -357,161 +339,60 @@ h1{
   transition:transform .12s linear;
 }
 
-/* 駕駛艙 */
-#cockpit{
-  position:fixed;
-  z-index:4;
-  pointer-events:none;
-  bottom:0;
-  left:0;
-  width:100%;
-  height:32%;
-  background:
-    linear-gradient(175deg,transparent 0 18%,#252a39 18.5% 21%,transparent 21.5%),
-    linear-gradient(180deg,transparent 0 20%,#555b6d 21%,#303646 35%,#191e2a 100%);
-  clip-path:polygon(0 31%,15% 10%,35% 0,65% 0,85% 10%,100% 31%,100% 100%,0 100%);
-}
-
-.cockpit-dash{
-  position:absolute;
-  left:0;
-  right:0;
-  bottom:0;
-  height:42%;
-  display:flex;
-  justify-content:space-between;
-  align-items:flex-start;
-  padding:12px clamp(20px,7vw,110px) 0;
-  background:
-    linear-gradient(180deg,#81899a 0,#3b4253 9px,#262c3b 12px,#171c28 100%);
-  border-top:1px solid #c8d0dd88;
-  box-shadow:0 -8px 26px #0e142566,inset 0 2px 6px #ffffff38;
-}
-
-.cockpit-dash::before{
-  content:"";
-  position:absolute;
-  left:50%;
-  top:0;
-  transform:translateX(-50%);
-  width:min(38%,460px);
-  height:100%;
-  background:linear-gradient(180deg,#41495a,#242a38 20%,#151a26);
-  clip-path:polygon(8% 0,92% 0,100% 100%,0 100%);
-  border-left:1px solid #98a2b666;
-  border-right:1px solid #98a2b666;
-}
-
-.cockpit-stack{
-  position:relative;
-  z-index:1;
-  display:flex;
-  gap:9px;
-}
-
-.cockpit-gauge{
-  position:relative;
-  width:clamp(43px,5.5vw,68px);
-  aspect-ratio:1;
-  border:4px solid #9aa3b0;
-  border-radius:50%;
-  background:
-    radial-gradient(circle at 50% 50%,#394253 0 57%,transparent 59%),
-    conic-gradient(from 220deg,#252b38 0 75%,#dbaac0 76% 79%,#252b38 80%);
-  box-shadow:0 3px 7px #090d17,inset 0 0 0 2px #202634;
-}
-
-.cockpit-gauge::before{
-  content:"";
-  position:absolute;
-  left:50%;
-  top:18%;
-  width:2px;
-  height:34%;
-  transform-origin:50% 100%;
-  transform:rotate(var(--needle-angle,38deg));
-  background:#ffe3a8;
-  box-shadow:0 0 5px #ffe3a8;
-}
-
-.cockpit-gauge::after{
-  content:attr(data-label);
-  position:absolute;
-  left:0;
-  right:0;
-  bottom:12%;
-  color:#e4e9f2;
-  font-size:clamp(7px,.8vw,9px);
-  text-align:center;
-  letter-spacing:.08em;
-}
-
-.cockpit-console{
-  position:relative;
-  z-index:1;
-  width:clamp(92px,13vw,160px);
-  padding:7px 10px;
-  border:1px solid #aeb8c766;
-  border-radius:8px;
-  background:linear-gradient(145deg,#424a5a,#222837);
-  color:#f0d7e1;
-  font-size:9px;
-  letter-spacing:.16em;
-  text-align:center;
-  box-shadow:0 3px 8px #080c15;
-}
-
-.cockpit-console strong{
-  display:block;
-  margin:2px 0 5px;
-  color:#9cf2d0;
-  font-size:clamp(12px,1.4vw,17px);
-  font-variant-numeric:tabular-nums;
-}
-
-.cockpit-switches{
-  display:flex;
-  justify-content:center;
-  gap:7px;
-}
-
-.cockpit-switches i{
-  width:7px;
-  height:7px;
-  border-radius:50%;
-  background:#ffcb87;
-  box-shadow:0 0 5px #ffcb87;
-}
-
-.cockpit-rivet{
-  position:absolute;
-  z-index:1;
-  top:64%;
-  width:5px;
-  height:5px;
-  border-radius:50%;
-  background:#c5ccd6;
-  box-shadow:0 1px 3px #090d17;
-}
-
-.cockpit-rivet.left{left:18%}
-.cockpit-rivet.right{right:18%}
-
-@media(max-height:520px){
-  #cockpit{height:27%}
-  .cockpit-dash{height:38%;padding-top:6px}
-  .cockpit-console{padding:4px}
-}
+/* 駕駛艙（A320 風格） */
+#cockpit{position:fixed;inset:0;z-index:4;pointer-events:none;overflow:hidden}
+#cockpit>*,.ck-bot>*{position:absolute}
+.ck-top{left:50%;top:0;width:46%;height:12%;transform:translateX(-50%);clip-path:polygon(0 0,100% 0,93% 100%,7% 100%);background:radial-gradient(circle,#ff9d2e 1.3px,transparent 2px) 4px 4px/27px 18px,radial-gradient(circle,#56627a 1px,transparent 1.6px) 0 0/9px 9px,linear-gradient(#222834,#0a0d12)}
+.ck-l,.ck-r{top:0;bottom:0;width:8%;background:linear-gradient(90deg,#030508,#141a24);clip-path:polygon(0 0,100% 0,55% 62%,55% 100%,0 100%)}
+.ck-l{left:0}.ck-r{right:0;transform:scaleX(-1)}
+.ck-mid{left:50%;top:8%;bottom:38%;width:min(2.4%,30px);transform:translateX(-50%);background:linear-gradient(90deg,#06080c,#262d3a 50%,#06080c)}
+.ck-bot{left:0;right:0;bottom:0;height:42%;background:linear-gradient(#141923,#07090d 35%);border-top:3px solid #232a38}
+.glare{left:0;right:0;top:0;height:15%;min-height:32px;display:flex;justify-content:center;align-items:center;gap:6px;background:linear-gradient(#1d2330,#0a0d12);border-bottom:1px solid #000;box-shadow:0 3px 8px #0008}
+.glare .sep{width:3%}
+.ck-btn{pointer-events:auto;min-width:46px;height:68%;padding:0 9px;background:linear-gradient(#2c3340,#12161e);color:#ffb347;border:1px solid #4a5160;border-radius:4px;font:700 clamp(8px,1vw,11px)/1.1 Arial,"Microsoft JhengHei",sans-serif;letter-spacing:.05em;box-shadow:0 2px 0 #000,inset 0 0 6px rgba(255,170,60,.25);touch-action:none;user-select:none;-webkit-user-select:none}
+.ck-btn.on,.ck-btn:active{transform:translateY(1px);background:#3d2f12;box-shadow:inset 0 0 9px #ffb347}
+.ck-btn.land{color:#7dffa6;min-width:92px}
+.ck-btn.land.ready{background:#12361f;box-shadow:0 0 12px #38ff7a,inset 0 0 8px #38ff7a;animation:ckpulse 1s infinite}
+.ck-btn.warn{color:#ff7b7b;pointer-events:none}
+.ck-btn.warn.on{background:#5a1212;box-shadow:0 0 12px #f33,inset 0 0 8px #f33;animation:ckpulse .6s infinite}
+@keyframes ckpulse{50%{opacity:.6}}
+.ck-screens{left:50%;top:19%;width:min(66%,900px);height:47%;transform:translateX(-50%);display:grid;grid-template-columns:1.1fr 1.1fr 1fr 1.1fr 1.1fr;gap:1.2%;padding:1.2%;background:linear-gradient(#4a9fe0,#7cc7f5);border:3px solid #0a0d12;border-radius:6px;box-shadow:0 0 0 2px #2a3140,0 0 30px rgba(80,170,255,.4)}
+.scr{background:#050b14;border:2px solid #14202e;border-radius:3px;overflow:hidden;min-width:0;min-height:0}
+.scr svg{width:100%;height:100%;display:block}
+.ecam{display:grid;grid-template-rows:1fr 1fr;gap:4%;min-height:0}
+.ecam .scr{padding:3px 6px;font:clamp(7px,.85vw,11px)/1.5 monospace;color:#9dfcc0;white-space:nowrap}
+.ecam b{color:#66d9ff}
+.ecam #targetArrow{font-size:1.3em;color:#ff7bf0}
+.bar{height:6px;background:#17314a;margin:2px 0}.bar i{display:block;height:100%;width:0;background:#7dffa6}
+.weather-display,.situation-display{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:4px;color:#aef;font:clamp(7px,.85vw,11px)/1.5 "Microsoft JhengHei",sans-serif;text-align:center}
+.weather-display .big{font-size:clamp(18px,2.2vw,28px);line-height:1.1}
+.situation-display .bar{width:80%}
+.ck-ped{left:50%;bottom:0;width:18%;height:33%;transform:translateX(-50%);clip-path:polygon(10% 0,90% 0,100% 100%,0 100%);background:linear-gradient(#323a49,#10141b);display:flex;justify-content:center;gap:12%;padding-top:5%}
+.lever{position:relative;width:13%;height:52%;background:#05070a;border-radius:4px}
+.lever i{position:absolute;left:-30%;width:160%;height:30%;top:calc((1 - var(--t,.3))*70%);background:linear-gradient(#5a6272,#151a22);border:1px solid #777;border-radius:4px;transition:top .1s}
+.ped-btns{left:0;right:0;bottom:7%;display:flex;justify-content:center;gap:6%}
+.ped-btns .ck-btn{height:auto;padding:5px 9px;min-width:0}
+#cockpit::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 35%,transparent 55%,rgba(0,0,0,.4) 100%),linear-gradient(115deg,transparent 38%,rgba(255,255,255,.07) 45%,transparent 52%)}
+.ck-bot{background:repeating-linear-gradient(90deg,rgba(255,255,255,.018) 0 1px,transparent 1px 3px),linear-gradient(#141923,#07090d 35%)!important;box-shadow:inset 0 2px 0 #3b4558}
+.scr{position:relative;box-shadow:inset 0 0 14px rgba(80,170,255,.35)}
+.scr::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(135deg,rgba(255,255,255,.14),transparent 38%),repeating-linear-gradient(0deg,rgba(0,0,0,.16) 0 1px,transparent 1px 3px)}
+.ck-btn{text-shadow:0 0 6px currentColor}
+.ck-screens::before,.ck-screens::after{content:"";position:absolute;top:-9px;width:6px;height:6px;border-radius:50%;background:radial-gradient(#cfd5de,#5b6472);box-shadow:0 0 0 1px #000}
+.ck-screens::before{left:6px}.ck-screens::after{right:6px}
+.lever i::after{content:"";position:absolute;left:10%;right:10%;top:45%;height:2px;background:#cfd5de66}
+#flash{position:fixed;inset:0;z-index:3;background:#dfe8ff;opacity:0;pointer-events:none}
+@media(max-width:760px){.ck-screens{width:96%}.ck-ped{width:30%}.glare{gap:3px}.ck-btn{min-width:34px;padding:0 5px}}
+@media(max-height:520px){.ck-bot{height:48%}}
 
 /* 飛機操縱盤 */
 #yokeArea{
+  display:none!important;
   position:fixed;
   z-index:7;
-  left:50%;
-  bottom:25px;
-  width:260px;
-  height:190px;
-  transform:translateX(-50%);
+  right:1.5%;
+  bottom:3%;
+  width:150px;
+  height:110px;
   pointer-events:auto;
   touch-action:none;
   user-select:none;
@@ -606,21 +487,13 @@ h1{
 .result-label{color:#a17b8b;margin-top:25px}
 
 .result-value{
+  max-width:100%;
   font-size:clamp(30px,7vw,52px);
   color:#c96f91;
   font-weight:bold;
   margin:15px 0 30px;
-}
-
-#landingButton{
-  display:none;
-  position:fixed;
-  z-index:8;
-  left:50%;
-  bottom:245px;
-  transform:translateX(-50%);
-  pointer-events:auto;
-  white-space:nowrap;
+  overflow-wrap:anywhere;
+  text-align:center;
 }
 
 @media(max-width:700px){
@@ -644,11 +517,7 @@ h1{
     font-size:11px;
   }
 
-  #yokeArea{
-    width:210px;
-    height:155px;
-    bottom:18px;
-  }
+  #yokeArea{width:100px;height:74px}
 
   #flightControls{top:102px;left:8px;width:125px;padding:6px 8px}
 
@@ -657,7 +526,7 @@ h1{
   #navigation{top:57px;font-size:10px;padding:6px 10px}
   #eventAlert{top:92px;max-width:92vw;white-space:normal;text-align:center}
 }
-body.tool-game-active .pickme-tool-nav{display:none} /* 遊戲進行中不顯示左上角 logo，回到開始／結算畫面再出現 */
+body.tool-game-active .pickme-tool-nav{display:none} /* 遊戲進行中不顯示左上角 logo，回到地圖選擇／結算畫面再出現 */
 </style>
   <link rel="stylesheet" href="../blue-tool-theme.css">
 </head>
@@ -666,91 +535,97 @@ body.tool-game-active .pickme-tool-nav{display:none} /* 遊戲進行中不顯示
 
 <div id="game"></div>
 
-<!-- 開始畫面 -->
-<div id="startScreen" class="screen">
-  <div class="panel start-card">
-
-    <h1>天空飛行選擇器</h1>
-    <p class="subtitle">
-      選擇一張神祕地圖，駕駛飛機前往天空中的浮島。
-    </p>
-
-    <div class="rule-list">
-      ✦ 內建 30 個隱藏選項<br>
-      ✦ 每次遊戲都會重新隨機排列<br>
-      ✦ 選擇地圖後才會鎖定目的地<br>
-      ✦ 飛行途中不會顯示選項<br>
-      ✦ 成功降落後才會揭曉結果
-    </div>
-
-    <button class="primary" id="startButton">開始遊戲</button>
-  </div>
-</div>
-
 <!-- 地圖選擇 -->
-<div id="mapScreen" class="screen">
+<div id="mapScreen" class="screen active">
   <div class="panel map-panel">
     <h1>選擇你的神祕地圖</h1>
-    <p class="subtitle">30 張地圖中，選擇一張作為這次的飛行目的地。</p>
 
     <div class="map-grid" id="mapGrid"></div>
-
-    <p class="map-hint">地圖不會顯示對應選項，請憑直覺選擇。</p>
-    <button class="primary" id="confirmMap" disabled>確認地圖並起飛</button>
+    <button class="primary" id="confirmMap" disabled>開始</button>
   </div>
 </div>
+
+<script>
+(()=>{
+  const grid=document.getElementById("mapGrid");
+  const count=15;
+  const colors=["#e9b9c6","#c5b8df","#a9cbd8","#d9c49b","#c5d8b2","#e9c9a5","#d9a9a9","#a8c4b8","#c8b2a2","#b8bdd9"];
+  const seals=["#c86e78","#9d81bb","#7da8b5","#d2a34f","#7eaa87","#d18d6c","#b76e83","#8e9fbd","#a88d75","#91b6bd"];
+  const paths=[
+    `<path d="M8 60 Q30 8 52 40 T92 30" fill="none" stroke="#987b5e" stroke-width="2"/>`,
+    `<path d="M10 20 Q40 70 90 15" fill="none" stroke="#987b5e" stroke-width="2"/>`,
+    `<path d="M15 10 L40 30 L20 60 L70 80 L90 40" fill="none" stroke="#987b5e" stroke-width="2"/>`,
+    `<path d="M10 45 Q30 10 50 45 Q70 80 90 35" fill="none" stroke="#987b5e" stroke-width="2"/>`,
+    `<path d="M15 15 L85 15 L85 85 L15 85 Z" fill="none" stroke="#987b5e" stroke-width="1.5"/>`,
+    `<circle cx="50" cy="50" r="28" fill="none" stroke="#987b5e" stroke-width="2"/>`,
+    `<path d="M10 75 L35 20 L55 65 L80 10" fill="none" stroke="#987b5e" stroke-width="2"/>`,
+    `<path d="M15 20 Q50 0 85 20 Q50 100 15 20" fill="none" stroke="#987b5e" stroke-width="2"/>`
+  ];
+  const decorations=[
+    `<circle cx="22" cy="25" r="5" fill="#bd9872"/>`,
+    `<path d="M70 20 l8 12 -8 12 -8 -12z" fill="#bd9872"/>`,
+    `<path d="M25 70 l8 -14 8 14z" fill="#bd9872"/>`,
+    `<circle cx="75" cy="68" r="8" fill="none" stroke="#bd9872" stroke-width="2"/>`,
+    `<path d="M50 15 l5 10 -5 10 -5 -10z" fill="#bd9872"/>`
+  ];
+  for(let index=0;index<count;index++){
+    const card=document.createElement("div");
+    const seal=seals[(index*3+2)%seals.length];
+    card.className="map-card";
+    card.style.background=colors[index%colors.length];
+    card.innerHTML=`
+      <div class="parchment" style="--rotation:${Math.random()*8-4}deg">
+        <div class="map-art">
+          <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+            ${paths[index%paths.length]}
+            ${decorations[(index*3)%decorations.length]}
+            <circle cx="${20+(index*13)%65}" cy="${20+(index*17)%65}" r="3" fill="#b98c67"/>
+          </svg>
+        </div>
+        <div class="map-ribbon" style="background:${seal}"></div>
+        <div class="map-seal" style="background:${seal}"></div>
+      </div>
+    `;
+    grid.appendChild(card);
+  }
+})();
+</script>
 
 <!-- 飛行 HUD -->
 <div id="hud">
-  <div class="hud-top">
-    <div class="hud-box">
-      <div>飛行速度</div>
-      <strong id="speedValue">0</strong> km/h
-    </div>
-
-    <div class="hud-box">
-      <div>飛行高度</div>
-      <strong id="altitudeValue">0</strong> m
-    </div>
-
-    <div class="hud-box">
-      <div>目的地距離</div>
-      <strong id="distanceValue">---</strong>
-    </div>
-
-    <div class="hud-box">
-      <div>天氣</div>
-      <strong id="weatherValue">晴朗</strong>
-    </div>
-  </div>
-
-  <div class="crosshair"></div>
-  <div id="navigation">
-    目的地方向 <span id="targetArrow">↑</span>
-    <strong id="bearingValue">0°</strong>
-  </div>
-  <div id="eventAlert" role="status" aria-live="polite">
+    <div id="eventAlert" role="status" aria-live="polite">
     <span class="event-alert-icon" aria-hidden="true">▲</span>
     <span id="eventAlertText"></span>
   </div>
 </div>
 
+<canvas id="glassFx" style="position:fixed;inset:0;width:100%;height:100%;z-index:3;pointer-events:none"></canvas>
+<div id="flash"></div>
 <div id="cockpit" class="hidden">
-  <span class="cockpit-rivet left"></span>
-  <span class="cockpit-rivet right"></span>
-  <div class="cockpit-dash">
-    <div class="cockpit-stack">
-      <div class="cockpit-gauge" data-label="ALT" data-gauge="altitude"></div>
-      <div class="cockpit-gauge" data-label="BANK" data-gauge="bank"></div>
+  <div class="ck-l"></div><div class="ck-r"></div><div class="ck-mid"></div><div class="ck-top"></div>
+  <div class="ck-bot">
+    <div class="glare">
+      <button class="ck-btn" data-key="w">▲ 爬升</button>
+      <button class="ck-btn" data-key="s">▼ 下降</button>
+      <button class="ck-btn" data-key="a">◀ 左轉</button>
+      <button class="ck-btn" data-key="d">右轉 ▶</button>
+      <span class="sep"></span>
+      <button id="landingButton" class="ck-btn land">LAND 降落</button>
+      <span class="sep"></span>
+      <div id="masterWarn" class="ck-btn warn" style="display:grid;place-items:center">MASTER WARN</div>
     </div>
-    <div class="cockpit-console">
-      FLIGHT SYSTEM
-      <strong id="cockpitReadout">READY</strong>
-      <div class="cockpit-switches"><i></i><i></i><i></i></div>
+    <div class="ck-screens">
+      <div class="scr pfd"></div><div class="scr nd"></div>
+      <div class="ecam">
+        <div class="scr"><b>FLT 飛行</b><br>速度 <span id="speedValue">0</span> km/h<br>高度 <span id="altitudeValue">0</span> m<br>距離 <span id="distanceValue">---</span><br>方位 <span id="targetArrow">↑</span> <span id="bearingValue">0°</span></div>
+        <div class="scr"><b>SYS 系統</b><br>天氣 <span id="weatherValue">晴朗</span><br>油門 THR<div class="bar"><i id="thrBar"></i></div></div>
+      </div>
+      <div class="scr weather-display"><div>WX 天氣</div><div class="big" id="wxIcon">☀️</div><div id="wxName">晴朗</div><div id="wxVis"></div><div id="wxNext" style="color:#ffb347"></div></div>
+      <div class="scr situation-display"><div>SIT 氣流</div><div id="sitName" style="color:#7dffa6">NORMAL 正常</div><div class="bar"><i id="sitBar" style="background:#ffb347"></i></div></div>
     </div>
-    <div class="cockpit-stack">
-      <div class="cockpit-gauge" data-label="SPEED" data-gauge="speed"></div>
-      <div class="cockpit-gauge" data-label="NAV" data-gauge="navigation"></div>
+    <div class="ck-ped">
+      <div class="lever"><i></i></div><div class="lever"><i></i></div>
+      <div class="ped-btns"><button class="ck-btn" data-key="arrowdown">THR −</button><button class="ck-btn" data-key="arrowup">THR +</button></div>
     </div>
   </div>
 </div>
@@ -778,74 +653,17 @@ body.tool-game-active .pickme-tool-nav{display:none} /* 遊戲進行中不顯示
           <stop offset="100%" stop-color="#303746"/>
         </linearGradient>
       </defs>
-
-      <!-- 操縱盤中間連接架 -->
-      <path class="yoke-metal"
-        d="M119 78 L119 145 Q119 158 130 158 Q141 158 141 145 L141 78 Z"/>
-
-      <!-- 左側握把 -->
-      <path class="yoke-grip"
-        d="M119 70
-           C105 56 86 45 65 42
-           L31 38
-           C17 36 9 44 10 57
-           L12 78
-           C13 91 23 97 36 94
-           L76 85
-           C95 82 108 91 119 104
-           Z"/>
-
-      <!-- 右側握把 -->
-      <path class="yoke-grip"
-        d="M141 70
-           C155 56 174 45 195 42
-           L229 38
-           C243 36 251 44 250 57
-           L248 78
-           C247 91 237 97 224 94
-           L184 85
-           C165 82 152 91 141 104
-           Z"/>
-
-      <!-- 握把金屬內側 -->
-      <path class="yoke-detail"
-        d="M23 48 Q55 43 91 70"/>
-      <path class="yoke-detail"
-        d="M237 48 Q205 43 169 70"/>
-
-      <!-- 中央連接盤 -->
-      <path class="yoke-center"
-        d="M105 68 Q130 54 155 68 L153 111 Q130 126 107 111 Z"/>
-
-      <text x="130" y="91" class="yoke-logo">Pickool</text>
-      <path d="M115 101 Q130 107 145 101"
-        fill="none" stroke="#e9bdcd" stroke-width="2"/>
-
-      <!-- 中央軸心 -->
-      <circle cx="130" cy="145" r="13"
-        fill="#222938" stroke="#aeb5c3" stroke-width="4"/>
-      <circle cx="130" cy="145" r="5" fill="#d6dbe4"/>
     </svg>
   </div>
-  <div id="yokeHint">左右拖曳轉向，放開後機身會自動回正</div>
 </div>
 
-<div id="flightControls" class="hidden">
-  W / S：高低　A / D：轉向<br>
-  ↑ / ↓：油門　L：降落
-</div>
-
-<button id="landingButton" class="primary">嘗試降落</button>
 
 <!-- 結果 -->
 <div id="resultScreen" class="screen">
   <div class="panel start-card">
-    <div class="result-icon">🏝️</div>
     <h1>成功抵達目的地！</h1>
-    <p class="result-label">這次抽中的選項是</p>
     <div class="result-value" id="resultValue">選項一</div>
-    <p class="subtitle">飛行任務完成。</p>
-    <button class="primary" id="restartButton">重新開始</button>
+    <button class="primary" id="restartButton">再玩一次</button>
   </div>
 </div>
 
@@ -874,28 +692,55 @@ renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
 renderer.setSize(window.innerWidth,window.innerHeight);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.1;
 game.appendChild(renderer.domElement);
+function applyView(){camera.aspect=window.innerWidth/window.innerHeight;camera.setViewOffset(window.innerWidth,window.innerHeight,0,window.innerHeight*.1,window.innerWidth,window.innerHeight);camera.updateProjectionMatrix();}
+applyView();
 
 const ambient = new THREE.HemisphereLight(0xffffff,0x7892a4,2);
 scene.add(ambient);
 
 const sun = new THREE.DirectionalLight(0xffffff,2.2);
-sun.position.set(-200,300,150);
+const SUN_OFF=new THREE.Vector3(-250,140,-500);
+sun.color.setHex(0xfff1d8);
+sun.position.copy(SUN_OFF);
 sun.castShadow = true;
+sun.shadow.mapSize.set(2048,2048);
+Object.assign(sun.shadow.camera,{left:-260,right:260,top:260,bottom:-260,near:1,far:1400});
+sun.shadow.camera.updateProjectionMatrix();
+sun.shadow.bias=-.0006;
 scene.add(sun);
+scene.add(sun.target);
+
+const skyMat=new THREE.ShaderMaterial({
+  side:THREE.BackSide,depthWrite:false,fog:false,
+  uniforms:{top:{value:new THREE.Color(0x2a6fb8)},bot:{value:new THREE.Color(0x91c9ec)},
+    sunDir:{value:SUN_OFF.clone().normalize()},sunCol:{value:new THREE.Color(0xfff2cf)},sunAmt:{value:1},night:{value:0}},
+  vertexShader:`varying vec3 vP;void main(){vP=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+  fragmentShader:`uniform vec3 top,bot,sunCol,sunDir;uniform float sunAmt,night;varying vec3 vP;
+  void main(){float h=clamp(vP.y,0.,1.);vec3 c=mix(bot,top,pow(h,.55));float d=max(dot(vP,sunDir),0.);
+  c+=sunCol*(pow(d,8.)*.25+pow(d,400.)*1.5)*sunAmt;vec3 sp=floor(vP*170.);float hs=fract(sin(dot(sp,vec3(12.9898,78.233,37.719)))*43758.5453);c+=vec3(step(.9965,hs))*night*smoothstep(0.,.25,vP.y);gl_FragColor=vec4(c,1.);
+  #include <tonemapping_fragment>
+  #include <colorspace_fragment>
+  }`
+});
+const sky=new THREE.Mesh(new THREE.SphereGeometry(2500,24,12),skyMat);
+sky.renderOrder=-1;
+scene.add(sky);
 
 /* =========================
    遊戲資料
 ========================= */
 
-const chineseNumbers = [
-  "一","二","三","四","五","六","七","八","九","十",
-  "十一","十二","十三","十四","十五","十六","十七","十八","十九","二十",
-  "二十一","二十二","二十三","二十四","二十五","二十六","二十七","二十八","二十九","三十"
-];
 
-const options = chineseNumbers.map(n=>"選項"+n);
+const options = [
+  "選項一","選項二","選項三","選項四","選項五",
+  "選項六","選項七","選項八","選項九","選項十",
+  "選項十一","選項十二","選項十三","選項十四","選項十五"
+];
 window.PickMePageData = { options };
+
 
 let maps = [];
 let selectedMap = null;
@@ -919,7 +764,8 @@ let targetPosition = new THREE.Vector3(0,20,-600);
 
 const keys = {};
 
-const DESTINATION_REVEAL_DISTANCE=1120;
+const DESTINATION_REVEAL_DISTANCE=720;
+const DESTINATION_ISLAND_RADIUS=65;
 let destinationRevealed=false;
 let weatherTimer = 0;
 let weatherIndex = 0;
@@ -944,11 +790,18 @@ const yokeArea = document.getElementById("yokeArea");
 const yokeElement = document.getElementById("yoke");
 
 const weatherTypes = [
-  {name:"晴朗",fog:0x91c9ec,intensity:1},
-  {name:"薄霧",fog:0xc2d4df,intensity:.7},
-  {name:"強風",fog:0x9ab7cc,intensity:.9},
-  {name:"夕陽",fog:0xf3b69d,intensity:.9},
-  {name:"雷雨",fog:0x58677e,intensity:.5}
+  {name:"晴朗",icon:"☀️",fog:0x91c9ec,near:250,far:1500,light:2},
+  {name:"薄霧",icon:"🌫️",fog:0xc2d4df,near:40,far:380,light:1.4},
+  {name:"強風",icon:"💨",fog:0x9ab7cc,near:250,far:1400,light:1.8,turb:1,shake:1},
+  {name:"陰天",icon:"☁️",fog:0x9aa5b1,near:120,far:900,light:1.1},
+  {name:"雷雨",icon:"⛈️",fog:0x58677e,near:80,far:700,light:.9,turb:1,shake:.3,lightning:1,precip:{c:0xe4f3ff,s:1.8,f:120,d:0,o:.65},glass:{n:35,c:"200,225,255",d:.2,s:1}},
+  {name:"彩虹",icon:"🌈",fog:0xa5dcf2,near:300,far:1600,light:2.1,rainbow:1},
+  {name:"夕陽",icon:"🌇",fog:0xf3b69d,near:200,far:1300,light:1.6},
+  {name:"降雪",icon:"❄️",fog:0xdfe9f2,near:60,far:600,light:1.6,precip:{c:0xffffff,s:3,f:22,d:12,o:.9},glass:{n:8,c:"255,255,255",d:.5,s:0}},
+  {name:"冰雹",icon:"🧊",fog:0x7d8a9a,near:100,far:800,light:.9,turb:1,shake:.6,precip:{c:0xd8f4ff,s:2.6,f:230,d:30,o:.85},glass:{n:12,c:"230,248,255",d:1.6,s:0}},
+  {name:"沙塵暴",icon:"🏜️",fog:0xc9a36b,near:20,far:320,light:1.3,turb:1,shake:.8,precip:{c:0xd9b073,s:2.2,f:4,d:170,o:.6},glass:{n:20,c:"205,170,115",d:.25,s:0}},
+  {name:"濃霧",icon:"🌁",fog:0xd5dde3,near:10,far:200,light:1.2},
+  {name:"夜空",icon:"🌙",fog:0x0b1226,near:200,far:1400,light:.55}
 ];
 
 /* =========================
@@ -1062,6 +915,24 @@ function createMapSVG(seed){
 
 function renderMaps(){
   const grid=document.getElementById("mapGrid");
+  const selectMap=(card,index)=>{
+    document.querySelectorAll(".map-card").forEach(el=>{
+      el.classList.remove("selected");
+    });
+
+    card.classList.add("selected");
+    selectedMap=index;
+    document.getElementById("confirmMap").disabled=false;
+  };
+
+  if(grid.children.length===maps.length){
+    [...grid.children].forEach((card,index)=>{
+      card.classList.remove("selected");
+      card.onclick=()=>selectMap(card,index);
+    });
+    return;
+  }
+
   grid.innerHTML="";
 
   maps.forEach((map,index)=>{
@@ -1082,15 +953,7 @@ function renderMaps(){
       </div>
     `;
 
-    card.addEventListener("click",()=>{
-      document.querySelectorAll(".map-card").forEach(el=>{
-        el.classList.remove("selected");
-      });
-
-      card.classList.add("selected");
-      selectedMap=index;
-      document.getElementById("confirmMap").disabled=false;
-    });
+    card.onclick=()=>selectMap(card,index);
 
     grid.appendChild(card);
   });
@@ -1100,149 +963,161 @@ function renderMaps(){
    天空裝飾
 ========================= */
 
-function createCloud(x,y,z,scale=1){
-  const group=new THREE.Group();
-
-  const material=new THREE.MeshStandardMaterial({
-    color:0xffffff,
-    roughness:1,
-    transparent:true,
-    opacity:.85
-  });
-
-  for(let i=0;i<6;i++){
-    const mesh=new THREE.Mesh(
-      new THREE.SphereGeometry(random(8,15),12,10),
-      material
-    );
-
-    mesh.position.set(
-      random(-12,12),
-      random(-4,5),
-      random(-7,7)
-    );
-
-    mesh.scale.set(1.4,.65,1);
-    group.add(mesh);
+function makeCloudTex(){
+  const cv=document.createElement("canvas");cv.width=cv.height=128;
+  const g=cv.getContext("2d");
+  for(let i=0;i<7;i++){
+    const x=64+(Math.random()-.5)*50,y=64+(Math.random()-.5)*34,r=26+Math.random()*20;
+    const gr=g.createRadialGradient(x,y,0,x,y,r);
+    gr.addColorStop(0,"rgba(255,255,255,.55)");gr.addColorStop(1,"rgba(255,255,255,0)");
+    g.fillStyle=gr;g.fillRect(0,0,128,128);
   }
+  const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;return t;
+}
+const cloudMats=[.5,.7,.9].map(o=>new THREE.SpriteMaterial({map:makeCloudTex(),transparent:true,opacity:o,depthWrite:false}));
 
-  group.position.set(x,y,z);
-  group.scale.setScalar(scale);
-  scene.add(group);
-
-  return group;
+function createCloud(x,y,z,scale=1){
+  const g=new THREE.Group();
+  for(let i=0;i<9;i++){
+    const sp=new THREE.Sprite(cloudMats[i%3]),k=random(45,95);
+    sp.scale.set(k,k*.55,1);
+    sp.position.set(random(-40,40),random(-5,8),random(-18,18));
+    g.add(sp);
+  }
+  g.position.set(x,y,z);g.scale.setScalar(scale);scene.add(g);
+  return g;
 }
 
 const clouds=[];
-
 for(let i=0;i<90;i++){
-  clouds.push(
-    createCloud(
-      random(-900,900),
-      random(15,260),
-      random(-1500,300),
-      random(.5,1.5)
-    )
-  );
+  clouds.push(createCloud(random(-900,900),random(15,260),random(-1500,300),random(.5,1.5)));
+}
+/* 下方雲海 */
+for(let i=0;i<300;i++){
+  const sp=new THREE.Sprite(cloudMats[1+i%2]),k=random(160,320);
+  sp.scale.set(k,k*.35,1);
+  sp.position.set(random(-1100,1100),random(-55,-15),random(-1900,400));
+  scene.add(sp);
 }
 
 /* =========================
    浮島建構
 ========================= */
 
+const noise=(x,z)=>Math.sin(x*.21+Math.sin(z*.17)*2)*.5+Math.sin(z*.33+x*.11)*.3+Math.sin((x+z)*.07)*.2;
+const islandMat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.95,side:THREE.DoubleSide});
+const trunkGeo=new THREE.CylinderGeometry(.5,.8,5,6),pineGeo=new THREE.ConeGeometry(3.2,10,8),
+  roundGeo=new THREE.IcosahedronGeometry(3.6,1),rockGeo=new THREE.DodecahedronGeometry(1.6,0);
+const trunkMat=new THREE.MeshStandardMaterial({color:0x6b4e37,roughness:1});
+const leafMat=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.9,flatShading:true});
+const rockMat=new THREE.MeshStandardMaterial({color:0x8a8d92,roughness:1,flatShading:true});
+const fallMat=new THREE.MeshBasicMaterial({color:0xd8f0ff,transparent:true,opacity:.45,side:THREE.DoubleSide,depthWrite:false});
+
 function createIsland(x,y,z,size,isTarget=false){
-  const group=new THREE.Group();
+  const group=new THREE.Group(),seed=Math.random()*100,F=isTarget?0:1;
+  const c=new THREE.Color(),c2=new THREE.Color(),m=new THREE.Matrix4(),h=size*.15;
 
-  const topMaterial=new THREE.MeshStandardMaterial({
-    color:isTarget?0x8dc5a1:0x83b99b,
-    roughness:1
-  });
-
-  const rockMaterial=new THREE.MeshStandardMaterial({
-    color:0x8e9caa,
-    roughness:1
-  });
-
-  const top=new THREE.Mesh(
-    new THREE.CylinderGeometry(size*.75,size,10,9),
-    topMaterial
-  );
-
-  top.position.y=0;
-  top.castShadow=true;
-  top.receiveShadow=true;
-  group.add(top);
-
-  const rock=new THREE.Mesh(
-    new THREE.ConeGeometry(size*.8,size*1.5,8),
-    rockMaterial
-  );
-
-  rock.position.y=-size*.8;
-  rock.rotation.y=.3;
-  rock.castShadow=true;
-  group.add(rock);
-
-  for(let i=0;i<12;i++){
-    const hill=new THREE.Mesh(
-      new THREE.SphereGeometry(random(3,9),8,6),
-      topMaterial
-    );
-
-    hill.scale.y=.45;
-    hill.position.set(
-      random(-size*.55,size*.55),
-      4,
-      random(-size*.55,size*.55)
-    );
-
-    group.add(hill);
-  }
-
-  const trunkMat=new THREE.MeshStandardMaterial({color:0x89664f});
-  const leafMat=new THREE.MeshStandardMaterial({color:0x5e9b78});
-
-  for(let i=0;i<(isTarget?7:3);i++){
-    const tx=random(-size*.45,size*.45);
-    const tz=random(-size*.45,size*.45);
-
-    const trunk=new THREE.Mesh(
-      new THREE.CylinderGeometry(.7,1,8,6),
-      trunkMat
-    );
-
-    trunk.position.set(tx,8,tz);
-    group.add(trunk);
-
-    const leaves=new THREE.Mesh(
-      new THREE.ConeGeometry(4,12,7),
-      leafMat
-    );
-
-    leaves.position.set(tx,17,tz);
-    group.add(leaves);
-  }
-
-  if(isTarget){
-    const runway=new THREE.Mesh(
-      new THREE.BoxGeometry(size*1.1,.5,size*1.4),
-      new THREE.MeshStandardMaterial({color:0xeee4d7})
-    );
-
-    runway.position.set(0,6,0);
-    group.add(runway);
-
-    const stripeMat=new THREE.MeshBasicMaterial({color:0xd18aa1});
-
-    for(let i=0;i<5;i++){
-      const stripe=new THREE.Mesh(
-        new THREE.BoxGeometry(size*.65,.7,1.2),
-        stripeMat
-      );
-
-      stripe.position.set(0,6.4,-size*.5+i*size*.25);
-      group.add(stripe);
+  /* 地形：旋轉體 + 雜訊 → 不規則岩壁、起伏草地、尖錐狀底部 */
+  const top=isTarget?[[0,.15],[.5,.15],[.8,.15],[.93,.1],[1,-.02]]:[[0,.15],[.25,.155],[.5,.14],[.75,.11],[.93,.05],[1,-.02]];
+  const prof=top.concat([[.97,-.12],[.86,-.28],[.72,-.5],[.54,-.8],[.34,-1.1],[.14,-1.45],[0,-1.6]])
+    .map(p=>new THREE.Vector2(p[0]*size,p[1]*size));
+  const geo=new THREE.LatheGeometry(prof,44),pos=geo.attributes.position,col=new Float32Array(pos.count*3);
+  for(let i=0;i<pos.count;i++){
+    let vx=pos.getX(i),vy=pos.getY(i),vz=pos.getZ(i);
+    const a=Math.atan2(vz,vx),r=Math.hypot(vx,vz);
+    const rm=1+(.1*Math.sin(3*a+seed)+.07*Math.sin(5*a+seed*2))*(isTarget?.3:1);
+    vx*=rm;vz*=rm;
+    if(vy>-.03*size){vy+=noise(vx+seed,vz+seed)*size*.045*F*Math.min(1,r/(size*.25));}
+    else{const j=noise(vx*2+seed,vz*2+vy)*size*.07;vx*=1+j/size*2;vz*=1+j/size*2;vy+=j*.6;}
+    pos.setXYZ(i,vx,vy,vz);
+    const n=noise(vx*.5+seed,vz*.5);
+    if(vy>-.03*size){
+      c.set(0x5d9a43).lerp(c2.set(0x9ac56a),.5+.5*n);
+      if(r>size*.93)c.lerp(c2.set(0xb9a477),.6);
+    }else{
+      c.set(0x7a6650).lerp(c2.set(0x585b64),Math.min(1,-vy/(size*1.3)));
+      c.multiplyScalar(.85+.2*n);
     }
+    col.set([c.r,c.g,c.b],i*3);
+  }
+  geo.setAttribute("color",new THREE.BufferAttribute(col,3));
+  geo.computeVertexNormals();
+  const body=new THREE.Mesh(geo,islandMat);
+  body.castShadow=body.receiveShadow=true;
+  group.add(body);
+
+  const topY=(tx,tz)=>{
+    const r=Math.hypot(tx,tz)/size;
+    if(isTarget&&r<.8)return h;
+    return size*(.15-.6*Math.max(0,r-.5)**2)+noise(tx+seed,tz+seed)*size*.045*F*Math.min(1,r*4);
+  };
+
+  /* 樹林（松樹與闊葉樹，實例化繪製） */
+  const n=isTarget?6:Math.round(size/5)+2;
+  const trunks=new THREE.InstancedMesh(trunkGeo,trunkMat,n);
+  const pines=new THREE.InstancedMesh(pineGeo,leafMat,n);
+  const rounds=new THREE.InstancedMesh(roundGeo,leafMat,n);
+  let np=0,nr=0;
+  for(let i=0;i<n;i++){
+    let tx,tz;
+    do{const a=random(0,6.283),rr=random(.1,.68)*size;tx=Math.cos(a)*rr;tz=Math.sin(a)*rr;}
+    while(isTarget&&tx>-size*.34);
+    const ty=topY(tx,tz),k=random(.7,1.5);
+    m.makeScale(k,k,k).setPosition(tx,ty+2.2*k,tz);trunks.setMatrixAt(i,m);
+    if(Math.random()<.55){
+      m.makeScale(k,k,k).setPosition(tx,ty+8*k,tz);pines.setMatrixAt(np,m);
+      pines.setColorAt(np++,c.set(0x2f6b3c).lerp(c2.set(0x4f8f4a),Math.random()));
+    }else{
+      m.makeScale(k,k,k).setPosition(tx,ty+7*k,tz);rounds.setMatrixAt(nr,m);
+      rounds.setColorAt(nr++,c.set(0x5aa24a).lerp(c2.set(Math.random()<.3?0xd9a441:0xa8c24a),Math.random()*.7));
+    }
+  }
+  pines.count=np;rounds.count=nr;
+  [trunks,pines,rounds].forEach(o=>{
+    o.castShadow=true;o.instanceMatrix.needsUpdate=true;
+    if(o.instanceColor)o.instanceColor.needsUpdate=true;
+    group.add(o);
+  });
+
+  if(!isTarget){
+    /* 岩石 */
+    const rocks=new THREE.InstancedMesh(rockGeo,rockMat,4);
+    for(let i=0;i<4;i++){
+      const a=random(0,6.283),rr=random(.3,.8)*size,k=random(.6,1.6);
+      m.makeScale(k,k*.7,k).setPosition(Math.cos(a)*rr,topY(Math.cos(a)*rr,Math.sin(a)*rr)+.3,Math.sin(a)*rr);
+      rocks.setMatrixAt(i,m);
+    }
+    rocks.castShadow=true;group.add(rocks);
+    /* 瀑布 */
+    if(Math.random()<.4){
+      const a=random(0,6.283);
+      const fall=new THREE.Mesh(new THREE.CylinderGeometry(.8,1.8,size*.8,8,1,true),fallMat);
+      fall.position.set(Math.cos(a)*size*.8,-size*.4,Math.sin(a)*size*.8);
+      group.add(fall);
+    }
+  }else{
+    /* 跑道、機場設施 */
+    const rw=new THREE.Mesh(new THREE.BoxGeometry(size*.26,.5,size*1.3),new THREE.MeshStandardMaterial({color:0x3b3e45,roughness:.85}));
+    rw.position.set(0,h+.2,0);rw.receiveShadow=true;group.add(rw);
+    const white=new THREE.MeshBasicMaterial({color:0xf4f4f0});
+    const dash=new THREE.InstancedMesh(new THREE.BoxGeometry(.9,.1,size*.07),white,10);
+    for(let i=0;i<10;i++){m.makeTranslation(0,h+.5,-size*.55+i*size*.122);dash.setMatrixAt(i,m);}
+    group.add(dash);
+    [-1,1].forEach(sx=>{
+      const e=new THREE.Mesh(new THREE.BoxGeometry(.5,.1,size*1.25),white);
+      e.position.set(sx*size*.11,h+.5,0);group.add(e);
+    });
+    const box=(w,hh,d,px,py,pz,color,em)=>{
+      const b=new THREE.Mesh(new THREE.BoxGeometry(w,hh,d),new THREE.MeshStandardMaterial({color,roughness:.7,emissive:em||0,emissiveIntensity:.6}));
+      b.position.set(px,py,pz);b.castShadow=true;group.add(b);
+    };
+    box(5,16,5,size*.5,h+8,size*.1,0xd9dde3);
+    box(7,3,7,size*.5,h+17.5,size*.1,0x2d4a63,0x2d6a9a);
+    box(12,7,18,size*.5,h+3.5,-size*.3,0x9aa3ad);
+    const pole=new THREE.Mesh(new THREE.CylinderGeometry(.25,.25,8,6),new THREE.MeshStandardMaterial({color:0xcccccc}));
+    pole.position.set(size*.3,h+4,size*.35);group.add(pole);
+    const sock=new THREE.Mesh(new THREE.ConeGeometry(1.2,4,8),new THREE.MeshStandardMaterial({color:0xff5533}));
+    sock.rotation.z=-Math.PI/2;sock.position.set(size*.3+2,h+8,size*.35);group.add(sock);
 
     const beacon=new THREE.PointLight(0xffd8a5,3,180);
     beacon.position.set(0,35,0);
@@ -1250,41 +1125,26 @@ function createIsland(x,y,z,size,isTarget=false){
 
     const beam=new THREE.Mesh(
       new THREE.CylinderGeometry(2,13,130,16,1,true),
-      new THREE.MeshBasicMaterial({
-        color:0xffd98f,
-        transparent:true,
-        opacity:.2,
-        side:THREE.DoubleSide,
-        depthWrite:false
-      })
+      new THREE.MeshBasicMaterial({color:0xffd98f,transparent:true,opacity:.2,side:THREE.DoubleSide,depthWrite:false})
     );
     beam.position.y=72;
     group.add(beam);
 
     const beaconRing=new THREE.Mesh(
       new THREE.TorusGeometry(24,1.6,10,48),
-      new THREE.MeshBasicMaterial({
-        color:0xffe6b0,
-        transparent:true,
-        opacity:.9
-      })
+      new THREE.MeshBasicMaterial({color:0xffe6b0,transparent:true,opacity:.9})
     );
     beaconRing.rotation.x=Math.PI/2;
     beaconRing.position.y=38;
     group.add(beaconRing);
 
-    const beaconBall=new THREE.Mesh(
-      new THREE.SphereGeometry(3,16,12),
-      new THREE.MeshBasicMaterial({color:0xffe2a7})
-    );
-
+    const beaconBall=new THREE.Mesh(new THREE.SphereGeometry(3,16,12),new THREE.MeshBasicMaterial({color:0xffe2a7}));
     beaconBall.position.set(0,35,0);
     group.add(beaconBall);
   }
 
   group.position.set(x,y,z);
   scene.add(group);
-
   return group;
 }
 
@@ -1315,10 +1175,11 @@ function createDestination(){
   }
 
   destinationRevealed=false;
+  const targetXSide = Math.random()<.5 ? -1 : 1;
   targetPosition.set(
-    random(-100,100),
-    18,
-    -650
+    targetXSide * random(180,520),
+    random(24,145),
+    random(-1100,-1500)
   );
 
   targetIsland=createIsland(
@@ -1390,6 +1251,8 @@ function resetFlight(){
 
   weatherTimer=0;
   weatherIndex=0;
+  nextWeather=1+Math.floor(Math.random()*(weatherTypes.length-1));
+  flashLevel=0;
   weatherWarningShown=false;
   activeSituation=null;
   activeSituationTime=0;
@@ -1401,7 +1264,7 @@ function resetFlight(){
 }
 
 function startGame(){
-  document.body.classList.add("tool-game-active");
+  document.body.classList.remove("tool-game-active");
   maps=shuffle(options).map((option,index)=>({
     id:index,
     option
@@ -1410,7 +1273,6 @@ function startGame(){
   selectedMap=null;
   lockedOption=null;
 
-  document.getElementById("startScreen").classList.add("hidden");
   document.getElementById("mapScreen").classList.add("active");
 
   document.getElementById("confirmMap").disabled=true;
@@ -1421,13 +1283,13 @@ function startGame(){
 function beginFlight(){
   if(selectedMap===null)return;
 
+  document.body.classList.add("tool-game-active");
   lockedOption=maps[selectedMap].option;
 
   document.getElementById("mapScreen").classList.remove("active");
 
   document.getElementById("hud").classList.add("active");
   document.getElementById("cockpit").classList.remove("hidden");
-  document.getElementById("flightControls").classList.remove("hidden");
   document.getElementById("yokeArea").classList.remove("hidden");
 
   resetFlight();
@@ -1449,6 +1311,7 @@ function showEventAlert(message,type="warning",owner=""){
   alert.querySelector(".event-alert-icon").style.display=
     type==="warning"?"":"none";
   alert.classList.add("visible");
+  $("masterWarn").classList.toggle("on",type==="warning");
   clearTimeout(alertTimeout);
   alertTimeout=null;
 }
@@ -1459,46 +1322,154 @@ function hideEventAlert(owner){
   alertTimeout=null;
   alertOwner=null;
   document.getElementById("eventAlert").classList.remove("visible");
+  $("masterWarn").classList.remove("on");
+}
+
+const $=id=>document.getElementById(id);
+let nextWeather=1,flashLevel=0,flashTimer=3,rainbow=null;
+
+function createRainbow(){
+  rainbow=new THREE.Group();
+  ["#ff4d4d","#ff9f43","#ffe14d","#5ee07a","#4db8ff","#6a5cff","#b05cff"].forEach((c,i)=>{
+    rainbow.add(new THREE.Mesh(
+      new THREE.TorusGeometry(300-i*7,3.6,6,64,Math.PI),
+      new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.5,fog:false,depthWrite:false})
+    ));
+  });
+  rainbow.visible=false;
+  scene.add(rainbow);
+}
+
+function updateWeatherScreens(){
+  const w=weatherTypes[weatherIndex];
+  $("wxIcon").textContent=w.icon;
+  $("wxName").textContent=w.name;
+  $("wxVis").textContent="能見度 "+(w.far>=1400?"10 km+":Math.round(w.far*5)+" m");
 }
 
 function applyWeather(index){
-  const weather=weatherTypes[index];
-
-  scene.fog.color.setHex(weather.fog);
-  scene.background.setHex(weather.fog);
-  scene.fog.near=index===1?40:250;
-  scene.fog.far=index===1?380:1500;
-
-  document.getElementById("weatherValue").textContent=weather.name;
-
+  const w=weatherTypes[index];
+  scene.fog.color.setHex(w.fog);
+  scene.background.setHex(w.fog);
+  scene.fog.near=w.near;
+  scene.fog.far=w.far;
+  ambient.intensity=w.light;
+  const U=skyMat.uniforms;
+  U.bot.value.setHex(w.fog);
+  U.top.value.setHex(index===11?0x02040c:index===6?0x3d4f8f:(index===4||index===8)?0x2b3340:0x2a6fb8)
+    .lerp(U.bot.value,1-[.8,.3,.5,.15,.2,.6,.7,.2,.2,.1,.05,.9][index]);
+  U.sunAmt.value=[1,.3,.6,.1,0,.7,1.3,.05,0,.1,0,.9][index];
+  U.sunCol.value.setHex(index===11?0xbcd0ff:index===6?0xff9a55:0xfff2cf);
+  U.night.value=index===11?1:0;
+  sun.intensity=index===11?.35:2.2;
+  sun.color.setHex(index===11?0x9db4ff:index===6?0xffc98f:0xfff1d8);
+  cloudMats.forEach(m=>m.color.setHex(index===11?0x2a3350:(index===4||index===8)?0x59616e:index===6?0xffc7a8:index===9?0xd6b98a:index===3?0xb8c0c8:0xffffff));
+  $("weatherValue").textContent=w.icon+" "+w.name;
   if(rainParticles){
-    rainParticles.visible=index===4;
+    const p=w.precip;
+    rainParticles.visible=!!p;
+    if(p){
+      rainParticles.material.color.setHex(p.c);
+      rainParticles.material.size=p.s;
+      rainParticles.material.opacity=p.o;
+    }
   }
-
-  turbulence=index===2||index===4?1:0;
+  if(rainbow)rainbow.visible=!!w.rainbow;
+  turbulence=w.turb?1:0;
+  updateWeatherScreens();
 }
 
 function updateWeather(delta){
   weatherTimer+=delta;
-
   if(weatherTimer>=20&&!weatherWarningShown){
-    const upcomingWeather=(weatherIndex+1)%weatherTypes.length;
-    showEventAlert(
-      `即將轉為${weatherTypes[upcomingWeather].name}`,
-      "warning",
-      "weather"
-    );
+    const n=weatherTypes[nextWeather];
+    showEventAlert(`即將轉為${n.name}`,"warning","weather");
+    $("wxNext").textContent="預報 → "+n.icon+n.name;
     weatherWarningShown=true;
   }
-
   if(weatherTimer>=22){
     weatherTimer-=22;
-    weatherIndex=(weatherIndex+1)%weatherTypes.length;
+    weatherIndex=nextWeather;
+    do{nextWeather=Math.floor(Math.random()*weatherTypes.length);}while(nextWeather===weatherIndex);
     applyWeather(weatherIndex);
     weatherWarningShown=false;
     hideEventAlert("weather");
+    $("wxNext").textContent="";
   }
+  const w=weatherTypes[weatherIndex];
+  if(w.lightning){
+    flashTimer-=delta;
+    if(flashTimer<=0){flashLevel=1;flashTimer=random(1.5,5);}
+  }
+  flashLevel=Math.max(0,flashLevel-delta*4);
+  ambient.intensity=w.light+flashLevel*5;
+  $("flash").style.opacity=flashLevel*.55;
+  updateGlass(delta);
 }
+
+/* 擋風玻璃水滴 / 雪融 / 冰雹撞擊 / 沙塵 */
+const fx=$("glassFx"),fxc=fx.getContext("2d");
+let drops=[],dropAcc=0;
+function resizeFx(){fx.width=window.innerWidth;fx.height=window.innerHeight;}
+resizeFx();
+window.addEventListener("resize",resizeFx);
+function clearGlass(){drops=[];fxc.clearRect(0,0,fx.width,fx.height);}
+function updateGlass(delta){
+  const g=weatherTypes[weatherIndex].glass,W=fx.width,H=fx.height;
+  if(g){dropAcc+=g.n*delta;while(dropAcc>=1){dropAcc--;drops.push({x:random(0,W),y:random(0,H*.62),r:random(2,7),life:1,vy:0,g});}}
+  if(drops.length>160)drops.splice(0,drops.length-160);
+  fxc.clearRect(0,0,W,H);
+  drops=drops.filter(d=>{
+    d.life-=d.g.d*delta;
+    if(d.g.s&&d.r>4.5){d.vy+=60*delta;d.y+=d.vy*delta;}
+    if(d.life<=0||d.y>H)return false;
+    const a=Math.min(1,d.life);
+    fxc.fillStyle=`rgba(${d.g.c},${.22*a})`;
+    fxc.strokeStyle=`rgba(255,255,255,${.45*a})`;
+    fxc.beginPath();fxc.ellipse(d.x,d.y,d.r,d.r*(d.g.s?1.25:1),0,0,6.283);fxc.fill();fxc.stroke();
+    fxc.fillStyle=`rgba(255,255,255,${.7*a})`;
+    fxc.beginPath();fxc.arc(d.x-d.r*.3,d.y-d.r*.35,d.r*.25,0,6.283);fxc.fill();
+    return true;
+  });
+}
+
+/* 儀表：PFD 姿態儀 / ND 羅盤 */
+const pfdSVG=i=>`<svg viewBox="0 0 100 100"><defs><clipPath id="pc${i}"><rect x="12" y="12" width="76" height="76"/></clipPath></defs><g clip-path="url(#pc${i})"><g class="adi"><rect x="-80" y="-200" width="260" height="250" fill="#2f86d6"/><rect x="-80" y="50" width="260" height="250" fill="#8b5a2b"/><path d="M-80 50H180" stroke="#fff" stroke-width=".8"/>${[-2,-1,1,2].map(k=>`<path d="M${k%2?42:36} ${50-k*10}H${k%2?58:64}" stroke="#fff" stroke-width=".6"/>`).join("")}</g></g>${[-30,-20,-10,0,10,20,30].map(a=>`<line x1="50" y1="12" x2="50" y2="${a%30?13.5:14.8}" stroke="#fff" stroke-width=".6" transform="rotate(${a} 50 50)"/>`).join("")}<path class="rollp" d="M50 16l-2.2 3.6h4.4z" fill="#ffb020"/><path d="M28 50H44M56 50H72M44 50L50 55L56 50" fill="none" stroke="#ffb020" stroke-width="1.8"/><rect x="0" y="40" width="14" height="20" fill="#000a" stroke="#fff" stroke-width=".4"/><text class="p-spd" x="7" y="53.5" fill="#7dffa6" font-size="6" text-anchor="middle" font-family="monospace">0</text><rect x="86" y="40" width="14" height="20" fill="#000a" stroke="#fff" stroke-width=".4"/><text class="p-alt" x="93" y="53.5" fill="#7dffa6" font-size="5.5" text-anchor="middle" font-family="monospace">0</text><text x="7" y="37" fill="#aef" font-size="4" text-anchor="middle">SPD</text><text x="93" y="37" fill="#aef" font-size="4" text-anchor="middle">ALT</text><text class="p-hdg" x="50" y="9" fill="#fff" font-size="6" text-anchor="middle" font-family="monospace">000</text></svg>`;
+const ndSVG=()=>{
+  let t="";
+  for(let i=0;i<36;i++)t+=`<line x1="50" y1="15" x2="50" y2="${i%3?18:21}" stroke="#cfe" stroke-width=".6" transform="rotate(${i*10} 50 55)"/>`;
+  ["N","E","S","W"].forEach((l,i)=>t+=`<text x="50" y="30" fill="${i?"#fff":"#ffb347"}" font-size="6" text-anchor="middle" transform="rotate(${i*90} 50 55)">${l}</text>`);
+  return `<svg viewBox="0 0 100 100"><circle cx="50" cy="55" r="40" fill="#02060c" stroke="#3a4a5e" stroke-width="1"/><circle cx="50" cy="55" r="22" fill="none" stroke="#3a4a5e" stroke-width=".5" stroke-dasharray="2 2"/><g class="rose">${t}</g><g class="tgt"><path d="M50 22l4 8-4 8-4-8z" fill="#ff4fd8"/><path d="M50 40V52" stroke="#ff4fd8" stroke-width=".8" stroke-dasharray="1.5 1.5"/></g><path d="M50 48l-5 13h10z" fill="#ffd34d"/><path d="M50 10l-3 5h6z" fill="#fff"/><text class="n-dst" x="50" y="98" fill="#7dffa6" font-size="6" text-anchor="middle" font-family="monospace">--</text></svg>`;
+};
+document.querySelectorAll(".pfd").forEach((el,i)=>el.innerHTML=pfdSVG(i));
+document.querySelectorAll(".nd").forEach(el=>el.innerHTML=ndSVG());
+
+function updateInstruments(rel,distance){
+  const D=THREE.MathUtils.radToDeg,all=q=>document.querySelectorAll(q);
+  const bd=D(bank),pd=D(pitch),rd=D(rel),hd=((D(yaw)%360)+360)%360;
+  all(".adi").forEach(g=>g.setAttribute("transform",`rotate(${-bd} 50 50) translate(0 ${pd*1.2})`));
+  all(".rollp").forEach(g=>g.setAttribute("transform",`rotate(${-bd} 50 50)`));
+  all(".p-spd").forEach(t=>t.textContent=Math.round(speed*3.6));
+  all(".p-alt").forEach(t=>t.textContent=Math.round(altitude*10));
+  all(".p-hdg").forEach(t=>t.textContent=String(Math.round(hd)%360).padStart(3,"0"));
+  all(".rose").forEach(g=>g.setAttribute("transform",`rotate(${-hd} 50 55)`));
+  all(".tgt").forEach(g=>g.setAttribute("transform",`rotate(${rd} 50 55)`));
+  all(".n-dst").forEach(t=>t.textContent=Math.round(distance)+" m");
+  const thr=(targetSpeed-55)/125;
+  all(".lever").forEach(l=>l.style.setProperty("--t",thr));
+  $("thrBar").style.width=thr*100+"%";
+  const s=activeSituation,p=pendingSituation;
+  $("sitName").textContent=s?"⚠ "+s.name:p?"注意 "+p.name:"NORMAL 正常";
+  $("sitName").style.color=s||p?"#ffb347":"#7dffa6";
+  $("sitBar").style.width=s?(activeSituationTime/s.duration*100)+"%":"0%";
+}
+
+/* 儀表板按鍵（按住有效，等同鍵盤） */
+document.querySelectorAll("[data-key]").forEach(b=>{
+  const k=b.dataset.key;
+  b.addEventListener("pointerdown",e=>{keys[k]=true;b.classList.add("on");e.preventDefault();});
+  ["pointerup","pointerleave","pointercancel"].forEach(t=>b.addEventListener(t,()=>{keys[k]=false;b.classList.remove("on");}));
+});
 
 const flightSituations=[
   {name:"側風突襲",type:"crosswind",duration:7},
@@ -1627,8 +1598,11 @@ function updateFlight(delta){
 
   position.y=THREE.MathUtils.clamp(position.y,8,300);
   altitude=position.y;
+  sky.position.copy(position);
+  sun.target.position.copy(position);
+  sun.position.copy(position).add(SUN_OFF);
 
-  const weatherShake=weatherIndex===2?1:weatherIndex===4?.3:0;
+  const weatherShake=weatherTypes[weatherIndex].shake||0;
   const situationShake=activeSituation&&activeSituation.type==="turbulence"
     ?1.8
     :(activeSituation&&activeSituation.type==="gust"?0.9:0);
@@ -1640,11 +1614,16 @@ function updateFlight(delta){
     position.z+Math.cos(shakeTime*15)*.8*windShake
   );
   camera.rotation.order="YXZ";
-  camera.rotation.y=yaw+Math.sin(shakeTime*13)*.03*windShake;
+  camera.rotation.y=-yaw+Math.sin(shakeTime*13)*.03*windShake;
   camera.rotation.x=pitch+Math.sin(shakeTime*19)*.035*windShake;
 
   // 飛機轉彎時的視角傾斜
-  camera.rotation.z=bank*.72+Math.sin(shakeTime*23)*.045*windShake;
+  camera.rotation.z=-bank*.72+Math.sin(shakeTime*23)*.045*windShake;
+
+  if(rainbow&&rainbow.visible){
+    rainbow.position.set(position.x+Math.sin(yaw)*700,position.y-60,position.z-Math.cos(yaw)*700);
+    rainbow.rotation.y=-yaw;
+  }
 
   if(rainParticles&&rainParticles.visible){
     rainParticles.position.copy(position);
@@ -1653,7 +1632,11 @@ function updateFlight(delta){
 
     for(let i=0;i<attr.count;i++){
       let y=attr.getY(i);
-      y-=120*delta;
+      const pr=weatherTypes[weatherIndex].precip;
+      y-=pr.f*delta;
+      let x=attr.getX(i)+pr.d*delta;
+      if(x>300)x-=600;
+      attr.setX(i,x);
 
       if(y< -100)y=300;
 
@@ -1685,20 +1668,7 @@ function updateFlight(delta){
     `rotate(${THREE.MathUtils.radToDeg(relativeBearing)}deg)`;
   document.getElementById("bearingValue").textContent=
     `${relativeBearing>=0?"+":"−"}${Math.round(bearingDegrees)}°`;
-  const gaugeAngles={
-    altitude:-130+(altitude/300)*260,
-    bank:bank*145,
-    speed:-110+((speed-55)/125)*220,
-    navigation:THREE.MathUtils.radToDeg(relativeBearing)*.65
-  };
-  document.querySelectorAll(".cockpit-gauge").forEach(gauge=>{
-    gauge.style.setProperty(
-      "--needle-angle",
-      `${gaugeAngles[gauge.dataset.gauge]}deg`
-    );
-  });
-  document.getElementById("cockpitReadout").textContent=
-    `${Math.round(speed*3.6)} KM/H · ${Math.round(altitude*10)} M`;
+  updateInstruments(relativeBearing,distance);
 
   document.getElementById("speedValue").textContent=
     Math.round(speed*3.6);
@@ -1709,15 +1679,15 @@ function updateFlight(delta){
   document.getElementById("distanceValue").textContent=
     Math.round(distance);
 
-  const landingButton=document.getElementById("landingButton");
-
-  if(distance<120){
-    landingButton.style.display="block";
-  }else if(bearingDegrees>100){
-    landingButton.style.display="none";
-  }else{
-    landingButton.style.display="none";
-  }
+  const horizontalDistance=Math.hypot(
+    position.x-targetPosition.x,
+    position.z-targetPosition.z
+  );
+  const heightDifference=Math.abs(position.y-(targetPosition.y+12));
+  document.getElementById("landingButton").classList.toggle(
+    "ready",
+    horizontalDistance<DESTINATION_ISLAND_RADIUS&&heightDifference<32
+  );
 }
 
 /* =========================
@@ -1736,7 +1706,7 @@ function tryLanding(){
     position.y-(targetPosition.y+12)
   );
 
-  if(horizontalDistance<90&&heightDifference<32){
+  if(horizontalDistance<DESTINATION_ISLAND_RADIUS&&heightDifference<32){
     landed=true;
     gameStarted=false;
 
@@ -1746,18 +1716,16 @@ function tryLanding(){
       targetPosition.z+15
     );
 
-    document.getElementById("landingButton").style.display="none";
+    document.getElementById("landingButton").classList.remove("ready");
     document.getElementById("yokeArea").classList.add("hidden");
 
-    setTimeout(()=>{
-      showResult();
-    },800);
+    showResult();
 
   }else{
     let message="尚未到達適合降落的位置。";
 
-    if(horizontalDistance>=90){
-      message="請繼續朝向浮島飛行，靠近降落跑道。";
+    if(horizontalDistance>=DESTINATION_ISLAND_RADIUS){
+      message="請飛到浮島上方，再嘗試降落。";
     }else if(heightDifference>=32){
       message=position.y>targetPosition.y+44
         ?"高度太高，請按 S 下降。"
@@ -1777,9 +1745,9 @@ function showResult(){
   document.body.classList.remove("tool-game-active");
   document.getElementById("hud").classList.remove("active");
   document.getElementById("cockpit").classList.add("hidden");
-  document.getElementById("flightControls").classList.add("hidden");
   document.getElementById("yokeArea").classList.add("hidden");
 
+  clearGlass();
   document.getElementById("resultValue").textContent=lockedOption;
   document.getElementById("resultScreen").classList.add("active");
   window.PickMeWallet.awardToolCompletion("food-sky");
@@ -1788,8 +1756,6 @@ function showResult(){
 /* =========================
    事件
 ========================= */
-
-document.getElementById("startButton").addEventListener("click",startGame);
 
 document.getElementById("confirmMap").addEventListener("click",beginFlight);
 
@@ -1804,12 +1770,15 @@ document.getElementById("restartButton").addEventListener("click",()=>{
   startGame();
 });
 
+startGame();
+
 /* =========================
    場景建立
 ========================= */
 
 createWorldIslands();
 createRain();
+createRainbow();
 
 /* =========================
    動畫
@@ -1838,8 +1807,7 @@ animate();
 ========================= */
 
 window.addEventListener("resize",()=>{
-  camera.aspect=window.innerWidth/window.innerHeight;
-  camera.updateProjectionMatrix();
+  applyView();
 
   renderer.setSize(window.innerWidth,window.innerHeight);
 });

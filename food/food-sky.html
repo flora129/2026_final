@@ -58,10 +58,7 @@ button{
   background:rgba(244, 253, 255, .88);
   backdrop-filter:blur(8px);
   padding:20px;
-  visibility:hidden;
 }
-
-body.screens-ready .screen{visibility:visible}
 
 #startScreen{display:none!important}
 
@@ -542,12 +539,60 @@ body.tool-game-active .pickme-tool-nav{display:none} /* 遊戲進行中不顯示
 <!-- 地圖選擇 -->
 <div id="mapScreen" class="screen active">
   <div class="panel map-panel">
-    <h1>選擇你的神祕地圖</h1>
+    <h1>選擇神祕地圖</h1>
 
     <div class="map-grid" id="mapGrid"></div>
-    <button class="primary" id="confirmMap" disabled>確認</button>
+    <button class="primary" id="confirmMap" disabled>開始</button>
   </div>
 </div>
+
+<script>
+(()=>{
+  const grid=document.getElementById("mapGrid");
+  const preference=window.PickMeTravelLocation.getPreference()||{city:"臺北市"};
+  const foods=window.PickMeTravelLocation.getFoods(preference.city)||[];
+  const count=foods.length||12;
+  const colors=["#e9b9c6","#c5b8df","#a9cbd8","#d9c49b","#c5d8b2","#e9c9a5","#d9a9a9","#a8c4b8","#c8b2a2","#b8bdd9"];
+  const seals=["#c86e78","#9d81bb","#7da8b5","#d2a34f","#7eaa87","#d18d6c","#b76e83","#8e9fbd","#a88d75","#91b6bd"];
+  const paths=[
+    `<path d="M8 60 Q30 8 52 40 T92 30" fill="none" stroke="#987b5e" stroke-width="2"/>`,
+    `<path d="M10 20 Q40 70 90 15" fill="none" stroke="#987b5e" stroke-width="2"/>`,
+    `<path d="M15 10 L40 30 L20 60 L70 80 L90 40" fill="none" stroke="#987b5e" stroke-width="2"/>`,
+    `<path d="M10 45 Q30 10 50 45 Q70 80 90 35" fill="none" stroke="#987b5e" stroke-width="2"/>`,
+    `<path d="M15 15 L85 15 L85 85 L15 85 Z" fill="none" stroke="#987b5e" stroke-width="1.5"/>`,
+    `<circle cx="50" cy="50" r="28" fill="none" stroke="#987b5e" stroke-width="2"/>`,
+    `<path d="M10 75 L35 20 L55 65 L80 10" fill="none" stroke="#987b5e" stroke-width="2"/>`,
+    `<path d="M15 20 Q50 0 85 20 Q50 100 15 20" fill="none" stroke="#987b5e" stroke-width="2"/>`
+  ];
+  const decorations=[
+    `<circle cx="22" cy="25" r="5" fill="#bd9872"/>`,
+    `<path d="M70 20 l8 12 -8 12 -8 -12z" fill="#bd9872"/>`,
+    `<path d="M25 70 l8 -14 8 14z" fill="#bd9872"/>`,
+    `<circle cx="75" cy="68" r="8" fill="none" stroke="#bd9872" stroke-width="2"/>`,
+    `<path d="M50 15 l5 10 -5 10 -5 -10z" fill="#bd9872"/>`
+  ];
+  for(let index=0;index<count;index++){
+    const card=document.createElement("div");
+    const seal=seals[(index*3+2)%seals.length];
+    card.className="map-card";
+    card.style.background=colors[index%colors.length];
+    card.innerHTML=`
+      <div class="parchment" style="--rotation:${Math.random()*8-4}deg">
+        <div class="map-art">
+          <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+            ${paths[index%paths.length]}
+            ${decorations[(index*3)%decorations.length]}
+            <circle cx="${20+(index*13)%65}" cy="${20+(index*17)%65}" r="3" fill="#b98c67"/>
+          </svg>
+        </div>
+        <div class="map-ribbon" style="background:${seal}"></div>
+        <div class="map-seal" style="background:${seal}"></div>
+      </div>
+    `;
+    grid.appendChild(card);
+  }
+})();
+</script>
 
 <!-- 飛行 HUD -->
 <div id="hud">
@@ -876,6 +921,24 @@ function createMapSVG(seed){
 
 function renderMaps(){
   const grid=document.getElementById("mapGrid");
+  const selectMap=(card,index)=>{
+    document.querySelectorAll(".map-card").forEach(el=>{
+      el.classList.remove("selected");
+    });
+
+    card.classList.add("selected");
+    selectedMap=index;
+    document.getElementById("confirmMap").disabled=false;
+  };
+
+  if(grid.children.length===maps.length){
+    [...grid.children].forEach((card,index)=>{
+      card.classList.remove("selected");
+      card.onclick=()=>selectMap(card,index);
+    });
+    return;
+  }
+
   grid.innerHTML="";
 
   maps.forEach((map,index)=>{
@@ -896,15 +959,7 @@ function renderMaps(){
       </div>
     `;
 
-    card.addEventListener("click",()=>{
-      document.querySelectorAll(".map-card").forEach(el=>{
-        el.classList.remove("selected");
-      });
-
-      card.classList.add("selected");
-      selectedMap=index;
-      document.getElementById("confirmMap").disabled=false;
-    });
+    card.onclick=()=>selectMap(card,index);
 
     grid.appendChild(card);
   });
@@ -1215,7 +1270,7 @@ function resetFlight(){
 }
 
 function startGame(){
-  document.body.classList.add("tool-game-active");
+  document.body.classList.remove("tool-game-active");
   maps=shuffle(options).map((option,index)=>({
     id:index,
     option
@@ -1234,6 +1289,7 @@ function startGame(){
 function beginFlight(){
   if(selectedMap===null)return;
 
+  document.body.classList.add("tool-game-active");
   lockedOption=maps[selectedMap].option;
 
   document.getElementById("mapScreen").classList.remove("active");
@@ -1729,7 +1785,6 @@ startGame();
 createWorldIslands();
 createRain();
 createRainbow();
-document.body.classList.add("screens-ready");
 
 /* =========================
    動畫
