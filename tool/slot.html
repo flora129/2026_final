@@ -72,9 +72,10 @@ body {
     -webkit-user-drag: none;
 }
 
-/* ===== 轉輪文字 ===== */
+/* ===== 垂直滾動轉輪 ===== */
 
 .symbol {
+    position: relative;
     width: 100%;
     height: 100%;
     display: flex;
@@ -83,24 +84,55 @@ body {
     overflow: hidden;
 }
 
-.symbol-label {
-    font-weight: 900;
-    color: #6b4a3a;
-    text-align: center;
+.reel-track {
+    position: absolute;
+    inset: 0 0 auto;
+    display: flex;
+    flex-direction: column;
     width: 100%;
-    line-height: 1.25;
+    will-change: transform;
+    animation: reelRoll .48s linear infinite;
+}
+
+.reel-cell {
+    flex: 0 0 auto;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.symbol-item {
+    width: 88%;
+    height: 88%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+}
+
+.symbol-image {
+    display: block;
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    pointer-events: none;
+    user-select: none;
+    -webkit-user-drag: none;
+}
+
+.symbol-label {
+    color: #6b4a3a;
+    font-weight: 900;
+    font-size: 3.5cqw;
+    line-height: 1.1;
+    text-align: center;
     overflow-wrap: anywhere;
-    word-break: break-all;
-    font-size: 4.6cqw;
+    word-break: break-word;
 }
 
-.wrapper.spinning .symbol:not(.stopped) {
-    animation: symbolFlash .12s infinite alternate;
-}
-
-@keyframes symbolFlash {
-    from { transform: translateY(-5px) scale(.94); opacity: .75; }
-    to   { transform: translateY(5px) scale(1.04); opacity: 1; }
+@keyframes reelRoll {
+    to { transform: translateY(-20%); }
 }
 
 /* 整台機器（含拉桿）一起晃，拉桿和圓軸不會晃出縫隙 */
@@ -345,79 +377,46 @@ body {
 <script>
 
 
-/* ===== 三組抽選資料 ===== */
+/* ===== 共用動物選項 ===== */
 
-const people = [
-    "1", "2", "3", "4", "5", "6"
+const SLOT_SYMBOLS = [
+    { value: "熊", src: "../images/slot/bear.png", alt: "熊" },
+    { value: "小鳥", src: "../images/slot/bird.png", alt: "小鳥" },
+    { value: "兔子", src: "../images/slot/bunny.png", alt: "兔子" },
+    { value: "貓", src: "../images/slot/cat.png", alt: "貓" },
+    { value: "狗", src: "../images/slot/dog.png", alt: "狗" },
+    { value: "狐狸", src: "../images/slot/fox.png", alt: "狐狸" },
+    { value: "企鵝", src: "../images/slot/pingue.png", alt: "企鵝" }
 ];
+const LEGACY_OPTION_SYMBOLS = new Map([
+    ["選項一", "熊"],
+    ["選項二", "小鳥"],
+    ["選項三", "兔子"]
+]);
+const groups = [SLOT_SYMBOLS.map((symbol) => symbol.value)];
 window.PickMePageData = window.PickMePageData || {};
-window.PickMePageData.people = people;
+window.PickMePageData.slotOptions = groups[0];
 
-const locations = [
-    "超商",
-    "公園",
-    "操場",
-    "人行道",
-    "餐廳",
-    "飲料店",
-    "十字路口",
-    "服飾店",
-    "地下街",
-    "公車上",
-    "操場",
-    "捷運站",
-    "便利商店",
-    "洗手間"
-];
-window.PickMePageData = window.PickMePageData || {};
-window.PickMePageData.locations = locations;
-
-const activities = [
-    "跳減肥操",
-    "學狼叫",
-    "喊今天辛苦了",
-    "稱讚陌生人",
-    "唱歌",
-    "伏地挺身",
-    "喊我威力彩中兩億",
-    "跳太空步",
-    "護送陌生人",
-    "拿香蕉當電話",
-    "狗熊哆嗦毛",
-    "喊歐爸撒浪嘿",
-    "閃身步",
-    "浪子踢球",
-    "跳BAD",
-    "翻拍迷因",
-    "假裝成藝人",
-];
-window.PickMePageData = window.PickMePageData || {};
-window.PickMePageData.activities = activities;
-
-const groups = [people, locations, activities];
-
-window.setNotebookSlotOptions = (optionsByGroup) => {
-    if (
-        !Array.isArray(optionsByGroup) ||
-        optionsByGroup.length !== groups.length ||
-        optionsByGroup.some((options) => !Array.isArray(options))
-    ) {
+window.setNotebookSlotOptions = (optionsOrGroups) => {
+    const options = Array.isArray(optionsOrGroups) && optionsOrGroups.every((option) => typeof option === "string")
+        ? optionsOrGroups
+        : Array.isArray(optionsOrGroups) && optionsOrGroups.every(Array.isArray)
+            ? optionsOrGroups.flat()
+            : null;
+    if (!options) {
         console.error("拉霸自訂選項格式錯誤，無法同步。");
         return false;
     }
-
-    optionsByGroup.forEach((options, index) => {
-        groups[index].splice(0, groups[index].length, ...options);
-    });
+    groups[0].splice(0, groups[0].length, ...options);
     return true;
 };
 
 /* ===== 工具介紹自訂筆記本串接 ===== */
 
 let customMode = false;
-let customSlotMode = "matching";
 let customReelGroups = [[], [], []];
 let currentCustomResults = [];
+let finalValues = [];
 let hasSpun = false;
 
 window.PickMeIntroTool = {
@@ -427,13 +426,8 @@ window.PickMeIntroTool = {
         return true;
     },
     refresh(config) {
-        const pools = config.groups.map((group) =>
-            group.options
-                .filter((option) => !config.noReplacement || !group.used.includes(option.id))
-                .map((option) => option.value)
-        );
-        customSlotMode = config.mode === "combination" ? "combination" : "matching";
-        customReelGroups = customSlotMode === "combination"
+        const pools = config.groups.map((group) => group.options.map((option) => option.value));
+        customReelGroups = config.mode === "combination"
             ? [0, 1, 2].map((index) => pools[index] || [])
             : [0, 1, 2].map(() => pools[0] || []);
         // 只在還沒轉過時顯示預覽；轉完後保留轉輪實際停下的項目，才會和結果一致。
@@ -461,7 +455,6 @@ const reels = [
 ];
 
 let spinning = false;
-let intervals = [];
 let stopTimers = [];
 
 /* ===== 隨機選項 ===== */
@@ -470,31 +463,71 @@ function randomItem(list) {
     return list[Math.floor(Math.random() * list.length)];
 }
 
-/* ===== 顯示轉輪文字 ===== */
+function displaySymbolValue(value) {
+    return LEGACY_OPTION_SYMBOLS.get(value) || value;
+}
+
+function createSymbolItem(value) {
+    const item = document.createElement("div");
+    item.className = "symbol-item";
+    const symbol = SLOT_SYMBOLS.find((candidate) => candidate.value === displaySymbolValue(value));
+    if (symbol) {
+        const image = document.createElement("img");
+        image.className = "symbol-image";
+        image.src = symbol.src;
+        image.alt = symbol.alt;
+        image.draggable = false;
+        item.appendChild(image);
+    } else {
+        const label = document.createElement("span");
+        label.className = "symbol-label";
+        label.textContent = String(value);
+        item.appendChild(label);
+    }
+    return item;
+}
 
 function showItem(index, value) {
+    reels[index].replaceChildren(createSymbolItem(value));
+}
 
-    const label = document.createElement("div");
-    label.className = "symbol-label";
-    label.innerText = value;
+function reelOptions(index) {
+    const options = SLOT_SYMBOLS.map((symbol) => symbol.value);
+    reelPool(index).forEach((value) => {
+        if (!String(value).trim()) return;
+        const displayValue = displaySymbolValue(value);
+        if (!SLOT_SYMBOLS.some((symbol) => symbol.value === displayValue)) options.push(displayValue);
+    });
+    return options;
+}
 
-    // 依字數縮小字體（單位 cqw = 機台寬度的 1%）
-    const len = [...value].length;
-    let size = 4.8;
-    if (len > 3) size = 3.6;
-    if (len > 6) size = 3.3;
-    if (len > 9) size = 2.7;
-    label.style.fontSize = size + "cqw";
+function startReel(index) {
+    const options = reelOptions(index);
+    const loops = 5;
+    const itemCount = options.length * loops;
+    const track = document.createElement("div");
+    track.className = "reel-track";
+    track.style.height = `${itemCount * 100}%`;
+    track.style.animationDuration = `${0.42 + index * 0.06}s`;
 
-    reels[index].replaceChildren(label);
+    for (let loop = 0; loop < loops; loop += 1) {
+        options.forEach((value) => {
+            const cell = document.createElement("div");
+            cell.className = "reel-cell";
+            cell.style.height = `${100 / itemCount}%`;
+            cell.appendChild(createSymbolItem(value));
+            track.appendChild(cell);
+        });
+    }
+    reels[index].replaceChildren(track);
 }
 
 /* ===== 初始化 ===== */
 
 function init() {
-    showItem(0, "人數");
-    showItem(1, "地點");
-    showItem(2, "活動");
+    showItem(0, SLOT_SYMBOLS[0].value);
+    showItem(1, SLOT_SYMBOLS[1].value);
+    showItem(2, SLOT_SYMBOLS[2].value);
 }
 
 init();
@@ -515,27 +548,28 @@ function spin() {
 
     if (spinning) return;
     msg.classList.remove("is-visible", "win");
+    msg.textContent = "";
     if (customMode) {
         currentCustomResults = window.PickMeIntroNotebook?.choose()?.map((item) => item.value) || [];
         if (currentCustomResults.length < 3) return;
+        finalValues = currentCustomResults.slice(0, 3);
     } else if (groups.some(group => group.length === 0)) {
         return;
+    } else {
+        finalValues = Array.from({ length: 3 }, () => randomItem(groups[0]));
     }
 
     spinning = true;
     hasSpun = true;
     results = [null, null, null];
+    settled = [false, false, false];
 
     wrapper.classList.add("spinning");
     reels.forEach(reel => reel.classList.remove("stopped"));
     stopButtons.forEach((btn, i) => setButtonPressed(i, false));
 
-
-    // 三個轉輪開始快速變換
     reels.forEach((reel, index) => {
-        intervals[index] = setInterval(() => {
-            showItem(index, randomItem(reelPool(index)) || "？");
-        }, 75);
+        startReel(index);
         stopTimers[index] = setTimeout(() => stopReel(index), AUTO_STOP_MS[index]);
     });
 
@@ -543,28 +577,50 @@ function spin() {
 
 /* ===== 停下單一轉輪 ===== */
 
+let settled = [false, false, false];
+
 function stopReel(index) {
 
     if (!spinning || results[index] !== null) return;
 
-    clearInterval(intervals[index]);
     clearTimeout(stopTimers[index]);
     reels[index].classList.add("stopped");
     setButtonPressed(index, true);
 
-    const finalValue = customMode
-        ? currentCustomResults[index]
-        : randomItem(groups[index]);
+    const finalValue = finalValues[index];
     results[index] = finalValue;
-    showItem(index, finalValue);
-
-    // 三個轉輪全部停止
-    if (results.every(value => value !== null)) {
-        wrapper.classList.remove("spinning");
-        showResult(results);
-        setTimeout(() => stopButtons.forEach((btn, i) => setButtonPressed(i, false)), 400);
+    const track = reels[index].querySelector(".reel-track");
+    if (!track) {
+        settleReel(index, finalValue);
+        return;
     }
 
+    const options = reelOptions(index);
+    const cellHeight = reels[index].clientHeight;
+    const currentY = new DOMMatrixReadOnly(getComputedStyle(track).transform).m42;
+    const currentIndex = Math.floor(Math.max(0, -currentY) / cellHeight);
+    const valueIndex = Math.max(0, options.indexOf(displaySymbolValue(finalValue)));
+    const targetIndex = currentIndex + options.length + valueIndex;
+
+    track.style.animation = "none";
+    track.style.transform = `translateY(${currentY}px)`;
+    void track.offsetHeight;
+    track.style.transition = "transform 800ms cubic-bezier(.15, .7, .25, 1)";
+    track.style.transform = `translateY(${-targetIndex * cellHeight}px)`;
+    track.addEventListener("transitionend", (event) => {
+        if (event.propertyName === "transform") settleReel(index, finalValue);
+    }, { once: true });
+
+}
+
+function settleReel(index, value) {
+    showItem(index, value);
+    settled[index] = true;
+    if (!results.every((result) => result !== null) || !settled.every(Boolean)) return;
+    wrapper.classList.remove("spinning");
+    spinning = false;
+    showResult(results);
+    setTimeout(() => stopButtons.forEach((btn, i) => setButtonPressed(i, false)), 400);
 }
 
 stopButtons.forEach(btn => {
@@ -575,47 +631,19 @@ stopButtons.forEach(btn => {
 
 function showResult(results) {
 
-    spinning = false;
+    const isLine = results.every((value) => value === results[0]);
+    const record = isLine
+        ? `恭喜連線！${results.join(" × ")}`
+        : results.join(" × ");
+    window.PickMeIntroNotebook?.record(record);
+    if (!isLine) return;
 
-    if (customMode) {
-        const isLine = customSlotMode === "matching" && results.every((value) => value === results[0]);
-        const text = isLine ? `連線！${results.join(" × ")}` : results.join(" × ");
-        msg.innerHTML = `<span class="result-bounce"></span>`;
-        msg.querySelector(".result-bounce").textContent = text;
-        msg.style.color = "#c4631c";
-        msg.classList.add("win", "is-visible");
-        window.PickMeWallet?.awardToolCompletion("challenge-slot");
-        window.PickMeIntroNotebook?.record(text);
-        return;
-    }
-
-    const [peopleCount, location, activity] = results;
-    const count = Number(peopleCount);
-
-    let resultParts;
-
-    if (count === 0) {
-        resultParts = [
-            `請你自己在`,
-            location,
-            activity
-        ];
-    } else {
-        resultParts = [
-            `邀請${count - 1}個人跟你一起在`,
-            location,
-            activity
-        ];
-    }
-
-    // 每個文字區塊使用相同動畫，同時開始跳動
-    msg.innerHTML = `<span class="result-bounce">${resultParts.join("")}</span>`;
-
+    const text = "恭喜連線！";
+    msg.textContent = text;
     msg.style.color = "#c4631c";
     msg.classList.add("win");
     msg.classList.add("is-visible");
-    window.PickMeWallet.awardToolCompletion("challenge-slot");
-
+    window.PickMeWallet?.awardToolCompletion("challenge-slot");
 }
 
 /* ===== 實體拉桿操作 ===== */

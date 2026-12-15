@@ -25,9 +25,10 @@
     challenge: '社牛大挑戰',
     outfit: '穿什麼',
   };
+  const SLOT_DEFAULT_OPTIONS = ['熊', '小鳥', '兔子', '貓', '狗', '狐狸', '企鵝'];
   const limits = { slot: 3, claw: 5 };
   const defaultOptionCounts = {
-    gacha: 10, slot: 3, claw: 5, wheel: 5, card: 3,
+    gacha: 10, slot: 7, claw: 5, wheel: 5, card: 3,
     catcher: 5, dice: 5, fish: 5, flower: 5, gachagacha: 5, house: 5,
     maze: 5, mole: 5, poke: 5, popsicle: 5, puzzle: 5, rhythm: 5,
     sky: 5, spiral: 5, teeth: 5
@@ -73,17 +74,20 @@
         used: [],
       }));
     }
-    if (tool === 'slot' && mode === 'combination') {
-      return ['一', '二', '三'].map((number, index) => ({
+    if (tool === 'slot') {
+      const makeGroup = (label) => ({
         id: newId(),
-        label: `類別 ${index + 1}`,
-        options: [{ id: newId(), value: `選項${number}` }],
+        label,
+        options: SLOT_DEFAULT_OPTIONS.map((value) => ({ id: newId(), value })),
         used: [],
-      }));
+      });
+      return mode === 'combination'
+        ? [1, 2, 3].map((index) => makeGroup(`類別 ${index}`))
+        : [makeGroup('小動物')];
     }
     return [{
       id: newId(),
-      label: tool === 'slot' ? '選項類別' : '自訂選項',
+      label: '自訂選項',
       options: Array.from({ length: defaultOptionCounts[tool] || 3 }, (_, index) => ({
         id: newId(),
         value: `選項${toChineseNumber(index + 1)}`,
@@ -112,10 +116,11 @@
     return `${Date.now().toString(36)}-${sequence.toString(36)}`;
   }
 
-  function normalizeGroups(groups) {
-    if (!Array.isArray(groups)) return initialGroups();
+  function normalizeGroups(groups, mode = 'matching') {
+    if (!Array.isArray(groups)) return initialGroups(mode);
     const maximum = limits[tool] || (tool === 'card' ? 3 : 1);
-    const normalized = groups.slice(0, maximum).map((group, index) => ({
+    const sourceGroups = groups.slice(0, maximum);
+    const normalized = sourceGroups.map((group, index) => ({
       id: typeof group.id === 'string' ? group.id : newId(),
       label: tool === 'card' ? ['SSR', 'SR', 'R'][index] : String(group.label || `類別 ${index + 1}`).trim(),
       options: Array.isArray(group.options)
@@ -129,6 +134,57 @@
     if (tool === 'card') {
       return ['SSR', 'SR', 'R'].map((label, index) =>
         normalized[index] || { id: newId(), label, options: [], used: [] });
+    }
+    if (tool === 'slot') {
+      const upgradeOptions = (options) => {
+        const legacyOptions = new Set(['選項一', '選項二', '選項三']);
+        const savedOptions = options.filter((option) => !legacyOptions.has(option.value));
+        if (savedOptions.length === 0) return SLOT_DEFAULT_OPTIONS.map((value) => ({ id: newId(), value }));
+        const defaults = SLOT_DEFAULT_OPTIONS.flatMap((value) => {
+          const existing = savedOptions.filter((option) => option.value === value);
+          return existing.length ? existing : [{ id: newId(), value }];
+        });
+        defaults.push(...savedOptions.filter((option) => !SLOT_DEFAULT_OPTIONS.includes(option.value)));
+        return defaults;
+      };
+      if (mode === 'matching') {
+        let savedOptions = normalized.flatMap((group) => group.options);
+        if (normalized.length > 1) {
+          const seenAnimals = new Set();
+          savedOptions = savedOptions.filter((option) => {
+            if (!SLOT_DEFAULT_OPTIONS.includes(option.value)) return true;
+            if (seenAnimals.has(option.value)) return false;
+            seenAnimals.add(option.value);
+            return true;
+          });
+        }
+        const options = upgradeOptions(savedOptions);
+        const optionIds = new Set(options.map((option) => option.id));
+        return [{
+          id: normalized[0]?.id || newId(),
+          label: '小動物',
+          options,
+          used: [...new Set(normalized.flatMap((group) => group.used).filter((id) => optionIds.has(id)))],
+        }];
+      }
+      return [0, 1, 2].map((index) => {
+        const group = normalized[index] || {
+          id: newId(),
+          label: `類別 ${index + 1}`,
+          options: [],
+          used: [],
+        };
+        const options = upgradeOptions(group.options);
+        const optionIds = new Set(options.map((option) => option.id));
+        return {
+          ...group,
+          label: ['小動物', '共用選項', '選項類別'].includes(group.label)
+            ? `類別 ${index + 1}`
+            : group.label || `類別 ${index + 1}`,
+          options,
+          used: group.used.filter((id) => optionIds.has(id)),
+        };
+      });
     }
     return normalized.length ? normalized : initialGroups();
   }
@@ -188,8 +244,8 @@
 
   function loadState() {
     if (favoriteConfig) {
-      state.groups = normalizeGroups(favoriteConfig.groups);
       state.mode = favoriteConfig.mode === 'combination' ? 'combination' : 'matching';
+      state.groups = normalizeGroups(favoriteConfig.groups, state.mode);
       state.noReplacementExplicit = favoriteConfig.noReplacementExplicit === true
         && typeof favoriteConfig.noReplacement === 'boolean';
       state.noReplacement = state.noReplacementExplicit ? favoriteConfig.noReplacement : true;
@@ -197,8 +253,8 @@
       return;
     }
     if (draftConfig) {
-      state.groups = normalizeGroups(draftConfig.groups);
       state.mode = draftConfig.mode === 'combination' ? 'combination' : 'matching';
+      state.groups = normalizeGroups(draftConfig.groups, state.mode);
       state.noReplacementExplicit = draftConfig.noReplacementExplicit === true
         && typeof draftConfig.noReplacement === 'boolean';
       state.noReplacement = state.noReplacementExplicit ? draftConfig.noReplacement : true;
@@ -209,8 +265,8 @@
     try {
       const saved = JSON.parse(localStorage.getItem(pageStateId) || 'null');
       if (!saved) return;
-      state.groups = normalizeGroups(saved.groups);
       state.mode = saved.mode === 'combination' ? 'combination' : 'matching';
+      state.groups = normalizeGroups(saved.groups, state.mode);
       state.noReplacementExplicit = saved.noReplacementExplicit === true
         && typeof saved.noReplacement === 'boolean';
       state.noReplacement = state.noReplacementExplicit ? saved.noReplacement : true;
@@ -353,7 +409,7 @@
     const slotMode = tool === 'slot'
       ? `<fieldset class="tool-notebook-mode"><legend>拉霸結果方式</legend>
           <label><input type="radio" name="tool-slot-mode" value="matching" checked><span><strong>同類連連看</strong><small>三個轉輪抽同一類選項，三項相同即連線。</small></span></label>
-          <label><input type="radio" name="tool-slot-mode" value="combination"><span><strong>異類組合搭配</strong><small>各類別各抽一項，顯示搭配結果。</small></span></label>
+          <label><input type="radio" name="tool-slot-mode" value="combination"><span><strong>異類組合搭配</strong><small>各類別各抽一項，三項相同才顯示連線。</small></span></label>
         </fieldset>`
       : '';
     book.innerHTML = `
@@ -366,21 +422,27 @@
       </nav>
       <div class="tool-notebook-content">
         <section class="tool-notebook-page is-active" data-page-panel="records">
-          <h3>抽取記錄</h3><p class="tool-notebook-help">每次完成抽取後，結果會記錄在這裡。</p>
+          <h3>抽取記錄</h3><p class="tool-notebook-help">${tool === 'slot'
+            ? '每次轉動完成後，三個轉輪的結果都會記錄在這裡。'
+            : '每次完成抽取後，結果會記錄在這裡。'}</p>
           <ol class="tool-notebook-records"></ol><button class="tool-notebook-clear" type="button">清除記錄</button>
         </section>
         <section class="tool-notebook-page" data-page-panel="edit">
           <h3>選項編輯</h3>
           <p class="tool-notebook-help">${tool === 'card'
             ? '設定每個項目放入工具的數量，數量越多，抽中的機率越高。'
+            : tool === 'slot'
+              ? '同類連連看共用一組選項；異類組合搭配可分別編輯三個類別。'
             : '內容完全依照你輸入的選項抽取，不會以預設項目補足。可調整每個項目的數量，數量越多越容易抽中。'}</p>
           ${slotMode}${categoryEditor}
         </section>
         <section class="tool-notebook-page" data-page-panel="settings">
           <h3>其他設定</h3>
-          <p class="tool-notebook-help">調整抽取方式與筆記本提示音效。</p>
+          <p class="tool-notebook-help">${tool === 'slot'
+            ? '調整抽取後是否不放回，以及拉霸提示音效。'
+            : '調整抽取方式與筆記本提示音效。'}</p>
           <label class="tool-notebook-switch"><span><strong>抽取後不放回</strong><small>抽過的選項在補回前不會重複。</small></span><input type="checkbox" data-setting="noReplacement"><i></i></label>
-          <label class="tool-notebook-switch"><span><strong>提示音效</strong><small>自訂抽取結果時播放輕柔提示音。</small></span><input type="checkbox" data-setting="sound"><i></i></label>
+          <label class="tool-notebook-switch"><span><strong>提示音效</strong><small>${tool === 'slot' ? '每次開始轉動時播放輕柔提示音。' : '自訂抽取結果時播放輕柔提示音。'}</small></span><input type="checkbox" data-setting="sound"><i></i></label>
           <button class="tool-notebook-save-favorite" type="button">☆ 儲存目前設定至 Favorite</button>
           <label class="tool-notebook-favorite-name">收藏名稱<input type="text" maxlength="60" placeholder="${toolNames[tool]}自訂設定"></label>
           <button class="tool-notebook-refill" type="button">補回所有抽取選項</button>
@@ -453,7 +515,7 @@
       input.checked = input.value === state.mode;
       input.addEventListener('change', () => {
         state.mode = input.value;
-        if (state.mode === 'combination' && state.groups.length < 2) state.groups.push(emptyGroup());
+        state.groups = normalizeGroups(state.groups, state.mode);
         synchronize();
         renderOptions();
       });
@@ -478,7 +540,9 @@
     const input = document.createElement('input');
     input.type = 'text';
     input.maxLength = 500;
-    input.placeholder = '留白會自動新增選項';
+    input.placeholder = tool === 'slot' && state.mode === 'matching'
+      ? '輸入選項，三個轉輪共用'
+      : '留白會自動新增選項';
     input.setAttribute('aria-label', `新增至${group.label}`);
     const button = document.createElement('button');
     button.className = 'tool-notebook-add-option';
@@ -568,10 +632,10 @@
   function addGroup() {
     const maximum = limits[tool];
     if (tool === 'slot' && state.mode === 'matching') {
-      setStatus('同類連連看模式只需設定一個選項類別。');
+      setStatus('同類連線模式只使用一組選項。');
       return;
     }
-    if (state.groups.length >= maximum) {
+    if (maximum && state.groups.length >= maximum) {
       setStatus(`${toolNames[tool]}最多設定 ${maximum} 個類別。`);
       return;
     }
@@ -608,7 +672,7 @@
         synchronize();
       });
       heading.append(label);
-      if (state.groups.length > 1) {
+      if (state.groups.length > 1 && !(tool === 'slot' && state.mode === 'combination')) {
         const remove = document.createElement('button');
         remove.type = 'button';
         remove.textContent = '刪除類別';
@@ -666,9 +730,41 @@
 
   function choose() {
     const selections = [];
+    if (tool === 'slot') {
+      const drawTargets = state.mode === 'matching'
+        ? [state.groups[0], state.groups[0], state.groups[0]]
+        : state.groups.slice(0, 3);
+      if (drawTargets.length !== 3 || drawTargets.some((group) => !group)) return null;
+      const availableOptions = (group) => group.options.filter((option) =>
+        option.value.trim() && (!state.noReplacement || !group.used.includes(option.id)));
+      if (state.noReplacement && drawTargets.some((group) => !availableOptions(group).length)) {
+        drawTargets.forEach((group) => { group.used = []; });
+      }
+      for (const group of drawTargets) {
+        const available = availableOptions(group);
+        if (!available.length) return null;
+        const selected = available[Math.floor(Math.random() * available.length)];
+        selections.push({
+          value: selected.value,
+          rarity: null,
+          group,
+          id: selected.id,
+          index: available.findIndex((option) => option.id === selected.id),
+        });
+      }
+      if (state.noReplacement) {
+        selections.forEach(({ group, id }) => {
+          if (!group.used.includes(id)) group.used.push(id);
+        });
+      }
+      if (state.sound) playSound();
+      persist();
+      window.PickMeIntroTool?.refresh?.(getConfig());
+      return selections;
+    }
     const targets = tool === 'card'
       ? state.groups.flatMap((group) => group.options.map((option) => ({ ...option, group })))
-      : tool === 'slot' && state.mode === 'matching' ? [state.groups[0]] : state.groups;
+      : state.groups;
     if (tool === 'card') {
       const available = targets.filter(({ group, id, value }) =>
         value.trim() && (!state.noReplacement || !group.used.includes(id)));
@@ -679,11 +775,7 @@
       persist();
       return [{ value: selected.value, rarity: selected.group.label, group: selected.group, id: selected.id, index: available.findIndex((option) => option.id === selected.id) }];
     }
-    // 拉霸「同類連連看」：三個轉輪各自從同一類抽，三項相同才算連線。
-    const drawTargets = tool === 'slot' && state.mode === 'matching'
-      ? [targets[0], targets[0], targets[0]]
-      : targets;
-    for (const group of drawTargets) {
+    for (const group of targets) {
       let available = group.options.filter((option) => option.value.trim());
       if (state.noReplacement) available = available.filter((option) => !group.used.includes(option.id));
       if (!available.length) return null;
@@ -706,8 +798,12 @@
       return state.groups.some((group) => group.options.some((option) =>
         option.value.trim() && (!state.noReplacement || !group.used.includes(option.id))));
     }
-    const targets = tool === 'slot' && state.mode === 'matching' ? state.groups.slice(0, 1) : state.groups;
-    return targets.length > 0 && targets.every((group) => group.options.some((option) =>
+    if (tool === 'slot') {
+      const targets = state.mode === 'matching' ? state.groups.slice(0, 1) : state.groups.slice(0, 3);
+      return targets.length === (state.mode === 'matching' ? 1 : 3)
+        && targets.every((group) => group.options.some((option) => option.value.trim()));
+    }
+    return state.groups.length > 0 && state.groups.every((group) => group.options.some((option) =>
       option.value.trim() && (!state.noReplacement || !group.used.includes(option.id))));
   }
 

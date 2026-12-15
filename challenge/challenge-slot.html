@@ -72,11 +72,39 @@ body {
     -webkit-user-drag: none;
 }
 
-/* ===== 轉輪文字 ===== */
+/* ===== 垂直滾動轉輪 ===== */
 
 .symbol {
+    position: relative;
     width: 100%;
     height: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+}
+
+.reel-track {
+    position: absolute;
+    inset: 0 0 auto;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    will-change: transform;
+    animation: reelRoll .48s linear infinite;
+}
+
+.reel-cell {
+    flex: 0 0 auto;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.symbol-item {
+    width: 88%;
+    height: 88%;
     display: flex;
     justify-content: center;
     align-items: center;
@@ -94,13 +122,8 @@ body {
     font-size: 4.6cqw;
 }
 
-.wrapper.spinning .symbol:not(.stopped) {
-    animation: symbolFlash .12s infinite alternate;
-}
-
-@keyframes symbolFlash {
-    from { transform: translateY(-5px) scale(.94); opacity: .75; }
-    to   { transform: translateY(5px) scale(1.04); opacity: 1; }
+@keyframes reelRoll {
+    to { transform: translateY(-20%); }
 }
 
 /* 整台機器（含拉桿）一起晃，拉桿和圓軸不會晃出縫隙 */
@@ -426,8 +449,9 @@ const reels = [
 ];
 
 let spinning = false;
-let intervals = [];
 let stopTimers = [];
+let settled = [false, false, false];
+let spinOptions = [];
 
 /* ===== 隨機選項 ===== */
 
@@ -437,21 +461,52 @@ function randomItem(list) {
 
 /* ===== 顯示轉輪文字 ===== */
 
-function showItem(index, value) {
-
+function createSymbolLabel(value) {
     const label = document.createElement("div");
     label.className = "symbol-label";
-    label.innerText = value;
+    label.textContent = String(value);
 
     // 依字數縮小字體（單位 cqw = 機台寬度的 1%）
-    const len = [...value].length;
+    const len = [...String(value)].length;
     let size = 4.8;
     if (len > 3) size = 3.6;
     if (len > 6) size = 3.3;
     if (len > 9) size = 2.7;
     label.style.fontSize = size + "cqw";
 
-    reels[index].replaceChildren(label);
+    return label;
+}
+
+function createSymbolItem(value) {
+    const item = document.createElement("div");
+    item.className = "symbol-item";
+    item.appendChild(createSymbolLabel(value));
+    return item;
+}
+
+function showItem(index, value) {
+    reels[index].replaceChildren(createSymbolItem(value));
+}
+
+function startReel(index, options) {
+    const loops = 5;
+    const itemCount = options.length * loops;
+    const track = document.createElement("div");
+    track.className = "reel-track";
+    track.style.height = `${itemCount * 100}%`;
+    track.style.animationDuration = `${0.42 + index * 0.06}s`;
+
+    for (let loop = 0; loop < loops; loop += 1) {
+        options.forEach((value) => {
+            const cell = document.createElement("div");
+            cell.className = "reel-cell";
+            cell.style.height = `${100 / itemCount}%`;
+            cell.appendChild(createSymbolItem(value));
+            track.appendChild(cell);
+        });
+    }
+
+    reels[index].replaceChildren(track);
 }
 
 /* ===== 初始化 ===== */
@@ -480,23 +535,21 @@ function spin() {
 
     if (spinning) return;
     msg.classList.remove("is-visible", "win");
-    if (groups.some(group => group.length === 0)) {
+    spinOptions = groups.map(group => group.slice());
+    if (spinOptions.some(group => group.length === 0)) {
         return;
     }
 
     spinning = true;
     results = [null, null, null];
+    settled = [false, false, false];
 
     wrapper.classList.add("spinning");
     reels.forEach(reel => reel.classList.remove("stopped"));
     stopButtons.forEach((btn, i) => setButtonPressed(i, false));
 
-
-    // 三個轉輪開始快速變換
     reels.forEach((reel, index) => {
-        intervals[index] = setInterval(() => {
-            showItem(index, randomItem(groups[index]));
-        }, 75);
+        startReel(index, spinOptions[index]);
         stopTimers[index] = setTimeout(() => stopReel(index), AUTO_STOP_MS[index]);
     });
 
@@ -508,22 +561,44 @@ function stopReel(index) {
 
     if (!spinning || results[index] !== null) return;
 
-    clearInterval(intervals[index]);
     clearTimeout(stopTimers[index]);
     reels[index].classList.add("stopped");
     setButtonPressed(index, true);
 
-    const finalValue = randomItem(groups[index]);
+    const finalValue = randomItem(spinOptions[index]);
     results[index] = finalValue;
-    showItem(index, finalValue);
-
-    // 三個轉輪全部停止
-    if (results.every(value => value !== null)) {
-        wrapper.classList.remove("spinning");
-        showResult(results);
-        setTimeout(() => stopButtons.forEach((btn, i) => setButtonPressed(i, false)), 400);
+    const track = reels[index].querySelector(".reel-track");
+    if (!track) {
+        settleReel(index, finalValue);
+        return;
     }
 
+    const cellHeight = reels[index].clientHeight;
+    const transform = getComputedStyle(track).transform;
+    const currentY = transform === "none" ? 0 : new DOMMatrixReadOnly(transform).m42;
+    const currentIndex = Math.floor(Math.max(0, -currentY) / cellHeight);
+    const valueIndex = spinOptions[index].indexOf(finalValue);
+    const targetIndex = currentIndex + spinOptions[index].length + Math.max(0, valueIndex);
+
+    track.style.animation = "none";
+    track.style.transform = `translateY(${currentY}px)`;
+    void track.offsetHeight;
+    track.style.transition = "transform 800ms cubic-bezier(.15, .7, .25, 1)";
+    track.style.transform = `translateY(${-targetIndex * cellHeight}px)`;
+    track.addEventListener("transitionend", (event) => {
+        if (event.propertyName === "transform") settleReel(index, finalValue);
+    }, { once: true });
+
+}
+
+function settleReel(index, value) {
+    showItem(index, value);
+    settled[index] = true;
+    if (!results.every(result => result !== null) || !settled.every(Boolean)) return;
+    wrapper.classList.remove("spinning");
+    spinning = false;
+    showResult(results);
+    setTimeout(() => stopButtons.forEach((btn, i) => setButtonPressed(i, false)), 400);
 }
 
 stopButtons.forEach(btn => {
