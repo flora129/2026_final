@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="zh-TW">
 <head>
@@ -18,6 +17,14 @@
 :root {
     --pink: #f3b2c5;
     --deep-pink: #d87597;
+    --outline: #a23a56;
+
+    /* 蠟筆顆粒質感 */
+    --tex: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' seed='4'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 1.5 -0.62'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+
+    /* 手形滑鼠（指尖為熱點）：平常張開、按下時捏住 */
+    --hand-cursor: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20160%20160%22%20width%3D%2248%22%20height%3D%2248%22%3E%0A%3Cg%20stroke%3D%22%233a2a22%22%20stroke-width%3D%223%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%3E%0A%3Cpath%20d%3D%22M78%2092%20C96%20108%20106%20134%20106%20162%20L156%20162%20C156%20130%20148%20104%20134%2084%20Z%22%20fill%3D%22%23fcd9a0%22%2F%3E%0A%3Cpath%20d%3D%22M114%20156%20C115%20140%20111%20126%20104%20114%22%20fill%3D%22none%22%20stroke%3D%22%23e9b873%22%20stroke-width%3D%222%22%2F%3E%0A%3Cg%20fill%3D%22%23f3c283%22%3E%0A%3Cpath%20d%3D%22M96%20112%20C104%20112%20112%20118%20110%20126%20C108%20133%2096%20134%2088%20130%20C82%20126%2084%20114%2096%20112%20Z%22%2F%3E%0A%3Cpath%20d%3D%22M80%20106%20C90%20106%2096%20114%2092%20122%20C88%20130%2074%20130%2068%20124%20C62%20118%2068%20106%2080%20106%20Z%22%2F%3E%0A%3Cpath%20d%3D%22M64%2098%20C74%2098%2080%20106%2076%20114%20C72%20122%2058%20122%2052%20114%20C48%20106%2054%2098%2064%2098%20Z%22%2F%3E%0A%3C%2Fg%3E%0A%3Cg%20transform%3D%22rotate%2810%2072%2068%29%22%3E%0A%3Cpath%20d%3D%22M84%2052%20C62%2050%2040%2042%2026%2030%20C14%2020%204%2032%2010%2042%20C22%2058%2048%2074%2070%2082%20Z%22%20fill%3D%22%23fcd9a0%22%2F%3E%0A%3Cpath%20d%3D%22M19%2026%20C11%2026%208%2036%2012%2041%20C20%2040%2024%2032%2019%2026%20Z%22%20fill%3D%22%23fff0d2%22%20stroke-width%3D%222%22%2F%3E%0A%3Cpath%20d%3D%22M40%2048%20C44%2052%2048%2054%2052%2056%22%20fill%3D%22none%22%20stroke%3D%22%23e9b873%22%20stroke-width%3D%222%22%2F%3E%0A%3C%2Fg%3E%0A%3Cpath%20d%3D%22M58%2072%20C64%2052%2096%2044%20120%2056%20C144%2068%20150%2098%20134%20112%20C118%20124%2092%20120%2076%20106%20C64%2096%2054%2086%2058%2072%20Z%22%20fill%3D%22%23fcd9a0%22%2F%3E%0A%3Cpath%20d%3D%22M98%2062%20C106%2060%20114%2062%20120%2068%22%20fill%3D%22none%22%20stroke%3D%22%23e9b873%22%20stroke-width%3D%222%22%2F%3E%0A%3Cg%20transform%3D%22rotate%28-10%2080%2092%29%22%3E%0A%3Cpath%20d%3D%22M90%2096%20C66%2096%2046%2082%2032%2064%20C25%2055%2031%2046%2040%2050%20C52%2060%2066%2066%2084%2066%20Z%22%20fill%3D%22%23fcd9a0%22%20stroke%3D%22none%22%2F%3E%0A%3Cpath%20d%3D%22M84%2066%20C66%2066%2052%2060%2040%2050%20C31%2046%2025%2055%2032%2064%20C46%2082%2066%2096%2088%2095%22%20fill%3D%22none%22%2F%3E%0A%3Cpath%20d%3D%22M60%2080%20C64%2082%2068%2083%2072%2083%22%20fill%3D%22none%22%20stroke%3D%22%23e9b873%22%20stroke-width%3D%222%22%2F%3E%0A%3C%2Fg%3E%0A%3C%2Fg%3E%0A%3C%2Fsvg%3E") 7 13, pointer;
+    --hand-cursor-pinch: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20160%20160%22%20width%3D%2248%22%20height%3D%2248%22%3E%0A%3Cg%20stroke%3D%22%233a2a22%22%20stroke-width%3D%223%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%3E%0A%3Cpath%20d%3D%22M78%2092%20C96%20108%20106%20134%20106%20162%20L156%20162%20C156%20130%20148%20104%20134%2084%20Z%22%20fill%3D%22%23fcd9a0%22%2F%3E%0A%3Cpath%20d%3D%22M114%20156%20C115%20140%20111%20126%20104%20114%22%20fill%3D%22none%22%20stroke%3D%22%23e9b873%22%20stroke-width%3D%222%22%2F%3E%0A%3Cg%20fill%3D%22%23f3c283%22%3E%0A%3Cpath%20d%3D%22M96%20112%20C104%20112%20112%20118%20110%20126%20C108%20133%2096%20134%2088%20130%20C82%20126%2084%20114%2096%20112%20Z%22%2F%3E%0A%3Cpath%20d%3D%22M80%20106%20C90%20106%2096%20114%2092%20122%20C88%20130%2074%20130%2068%20124%20C62%20118%2068%20106%2080%20106%20Z%22%2F%3E%0A%3Cpath%20d%3D%22M64%2098%20C74%2098%2080%20106%2076%20114%20C72%20122%2058%20122%2052%20114%20C48%20106%2054%2098%2064%2098%20Z%22%2F%3E%0A%3C%2Fg%3E%0A%3Cg%20transform%3D%22rotate%280%2072%2068%29%22%3E%0A%3Cpath%20d%3D%22M84%2052%20C62%2050%2040%2042%2026%2030%20C14%2020%204%2032%2010%2042%20C22%2058%2048%2074%2070%2082%20Z%22%20fill%3D%22%23fcd9a0%22%2F%3E%0A%3Cpath%20d%3D%22M19%2026%20C11%2026%208%2036%2012%2041%20C20%2040%2024%2032%2019%2026%20Z%22%20fill%3D%22%23fff0d2%22%20stroke-width%3D%222%22%2F%3E%0A%3Cpath%20d%3D%22M40%2048%20C44%2052%2048%2054%2052%2056%22%20fill%3D%22none%22%20stroke%3D%22%23e9b873%22%20stroke-width%3D%222%22%2F%3E%0A%3C%2Fg%3E%0A%3Cpath%20d%3D%22M58%2072%20C64%2052%2096%2044%20120%2056%20C144%2068%20150%2098%20134%20112%20C118%20124%2092%20120%2076%20106%20C64%2096%2054%2086%2058%2072%20Z%22%20fill%3D%22%23fcd9a0%22%2F%3E%0A%3Cpath%20d%3D%22M98%2062%20C106%2060%20114%2062%20120%2068%22%20fill%3D%22none%22%20stroke%3D%22%23e9b873%22%20stroke-width%3D%222%22%2F%3E%0A%3Cg%20transform%3D%22rotate%280%2080%2092%29%22%3E%0A%3Cpath%20d%3D%22M90%2096%20C66%2096%2046%2082%2032%2064%20C25%2055%2031%2046%2040%2050%20C52%2060%2066%2066%2084%2066%20Z%22%20fill%3D%22%23fcd9a0%22%20stroke%3D%22none%22%2F%3E%0A%3Cpath%20d%3D%22M84%2066%20C66%2066%2052%2060%2040%2050%20C31%2046%2025%2055%2032%2064%20C46%2082%2066%2096%2088%2095%22%20fill%3D%22none%22%2F%3E%0A%3Cpath%20d%3D%22M60%2080%20C64%2082%2068%2083%2072%2083%22%20fill%3D%22none%22%20stroke%3D%22%23e9b873%22%20stroke-width%3D%222%22%2F%3E%0A%3C%2Fg%3E%0A%3C%2Fg%3E%0A%3C%2Fsvg%3E") 7 13, pointer;
 }
 
 body {
@@ -29,6 +36,7 @@ body {
     justify-content: center;
     align-items: center;
     overflow-x: hidden;
+    cursor: var(--hand-cursor);
 }
 
 /* 主畫面 */
@@ -36,7 +44,7 @@ body {
 .container {
     width: 100%;
     min-height: 100vh;
-    padding: 25px 15px;
+    padding: 25px 15px 40px;
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -69,8 +77,9 @@ body {
 /* 花朵區域 */
 
 .flower-area {
-    width: min(90vw, 560px);
-    height: min(90vw, 560px);
+    --size: min(90vw, 560px);
+    width: var(--size);
+    height: var(--size);
     position: relative;
     margin: 0 auto;
 }
@@ -80,55 +89,65 @@ body {
     inset: 0;
 }
 
+/* 莖與葉 */
+
+.stem-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    z-index: 0;
+    pointer-events: none;
+}
+
 /* 花瓣 */
 
 .petal {
+    --l: 0.4;
+    --w: 0.18;
+    --rot: 0deg;
+    --bg: #f3b2c5;
+    --fall-x: 0px;
+
     position: absolute;
 
-    width: 48px;
-    height: 165px;
+    width: calc(var(--size) * var(--w));
+    height: calc(var(--size) * var(--l));
 
-    left: calc(50% - 24px);
-    top: calc(50% - 165px);
+    left: calc(50% - var(--size) * var(--w) / 2);
+    top: calc(50% - var(--size) * var(--l) - var(--size) * 0.025);
 
-    transform-origin: 50% 165px;
+    transform-origin: 50% calc(100% + var(--size) * 0.025);
+    transform: rotate(var(--rot));
 
-    border-radius: 50% 50% 45% 45%;
+    border-radius: 50%;
+    border: 4px solid var(--outline);
 
-    background: #f3b2c5;
-    border: 1px solid #e99eb6;
+    background-color: var(--bg);
+    background-image: var(--tex);
 
-    box-shadow: none;
-    filter: none;
+    cursor: var(--hand-cursor);
 
-    cursor: pointer;
-    z-index: 2;
-
-    transition:
-        transform 0.5s ease,
-        opacity 0.5s ease;
 }
 
-.petal:nth-child(even) {
-    background: #f8c5d3;
-    border-color: #edafc1;
-}
+.petal.back  { z-index: 1; }
+.petal.front { z-index: 2; box-shadow: -3px 4px 0 rgba(120, 40, 80, 0.12); }
 
-.petal:hover:not(.removed) {
-    filter: none;
-}
+/* 被摘下的花瓣：動畫由 JS 控制 */
 
-/* 拔下花瓣 */
+.petal.picked {
+    pointer-events: none;
+    z-index: 8;
+}
 
 .petal.removed {
-    opacity: 0;
+    visibility: hidden;
+}
 
-    transform:
-        translate(var(--fall-x), 230px)
-        rotate(100deg)
-        scale(0.7);
-
-    pointer-events: none;
+body:active,
+.petal:active {
+    cursor: var(--hand-cursor-pinch);
 }
 
 /* 花心 */
@@ -136,23 +155,45 @@ body {
 .flower-center {
     position: absolute;
 
-    width: 85px;
-    height: 85px;
+    width: calc(var(--size) * 0.14);
+    height: calc(var(--size) * 0.14);
 
-    background: #f5d77c;
+    background-color: #f1e04a;
+    background-image: var(--tex);
 
     border-radius: 50%;
+    border: 5px solid var(--outline);
 
     top: 50%;
     left: 50%;
 
     transform: translate(-50%, -50%);
 
-    z-index: 3;
-
-    border: 1px solid #e9c56e;
+    z-index: 5;
 
     pointer-events: none;
+}
+
+/* 摘花瓣的手 */
+
+.pluck-anchor {
+    position: absolute;
+    width: 0;
+    height: 0;
+    z-index: 10;
+    pointer-events: none;
+}
+
+.pluck-hand {
+    position: absolute;
+    opacity: 0;
+    filter: drop-shadow(2px 4px 3px rgba(120, 40, 80, 0.25));
+}
+
+.pluck-hand svg {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
 }
 
 /* 最終結果 */
@@ -161,7 +202,7 @@ body {
     position: fixed;
     inset: 0;
 
-    background: rgba(66, 98, 105, 0.45);
+    background: transparent;
 
     display: none;
     justify-content: center;
@@ -181,11 +222,8 @@ body {
 .result-card {
     width: min(350px, 90vw);
     padding: 35px 20px;
-
-    background: #fff0f4;
-
-    border: 2px solid white;
-    border-radius: 28px;
+    background: transparent;
+    border: 0;
 
     text-align: center;
 
@@ -202,11 +240,12 @@ body {
 
     margin: 0 auto;
 
-    background: #f3b2c5;
+    background-color: #f59580;
+    background-image: var(--tex);
 
-    border: 2px solid #e99eb6;
+    border: 5px solid var(--outline);
 
-    border-radius: 60% 60% 48% 48%;
+    border-radius: 50%;
 
     display: flex;
     justify-content: center;
@@ -221,6 +260,7 @@ body {
     color: white;
     font-size: 27px;
     font-weight: bold;
+    text-shadow: 0 1px 3px rgba(162, 58, 86, 0.6);
 
     transform: rotate(5deg);
 
@@ -249,18 +289,11 @@ body {
 @media(max-width: 500px) {
 
     .petal {
-        width: 34px;
-        height: 125px;
-
-        left: calc(50% - 17px);
-        top: calc(50% - 125px);
-
-        transform-origin: 50% 125px;
+        border-width: 3px;
     }
 
     .flower-center {
-        width: 65px;
-        height: 65px;
+        border-width: 4px;
     }
 
     .food-card {
@@ -291,7 +324,25 @@ body {
 
     <!-- 花朵 -->
 
-    <div class="flower-area">
+    <div class="flower-area" id="flowerArea">
+
+        <!-- 莖與葉子 -->
+        <svg class="stem-svg" viewBox="0 0 560 560" xmlns="http://www.w3.org/2000/svg">
+            <g stroke-linejoin="round" stroke-linecap="round">
+                <!-- 左葉 -->
+                <path d="M278 540 C190 515 150 455 168 400 C225 420 272 470 278 540 Z"
+                      fill="#4fbf7a" stroke="#1f8f4f" stroke-width="5"/>
+                <path d="M270 520 C235 470 205 440 180 415" fill="none" stroke="#1f8f4f" stroke-width="3"/>
+                <!-- 右葉 -->
+                <path d="M282 500 C340 470 395 430 440 410 C425 465 350 515 290 520 Z"
+                      fill="#4fbf7a" stroke="#1f8f4f" stroke-width="5"/>
+                <path d="M292 505 C340 480 385 450 425 425" fill="none" stroke="#1f8f4f" stroke-width="3"/>
+                <!-- 莖 -->
+                <path d="M280 280 C262 380 302 450 286 558"
+                      fill="none" stroke="#8a5a24" stroke-width="16"/>
+            </g>
+        </svg>
+
         <div class="flower" id="flower"></div>
         <div class="flower-center"></div>
     </div>
@@ -318,18 +369,19 @@ body {
 
 </div>
 
+<script src="../auth.js"></script>
 <script>
 
-// 五種食物
-
-const foods = [
-    "火鍋",
-    "拉麵",
-    "壽司",
-    "義大利麵",
-    "韓式料理"
+const defaultFoods = [
+    "選項一",
+    "選項二",
+    "選項三",
+    "選項四",
+    "選項五",
+    "選項六"
 ];
-window.PickMePageData = { options: foods };
+window.PickMePageData = { options: defaultFoods };
+const foods = defaultFoods;
 
 let totalPetals = 0;
 let removedPetals = 0;
@@ -338,6 +390,7 @@ let isFinished = false;
 let isRestarting = false;
 
 const flower = document.getElementById("flower");
+const flowerArea = document.getElementById("flowerArea");
 const foodName = document.getElementById("foodName");
 
 const resultOverlay =
@@ -346,8 +399,40 @@ const resultOverlay =
 const resultFood =
     document.getElementById("resultFood");
 
+// 與圖片相同的花瓣配色：後層（鮭魚橘、薰衣草粉）、前層（淺粉、紅粉）
+const backColors  = ["#f59580", "#f2a6dc"];
+const frontColors = ["#f9a9b8", "#ef6f88"];
 
-// 建立花瓣
+const HAND_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160">
+<g stroke="#3a2a22" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+<path d="M78 92 C96 108 106 134 106 162 L156 162 C156 130 148 104 134 84 Z" fill="#fcd9a0"/>
+<path d="M114 156 C115 140 111 126 104 114" fill="none" stroke="#e9b873" stroke-width="2"/>
+<g fill="#f3c283">
+<path d="M96 112 C104 112 112 118 110 126 C108 133 96 134 88 130 C82 126 84 114 96 112 Z"/>
+<path d="M80 106 C90 106 96 114 92 122 C88 130 74 130 68 124 C62 118 68 106 80 106 Z"/>
+<path d="M64 98 C74 98 80 106 76 114 C72 122 58 122 52 114 C48 106 54 98 64 98 Z"/>
+</g>
+<g class="h-index" style="transform-origin:72px 68px;transform:rotate(18deg)">
+<path d="M84 52 C62 50 40 42 26 30 C14 20 4 32 10 42 C22 58 48 74 70 82 Z" fill="#fcd9a0"/>
+<path d="M19 26 C11 26 8 36 12 41 C20 40 24 32 19 26 Z" fill="#fff0d2" stroke-width="2"/>
+<path d="M40 48 C44 52 48 54 52 56" fill="none" stroke="#e9b873" stroke-width="2"/>
+</g>
+<path d="M58 72 C64 52 96 44 120 56 C144 68 150 98 134 112 C118 124 92 120 76 106 C64 96 54 86 58 72 Z" fill="#fcd9a0"/>
+<path d="M98 62 C106 60 114 62 120 68" fill="none" stroke="#e9b873" stroke-width="2"/>
+<g class="h-thumb" style="transform-origin:80px 92px;transform:rotate(-18deg)">
+<path d="M90 96 C66 96 46 82 32 64 C25 55 31 46 40 50 C52 60 66 66 84 66 Z" fill="#fcd9a0" stroke="none"/>
+<path d="M84 66 C66 66 52 60 40 50 C31 46 25 55 32 64 C46 82 66 96 88 95" fill="none"/>
+<path d="M60 80 C64 82 68 83 72 83" fill="none" stroke="#e9b873" stroke-width="2"/>
+</g>
+</g>
+</svg>`;
+
+function rand(min, max) {
+    return Math.random() * (max - min) + min;
+}
+
+
+// 建立花瓣（兩層：長的在後、短而寬的在前，交錯排列）
 
 function createPetals() {
 
@@ -357,12 +442,27 @@ function createPetals() {
 
         const petal = document.createElement("div");
 
-        petal.className = "petal";
+        const isFront = i % 2 === 1;
+        const colorIdx = Math.floor(i / 2) % 2;
 
-        // 花瓣平均環繞花心排列
+        petal.className = "petal " + (isFront ? "front" : "back");
 
-        petal.style.transform =
-            `rotate(${i * angle}deg)`;
+        // 手繪般的些微差異
+
+        const rot = i * angle + rand(-5, 5);
+        const len = (isFront ? 0.34 : 0.42) + rand(-0.025, 0.025);
+        const wid = (isFront ? 0.21 : 0.17) + rand(-0.015, 0.015);
+
+        petal.style.setProperty("--rot", `${rot}deg`);
+        petal.style.setProperty("--l", len.toFixed(3));
+        petal.style.setProperty("--w", wid.toFixed(3));
+        petal.style.setProperty(
+            "--bg",
+            isFront ? frontColors[colorIdx] : backColors[colorIdx]
+        );
+
+        petal.dataset.rot = rot;
+        petal.dataset.len = len;
 
         // 隨機掉落位置
 
@@ -386,6 +486,174 @@ function createPetals() {
 }
 
 
+// 摘花瓣：手靠近 → 張開指頭 → 捏住 → 拉扯 → 啪地拔下 → 拎著花瓣 → 放手飄落
+
+function playPluck(petal) {
+
+    const size = flowerArea.clientWidth;
+    const rot = parseFloat(petal.dataset.rot);
+    const len = parseFloat(petal.dataset.len);
+    const rad = rot * Math.PI / 180;
+
+    // 花瓣朝外的單位向量
+
+    const ux = Math.sin(rad);
+    const uy = -Math.cos(rad);
+
+    // 捏住的位置：花瓣尖端稍微往內
+
+    const tipD = size * (len + 0.025) * 0.93;
+    const x = size / 2 + ux * tipD;
+    const y = size / 2 + uy * tipD;
+
+    // 手（指尖 = 捏住點）
+
+    const handSize = size * 0.3;
+    const pinchX = handSize * 24 / 160;
+    const pinchY = handSize * 44 / 160;
+
+    const anchor = document.createElement("div");
+    anchor.className = "pluck-anchor";
+    anchor.style.left = x + "px";
+    anchor.style.top = y + "px";
+
+    const hand = document.createElement("div");
+    hand.className = "pluck-hand";
+    hand.style.width = handSize + "px";
+    hand.style.height = handSize + "px";
+    hand.style.left = -pinchX + "px";
+    hand.style.top = -pinchY + "px";
+    hand.style.transformOrigin = `${pinchX}px ${pinchY}px`;
+    hand.innerHTML = HAND_SVG;
+
+    anchor.appendChild(hand);
+    flowerArea.appendChild(anchor);
+
+    const indexF = hand.querySelector(".h-index");
+    const thumbF = hand.querySelector(".h-thumb");
+
+    // 手臂朝向：盡量從外側伸進來，左半邊時左右翻轉
+
+    const flip = ux < 0 ? -1 : 1;
+    const baseArm = flip === 1 ? 45 : 135;
+    const theta = Math.atan2(uy, ux) * 180 / Math.PI;
+
+    let raw = ((theta - baseArm + 540) % 360) - 180;
+    const hr = Math.max(-50, Math.min(50, raw));
+
+    // 時間軸 (ms)
+
+    const T_APPROACH = 260;   // 手到達
+    const T_PINCH = 380;      // 捏緊
+    const T_TEAR = 820;       // 拔下
+    const T_CARRY = 1070;     // 拎著花瓣離開 → 放手
+    const T_HAND_END = 1450;
+    const T_PETAL_END = 1800;
+
+    // 拉扯：[時間, 往外拉的距離 px, 晃動角度]
+
+    const tug = [
+        [380, 0, 0],
+        [500, 6, 1.5],
+        [580, 2, -1.5],
+        [680, 12, 2],
+        [750, 6, -1],
+        [820, 20, 0]
+    ];
+
+    // ---- 手 ----
+
+    const H = (e, w) =>
+        `translate(${ux * e}px, ${uy * e}px) rotate(${hr + w}deg) scaleX(${flip})`;
+
+    const handKeys = [
+        { t: 0,           tr: H(-90, -6), o: 0 },
+        { t: T_APPROACH,  tr: H(0, 0),    o: 1 },
+        ...tug.map(([t, e, w]) => ({ t, tr: H(e, w), o: 1 })),
+        { t: T_CARRY,     tr: H(60, -4),  o: 1 },
+        { t: T_HAND_END,  tr: H(150, 6),  o: 0 }
+    ];
+
+    const handAnim = hand.animate(
+        handKeys.map(k => ({
+            offset: k.t / T_HAND_END,
+            transform: k.tr,
+            opacity: k.o,
+            easing: "ease-in-out"
+        })),
+        { duration: T_HAND_END, fill: "forwards" }
+    );
+
+    // 手指：張開 → 捏緊 → 放開
+
+    const open = 18;
+
+    const fingerKeys = (sign) => [
+        { t: 0,           a: sign * open },
+        { t: T_APPROACH,  a: sign * open },
+        { t: T_PINCH,     a: 0 },
+        { t: T_CARRY,     a: 0 },
+        { t: T_CARRY + 170, a: sign * open },
+        { t: T_HAND_END,  a: sign * open }
+    ].map(k => ({
+        offset: k.t / T_HAND_END,
+        transform: `rotate(${k.a}deg)`,
+        easing: "ease-in-out"
+    }));
+
+    indexF.animate(fingerKeys(1),  { duration: T_HAND_END, fill: "forwards" });
+    thumbF.animate(fingerKeys(-1), { duration: T_HAND_END, fill: "forwards" });
+
+    handAnim.onfinish = () => anchor.remove();
+
+    // ---- 花瓣 ----
+
+    const h = size * len / 2;       // 花瓣中心到根部的距離
+    const base = size * len;
+    const fx = Math.random() * 100 - 50;
+    const dir = fx > 0 ? 1 : -1;
+
+    // 先平移 → 繞根部轉到花瓣方向 → 繞花瓣中心旋轉 → 繞根部伸縮
+
+    const P = (px, py, w, r, s) =>
+        `translate(${px}px, ${py}px) rotate(${rot + w}deg) ` +
+        `translate(0, ${-h}px) rotate(${r}deg) translate(0, ${h}px) scaleY(${s})`;
+
+    const petalKeys = [
+        ...tug.map(([t, e, w]) => ({
+            t, tr: P(0, 0, w, 0, 1 + e / base), o: 1, ease: "ease-in-out"
+        })),
+
+        // 啪！脫離花心，被手拎著
+
+        { t: T_TEAR + 1, tr: P(ux * 20, uy * 20, 0, 0, 1), o: 1, ease: "ease-out" },
+        { t: T_CARRY,    tr: P(ux * 60, uy * 60, -3, 6, 1), o: 1, ease: "ease-in-out" },
+
+        // 放手後飄落
+
+        { t: 1240, tr: P(ux * 66 + fx * 0.4, uy * 66 + 70,  -3, 40 * dir, 1),  o: 1,    ease: "ease-in-out" },
+        { t: 1500, tr: P(ux * 70 + fx * 0.8, uy * 70 + 190, -3, -25 * dir, 1), o: 0.85, ease: "ease-in" },
+        { t: T_PETAL_END, tr: P(ux * 72 + fx, uy * 72 + 300, -3, 130 * dir, 1), o: 0, ease: "linear" }
+    ];
+
+    const span = T_PETAL_END - T_PINCH;
+
+    const petalAnim = petal.animate(
+        petalKeys.map(k => ({
+            offset: (k.t - T_PINCH) / span,
+            transform: k.tr,
+            opacity: k.o,
+            easing: k.ease
+        })),
+        { duration: span, delay: T_PINCH, fill: "forwards" }
+    );
+
+    petalAnim.onfinish = () => petal.classList.add("removed");
+
+    return T_TEAR;
+}
+
+
 // 拔除單片花瓣
 
 function removePetal(petal) {
@@ -393,41 +661,57 @@ function removePetal(petal) {
     if (
         isFinished ||
         isRestarting ||
-        petal.classList.contains("removed")
+        petal.classList.contains("picked")
     ) {
         return;
     }
 
-    // 拔除花瓣
+    petal.classList.add("picked");
 
-    petal.classList.add("removed");
+    const tearTime = playPluck(petal);
 
     removedPetals++;
 
-    // 如果是最後一片，不再切換食物
+    const isLast = removedPetals === totalPetals;
 
-    if (removedPetals === totalPetals) {
-
+    if (isLast) {
         isFinished = true;
-
-        // 保留目前顯示的食物
-
-        setTimeout(showResult, 600);
-
-        return;
     }
 
-    // 非最後一片才切換食物
+    // 花瓣被拔下的瞬間：整朵花輕輕一震，並切換地名
 
-    foodIndex = (foodIndex + 1) % foods.length;
+    setTimeout(() => {
 
-    foodName.textContent = foods[foodIndex];
+        flower.animate([
+            { transform: "rotate(0deg)" },
+            { transform: "rotate(0.9deg)" },
+            { transform: "rotate(-0.7deg)" },
+            { transform: "rotate(0.3deg)" },
+            { transform: "rotate(0deg)" }
+        ], { duration: 300, easing: "ease-out" });
 
-    foodName.classList.remove("change");
+        // 非最後一片才切換食物
 
-    void foodName.offsetWidth;
+        if (!isLast) {
 
-    foodName.classList.add("change");
+            foodIndex = (foodIndex + 1) % foods.length;
+
+            foodName.textContent = foods[foodIndex];
+
+            foodName.classList.remove("change");
+
+            void foodName.offsetWidth;
+
+            foodName.classList.add("change");
+        }
+
+    }, tearTime);
+
+    // 最後一片：保留目前顯示的食物，等花瓣飄落後顯示結果
+
+    if (isLast) {
+        setTimeout(showResult, 1900);
+    }
 }
 
 
@@ -467,6 +751,7 @@ function closeResult() {
         // 清除舊花瓣
 
         flower.innerHTML = "";
+        document.querySelectorAll(".pluck-anchor").forEach(a => a.remove());
 
         // 隨機產生 7～15 片花瓣
 
@@ -514,6 +799,7 @@ initGame();
 
 </script>
 
+  <script src="../cursor.js"></script>
   <script src="../token-economy.js"></script>
   <script src="../site-home-logo.js"></script>
 </body>

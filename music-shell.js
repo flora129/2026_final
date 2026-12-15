@@ -89,7 +89,13 @@
   let activeMusic = null;
   let musicEnabled = true;
   try {
-    musicEnabled = window.localStorage.getItem(MUSIC_STORAGE_KEY) !== 'false';
+    const savedMusicPreference = window.localStorage.getItem(MUSIC_STORAGE_KEY);
+    if (savedMusicPreference === null) {
+      window.localStorage.setItem(MUSIC_STORAGE_KEY, 'true');
+      musicEnabled = true;
+    } else {
+      musicEnabled = savedMusicPreference !== 'false';
+    }
   } catch (error) {
     console.warn('Unable to read the music preference.', error);
   }
@@ -170,6 +176,13 @@
       console.error('Unable to play site music.', error);
     }
   };
+
+  const tryPlayAfterUserGesture = () => {
+    if (musicEnabled && activeMusic && activeMusic.paused) playActiveMusic();
+  };
+
+  window.addEventListener('pointerdown', tryPlayAfterUserGesture, { once: true });
+  window.addEventListener('keydown', tryPlayAfterUserGesture, { once: true });
 
   const updateTheme = () => {
     if (!dayMusic || !nightMusic) {
@@ -253,6 +266,9 @@
     try {
       const embeddedDocument = frame.contentDocument;
       if (!embeddedDocument) return;
+
+      embeddedDocument.addEventListener('pointerdown', tryPlayAfterUserGesture, { once: true });
+      embeddedDocument.addEventListener('keydown', tryPlayAfterUserGesture, { once: true });
 
       const themeToggle = embeddedDocument.getElementById('themeToggle');
       if (themeToggle) themeToggle.addEventListener('click', () => window.setTimeout(updateTheme, 0));
