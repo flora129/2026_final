@@ -11,7 +11,6 @@
 <script src="../travel-location.js"></script>
 <title>PickooL｜飛行模擬器</title>
 <script src="../page-sync.js"></script>
-<script src="../page-loader.js"></script>
 
 <script type="importmap">
 {
@@ -59,7 +58,12 @@ button{
   background:rgba(244, 253, 255, .88);
   backdrop-filter:blur(8px);
   padding:20px;
+  visibility:hidden;
 }
+
+body.screens-ready .screen{visibility:visible}
+
+#startScreen{display:none!important}
 
 .panel{
   width:min(900px,100%);
@@ -110,25 +114,7 @@ h1{
 
 .hidden{display:none!important}
 
-/* 開始畫面 */
-#startScreen{
-  background:
-    linear-gradient(rgba(245, 253, 255, .82),rgba(245, 253, 255, .9)),
-    radial-gradient(circle at 20% 20%,#fff,transparent 45%);
-}
-
 .start-card{max-width:560px}
-.start-icon{font-size:76px;margin-bottom:12px}
-
-.rule-list{
-  text-align:left;
-  line-height:2;
-  background:#fff0f5;
-  border-radius:18px;
-  padding:18px 25px;
-  margin:22px 0;
-  color:#8c6678;
-}
 
 /* 地圖選擇 */
 #mapScreen{display:none}
@@ -544,7 +530,7 @@ h1{
   #navigation{top:57px;font-size:10px;padding:6px 10px}
   #eventAlert{top:92px;max-width:92vw;white-space:normal;text-align:center}
 }
-body.tool-game-active .pickme-tool-nav{display:none} /* 遊戲進行中不顯示左上角 logo，回到開始／結算畫面再出現 */
+body.tool-game-active .pickme-tool-nav{display:none} /* 遊戲進行中不顯示左上角 logo，回到地圖選擇／結算畫面再出現 */
 </style>
   <link rel="stylesheet" href="../blue-tool-theme.css">
 </head>
@@ -553,21 +539,8 @@ body.tool-game-active .pickme-tool-nav{display:none} /* 遊戲進行中不顯示
 
 <div id="game"></div>
 
-<!-- 開始畫面 -->
-<div id="startScreen" class="screen">
-  <div class="panel start-card">
-    <h1>天空飛行選擇器</h1>
-    <p class="subtitle">
-      選擇一張神祕地圖，駕駛飛機前往天空中的浮島。
-    </p>
-
-
-    <button class="primary" id="startButton">開始</button>
-  </div>
-</div>
-
 <!-- 地圖選擇 -->
-<div id="mapScreen" class="screen">
+<div id="mapScreen" class="screen active">
   <div class="panel map-panel">
     <h1>選擇你的神祕地圖</h1>
 
@@ -638,68 +611,17 @@ body.tool-game-active .pickme-tool-nav{display:none} /* 遊戲進行中不顯示
           <stop offset="100%" stop-color="#303746"/>
         </linearGradient>
       </defs>
-
-      <!-- 操縱盤中間連接架 -->
-      <path class="yoke-metal"
-        d="M119 78 L119 145 Q119 158 130 158 Q141 158 141 145 L141 78 Z"/>
-
-      <!-- 左側握把 -->
-      <path class="yoke-grip"
-        d="M119 70
-           C105 56 86 45 65 42
-           L31 38
-           C17 36 9 44 10 57
-           L12 78
-           C13 91 23 97 36 94
-           L76 85
-           C95 82 108 91 119 104
-           Z"/>
-
-      <!-- 右側握把 -->
-      <path class="yoke-grip"
-        d="M141 70
-           C155 56 174 45 195 42
-           L229 38
-           C243 36 251 44 250 57
-           L248 78
-           C247 91 237 97 224 94
-           L184 85
-           C165 82 152 91 141 104
-           Z"/>
-
-      <!-- 握把金屬內側 -->
-      <path class="yoke-detail"
-        d="M23 48 Q55 43 91 70"/>
-      <path class="yoke-detail"
-        d="M237 48 Q205 43 169 70"/>
-
-      <!-- 中央連接盤 -->
-      <path class="yoke-center"
-        d="M105 68 Q130 54 155 68 L153 111 Q130 126 107 111 Z"/>
-
-      <text x="130" y="91" class="yoke-logo">PickooL</text>
-      <path d="M115 101 Q130 107 145 101"
-        fill="none" stroke="#e9bdcd" stroke-width="2"/>
-
-      <!-- 中央軸心 -->
-      <circle cx="130" cy="145" r="13"
-        fill="#222938" stroke="#aeb5c3" stroke-width="4"/>
-      <circle cx="130" cy="145" r="5" fill="#d6dbe4"/>
     </svg>
   </div>
-  <div id="yokeHint">左右拖曳轉向，放開後機身會自動回正</div>
 </div>
 
 
 <!-- 結果 -->
 <div id="resultScreen" class="screen">
   <div class="panel start-card">
-    <div class="result-icon">🏝️</div>
     <h1>成功抵達目的地！</h1>
-    <p class="result-label">這次抽中的選項是</p>
     <div class="result-value" id="resultValue">選項一</div>
-    <p class="subtitle">飛行任務完成。</p>
-    <button class="primary" id="restartButton">重新開始</button>
+    <button class="primary" id="restartButton">再玩一次</button>
   </div>
 </div>
 
@@ -804,6 +726,7 @@ let targetPosition = new THREE.Vector3(0,20,-600);
 const keys = {};
 
 const DESTINATION_REVEAL_DISTANCE=720;
+const DESTINATION_ISLAND_RADIUS=65;
 let destinationRevealed=false;
 let weatherTimer = 0;
 let weatherIndex = 0;
@@ -1301,7 +1224,6 @@ function startGame(){
   selectedMap=null;
   lockedOption=null;
 
-  document.getElementById("startScreen").classList.add("hidden");
   document.getElementById("mapScreen").classList.add("active");
 
   document.getElementById("confirmMap").disabled=true;
@@ -1707,7 +1629,15 @@ function updateFlight(delta){
   document.getElementById("distanceValue").textContent=
     Math.round(distance);
 
-  document.getElementById("landingButton").classList.toggle("ready",distance<120);
+  const horizontalDistance=Math.hypot(
+    position.x-targetPosition.x,
+    position.z-targetPosition.z
+  );
+  const heightDifference=Math.abs(position.y-(targetPosition.y+12));
+  document.getElementById("landingButton").classList.toggle(
+    "ready",
+    horizontalDistance<DESTINATION_ISLAND_RADIUS&&heightDifference<32
+  );
 }
 
 /* =========================
@@ -1726,7 +1656,7 @@ function tryLanding(){
     position.y-(targetPosition.y+12)
   );
 
-  if(horizontalDistance<90&&heightDifference<32){
+  if(horizontalDistance<DESTINATION_ISLAND_RADIUS&&heightDifference<32){
     landed=true;
     gameStarted=false;
 
@@ -1739,15 +1669,13 @@ function tryLanding(){
     document.getElementById("landingButton").classList.remove("ready");
     document.getElementById("yokeArea").classList.add("hidden");
 
-    setTimeout(()=>{
-      showResult();
-    },800);
+    showResult();
 
   }else{
     let message="尚未到達適合降落的位置。";
 
-    if(horizontalDistance>=90){
-      message="請繼續朝向浮島飛行，靠近降落跑道。";
+    if(horizontalDistance>=DESTINATION_ISLAND_RADIUS){
+      message="請飛到浮島上方，再嘗試降落。";
     }else if(heightDifference>=32){
       message=position.y>targetPosition.y+44
         ?"高度太高，請按 S 下降。"
@@ -1779,8 +1707,6 @@ function showResult(){
    事件
 ========================= */
 
-document.getElementById("startButton").addEventListener("click",startGame);
-
 document.getElementById("confirmMap").addEventListener("click",beginFlight);
 
 document.getElementById("landingButton").addEventListener("click",tryLanding);
@@ -1794,6 +1720,8 @@ document.getElementById("restartButton").addEventListener("click",()=>{
   startGame();
 });
 
+startGame();
+
 /* =========================
    場景建立
 ========================= */
@@ -1801,6 +1729,7 @@ document.getElementById("restartButton").addEventListener("click",()=>{
 createWorldIslands();
 createRain();
 createRainbow();
+document.body.classList.add("screens-ready");
 
 /* =========================
    動畫
