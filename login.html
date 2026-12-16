@@ -11,7 +11,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Huninn&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="style2.css?v=login-firebase-6">
+  <link rel="stylesheet" href="style2.css?v=login-v7">
   <link rel="stylesheet" href="cursor.css">
   <link rel="stylesheet" href="site-home-logo.css">
 </head>
@@ -28,220 +28,301 @@
   </a>
 
   <main class="auth-card" id="card">
-    <img class="auth-illustration" src="images/login.png" alt="PickooL 角色與標誌" draggable="false">
+    <img class="auth-illustration" src="images/login.png" alt="" draggable="false">
 
-    <div class="auth-start" id="startView">
-      <div class="tabs" id="tabs" data-m="login" role="tablist">
-        <i class="tab-ind"></i>
-        <button type="button" role="tab" id="t-login" data-m="login" aria-selected="true">登入</button>
-        <button type="button" role="tab" id="t-register" data-m="register" aria-selected="false">註冊</button>
-      </div>
-
-      <div class="auth-social">
-        <button class="btn-google" id="google" type="button">
-          <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>
-          <span>使用 Google 帳號繼續</span>
-        </button>
-        <button class="btn-google btn-apple" id="apple" type="button">
-          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M16.37 12.73c.02 2.6 2.28 3.46 2.3 3.47-.02.06-.36 1.23-1.19 2.44-.72 1.04-1.46 2.08-2.64 2.1-1.15.02-1.52-.68-2.84-.68-1.32 0-1.73.66-2.82.7-1.13.04-2-1.13-2.72-2.17-1.48-2.13-2.6-6.03-1.09-8.66.75-1.3 2.1-2.13 3.56-2.15 1.11-.02 2.16.75 2.84.75.68 0 1.95-.93 3.29-.79.56.02 2.13.23 3.14 1.7-.08.05-1.87 1.1-1.83 3.29zM14.2 6.04c.6-.73 1.01-1.74.9-2.75-.87.04-1.92.58-2.54 1.31-.56.64-1.05 1.67-.92 2.66.97.08 1.96-.49 2.56-1.22z"/></svg>
-          <span>使用 Apple 帳號繼續</span>
-        </button>
-      </div>
-      <p class="auth-or" aria-hidden="true"><span>或用 Email</span></p>
-
-      <form id="form" novalidate>
-        <label class="field" id="nameField" hidden><span>暱稱</span><input id="name" type="text" autocomplete="nickname" maxlength="20" placeholder="大家怎麼叫你？"></label>
-        <label class="field"><span>Email</span><input id="email" type="email" autocomplete="email" placeholder="you@example.com"></label>
-        <div class="field" id="pwField">
-          <div class="field-head"><label for="pw">密碼</label><button class="auth-forgot" id="forgot" type="button">忘記密碼？</button></div>
-          <input id="pw" type="password" autocomplete="current-password" placeholder="至少 6 個字元">
+    <!-- 登入 -->
+    <section class="auth-view" data-view="login" aria-labelledby="loginTitle">
+      <h1 class="auth-title" id="loginTitle">登入 PickooL</h1>
+      <p class="auth-sub">歡迎回來！登入後，收藏和紀錄會跟著帳號走。</p>
+      <button class="btn-google" type="button" data-act="google"><svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg><span>使用 Google 帳號登入</span></button>
+      <p class="auth-or" aria-hidden="true"><span>或使用 Email</span></p>
+      <form id="loginForm" novalidate>
+        <label class="field"><span>Email</span><input id="loginEmail" type="email" autocomplete="email" placeholder="you@example.com" required></label>
+        <div class="field">
+          <div class="field-head"><label for="loginPw">密碼</label><button class="auth-link small" type="button" data-go="forgot">忘記密碼？</button></div>
+          <div class="pw-wrap"><input id="loginPw" type="password" autocomplete="current-password" placeholder="輸入密碼" required><button class="pw-toggle" type="button" aria-label="顯示密碼" aria-pressed="false"><svg class="eye-open" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="2"/></svg><svg class="eye-shut" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4l18 16M10.6 6.1A10.6 10.6 0 0 1 12 6c6.4 0 10 6 10 6a17.7 17.7 0 0 1-3.1 3.7M6.5 7.6C3.8 9.4 2 12 2 12s3.6 6.5 10 6.5c1.6 0 3-.4 4.2-1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
         </div>
-        <p class="auth-note" id="registerNote" hidden>我們會寄一封確認信到這個 Email，點信中的連結確認是你本人後，再設定密碼。</p>
-        <p class="err" id="err" role="alert"></p>
+        <p class="err" role="alert"></p>
         <button class="auth-resend" id="resend" type="button" hidden>重寄驗證信</button>
-        <button class="btn-kick" id="submit" type="submit">登入</button>
+        <button class="btn-kick" type="submit">登入</button>
       </form>
-      <p class="hint">登入後，收藏和筆記本會跟著帳號跨裝置同步</p>
-    </div>
+      <p class="auth-switch">還沒有帳號？<button class="auth-link" type="button" data-go="register">建立帳號</button></p>
+    </section>
 
-    <!-- 點了確認信的連結回來：設定密碼完成註冊 -->
-    <form class="auth-finish" id="finishView" novalidate hidden>
-      <h1 class="auth-title">最後一步！</h1>
-      <p class="auth-note">信箱確認成功，幫帳號設定一組密碼，之後就能用 Email＋密碼登入。</p>
-      <label class="field" id="finishEmailField" hidden><span>註冊時填的 Email</span><input id="finishEmail" type="email" autocomplete="email" placeholder="you@example.com"></label>
-      <label class="field"><span>設定密碼</span><input id="newPw" type="password" autocomplete="new-password" placeholder="至少 6 個字元"></label>
-      <label class="field"><span>再輸入一次</span><input id="newPw2" type="password" autocomplete="new-password" placeholder="確認密碼"></label>
-      <p class="err" id="finishErr" role="alert"></p>
-      <button class="btn-kick" id="finishSubmit" type="submit">完成註冊</button>
-    </form>
+    <!-- 建立帳號：先寄確認信 -->
+    <section class="auth-view" data-view="register" aria-labelledby="registerTitle" hidden>
+      <h1 class="auth-title" id="registerTitle">建立帳號</h1>
+      <p class="auth-sub">只要一分鐘，就能收藏喜歡的工具和主題。</p>
+      <button class="btn-google" type="button" data-act="google"><svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg><span>使用 Google 帳號註冊</span></button>
+      <p class="auth-or" aria-hidden="true"><span>或使用 Email</span></p>
+      <form id="registerForm" novalidate>
+        <label class="field"><span>暱稱</span><input id="regName" type="text" autocomplete="nickname" maxlength="20" placeholder="大家怎麼叫你？" required></label>
+        <label class="field"><span>Email</span><input id="regEmail" type="email" autocomplete="email" placeholder="you@example.com" required></label>
+        <p class="auth-note">我們會寄一封確認信到這個 Email，點信中的連結後再設定密碼。</p>
+        <p class="err" role="alert"></p>
+        <button class="btn-kick" type="submit">寄送確認信</button>
+      </form>
+      <p class="auth-switch">已經有帳號了？<button class="auth-link" type="button" data-go="login">登入</button></p>
+    </section>
+
+    <!-- 確認信已寄出 -->
+    <section class="auth-view auth-center" data-view="sent" aria-labelledby="sentTitle" hidden>
+      <svg class="auth-mail" viewBox="0 0 96 80" aria-hidden="true"><rect x="6" y="14" width="84" height="58" rx="12" fill="#fff" stroke="#2b2b2b" stroke-width="5"/><path d="M10 20l38 28 38-28" fill="none" stroke="#2b2b2b" stroke-width="5" stroke-linejoin="round"/><circle cx="78" cy="16" r="12" fill="#fdd070" stroke="#2b2b2b" stroke-width="4"/><path d="M73 16l4 4 7-8" fill="none" stroke="#2b2b2b" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <h1 class="auth-title" id="sentTitle">請到信箱確認</h1>
+      <p class="auth-sub">確認信已寄到<br><b class="auth-email" id="sentEmail"></b><br>點信中的連結，就能設定密碼、完成註冊。</p>
+      <p class="auth-tip" id="sentLocalTip" hidden>網站目前在 localhost 執行：請用<b>這台電腦</b>打開確認信，並保持本機伺服器開著，用手機開會打不開。</p>
+      <p class="auth-tip">沒收到嗎？看看垃圾郵件匣，或稍等一下再重新寄送。</p>
+      <p class="err" role="alert"></p>
+      <button class="btn-soft" id="resendSignup" type="button">重新寄送</button>
+      <p class="auth-switch"><button class="auth-link" type="button" data-go="register">改用其他 Email</button><span class="auth-dot">・</span><button class="auth-link" type="button" data-go="login">返回登入</button></p>
+    </section>
+
+    <!-- 忘記密碼 -->
+    <section class="auth-view" data-view="forgot" aria-labelledby="forgotTitle" hidden>
+      <h1 class="auth-title" id="forgotTitle">重設密碼</h1>
+      <p class="auth-sub">輸入註冊時的 Email，我們會寄一封重設密碼的信給你。</p>
+      <form id="forgotForm" novalidate>
+        <label class="field"><span>Email</span><input id="forgotEmail" type="email" autocomplete="email" placeholder="you@example.com" required></label>
+        <p class="err" role="alert"></p>
+        <button class="btn-kick" type="submit">寄送重設信</button>
+      </form>
+      <p class="auth-switch"><button class="auth-link" type="button" data-go="login">返回登入</button></p>
+    </section>
+
+    <!-- 重設信已寄出 -->
+    <section class="auth-view auth-center" data-view="forgotSent" aria-labelledby="forgotSentTitle" hidden>
+      <svg class="auth-mail" viewBox="0 0 96 80" aria-hidden="true"><rect x="6" y="14" width="84" height="58" rx="12" fill="#fff" stroke="#2b2b2b" stroke-width="5"/><path d="M10 20l38 28 38-28" fill="none" stroke="#2b2b2b" stroke-width="5" stroke-linejoin="round"/><circle cx="78" cy="16" r="12" fill="#fdd070" stroke="#2b2b2b" stroke-width="4"/><path d="M73 16l4 4 7-8" fill="none" stroke="#2b2b2b" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <h1 class="auth-title" id="forgotSentTitle">重設信已寄出</h1>
+      <p class="auth-sub">如果 <b class="auth-email" id="forgotSentEmail"></b> 有註冊過，<br>你會收到一封重設密碼的信，照著信中的步驟設定新密碼就可以了。</p>
+      <p class="auth-tip">沒收到嗎？看看垃圾郵件匣，或確認 Email 有沒有打錯。</p>
+      <button class="btn-kick" type="button" data-go="login">返回登入</button>
+    </section>
+
+    <!-- 從確認信的連結回來：設定密碼 -->
+    <section class="auth-view" data-view="finish" aria-labelledby="finishTitle" hidden>
+      <h1 class="auth-title" id="finishTitle">設定密碼</h1>
+      <p class="auth-sub">信箱確認成功！最後幫帳號設定一組密碼，之後就能用 Email 和密碼登入。</p>
+      <form id="finishForm" novalidate>
+        <label class="field" id="finishEmailField" hidden><span>註冊時填的 Email</span><input id="finishEmail" type="email" autocomplete="email" placeholder="you@example.com"></label>
+        <div class="field">
+          <div class="field-head"><label for="newPw">密碼</label></div>
+          <div class="pw-wrap"><input id="newPw" type="password" autocomplete="new-password" placeholder="至少 6 個字元" required><button class="pw-toggle" type="button" aria-label="顯示密碼" aria-pressed="false"><svg class="eye-open" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="2"/></svg><svg class="eye-shut" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4l18 16M10.6 6.1A10.6 10.6 0 0 1 12 6c6.4 0 10 6 10 6a17.7 17.7 0 0 1-3.1 3.7M6.5 7.6C3.8 9.4 2 12 2 12s3.6 6.5 10 6.5c1.6 0 3-.4 4.2-1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+        </div>
+        <div class="field">
+          <div class="field-head"><label for="newPw2">確認密碼</label></div>
+          <div class="pw-wrap"><input id="newPw2" type="password" autocomplete="new-password" placeholder="再輸入一次" required><button class="pw-toggle" type="button" aria-label="顯示密碼" aria-pressed="false"><svg class="eye-open" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="2"/></svg><svg class="eye-shut" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4l18 16M10.6 6.1A10.6 10.6 0 0 1 12 6c6.4 0 10 6 10 6a17.7 17.7 0 0 1-3.1 3.7M6.5 7.6C3.8 9.4 2 12 2 12s3.6 6.5 10 6.5c1.6 0 3-.4 4.2-1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+        </div>
+        <p class="err" role="alert"></p>
+        <button class="btn-kick" type="submit">完成註冊</button>
+      </form>
+    </section>
   </main>
 
   <script src="auth.js"></script>
   <script src="cursor.js"></script>
   <script>
     (() => {
-      const $ = (s) => document.querySelector(s);
-      let next = new URLSearchParams(location.search).get('next') || 'index.html';
+      const $ = (s, root = document) => root.querySelector(s);
+      const $$ = (s, root = document) => [...root.querySelectorAll(s)];
+      const params = new URLSearchParams(location.search);
+      let next = params.get('next') || 'index.html';
       const isToolFavorite = /^tool\/(?:gacha|slot|claw|wheel|card)\.html\?favorite=[\w-]+&curtain=open$/.test(next);
       const isToolDraft = /^tool\/(?:gacha|slot|claw|wheel|card)\.html\?draft=[\w%._~!*'()-]+$/.test(next);
       if (!/^[\w\-./]+\.html$/.test(next) && !/^tool\.html\?tool=[\w-]+$/.test(next) && !isToolFavorite && !isToolDraft) next = 'index.html';
       const go = () => (window.PickMeLoader ? window.PickMeLoader.go : (u) => { location.href = u; })(next); // 換頁 loader（page-loader.js）
-      const isFinish = new URLSearchParams(location.search).has('finishSignup');
+      const isFinish = params.has('finishSignup');
       if (Auth.user() && !isFinish) { location.replace(next); return; }
 
       const FILE_MSG = '目前是直接打開檔案（file://），無法登入。請用本機伺服器（例如 VS Code 的 Live Server）或正式網址開啟網站。';
       const fileMode = location.protocol === 'file:';
       const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+      // 先在背景準備好 Firebase，按「Google 登入」時彈出視窗才不會被瀏覽器擋
+      if (!fileMode) Auth.prepare();
 
-      let mode = 'login';
-      const tabs = $('#tabs'), err = $('#err');
-      function setMode(m) {
-        mode = m; tabs.dataset.m = m;
-        tabs.querySelectorAll('button').forEach((b) => b.setAttribute('aria-selected', b.dataset.m === m));
-        $('#nameField').hidden = m === 'login';
-        $('#pwField').hidden = m !== 'login';
-        $('#registerNote').hidden = m === 'login';
-        $('#submit').textContent = m === 'login' ? '登入' : '寄確認信';
-        err.textContent = ''; err.classList.remove('ok');
-        $('#resend').hidden = true;
+      /* ---------- 畫面切換 ---------- */
+      const views = Object.fromEntries($$('.auth-view').map((v) => [v.dataset.view, v]));
+      let current = 'login';
+      function show(name) {
+        const from = views[current];
+        // 換畫面時把已經填的 Email 帶過去
+        const typed = from && $('input[type="email"]', from)?.value.trim();
+        Object.entries(views).forEach(([k, v]) => { v.hidden = k !== name; });
+        current = name;
+        const view = views[name];
+        $$('.err', view).forEach((e) => { e.textContent = ''; e.classList.remove('ok'); });
+        const emailInput = $('input[type="email"]', view);
+        if (typed && emailInput && !emailInput.value) emailInput.value = typed;
+        const first = $$('input', view).find((i) => !i.closest('[hidden]') && !i.value) || $('input', view);
+        requestAnimationFrame(() => (first || $('h1', view))?.focus({ preventScroll: true }));
+        document.title = `${$('h1', view).textContent}｜PickooL`;
       }
-      tabs.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) setMode(b.dataset.m); });
+      document.addEventListener('click', (e) => {
+        const b = e.target.closest('[data-go]');
+        if (b) { e.preventDefault(); show(b.dataset.go); }
+      });
+      $$('.auth-title').forEach((h) => { h.tabIndex = -1; });
 
-      const say = (box, msg, good) => {
+      const say = (view, msg, good) => {
+        const box = $('.err', views[view]);
         box.classList.toggle('ok', !!good);
         box.textContent = msg;
-        if (!good) { box.classList.remove('shake'); void box.offsetWidth; box.classList.add('shake'); }
+        if (!good && msg) { box.classList.remove('shake'); void box.offsetWidth; box.classList.add('shake'); }
       };
-      const ok = (msg) => say(err, msg, true);
-      function fail(msg, input) { say(err, msg, false); input && input.focus(); }
-      if (fileMode) say(err, FILE_MSG);
+      const fail = (view, msg, input) => { say(view, msg); input?.focus(); };
 
-      // 送出時鎖住按鈕，避免重複送出
+      // 顯示／隱藏密碼
+      $$('.pw-toggle').forEach((t) => t.addEventListener('click', () => {
+        const input = t.previousElementSibling, on = input.type === 'password';
+        input.type = on ? 'text' : 'password';
+        t.setAttribute('aria-pressed', on);
+        t.setAttribute('aria-label', on ? '隱藏密碼' : '顯示密碼');
+        input.focus();
+      }));
+
+      /* ---------- 送出時鎖住按鈕 ---------- */
       let busy = false;
-      async function run(button, task) {
+      async function run(view, button, task) {
         if (busy) return;
-        if (fileMode) return fail(FILE_MSG);
+        if (fileMode) return fail(view, FILE_MSG);
         busy = true;
-        const buttons = [...document.querySelectorAll('.auth-card button:not(#resend)')];
+        const buttons = $$('#card button:not(#resend):not(#resendSignup)');
         buttons.forEach((b) => { b.disabled = true; });
-        button.classList.add('is-busy');
-        $('#resend').hidden = true;
+        button?.classList.add('is-busy');
         try {
           await task();
         } catch (ex) {
-          if (ex.code === 'auth/popup-closed-by-user' || ex.code === 'auth/cancelled-popup-request') err.textContent = '';
-          else fail(ex.message);
-          if (ex.code === 'pickool/email-not-verified') $('#resend').hidden = false;
+          if (ex.code === 'auth/popup-closed-by-user' || ex.code === 'auth/cancelled-popup-request') say(view, '');
+          else fail(view, ex.message);
+          if (ex.code === 'pickool/email-not-verified' && view === 'login') $('#resend').hidden = false;
         } finally {
           busy = false;
-          button.classList.remove('is-busy');
+          button?.classList.remove('is-busy');
           buttons.forEach((b) => { b.disabled = false; });
         }
       }
 
-      $('#form').addEventListener('submit', async (e) => {
+      /* ---------- 登入 ---------- */
+      $('#loginForm').addEventListener('submit', (e) => {
         e.preventDefault();
-        const name = $('#name').value.trim(), email = $('#email').value.trim(), pw = $('#pw').value;
-        if (mode === 'register' && !name) return fail('請輸入暱稱。', $('#name'));
-        if (!EMAIL_RE.test(email)) return fail('請輸入正確的 Email，例如 you@example.com。', $('#email'));
-        if (mode === 'login') {
-          if (pw.length < 6) return fail('密碼至少要 6 個字元。', $('#pw'));
-          return run($('#submit'), async () => { await Auth.login(email, pw); go(); });
+        const email = $('#loginEmail').value.trim(), pw = $('#loginPw').value;
+        $('#resend').hidden = true;
+        if (!EMAIL_RE.test(email)) return fail('login', '請輸入正確的 Email，例如 you@example.com。', $('#loginEmail'));
+        if (!pw) return fail('login', '請輸入密碼。', $('#loginPw'));
+        run('login', $('#loginForm .btn-kick'), async () => { await Auth.login(email, pw); go(); });
+      });
+
+      // Google：直接在點擊當下開視窗（不能先 await 其他東西，否則會被當成廣告擋掉）
+      $$('[data-act="google"]').forEach((b) => b.addEventListener('click', () => {
+        run(current, b, async () => { await Auth.loginWithGoogle(); go(); });
+      }));
+
+      /* ---------- 建立帳號：寄確認信 ---------- */
+      let lastSignup = null;
+      async function sendSignup(name, email) {
+        const r = await Auth.register(name, email);
+        lastSignup = { name, email: r.email };
+        $('#sentEmail').textContent = r.email;
+        $('#sentLocalTip').hidden = !r.localOnly;
+        show('sent');
+        cooldown($('#resendSignup'), '重新寄送');
+      }
+      $('#registerForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = $('#regName').value.trim(), email = $('#regEmail').value.trim();
+        if (!name) return fail('register', '請輸入暱稱。', $('#regName'));
+        if (!EMAIL_RE.test(email)) return fail('register', '請輸入正確的 Email，例如 you@example.com。', $('#regEmail'));
+        run('register', $('#registerForm .btn-kick'), () => sendSignup(name, email));
+      });
+
+      // 重新寄送（Firebase 不允許短時間連續寄信，按完倒數 60 秒）
+      const timers = new WeakMap();
+      function cooldown(button, label, sec = 60) {
+        clearInterval(timers.get(button));
+        button.disabled = true;
+        const tick = () => {
+          button.textContent = sec > 0 ? `${label}（${sec} 秒）` : label;
+          if (sec-- <= 0) { clearInterval(timers.get(button)); button.disabled = false; }
+        };
+        tick();
+        timers.set(button, setInterval(tick, 1000));
+      }
+      $('#resendSignup').addEventListener('click', async () => {
+        if (!lastSignup) return show('register');
+        const button = $('#resendSignup');
+        button.disabled = true;
+        try {
+          await Auth.register(lastSignup.name, lastSignup.email);
+          say('sent', '已重新寄出確認信。', true);
+        } catch (ex) {
+          say('sent', ex.code === 'auth/too-many-requests' ? '信剛寄出不久，請稍等 1 分鐘再試。' : ex.message);
         }
-        run($('#submit'), async () => {
-          const r = await Auth.register(name, email);
-          ok(r.localOnly
-            ? `確認信已寄到 ${r.email}！網站目前在 localhost 執行，請「用這台電腦」打開信中的連結，並保持本機伺服器開著（用手機開會打不開）。`
-            : `確認信已寄到 ${r.email}！請到信箱點信中的連結完成註冊（找不到的話看看垃圾郵件）。`);
-        });
+        cooldown(button, '重新寄送');
       });
 
       // 舊流程建立、還沒驗證的帳號：重寄驗證信（需要密碼）
-      let coolTimer = 0;
-      function cooldown(sec = 60) {
-        const button = $('#resend');
-        clearInterval(coolTimer);
-        button.disabled = true;
-        const tick = () => {
-          button.textContent = sec > 0 ? `重寄驗證信（${sec} 秒後可按）` : '重寄驗證信';
-          if (sec-- <= 0) { clearInterval(coolTimer); button.disabled = false; }
-        };
-        tick();
-        coolTimer = setInterval(tick, 1000);
-      }
       $('#resend').addEventListener('click', async () => {
-        const email = $('#email').value.trim(), pw = $('#pw').value;
-        if (!EMAIL_RE.test(email)) return fail('請先輸入註冊時的 Email。', $('#email'));
-        if (pw.length < 6) return fail('請輸入密碼，再按「重寄驗證信」。', $('#pw'));
-        $('#resend').disabled = true;
+        const email = $('#loginEmail').value.trim(), pw = $('#loginPw').value;
+        if (!EMAIL_RE.test(email) || !pw) return fail('login', '請先輸入 Email 和密碼，再按「重寄驗證信」。');
+        const button = $('#resend');
+        button.disabled = true;
         try {
           const r = await Auth.resendVerification(email, pw);
-          if (r?.verified) { ok('這個 Email 已經驗證過了，直接按「登入」就可以囉！'); $('#resend').hidden = true; $('#resend').disabled = false; return; }
-          ok(`已重新寄出驗證信到 ${email}，請到信箱收信。`);
+          if (r?.verified) { say('login', '這個 Email 已經驗證過了，直接按「登入」就可以囉！', true); button.hidden = true; button.disabled = false; return; }
+          say('login', `已重新寄出驗證信到 ${email}，請到信箱收信。`, true);
         } catch (ex) {
-          fail(ex.code === 'auth/too-many-requests' ? '驗證信剛寄出不久，請等 1 分鐘後再重寄。' : ex.message);
+          say('login', ex.code === 'auth/too-many-requests' ? '驗證信剛寄出不久，請等 1 分鐘後再重寄。' : ex.message);
         }
-        cooldown();
+        cooldown(button, '重寄驗證信');
       });
 
-      // Apple 登入：Firebase 與 Apple Developer 都設定好之後，把這裡改成 true 就會出現按鈕
-      const APPLE_READY = false;
-      $('#apple').hidden = !APPLE_READY;
-
-      // Google／Apple 登入（Firebase 彈出視窗）
-      $('#google').addEventListener('click', () => run($('#google'), async () => { await Auth.loginWithGoogle(); go(); }));
-      $('#apple').addEventListener('click', () => run($('#apple'), async () => { await Auth.loginWithApple(); go(); }));
-
-      // 忘記密碼：寄重設密碼信到輸入的 Email
-      $('#forgot').addEventListener('click', async () => {
-        const email = $('#email').value.trim();
-        if (!EMAIL_RE.test(email)) return fail('請先在上面輸入註冊時的 Email，再按「忘記密碼？」。', $('#email'));
-        try {
-          await Auth.resetPassword(email);
-          ok('已寄出重設密碼信，請到信箱收信（也看看垃圾郵件）。');
-        } catch (ex) { fail(ex.message); }
+      /* ---------- 忘記密碼 ---------- */
+      $('#forgotForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const email = $('#forgotEmail').value.trim();
+        if (!EMAIL_RE.test(email)) return fail('forgot', '請輸入正確的 Email，例如 you@example.com。', $('#forgotEmail'));
+        run('forgot', $('#forgotForm .btn-kick'), async () => {
+          try {
+            await Auth.resetPassword(email);
+          } catch (ex) {
+            if (ex.code !== 'auth/user-not-found') throw ex;   // 不透露 Email 有沒有註冊過
+          }
+          $('#forgotSentEmail').textContent = email;
+          show('forgotSent');
+        });
       });
 
-      /* ---------- 從確認信的連結回來：完成註冊 ---------- */
+      /* ---------- 從確認信的連結回來：設定密碼 ---------- */
+      if (params.get('mode') === 'register') show('register');
       if (isFinish) startFinish();
+      else if (fileMode) say('login', FILE_MSG);
+
       async function startFinish() {
-        const finishErr = $('#finishErr');
         let linkOk = false;
         try { linkOk = !fileMode && await Auth.isSignupLink(location.href); } catch { linkOk = false; }
         if (!linkOk) {
           history.replaceState(null, '', 'login.html');
           if (Auth.user()) { location.replace(next); return; }
-          setMode('register');
-          return fail('這個確認連結無效或已經用過了，請重新寄一封確認信。');
+          show('register');
+          return say('register', '這個確認連結無效或已經用過了，請重新寄一封確認信。');
         }
-        $('#startView').hidden = true;
-        $('#finishView').hidden = false;
         const pending = Auth.pendingSignup();
-        // 在別的瀏覽器／裝置開信時，要再填一次 Email 確認是本人
-        $('#finishEmailField').hidden = !!pending?.email;
+        $('#finishEmailField').hidden = !!pending?.email;   // 在別的裝置開信時，要再填一次 Email
+        show('finish');
         let signedIn = false;
-        $('#finishView').addEventListener('submit', async (e) => {
+        $('#finishForm').addEventListener('submit', (e) => {
           e.preventDefault();
-          if (busy) return;
           const email = pending?.email || $('#finishEmail').value.trim();
           const pw = $('#newPw').value, pw2 = $('#newPw2').value;
-          if (!EMAIL_RE.test(email)) { say(finishErr, '請輸入註冊時填的 Email。'); return $('#finishEmail').focus(); }
-          if (pw.length < 6) { say(finishErr, '密碼至少要 6 個字元。'); return $('#newPw').focus(); }
-          if (pw !== pw2) { say(finishErr, '兩次輸入的密碼不一樣，請再確認一次。'); return $('#newPw2').focus(); }
-          busy = true;
-          $('#finishSubmit').disabled = true;
-          try {
+          if (!EMAIL_RE.test(email)) return fail('finish', '請輸入註冊時填的 Email。', $('#finishEmail'));
+          if (pw.length < 6) return fail('finish', '密碼至少要 6 個字元。', $('#newPw'));
+          if (pw !== pw2) return fail('finish', '兩次輸入的密碼不一樣，請再確認一次。', $('#newPw2'));
+          run('finish', $('#finishForm .btn-kick'), async () => {
             if (!signedIn) { await Auth.finishSignup(location.href, email); signedIn = true; }
             await Auth.setPassword(pw);
             history.replaceState(null, '', 'login.html');
-            say(finishErr, '註冊完成，歡迎來到 PickooL！', true);
-            setTimeout(go, 700);
-          } catch (ex) {
-            say(finishErr, ex.message);
-          } finally {
-            busy = false;
-            $('#finishSubmit').disabled = false;
-          }
+            say('finish', '註冊完成，歡迎來到 PickooL！', true);
+            setTimeout(go, 800);
+          });
         });
       }
     })();

@@ -21,7 +21,7 @@ import {
   sendSignInLinkToEmail,
   isSignInWithEmailLink,
   signInWithEmailLink,
-  OAuthProvider,
+  getRedirectResult,
 } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
 
 const firebaseConfig = {
@@ -123,15 +123,9 @@ export const setPasswordAndName = wrap(async (password, name) => {
   if (name) await updateProfile(user, { displayName: name });
 });
 
-// Apple 登入（需要在 Firebase 與 Apple Developer 完成設定）
-export const loginWithApple = wrap(async () => {
-  const provider = new OAuthProvider('apple.com');
-  provider.addScope('email');
-  provider.addScope('name');
-  provider.setCustomParameters({ locale: 'zh_TW' });
-  const { user } = await signInWithPopup(auth, provider);
-  return profile(user, 'apple.com');
-});
+// 登入頁一打開就先把 Google 彈出視窗需要的元件準備好：
+// 不然第一次按的時候要先下載元件，視窗開得太慢會被瀏覽器當成廣告擋掉
+export const warmUp = () => ready.then(() => getRedirectResult(auth)).catch(() => {});
 
 // （舊流程，保留給之前建立、還沒驗證的帳號用）註冊：建立帳號 → 寄驗證信 → 先登出
 export const register = wrap(async (name, email, password) => {

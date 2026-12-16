@@ -7,7 +7,7 @@
   const K_USERS = 'pickme_users', K_SESSION = 'pickme_session';
   /* 網站上線後的正式網址（例如 'https://flora129.github.io/2026_final/'）。
      有填的話，在 localhost 註冊時，確認信的連結也會帶到正式網址，手機等其他裝置也打得開。 */
-  const PUBLIC_SITE_URL = '';
+  const PUBLIC_SITE_URL = 'https://flora129.github.io/2026_final/';
   const isLocalHost = () => /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
   // firebase-auth.js 跟 auth.js 放在同一層；子資料夾的頁面也要找得到
   const FIREBASE_URL = new URL('firebase-auth.js', document.currentScript?.src || location.href).href;
@@ -230,9 +230,9 @@
       const fb = await firebase();
       return this._start(await fb.loginWithGoogle());
     },
-    async loginWithApple() {
-      const fb = await firebase();
-      return this._start(await fb.loginWithApple());
+    /* 登入頁一打開就呼叫：先載入 Firebase，按 Google 登入時彈出視窗才不會被瀏覽器擋 */
+    prepare() {
+      return firebase().then((fb) => fb.warmUp()).catch(() => {});
     },
     async resetPassword(email) {
       const fb = await firebase();
