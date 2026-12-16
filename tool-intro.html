@@ -64,7 +64,7 @@ body.is-entering-from-home{animation:tool-intro-enter .36s ease-out both}
 body.is-leaving-for-home{animation:tool-intro-exit .36s ease-in both}
 @keyframes tool-intro-exit{to{transform:translateX(100vw)}}
 @media (prefers-reduced-motion:reduce){body.is-entering-from-home{animation:none}}
-</style><link rel="stylesheet" href="cursor.css"><link rel="stylesheet" href="tool-intro-fireworks.css?v=1"><link rel="stylesheet" href="footer.css?v=7"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Huninn&display=swap" rel="stylesheet"></head><body>
+</style><link rel="stylesheet" href="cursor.css"><link rel="stylesheet" href="tool-intro-fireworks.css?v=1"><link rel="stylesheet" href="footer.css?v=8"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Huninn&display=swap" rel="stylesheet"></head><body>
 <a class="tool-intro-back" href="home.html?from=tool-intro" aria-label="返回首頁" title="返回首頁">
 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m0 0 7-7m-7 7 7 7"/></svg>
 </a>
@@ -102,7 +102,7 @@ let footShown=false;
    const p=ex/Lt.view,toFooter=lastDir<0?p>.15:p>.85;tgt=toFooter?Lt.min:Lt.end;lastTgt=tgt}}
  const L=lim(),cardOff=Math.max(off,L.end),extra=Math.max(0,L.end-off),p=Math.min(1,extra/L.view);
  S.style.translate=`${-extra*sc}px 0`;
- if(foot()){FOOT.style.transform=`translateX(${((1-p)*100).toFixed(3)}%)`;FOOT.style.setProperty('--ft-in',Math.max(0,(p-.8)/.2).toFixed(3));const show=p>.002;
+ if(foot()){FOOT.style.transform=`translateX(${((1-p)*100).toFixed(3)}%)`;FOOT.style.setProperty('--ft-in',Math.max(0,(p-.8)/.2).toFixed(3));FOOT.classList.toggle('is-in',p>=.999);S.style.visibility=p>=.999?'hidden':'';const show=p>.002;
   if(show!==footShown){footShown=show;FOOT.classList.toggle('is-visible',show);FOOT.setAttribute('aria-hidden',String(!show));window.PickooLFooter?.setRunning(show)}}
  for(let k=0;k<N;k++){const x=X0+k*SP+cardOff,y=ry(x);
   const a=Math.atan2(ry(x+30)-ry(x-30),60)*57.3+Math.max(-14,Math.min(14,vel*.5));
@@ -133,7 +133,13 @@ let pt;function pop(){if(peng.classList.contains('out'))return;peng.classList.ad
 box.addEventListener('click',pop);box.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pop()}});
 </script>
 <footer class="pk-footer" id="siteFooter" aria-label="PickooL 網站資訊" aria-hidden="true">
-  <svg class="pk-footer-scene" id="footerScene" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
+  <div class="pk-footer-scene" id="footerScene" aria-hidden="true">
+    <svg class="ft-layer" id="ftSky"></svg>
+    <canvas class="ft-layer" id="ftBack"></canvas>
+    <svg class="ft-layer" id="ftMid"></svg>
+    <canvas class="ft-layer" id="ftFront"></canvas>
+    <svg class="ft-layer" id="ftTop"></svg>
+  </div>
   <section class="pk-footer-info" aria-label="作品資訊">
     <p>國立臺北教育大學 數位科技設計學系二甲</p>
     <p>前端工程設計　指導教授：俞齊山教授</p>
@@ -141,4 +147,4 @@ box.addEventListener('click',pop);box.addEventListener('keydown',e=>{if(e.key===
     <p>© 2026 PickooL</p>
   </section>
 </footer>
-<script src="footer.js?v=7"></script><script src="tool-intro.js?v=5"></script><script src="tool-intro-fireworks-setup.js?v=1"></script><script src="fireworks.js?v=night-cracker-7"></script><script src="cursor.js"></script></body></html>
+<script src="footer.js?v=8"></script><script src="tool-intro.js?v=5"></script><script src="tool-intro-fireworks-setup.js?v=1"></script><script src="fireworks.js?v=night-cracker-7"></script><script src="cursor.js"></script></body></html>

@@ -14,6 +14,8 @@ html.is-night,html.is-night body{background:linear-gradient(#1a2550 0 50%,#2f544
 #scene{position:fixed;inset:0}
 .layer{position:absolute;inset:0;display:block;width:100%;height:100%;overflow:visible;pointer-events:none}
 .layer.still{will-change:transform}
+canvas.layer{width:100%;height:100%}
+.layer.baked{display:none}
 .chr{pointer-events:auto}
 .chr{cursor:pointer}
 </style>
@@ -376,13 +378,44 @@ let liveEls=[];const boilT=[...document.querySelectorAll('.boil')],SEEDS=[4,11,2
 function refreshLive(){liveEls=[...document.querySelectorAll('#scene [data-v]')].map(e=>[e,e.dataset.v.split('|')])}
 let bi=0;
 // 夜晚時深色背景會讓靜態層的抖動（顆粒與星星位置跳動）看起來像在亂閃，所以夜晚只讓會動的物件抖動
-if(!REDUCE)setInterval(()=>{bi=(bi+1)%BOIL;if(!NIGHT)boilT.forEach(t=>t.setAttribute('seed',SEEDS[bi]));liveEls.forEach(([e,v])=>e.setAttribute('d',v[bi]))},200);
+// 靜態背景層已經先畫成點陣圖（見下方 bakeStill），所以只讓會動的物件抖動
+if(!REDUCE)setInterval(()=>{bi=(bi+1)%BOIL;liveEls.forEach(([e,v])=>e.setAttribute('d',v[bi]))},200);
+
+/* ---------- 效能：把不會動的圖層（天空、山、地面、前景、紙張紋理）預先畫成點陣圖 ----------
+   這些圖層有蠟筆濾鏡和紋理，Safari 每一幀都會整片重算，非常卡。
+   畫成 canvas 之後，每一幀只要把圖貼上去。視窗大小改變時重畫一次。 */
+const STILL=['sv','s2','s3','s4'];
+let bakeSeq=0;
+async function bakeStill(){
+ const seq=++bakeSeq,W=innerWidth||960,H=innerHeight||540,dpr=Math.min(2,devicePixelRatio||1);
+ const defs=L_('sv').querySelector('defs');
+ for(const id of STILL){
+  const src=L_(id),clone=src.cloneNode(true);
+  clone.setAttribute('xmlns','http://www.w3.org/2000/svg');
+  clone.setAttribute('width',Math.round(W*dpr));clone.setAttribute('height',Math.round(H*dpr));
+  clone.removeAttribute('class');clone.setAttribute('style','overflow:visible');
+  if(id!=='sv'&&defs)clone.insertBefore(defs.cloneNode(true),clone.firstChild);
+  const url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(clone)],{type:'image/svg+xml'}));
+  try{
+   const img=new Image();img.src=url;await img.decode();
+   if(seq!==bakeSeq)return;
+   let cv=document.getElementById('bk_'+id);
+   if(!cv){cv=document.createElement('canvas');cv.id='bk_'+id;cv.className='layer';cv.setAttribute('aria-hidden','true');if(src.style.mixBlendMode)cv.style.mixBlendMode=src.style.mixBlendMode;src.before(cv)}
+   cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
+   cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);
+   src.classList.add('baked');
+  }catch(e){/* 失敗就維持原本的向量圖層 */}
+  finally{URL.revokeObjectURL(url)}
+ }
+}
+let bakeT=0;addEventListener('resize',()=>{clearTimeout(bakeT);bakeT=setTimeout(bakeStill,250)});
 
 let T0=null,last=null,clock=0;
 function loop(ts){if(last!==null)clock+=Math.min(.1,(ts-last)/1000)*SP;last=ts;frame(clock);requestAnimationFrame(loop)}
 measure();layoutSign();readHost();refreshLive();
 document.fonts?.ready.then(()=>layoutSign());
 frame(0);requestAnimationFrame(loop);
+bakeStill();
 </script>
 </body>
 </html>

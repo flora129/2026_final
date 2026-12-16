@@ -39,6 +39,19 @@ html.is-night .pk-footer { background-color: #101322; background-image: url("ima
   height: 100%;
   display: block;
 }
+/* 場景分成五層（天空／地面點陣圖／小火車／山洞點陣圖／表情與特效），只有標了 .ft-hit 的東西能點 */
+.ft-layer {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.ft-layer .ft-hit { pointer-events: auto; }
+/* 完全滑進來後不需要左緣的漸層遮罩（遮罩會讓整個畫面每一幀多算一次） */
+.pk-footer.is-in { -webkit-mask-image: none; mask-image: none; }
 .pk-footer .ft-hit { cursor: pointer; }
 
 /* 燈泡：兩組輪流亮；點跑馬燈後變成彩色派對燈 */

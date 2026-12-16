@@ -9,8 +9,15 @@
   'use strict';
 
   const footer = document.getElementById('siteFooter');
-  const svg = document.getElementById('footerScene');
-  if (!footer || !svg) return;
+  const scene = document.getElementById('footerScene');
+  if (!footer || !scene) return;
+  /* 效能：場景拆成五層。不會動的地面／軌道／山洞先畫成點陣圖（canvas），
+     會動但外形不變的車廂、氣球、熱氣球、雲也先畫成小圖片，每一幀只移動圖片，
+     不用重算蠟筆紋理和濾鏡（Safari 原本每秒只有十幾張）。 */
+  const $id = (id) => document.getElementById(id);
+  const sky = $id('ftSky'), backCv = $id('ftBack'), mid = $id('ftMid'), frontCv = $id('ftFront'), top = $id('ftTop');
+  const svg = top;                      // 量路徑長度、換算點擊位置用
+  const SVGS = [sky, mid, top];
 
   const NS = 'http://www.w3.org/2000/svg';
   const INK = '#34506f';
@@ -223,21 +230,27 @@
     front += railTies(tmp, rl, P, 22, 8);
     if (isNight()) front += railLights(tmp, rl, 40, 20);
     tmp.remove();
-    // 表情（照草圖：一雙眼睛＋腮紅），點山洞會眨眼
+    // 表情（照草圖：一雙眼睛＋腮紅），點山洞會眨眼；眼睛和旗子會動，放在最上層
     const ex = [1640, 1800], ey = 668;
-    front += `<g id="ft-eyes-open">${ex.map((x) => crayon(ell(x, ey, 13, 20, 14), { fill: P.face, stroke: 'none', j: .8, grain: false }) + `<circle cx="${x + 4}" cy="${ey - 7}" r="4.5" fill="${isNight() ? '#4f6b8c' : '#fff'}"/>`).join('')}</g>`;
-    front += `<g id="ft-eyes-shut" visibility="hidden" fill="none" stroke="${P.face}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M${ex[0] - 14} ${ey - 13}L${ex[0] + 12} ${ey}L${ex[0] - 14} ${ey + 13}"/><path d="M${ex[1] + 14} ${ey - 13}L${ex[1] - 12} ${ey}L${ex[1] + 14} ${ey + 13}"/></g>`;
+    let face = '';
+    face += `<g id="ft-eyes-open">${ex.map((x) => crayon(ell(x, ey, 13, 20, 14), { fill: P.face, stroke: 'none', j: .8, grain: false }) + `<circle cx="${x + 4}" cy="${ey - 7}" r="4.5" fill="${isNight() ? '#4f6b8c' : '#fff'}"/>`).join('')}</g>`;
+    face += `<g id="ft-eyes-shut" visibility="hidden" fill="none" stroke="${P.face}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M${ex[0] - 14} ${ey - 13}L${ex[0] + 12} ${ey}L${ex[0] - 14} ${ey + 13}"/><path d="M${ex[1] + 14} ${ey - 13}L${ex[1] - 12} ${ey}L${ex[1] + 14} ${ey + 13}"/></g>`;
     front += `<ellipse cx="1598" cy="712" rx="24" ry="12" fill="#ff9fb4" opacity=".75"/><ellipse cx="1846" cy="712" rx="24" ry="12" fill="#ff9fb4" opacity=".75"/>`;
     // 山頂插一面紅格子旗（和首頁的紅格子提袋同款）
     const fx = 1700, ft = T.top + 4;
-    front += crayon(line([[fx, ft], [fx, ft - 104]], 12), { stroke: P.tunnelEdge, sw: 5, closed: false });
-    front += `<g id="ft-flag">` + crayon(poly([[fx, ft - 104], [fx + 84, ft - 82], [fx, ft - 58]], 10), { fill: '#c8434b', stroke: '#8f2a31', sw: 3.6, j: .8, grain: false })
+    face += crayon(line([[fx, ft], [fx, ft - 104]], 12), { stroke: P.tunnelEdge, sw: 5, closed: false });
+    face += `<g id="ft-flag">` + crayon(poly([[fx, ft - 104], [fx + 84, ft - 82], [fx, ft - 58]], 10), { fill: '#c8434b', stroke: '#8f2a31', sw: 3.6, j: .8, grain: false })
       + `<path d="M${fx} ${ft - 104}L${fx + 84} ${ft - 82}L${fx} ${ft - 58}Z" fill="url(#ft-check)" opacity=".85"/></g>`;
-    return { back, front };
+    return { back, front, face, hit: `${d1} ${d2}` };
   }
 
   /* ---------- 軌道＋支柱 ---------- */
-  let trackPath = null, trackLen = 0;
+  let trackPath = null, trackLen = 0, TRACK_PTS = [];
+  function ptAt(s) {
+    const f = Math.max(0, Math.min(trackLen, s)) / 2, i = Math.floor(f), t = f - i, n = TRACK_PTS.length / 2 - 1;
+    const a = Math.min(i, n) * 2, b = Math.min(i + 1, n) * 2;
+    return { x: TRACK_PTS[a] + (TRACK_PTS[b] - TRACK_PTS[a]) * t, y: TRACK_PTS[a + 1] + (TRACK_PTS[b + 1] - TRACK_PTS[a + 1]) * t };
+  }
   function drawTrack(P) {
     R = rng(909);
     const d = spline(TRACK, false);
@@ -247,6 +260,9 @@
     trackPath.setAttribute('stroke', 'none');
     svg.appendChild(trackPath);
     trackLen = trackPath.getTotalLength();
+    // 事先把軌道每 2 單位的位置記下來；每一幀直接查表（getPointAtLength 每次都要重算整條路徑，很慢）
+    TRACK_PTS = [];
+    for (let s = 0; s <= trackLen + 2; s += 2) { const q = trackPath.getPointAtLength(Math.min(s, trackLen)); TRACK_PTS.push(q.x, q.y); }
     let posts = '';
     for (let s = 40; s < trackLen; s += 118) {
       const q = trackPath.getPointAtLength(s);
@@ -269,10 +285,12 @@
     let o = legs.map((x) => crayon(line([[x, M.y + M.h], [x, M.y + M.h + 40]], 10), { stroke: P.boardEdge, sw: 8, closed: false })).join('');
     o += crayon(rrect(M.x, M.y, M.w, M.h, 26, 24), { fill: P.board, stroke: P.boardEdge, sw: 5, j: 1.2 });
     const sx = M.x + 24 + (M.logo ? M.logo + 10 : 0);
+    let logo = '';
     if (M.logo) {
       o += crayon(rrect(M.x + 22, M.y + 22, M.logo, M.h - 44, 14, 20), { fill: '#fffdf6', stroke: '#fff', sw: 3, j: .8 });
       const lh = M.h - 56, lw = Math.min(M.logo - 20, lh * 467 / 199);
-      o += `<image href="images/pickme-logo.png" x="${F(M.x + 22 + (M.logo - lw) / 2)}" y="${F(M.y + 28)}" width="${F(lw)}" height="${F(lh)}"/>`;
+      // logo 是外部圖片，不能放進預先畫好的點陣圖，改放在會動的那一層
+      logo = `<image href="images/pickme-logo.png" x="${F(M.x + 22 + (M.logo - lw) / 2)}" y="${F(M.y + 28)}" width="${F(lw)}" height="${F(lh)}"/>`;
     }
     o += crayon(rrect(sx, M.y + 22, M.x + M.w - 22 - sx, M.h - 44, 12, 20), { fill: P.screen, stroke: '#fff', sw: 3, j: .8, grain: false });
     let bulbs = '';
@@ -280,7 +298,7 @@
     for (let x = M.x + 22; x <= M.x + M.w - 22; x += 32) per.push([x, M.y + 11], [x, M.y + M.h - 11]);
     for (let y = M.y + 38; y <= M.y + M.h - 38; y += 30) per.push([M.x + 10, y], [M.x + M.w - 10, y]);
     per.forEach(([x, y], i) => { bulbs += `<circle class="ft-bulb ${i % 2 ? 'b' : 'a'}" cx="${F(x)}" cy="${F(y)}" r="6" fill="#ffe27a" stroke="${P.boardEdge}" stroke-width="1.6"/>`; });
-    return { o: o + bulbs, clip: [sx + 4, M.y + 26, M.x + M.w - 26 - sx - 4, M.h - 52], tx: sx + 14, ty: M.y + M.h / 2 + M.font * .36, font: M.font };
+    return { o, bulbs: logo + bulbs, clip: [sx + 4, M.y + 26, M.x + M.w - 26 - sx - 4, M.h - 52], tx: sx + 14, ty: M.y + M.h / 2 + M.font * .36, font: M.font };
   }
 
   /* ---------- 熱氣球（點一下噴火往上飛，還會丟下降落傘小禮物） ---------- */
@@ -291,8 +309,8 @@
     for (let k = 0; k <= 20; k++) { const a = (150 + k / 20 * 240) * Math.PI / 180; env.push([Math.cos(a) * 110, Math.sin(a) * 118]); }
     env.push([70, 104], [40, 150], [-40, 150], [-70, 104]);
     const d = spline(jit(env, 1.2), true);
-    let o = `<g class="ft-air-flame" transform="translate(0 174)"><path d="M0 -26C12 -8 10 6 0 10C-10 6 -12 -8 0 -26Z" fill="#ffb347"/><path d="M0 -14C6 -4 5 4 0 6C-5 4 -6 -4 0 -14Z" fill="#fff3b0"/></g>`;
-    o += `<path d="M-38 150L-26 198M38 150L26 198M-12 152L-8 198M12 152L8 198" stroke="#7a5532" stroke-width="3" stroke-linecap="round"/>`;
+    const flame = `<g class="ft-air-flame" transform="translate(0 174)"><path d="M0 -26C12 -8 10 6 0 10C-10 6 -12 -8 0 -26Z" fill="#ffb347"/><path d="M0 -14C6 -4 5 4 0 6C-5 4 -6 -4 0 -14Z" fill="#fff3b0"/></g>`;
+    let o = `<path d="M-38 150L-26 198M38 150L26 198M-12 152L-8 198M12 152L8 198" stroke="#7a5532" stroke-width="3" stroke-linecap="round"/>`;
     o += crayon(rrect(-32, 196, 64, 44, 8, 10), { fill: '#c99a62', stroke: '#7a5532', sw: 4, j: .8 });
     o += `<path d="M-26 210H26M-26 224H26M-14 198V238M2 198V238M18 198V238" stroke="#9a7044" stroke-width="2.4" opacity=".7"/>`;
     o += crayon(rrect(-36, 190, 72, 12, 5, 10), { fill: '#a8794a', stroke: '#7a5532', sw: 3.4, j: .6, grain: false });
@@ -302,8 +320,7 @@
       + (A.check ? `<rect x="-120" y="52" width="240" height="26" fill="#fffdf6"/><rect x="-120" y="52" width="240" height="26" fill="url(#ft-check-r)"/>` : `<rect x="-120" y="54" width="240" height="20" fill="#ffd36e"/>`)
       + `<path d="${d}" fill="url(#ft-grain)" opacity=".5"/><ellipse cx="-50" cy="-56" rx="16" ry="34" fill="#fff" opacity=".35" transform="rotate(24 -50 -56)"/></g>`;
     o += crayon(env, { stroke: A.edge, sw: 5, j: 1 });
-    o += `<rect x="-120" y="-130" width="240" height="380" fill="transparent"/>`;
-    return o;
+    return `<g class="spr" data-k="${A.s}">${o}</g>${flame}<rect x="-120" y="-130" width="240" height="380" fill="transparent"/>`;
   }
 
   /* ---------- 會動的物件 ---------- */
@@ -320,7 +337,7 @@
   function balloonSvg(i) {
     R = rng(700 + i);
     const [, , c, d] = BALLOONS[i];
-    return `<path d="M0 34q-8 22 3 42t-3 36" fill="none" stroke="#7f9bb8" stroke-width="2.5"/>` + crayon(ell(0, 0, 30, 36, 16), { fill: c, stroke: d, sw: 4.5, j: 1 }) + crayon(poly([[-6, 34], [6, 34], [0, 42]], 4), { fill: d, stroke: d, sw: 2 }) + `<ellipse cx="-10" cy="-13" rx="6" ry="11" fill="#fff" opacity=".6"/>`
+    return `<g class="spr"><path d="M0 34q-8 22 3 42t-3 36" fill="none" stroke="#7f9bb8" stroke-width="2.5"/>` + crayon(ell(0, 0, 30, 36, 16), { fill: c, stroke: d, sw: 4.5, j: 1 }) + crayon(poly([[-6, 34], [6, 34], [0, 42]], 4), { fill: d, stroke: d, sw: 2 }) + `<ellipse cx="-10" cy="-13" rx="6" ry="11" fill="#fff" opacity=".6"/></g>`
       + `<rect x="-40" y="-44" width="80" height="160" fill="transparent"/>`;
   }
   const FW_COLORS = [['#ffd36e', '#fff3b0'], ['#ff9fc0', '#ffd6e4'], ['#9fd8ff', '#e0f4ff'], ['#c8b4ff', '#efe6ff']];
@@ -335,59 +352,138 @@
   }
 
   /* ---------- 組合 ---------- */
-  let els = {};
+  let els = {}, DEFS = '';
+  let backMarkup = '', frontMarkup = '';
   function build() {
     const P = palette();
-    const night = isNight();
     const mq = drawMarquee(P);
-    svg.innerHTML = `<defs>
+    DEFS = `<defs>
       <pattern id="ft-grain" width="120" height="120" patternUnits="userSpaceOnUse"><image href="${GRAIN}" width="120" height="120"/></pattern>
       <pattern id="ft-check" width="16" height="16" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#f6c7ca"/><rect x="8" y="8" width="8" height="8" fill="#f6c7ca"/></pattern>
       <pattern id="ft-check-r" width="26" height="26" patternUnits="userSpaceOnUse"><rect width="13" height="13" fill="#c8434b"/><rect x="13" y="13" width="13" height="13" fill="#c8434b"/></pattern>
       <linearGradient id="ft-mouth" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset=".55" stop-color="#000" stop-opacity=".45"/><stop offset="1" stop-color="#000" stop-opacity=".8"/></linearGradient>
-      <filter id="ft-cloud" x="-20%" y="-30%" width="140%" height="180%">${night ? '<feComponentTransfer><feFuncR type="linear" slope=".45"/><feFuncG type="linear" slope=".45"/><feFuncB type="linear" slope=".45"/></feComponentTransfer>' : ''}<feDropShadow dx="0" dy="10" stdDeviation="4" flood-color="${night ? '#030818' : '#256f86'}" flood-opacity=".58"/></filter>
-      <clipPath id="ft-train-clip"><rect x="-1000" y="0" width="${1000 + MOUTH_CLIP_X}" height="${H}"/></clipPath>
-    </defs>
-    <g id="ft-clouds">${CLOUDS.map((c, i) => `<g id="ft-cloud${i}" class="ft-hit" data-hit="cloud" data-i="${i}"><image href="images/footer/cloud-${c.n}.png" x="${-c.w / 2}" y="${-c.h / 2}" width="${c.w}" height="${c.h}" filter="url(#ft-cloud)"/></g>`).join('')}</g>
+    </defs>`;
+    // 1) 天空：雲、煙火、氣球、熱氣球
+    sky.innerHTML = `${DEFS}
+    <g id="ft-clouds">${CLOUDS.map((c, i) => `<g id="ft-cloud${i}" class="ft-hit" data-hit="cloud" data-i="${i}"><image class="ft-cloud-img" x="${-c.w / 2}" y="${-c.h / 2}" width="${c.w}" height="${c.h}"/></g>`).join('')}</g>
     <g id="ft-fireworks">${[0, 1, 2, 3].map((i) => `<g id="ft-fw${i}" opacity="0">${fireworkSvg(i)}</g>`).join('')}</g>
     <g id="ft-balloons">${BALLOONS.map((_, i) => `<g id="ft-bal${i}" class="ft-hit" data-hit="balloon" data-i="${i}">${balloonSvg(i)}</g>`).join('')}</g>
-    <g id="ft-airs">${AIRS.map((_, i) => `<g id="ft-air${i}" class="ft-hit" data-hit="air" data-i="${i}">${airSvg(i)}</g>`).join('')}</g>
-    <g id="ft-marquee" class="ft-hit" data-hit="marquee">${mq.o}
-      <clipPath id="ft-mq-clip"><rect x="${F(mq.clip[0])}" y="${F(mq.clip[1])}" width="${F(mq.clip[2])}" height="${F(mq.clip[3])}"/></clipPath>
+    <g id="ft-airs">${AIRS.map((_, i) => `<g id="ft-air${i}" class="ft-hit" data-hit="air" data-i="${i}">${airSvg(i)}</g>`).join('')}</g>`;
+    // 3) 跑馬燈文字＋燈泡、小火車
+    mid.innerHTML = `<defs><clipPath id="ft-mq-clip"><rect x="${F(mq.clip[0])}" y="${F(mq.clip[1])}" width="${F(mq.clip[2])}" height="${F(mq.clip[3])}"/></clipPath>
+      <clipPath id="ft-train-clip"><rect x="-1000" y="-2000" width="${1000 + MOUTH_CLIP_X}" height="${H + 4000}"/></clipPath></defs>
+    <g id="ft-marquee" class="ft-hit" data-hit="marquee">${mq.bulbs}
       <g clip-path="url(#ft-mq-clip)"><text id="ft-mq-text" x="${F(mq.tx)}" y="${F(mq.ty)}" font-family="Huninn,'Noto Sans TC',sans-serif" font-weight="700" font-size="${mq.font}" fill="#ffe9a8" letter-spacing="3"></text></g>
+      <rect x="${F(marqueeBox().x)}" y="${F(marqueeBox().y)}" width="${F(marqueeBox().w)}" height="${F(marqueeBox().h)}" fill="transparent"/>
     </g>
-    <g id="ft-ground"></g>
-    <g id="ft-posts"></g>
-    <g id="ft-tunnel-back"></g>
-    <g id="ft-rail"></g>
-    <g id="ft-train" clip-path="url(#ft-train-clip)">${ANIMALS.map((a, i) => { const c = carSvg(i); return `<g id="ft-car${i}" class="ft-hit" data-hit="car" data-i="${i}"><g class="ft-ride">${c.back}<image href="images/partners/${a}.png" x="-44" y="-122" width="88" height="106" preserveAspectRatio="xMidYMax meet"/>${c.front}</g></g>`; }).join('')}</g>
-    <g id="ft-tunnel-front" class="ft-hit" data-hit="tunnel"></g>
-    <g id="ft-fx" pointer-events="none"></g>`;
+    <g id="ft-train" clip-path="url(#ft-train-clip)">${ANIMALS.map((a, i) => { const c = carSvg(i); return `<g id="ft-car${i}" class="ft-hit" data-hit="car" data-i="${i}"><g class="ft-ride"><g class="spr">${c.back}</g><image href="images/partners/${a}.png" x="-44" y="-122" width="88" height="106" preserveAspectRatio="xMidYMax meet"/><g class="spr">${c.front}</g></g></g>`; }).join('')}</g>`;
+    // 5) 最上層：山洞的眼睛和旗子、點山洞的範圍、點擊特效
+    top.innerHTML = `${DEFS}<g id="ft-face"></g><path id="ft-tunnel-hit" class="ft-hit" data-hit="tunnel" fill="transparent" fill-rule="evenodd"/><g id="ft-fx" pointer-events="none"></g>`;
     const tunnel = drawTunnel(P);
     const track = drawTrack(P);
-    svg.getElementById('ft-ground').innerHTML = drawGround(P);
-    svg.getElementById('ft-posts').innerHTML = track.posts;
-    svg.getElementById('ft-tunnel-back').innerHTML = tunnel.back;
-    svg.getElementById('ft-rail').innerHTML = track.rail;
-    svg.getElementById('ft-tunnel-front').innerHTML = tunnel.front;
+    $id('ft-face').innerHTML = tunnel.face;
+    $id('ft-tunnel-hit').setAttribute('d', tunnel.hit);
+    // 2) 和 4) 不會動的部分：畫成點陣圖
+    backMarkup = drawGround(P) + track.posts + tunnel.back + track.rail + mq.o;
+    frontMarkup = tunnel.front;
     els = {
-      cars: ANIMALS.map((_, i) => svg.getElementById(`ft-car${i}`)),
-      rides: ANIMALS.map((_, i) => svg.getElementById(`ft-car${i}`).firstElementChild),
-      balloons: BALLOONS.map((_, i) => svg.getElementById(`ft-bal${i}`)),
-      clouds: CLOUDS.map((_, i) => svg.getElementById(`ft-cloud${i}`)),
-      airs: AIRS.map((_, i) => svg.getElementById(`ft-air${i}`)),
-      flames: AIRS.map((_, i) => svg.getElementById(`ft-air${i}`).querySelector('.ft-air-flame')),
-      fireworks: [0, 1, 2, 3].map((i) => svg.getElementById(`ft-fw${i}`)),
-      mq: svg.getElementById('ft-mq-text'),
-      marquee: svg.getElementById('ft-marquee'),
-      tunnel: svg.getElementById('ft-tunnel-front'),
-      eyesOpen: svg.getElementById('ft-eyes-open'),
-      eyesShut: svg.getElementById('ft-eyes-shut'),
-      flag: svg.getElementById('ft-flag'),
-      fx: svg.getElementById('ft-fx'),
+      cars: ANIMALS.map((_, i) => $id(`ft-car${i}`)),
+      rides: ANIMALS.map((_, i) => $id(`ft-car${i}`).firstElementChild),
+      balloons: BALLOONS.map((_, i) => $id(`ft-bal${i}`)),
+      clouds: CLOUDS.map((_, i) => $id(`ft-cloud${i}`)),
+      airs: AIRS.map((_, i) => $id(`ft-air${i}`)),
+      flames: AIRS.map((_, i) => $id(`ft-air${i}`).querySelector('.ft-air-flame')),
+      fireworks: [0, 1, 2, 3].map((i) => $id(`ft-fw${i}`)),
+      mq: $id('ft-mq-text'),
+      marquee: $id('ft-marquee'),
+      face: $id('ft-face'),
+      eyesOpen: $id('ft-eyes-open'),
+      eyesShut: $id('ft-eyes-shut'),
+      flag: $id('ft-flag'),
+      fx: $id('ft-fx'),
     };
     setMarquee(mqText);
     fx.length = 0;
+    bakeAll();
+  }
+
+  /* ---------- 預先畫成點陣圖 ---------- */
+  const dpr = () => Math.min(2, window.devicePixelRatio || 1);
+  const svgUrl = (markup) => URL.createObjectURL(new Blob([markup], { type: 'image/svg+xml' }));
+  async function loadImg(src) { const img = new Image(); img.src = src; await img.decode(); return img; }
+  let bakeSeq = 0;
+  async function bakeLayer(cv, markup, seq) {
+    const w = Math.round(scene.clientWidth * dpr()), h = Math.round(scene.clientHeight * dpr());
+    if (!w || !h) return;
+    const url = svgUrl(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="${top.getAttribute('viewBox')}" preserveAspectRatio="${top.getAttribute('preserveAspectRatio')}">${DEFS}${markup}</svg>`);
+    try {
+      const img = await loadImg(url);
+      if (seq !== bakeSeq) return;
+      cv.width = w; cv.height = h;
+      cv.getContext('2d').drawImage(img, 0, 0, w, h);
+    } catch (e) { console.warn('[footer] 圖層繪製失敗', e); } finally { URL.revokeObjectURL(url); }
+  }
+  // 一個 <g class="spr"> 換成一張圖片（位置大小不變）
+  async function bakeSprite(g, k, seq) {
+    if (!g.isConnected || !g.firstElementChild) return;
+    // 第一次記下原本的向量圖與範圍；視窗變大時用原圖重新畫成更清楚的圖片
+    if (!g._src) {
+      const b = g.getBBox(), pad = 8;
+      g._src = g.innerHTML;
+      g._box = [b.x - pad, b.y - pad, b.width + pad * 2, b.height + pad * 2];
+    }
+    const [x, y, w, h] = g._box;
+    const pw = Math.ceil(w * k), ph = Math.ceil(h * k);
+    const url = svgUrl(`<svg xmlns="http://www.w3.org/2000/svg" width="${pw}" height="${ph}" viewBox="${F(x)} ${F(y)} ${F(w)} ${F(h)}">${DEFS}${g._src}</svg>`);
+    try {
+      const img = await loadImg(url);
+      if (seq !== bakeSeq || !g.isConnected) return;
+      const c = document.createElement('canvas');
+      c.width = pw; c.height = ph;
+      c.getContext('2d').drawImage(img, 0, 0, pw, ph);
+      g.innerHTML = `<image href="${c.toDataURL()}" x="${F(x)}" y="${F(y)}" width="${F(w)}" height="${F(h)}"/>`;
+    } catch (e) { /* 留著原本的向量圖 */ } finally { URL.revokeObjectURL(url); }
+  }
+  // 雲：用 canvas 畫陰影（夜晚再調暗），取代很耗效能的 SVG 濾鏡
+  const cloudCache = {};
+  async function cloudSrc(n, night) {
+    const key = `${n}-${night}`;
+    if (cloudCache[key]) return cloudCache[key];
+    const img = await loadImg(`images/footer/cloud-${n}.png`);
+    const iw = img.naturalWidth, ih = img.naturalHeight, pad = Math.round(iw * .05), drop = Math.round(iw * .025);
+    const tint = document.createElement('canvas');
+    tint.width = iw; tint.height = ih;
+    const t = tint.getContext('2d');
+    t.drawImage(img, 0, 0);
+    if (night) { t.globalCompositeOperation = 'source-atop'; t.fillStyle = 'rgba(0,0,0,.55)'; t.fillRect(0, 0, iw, ih); }
+    const c = document.createElement('canvas');
+    c.width = iw + pad * 2; c.height = ih + pad * 2 + drop;
+    const g = c.getContext('2d');
+    g.shadowColor = night ? 'rgba(3,8,24,.58)' : 'rgba(37,111,134,.58)';
+    g.shadowBlur = Math.round(iw * .02); g.shadowOffsetY = drop;
+    g.drawImage(tint, pad, pad);
+    return (cloudCache[key] = { src: c.toDataURL(), pad: pad / iw, extraH: (pad * 2 + drop) / ih });
+  }
+  async function bakeAll() {
+    const seq = ++bakeSeq;
+    const ctm = sky.getScreenCTM();
+    const px = (ctm ? Math.abs(ctm.a) : 1) * dpr();
+    const night = isNight();
+    await Promise.all([
+      bakeLayer(backCv, backMarkup, seq),
+      bakeLayer(frontCv, frontMarkup, seq),
+      ...[...sky.querySelectorAll('.spr'), ...mid.querySelectorAll('.spr')].map((g) => bakeSprite(g, Math.min(3, px * (+(g.dataset.k || 1)) * K()), seq)),
+      ...CLOUDS.map(async (c, i) => {
+        try {
+          const r = await cloudSrc(c.n, night);
+          if (seq !== bakeSeq) return;
+          const im = els.clouds[i].firstElementChild, w = c.w * (1 + r.pad * 2), h = c.h * (1 + r.extraH);
+          im.setAttribute('href', r.src);
+          im.setAttribute('x', F(-w / 2)); im.setAttribute('y', F(-c.h / 2 - c.h * r.pad));
+          im.setAttribute('width', F(w)); im.setAttribute('height', F(h));
+        } catch (e) { /* 圖片載入失敗就不顯示這朵雲 */ }
+      }),
+    ]);
   }
 
   /* ---------- 狀態 ---------- */
@@ -396,7 +492,7 @@
   const PAUSE = 2.4;                    // 全部進洞後等幾秒再從左邊出現
   let running = false, raf = 0, last = performance.now(), T = 0, mqW = 0, mqX = 0;
   let head = 0, wait = 0, boostUntil = 0, blinkUntil = 0, nextBlink = 3, partyUntil = 0, tunnelHit = -9;
-  let mqText = MARQUEE_TEXT;
+  let mqText = MARQUEE_TEXT, squashing = false;
   const hops = ANIMALS.map(() => -9);
   const pops = BALLOONS.map(() => null);
   const puffs = CLOUDS.map(() => -9);
@@ -456,8 +552,8 @@
     // 雲霄飛車：上坡慢、下坡快；點山洞會加速
     if (wait > 0) { wait -= dt; if (wait <= 0) head = 0; }
     else {
-      const mid = Math.max(0, Math.min(trackLen, head - TRAIN_LEN / 2));
-      const y = trackPath.getPointAtLength(mid).y;
+      const midS = Math.max(0, Math.min(trackLen, head - TRAIN_LEN / 2));
+      const y = ptAt(midS).y;
       const v = (SPEED + Math.max(0, y - 610) * .75) * (T < boostUntil ? 2.3 : 1);
       head += v * dt;
       if (head > trackLen + TRAIN_LEN + 10) wait = PAUSE;
@@ -465,7 +561,7 @@
     els.cars.forEach((car, i) => {
       const s = head - i * CAR_GAP;
       if (wait > 0 || s < 0 || s > trackLen) { car.setAttribute('visibility', 'hidden'); carPos[i] = null; return; }
-      const a = trackPath.getPointAtLength(s), b = trackPath.getPointAtLength(Math.min(trackLen, s + 6)), c = trackPath.getPointAtLength(Math.max(0, s - 6));
+      const a = ptAt(s), b = ptAt(s + 6), c = ptAt(s - 6);
       const ang = Math.atan2(b.y - c.y, b.x - c.x) * 180 / Math.PI;
       const bob = Math.abs(Math.sin(T * 9 + i)) * 2;
       car.setAttribute('visibility', a.x < MOUTH_CLIP_X ? 'visible' : 'hidden');
@@ -482,7 +578,20 @@
     els.eyesOpen.setAttribute('visibility', shut ? 'hidden' : 'visible');
     els.eyesShut.setAttribute('visibility', shut ? 'visible' : 'hidden');
     const tu = (T - tunnelHit) / .5;
-    els.tunnel.setAttribute('transform', tu >= 0 && tu < 1 ? `translate(1685 1070) scale(${F(1 + Math.sin(tu * Math.PI * 3) * .03 * (1 - tu))} ${F(1 - Math.sin(tu * Math.PI * 3) * .04 * (1 - tu))}) translate(-1685 -1070)` : '');
+    // 被點時山洞（點陣圖層＋表情）一起彈一下
+    if (tu >= 0 && tu < 1) {
+      const sx = 1 + Math.sin(tu * Math.PI * 3) * .03 * (1 - tu), sy = 1 - Math.sin(tu * Math.PI * 3) * .04 * (1 - tu);
+      els.face.setAttribute('transform', `translate(1685 1070) scale(${F(sx * 1000) / 1000} ${F(sy * 1000) / 1000}) translate(-1685 -1070)`);
+      const o = top.createSVGPoint(); o.x = 1685; o.y = 1070;
+      const q = o.matrixTransform(top.getCTM());
+      frontCv.style.transformOrigin = `${F(q.x)}px ${F(q.y)}px`;
+      frontCv.style.transform = `scale(${sx}, ${sy})`;
+      squashing = true;
+    } else if (squashing) {
+      squashing = false;
+      els.face.removeAttribute('transform');
+      frontCv.style.transform = '';
+    }
     els.flag.setAttribute('transform', `rotate(${F(Math.sin(T * 3) * 4)} 1700 ${TUNNEL.top - 100})`);
 
     // 雲：慢慢飄；被點時彈一下
@@ -594,7 +703,7 @@
   }
   let downAt = null;
   footer.addEventListener('pointerdown', (e) => { downAt = [e.clientX, e.clientY]; });
-  svg.addEventListener('click', (e) => {
+  footer.addEventListener('click', (e) => {
     if (downAt && Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 8) return;   // 剛剛是在拖曳
     const p = toSvg(e);
     const hit = e.target.closest('[data-hit]');
@@ -645,25 +754,29 @@
   });
 
   /* 依畫面比例調整：橫式以右側為準裁切（山洞永遠完整）；直式把天空往上延伸，跑馬燈放最上面 */
+  let rebakeT = 0, lastSize = '';
   function fitScene() {
     const cw = footer.clientWidth || innerWidth, ch = footer.clientHeight || innerHeight;
     const portrait = ch > cw;
-    let lay;
+    let lay, vb, par;
     if (portrait) {
       const vx = 760, vw = W - vx, vh = vw * ch / cw;
-      svg.setAttribute('viewBox', `${vx} ${F(H - vh)} ${vw} ${F(vh)}`);
-      svg.setAttribute('preserveAspectRatio', 'xMaxYMax meet');
+      vb = `${vx} ${F(H - vh)} ${vw} ${F(vh)}`; par = 'xMaxYMax meet';
       lay = { lx: vx, ty: H - vh, vw, portrait: true };
     } else {
-      svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
-      svg.setAttribute('preserveAspectRatio', 'xMaxYMax slice');
+      vb = `0 0 ${W} ${H}`; par = 'xMaxYMax slice';
       const sc = Math.max(cw / W, ch / H);
       lay = { lx: Math.max(0, W - cw / sc), ty: Math.max(0, H - ch / sc), vw: 0, portrait: false };
       lay.vw = W - lay.lx;
     }
+    SVGS.forEach((el) => { el.setAttribute('viewBox', vb); el.setAttribute('preserveAspectRatio', par); });
     const changed = Math.abs(lay.lx - LAY.lx) > 2 || Math.abs(lay.ty - LAY.ty) > 2 || lay.portrait !== LAY.portrait;
     LAY = lay;
-    if (changed && els.mq) { build(); frame(performance.now()); }
+    if (changed && els.mq) { build(); frame(performance.now()); return; }
+    // 只有大小改變：等使用者調整完，再把點陣圖層重畫成新的大小
+    const size = `${cw}x${ch}`;
+    if (els.mq && size !== lastSize) { clearTimeout(rebakeT); rebakeT = setTimeout(() => { bakeAll(); }, 250); }
+    lastSize = size;
   }
 
   fitScene();
