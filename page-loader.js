@@ -211,6 +211,13 @@
     if (leaving) return;
     leaving = true;
     const info = { ...describe(url.href), ...options };
+    // 在網站外殼裡：loader 交給外殼顯示，換頁期間一直蓋著，等新頁面載好才捲走（不會閃兩次）
+    const shell = shellLoader();
+    if (shell) {
+      shell.cover(info);
+      window.setTimeout(() => location.assign(url.href), COVER_MS);
+      return;
+    }
     try {
       sessionStorage.setItem(KEY, JSON.stringify({ ...info, t: Date.now() }));
     } catch (error) {
@@ -227,8 +234,22 @@
     window.setTimeout(() => location.assign(url.href), COVER_MS);
   }
 
+  // 外殼（index.html）提供的 loader；不在外殼裡就是 null
+  function shellLoader() {
+    try {
+      if (window.name === 'pickme-app-content' && window.parent !== window) return window.parent.PickMeShellLoader || null;
+    } catch (error) {
+      // 不同來源（例如 file://）讀不到外殼
+    }
+    return null;
+  }
+
   /* ---------- 抵達：先蓋著，載入好後往上捲走 ---------- */
   function readPending() {
+    if (shellLoader()) {   // 外殼已經蓋著了，這頁不用再蓋一次
+      try { sessionStorage.removeItem(KEY); } catch (error) { /* 忽略 */ }
+      return null;
+    }
     let pending = null;
     try {
       pending = JSON.parse(sessionStorage.getItem(KEY) || 'null');
@@ -304,7 +325,8 @@
     if (url.origin !== location.origin || !/\.html$/i.test(url.pathname)) return;
     if (url.pathname === location.pathname && url.search === location.search) return;
     const from = url.searchParams.get('from');
-    if (from === 'home' || from === 'tool-intro') return; // 有自己的滑動動畫
+    // 首頁↔工具介紹頁有自己的滑動動畫；但標了 data-loader="always" 的連結（首頁的 Tools 按鈕）要顯示 loader，讓工具介紹頁有時間載入
+    if ((from === 'home' || from === 'tool-intro') && !link.hasAttribute('data-loader')) return;
     event.preventDefault();
     go(url.href);
   }
@@ -336,6 +358,56 @@
       document.head.appendChild(sync);
     }
   } catch { /* 忽略 */ }
+
+  /* ---------- 網站外殼（index.html）：換頁時由外殼蓋住內容框，直到新頁面載入完成 ---------- */
+  const shellFrame = window.top === window ? document.getElementById('appContent') : null;
+  if (shellFrame) {
+    let el = null;
+    let coveredAt = 0;
+    let safety = 0;
+    const cover = (info, instant) => {
+      if (el) return;   // 已經蓋著
+      el = build(info || {}, instant ? 'is-instant pl-arrived' : 'is-below');
+      document.body.appendChild(el);
+      if (!instant) { void el.offsetWidth; el.classList.remove('is-below'); }
+      coveredAt = performance.now() + (instant ? 0 : COVER_MS);
+      window.clearTimeout(safety);
+      safety = window.setTimeout(uncover, 12000);   // 新頁面一直沒載好時也不要永遠蓋著
+    };
+    function uncover() {
+      const cur = el;
+      if (!cur) return;
+      el = null;
+      window.clearTimeout(safety);
+      const wait = Math.max(0, coveredAt + MIN_SHOW_MS - performance.now());
+      window.setTimeout(() => {
+        cur.classList.remove('is-instant');
+        void cur.offsetWidth;
+        cur.classList.add('is-above');
+        cur.setAttribute('aria-busy', 'false');
+        cur.addEventListener('transitionend', () => cur.remove(), { once: true });
+        window.setTimeout(() => cur.remove(), COVER_MS + 400);
+      }, wait);
+    }
+    // 頁面載入後，若該頁標了 <meta name="pickool-ready" content="manual">，就等它自己說準備好（done）才捲走
+    let waitReady = 0;
+    shellFrame.addEventListener('load', () => {
+      if (!shellFrame.getAttribute('src') || !el) return;
+      let manual = false;
+      try { manual = !!shellFrame.contentDocument?.querySelector('meta[name="pickool-ready"][content="manual"]'); } catch (error) { manual = false; }
+      if (!manual) { uncover(); return; }
+      window.clearTimeout(waitReady);
+      waitReady = window.setTimeout(uncover, 8000);   // 最多等 8 秒
+    });
+    const done = () => { window.clearTimeout(waitReady); uncover(); };
+    window.PickMeShellLoader = { cover, uncover, done, active: () => !!el };
+    // 重新整理首頁以外的頁面：不播開場動畫，用一般 loader 蓋到頁面載好
+    if (!window.__pickoolOpening) {
+      const page = new URLSearchParams(location.search).get('page') || 'home.html';
+      cover(describe(new URL(page, location.href).href), true);
+    }
+    return;
+  }
 
   if (!embedded) {
     const pending = readPending();

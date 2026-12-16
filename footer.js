@@ -404,7 +404,8 @@
     };
     setMarquee(mqText);
     fx.length = 0;
-    bakeAll();
+    const p = bakeAll();
+    if (!firstBake) firstBake = p;
   }
 
   /* ---------- 預先畫成點陣圖 ---------- */
@@ -464,6 +465,7 @@
     g.drawImage(tint, pad, pad);
     return (cloudCache[key] = { src: c.toDataURL(), pad: pad / iw, extraH: (pad * 2 + drop) / ih });
   }
+  let firstBake = null;
   async function bakeAll() {
     const seq = ++bakeSeq;
     const ctm = sky.getScreenCTM();
@@ -786,5 +788,6 @@
   new MutationObserver(() => { build(); frame(performance.now()); })
     .observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
 
-  window.PickooLFooter = { setRunning };
+  // ready：footer 的圖層第一次畫好（工具介紹頁用來決定 loader 何時捲走）
+  window.PickooLFooter = { setRunning, ready: () => firstBake || Promise.resolve() };
 })();

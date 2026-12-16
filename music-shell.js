@@ -25,7 +25,10 @@
 
   // Open the page the address bar points at, so a browser reload stays on the same page.
   const requestedPage = resolveInnerPage(new URLSearchParams(window.location.search).get(PAGE_PARAM));
-  frame.src = requestedPage ? toShellRelative(requestedPage) : DEFAULT_PAGE;
+  const initialSrc = requestedPage ? toShellRelative(requestedPage) : DEFAULT_PAGE;
+  // 播放開場動畫時，等開場畫面準備好才開始載入首頁（opening-loader.js 負責），避免兩邊搶資源讓開場卡頓
+  if (window.__pickoolOpening) window.__pickoolOpeningSrc = initialSrc;
+  else frame.src = initialSrc;
 
   // Last page reported by the iframe. Pages opened from file:// count as another origin,
   // so the shell cannot read the iframe's location: each page reports it via page-sync.js.

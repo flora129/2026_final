@@ -15,6 +15,9 @@ html.is-night,html.is-night body{background:linear-gradient(#1a2550 0 50%,#2f544
 .layer{position:absolute;inset:0;display:block;width:100%;height:100%;overflow:visible;pointer-events:none}
 .layer.still{will-change:transform}
 canvas.layer{width:100%;height:100%}
+#veil{position:fixed;inset:0;z-index:10;background:inherit;transition:opacity .45s ease-out;will-change:opacity}
+#veil.off{opacity:0;pointer-events:none}
+html:not(.is-night) #veil{background:linear-gradient(#bfe7fb 0 50%,#bfe6a8 50%)}html.is-night #veil{background:linear-gradient(#1a2550 0 50%,#2f5448 50%)}
 .layer.baked{display:none}
 .chr{pointer-events:auto}
 .chr{cursor:pointer}
@@ -297,7 +300,14 @@ const put=(k,x,y,rot,kk,sy=1)=>el[k].g.setAttribute('transform',`translate(${F(x
 /* ---------- 雲霄飛車路徑 ---------- */
 const tp=document.createElementNS('http://www.w3.org/2000/svg','path');tp.setAttribute('d',trackD);tp.setAttribute('fill','none');sv.appendChild(tp);
 const TL=tp.getTotalLength(),CAR_GAP=84,SPEED=TL/7.2;
-function carAt(s){s=Math.max(0,Math.min(TL,s));const a=tp.getPointAtLength(s),b=tp.getPointAtLength(Math.min(TL,s+4)),c=tp.getPointAtLength(Math.max(0,s-4));return [a.x,a.y,Math.atan2(b.y-c.y,b.x-c.x)*180/Math.PI]}
+// 軌道每 2 單位記一個點，每一幀查表（getPointAtLength 每次都要重算整條路徑，很慢）
+const TRK=[];for(let s=0;s<=TL+2;s+=2){const q=tp.getPointAtLength(Math.min(s,TL));TRK.push(q.x,q.y)}
+const ptAt=s=>{const f=Math.max(0,Math.min(TL,s))/2,i=Math.floor(f),t=f-i,n=TRK.length/2-1,a=Math.min(i,n)*2,b=Math.min(i+1,n)*2;return[TRK[a]+(TRK[b]-TRK[a])*t,TRK[a+1]+(TRK[b+1]-TRK[a+1])*t]};
+function carAt(s){s=Math.max(0,Math.min(TL,s));const a=ptAt(s),b=ptAt(s+4),c=ptAt(s-4);return [a[0],a[1],Math.atan2(b[1]-c[1],b[0]-c[0])*180/Math.PI]}
+// 開場：小火車從畫面最左邊外面開進來、一路開到最後一節離開最右邊（一趟約 RIDE 秒）
+const RIDE=5.2;let RIDE_S0=0,RIDE_LEN=TL;
+const sAtX=x=>{let lo=0,hi=TL;for(let k=0;k<40;k++){const m=(lo+hi)/2;if(ptAt(m)[0]<x)lo=m;else hi=m}return lo};   // 軌道由左往右，x 隨 s 遞增
+function computeRide(){RIDE_S0=sAtX(VIS.x-60);RIDE_LEN=Math.max(200,sAtX(VIS.x+VIS.w+60)+2*CAR_GAP-RIDE_S0)}
 
 /* ---------- 招牌文字：讀外層 loader 的文字 ---------- */
 let signMsg='出發囉',signW=200,signH=96;
@@ -327,6 +337,7 @@ function readHost(){const el=hostTextEl(),q=new URLSearchParams(location.search)
 /* ---------- 可見範圍（不同螢幕比例時，招牌、雲、暈影跟著可見區域調整） ---------- */
 let VIS={x:0,y:0,w:960,h:540};
 function measure(){const W=innerWidth||960,H=innerHeight||540,A=W/H;VIS=A>16/9?{x:480-270*A,y:0,w:540*A,h:540}:{x:0,y:270-480/A,w:960,h:960/A};VIS.ppu=W/VIS.w;
+  computeRide();
   const v=$('vigR');v.setAttribute('x',F(VIS.x));v.setAttribute('y',F(VIS.y));v.setAttribute('width',F(VIS.w));v.setAttribute('height',F(VIS.h))}
 addEventListener('resize',measure);
 
@@ -351,7 +362,7 @@ function frame(T){
  // 旋轉木馬：上下起伏
  const b1=sw(2.4),b2=sw(2.4,Math.PI);put('bunny',140,408+b1*9,b1*3,.38);put('poodle',244,408+b2*9,b2*3,.38);emo.bunny=[176,408+b1*9-120];emo.poodle=[284,408+b2*9-122];
  // 雲霄飛車：三節車廂沿著軌道一直開
- const lead=(T*SPEED+TL*.42)%TL;   // 一開場小火車就在畫面裡
+ const lead=RIDE_S0+(T/RIDE*RIDE_LEN)%RIDE_LEN;   // 從左邊外面開進來，開出右邊後再從左邊進來
  for(let i=0;i<3;i++){const [x,y,a]=carAt(lead-i*CAR_GAP);$('car'+i).setAttribute('transform',`translate(${F(x)} ${F(y)}) rotate(${F(a)})`);
   const k=['fox','cat','bear'][i],bob=Math.abs(sw(6,i))*2;put(k,-6,-14-bob,-a*.25,.3);const rr=a*Math.PI/180;emo[k]=[x+Math.cos(rr)*18+30,y-118]}
  { // 工具機器：寬螢幕站在前景草地上，直式畫面站在場景下方的草地
@@ -410,17 +421,30 @@ async function bakeStill(){
 }
 let bakeT=0;addEventListener('resize',()=>{clearTimeout(bakeT);bakeT=setTimeout(bakeStill,250)});
 
-let T0=null,last=null,clock=0;
-function loop(ts){if(last!==null)clock+=Math.min(.1,(ts-last)/1000)*SP;last=ts;frame(clock);requestAnimationFrame(loop)}
+let T0=null,last=null,clock=0,revealed=false,rideSent=false;
+const tellHost=msg=>{try{if(parent!==window)parent.postMessage({type:'pickool-opening',...msg},location.origin)}catch(e){}};
+function loop(ts){
+ if(!revealed)frame(0);   // 布幕下也先照常畫（停在出發位置），掀開時不用一次畫完
+ if(revealed){if(last!==null)clock+=Math.min(.1,(ts-last)/1000)*SP;last=ts;frame(clock);
+  if(!rideSent&&clock>=RIDE){rideSent=true;tellHost({ride:true})}}   // 第一趟開完：通知外殼可以捲起開場了
+ requestAnimationFrame(loop)}
 measure();layoutSign();readHost();refreshLive();
 document.fonts?.ready.then(()=>layoutSign());
 frame(0);requestAnimationFrame(loop);
-bakeStill();
-// 角色和工具圖片全部載入後才顯示會動的圖層，網路慢時不會看到半張圖或空白的角色
-{const imgs=[...new Set([...document.querySelectorAll('#scene image')].map(i=>i.getAttribute('href')).filter(h=>h&&!h.startsWith('data:')))];
- const layers=['d1','d2','d3'].map(L_);layers.forEach(l=>{l.style.opacity='0'});
- const show=()=>layers.forEach(l=>{l.style.transition='opacity .4s ease-out';l.style.opacity=''});
- Promise.race([Promise.all(imgs.map(h=>{const im=new Image();im.src=h;return(im.decode?im.decode():new Promise(r=>{im.onload=r})).catch(()=>{})})),new Promise(r=>setTimeout(r,2500))]).then(show)}
+// 先在一層底色布幕下面把畫面畫好（靜態圖層、角色和工具圖片），外殼趁這時載入首頁；
+// 都準備好才掀開布幕、小火車出發，跑的時候就不會和首頁搶資源而卡頓
+{const veil=document.createElement('div');veil.id='veil';document.body.append(veil);
+ const imgs=[...new Set([...document.querySelectorAll('#scene image')].map(i=>i.getAttribute('href')).filter(h=>h&&!h.startsWith('data:')))];
+ const ready=Promise.all([bakeStill().catch(()=>{}),...imgs.map(h=>{const im=new Image();im.src=h;return(im.decode?im.decode():new Promise(r=>{im.onload=r})).catch(()=>{})})]);
+ let appLoaded=false;const appWait=new Promise(r=>addEventListener('message',e=>{if(e.origin===location.origin&&e.data?.type==='pickool-opening'&&e.data.appLoaded){appLoaded=true;r()}}));
+ const isEmbedded=parent!==window;
+ Promise.race([ready,new Promise(r=>setTimeout(r,3000))]).then(()=>{
+  tellHost({ready:true});                                   // 外殼開始載入首頁
+  // 首頁載完後再等一下：首頁剛載好時還有自己的初始化（畫光暈等），避開它再出發
+  return isEmbedded?Promise.race([appWait.then(()=>new Promise(r=>setTimeout(r,450))),new Promise(r=>setTimeout(r,2800))]):null;
+ }).then(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))).then(()=>{
+  window.__revealAt=performance.now();revealed=true;last=null;
+  veil.classList.add('off');veil.addEventListener('transitionend',()=>veil.remove(),{once:true});setTimeout(()=>veil.remove(),900)})}
 </script>
 </body>
 </html>

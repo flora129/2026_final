@@ -1,4 +1,5 @@
 <!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><title>PickooL｜工具介紹</title>
+<meta name="pickool-ready" content="manual">
 <script src="page-sync.js"></script>
 <script src="page-loader.js"></script>
 <meta name="claude:search" content="手繪風格的工具介紹頁面。卡片用木夾夾在繩子上，滑動瀏覽網站內的 18 種選擇工具。點擊氣球會飄上天再回來，點擊紫色驚喜箱會蹦出企鵝並噴出彩帶，之後企鵝自己縮回箱子。">
@@ -150,4 +151,17 @@ box.addEventListener('click',pop);box.addEventListener('keydown',e=>{if(e.key===
     <p>© 2026 PickooL</p>
   </section>
 </footer>
-<script src="footer.js?v=8"></script><script src="tool-intro.js?v=5"></script><script src="tool-intro-fireworks-setup.js?v=1"></script><script src="fireworks.js?v=night-cracker-7"></script><script src="cursor.js"></script></body></html>
+<script src="footer.js?v=9"></script><script src="tool-intro.js?v=5"></script><script src="tool-intro-fireworks-setup.js?v=1"></script><script src="fireworks.js?v=night-cracker-7"></script><script src="cursor.js"></script><script>
+// 卡片圖片和 footer 圖層都準備好、再畫兩幀，才通知外殼把 loader 捲走（從首頁 Tools 按鈕進來時會看到 loader）
+(() => {
+  const decode = (im) => (im.complete && im.naturalWidth) ? Promise.resolve() : (im.decode ? im.decode() : new Promise((r) => im.addEventListener('load', r, { once: true }))).catch(() => {});
+  const ready = () => Promise.all([
+    ...[...document.querySelectorAll('#stage img')].map(decode),
+    window.PickooLFooter?.ready?.() || Promise.resolve(),
+  ]);
+  const tell = () => requestAnimationFrame(() => requestAnimationFrame(() => { try { parent.PickMeShellLoader?.done?.(); } catch (e) { /* 不在外殼裡 */ } }));
+  const go = () => Promise.race([ready(), new Promise((r) => setTimeout(r, 6000))]).then(tell);
+  if (document.readyState === 'complete') go(); else addEventListener('load', go, { once: true });
+})();
+</script>
+</body></html>
