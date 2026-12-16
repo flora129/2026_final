@@ -344,8 +344,11 @@ const $=id=>document.getElementById(id);
 const logoutButton=$('logoutButton');
 const profileUser=Auth.user();
 logoutButton.hidden=!profileUser?.email;
-logoutButton.addEventListener('click',()=>{
-  Auth.logout();
+// Google 帳號的密碼由 Google 管理，這裡不顯示改密碼欄位
+if(profileUser?.provider==='google.com')document.querySelector('.profile-password').style.display='none';
+logoutButton.addEventListener('click',async()=>{
+  logoutButton.disabled=true;
+  await Auth.logout();
   (window.PickMeLoader ? window.PickMeLoader.go : (u) => { location.href = u; })('index.html'); // 換頁 loader（page-loader.js）
 });
 function setPage(id){

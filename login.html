@@ -11,7 +11,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Huninn&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="style2.css?v=login-image">
+  <link rel="stylesheet" href="style2.css?v=login-firebase-6">
   <link rel="stylesheet" href="cursor.css">
   <link rel="stylesheet" href="site-home-logo.css">
 </head>
@@ -27,23 +27,53 @@
     <img src="images/pickme-logo.png" alt="PickooL" draggable="false">
   </a>
 
-  <main class="auth-card">
+  <main class="auth-card" id="card">
     <img class="auth-illustration" src="images/login.png" alt="PickooL 角色與標誌" draggable="false">
 
-    <div class="tabs" id="tabs" data-m="login" role="tablist">
-      <i class="tab-ind"></i>
-      <button type="button" role="tab" id="t-login" data-m="login" aria-selected="true">登入</button>
-      <button type="button" role="tab" id="t-register" data-m="register" aria-selected="false">註冊</button>
+    <div class="auth-start" id="startView">
+      <div class="tabs" id="tabs" data-m="login" role="tablist">
+        <i class="tab-ind"></i>
+        <button type="button" role="tab" id="t-login" data-m="login" aria-selected="true">登入</button>
+        <button type="button" role="tab" id="t-register" data-m="register" aria-selected="false">註冊</button>
+      </div>
+
+      <div class="auth-social">
+        <button class="btn-google" id="google" type="button">
+          <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>
+          <span>使用 Google 帳號繼續</span>
+        </button>
+        <button class="btn-google btn-apple" id="apple" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M16.37 12.73c.02 2.6 2.28 3.46 2.3 3.47-.02.06-.36 1.23-1.19 2.44-.72 1.04-1.46 2.08-2.64 2.1-1.15.02-1.52-.68-2.84-.68-1.32 0-1.73.66-2.82.7-1.13.04-2-1.13-2.72-2.17-1.48-2.13-2.6-6.03-1.09-8.66.75-1.3 2.1-2.13 3.56-2.15 1.11-.02 2.16.75 2.84.75.68 0 1.95-.93 3.29-.79.56.02 2.13.23 3.14 1.7-.08.05-1.87 1.1-1.83 3.29zM14.2 6.04c.6-.73 1.01-1.74.9-2.75-.87.04-1.92.58-2.54 1.31-.56.64-1.05 1.67-.92 2.66.97.08 1.96-.49 2.56-1.22z"/></svg>
+          <span>使用 Apple 帳號繼續</span>
+        </button>
+      </div>
+      <p class="auth-or" aria-hidden="true"><span>或用 Email</span></p>
+
+      <form id="form" novalidate>
+        <label class="field" id="nameField" hidden><span>暱稱</span><input id="name" type="text" autocomplete="nickname" maxlength="20" placeholder="大家怎麼叫你？"></label>
+        <label class="field"><span>Email</span><input id="email" type="email" autocomplete="email" placeholder="you@example.com"></label>
+        <div class="field" id="pwField">
+          <div class="field-head"><label for="pw">密碼</label><button class="auth-forgot" id="forgot" type="button">忘記密碼？</button></div>
+          <input id="pw" type="password" autocomplete="current-password" placeholder="至少 6 個字元">
+        </div>
+        <p class="auth-note" id="registerNote" hidden>我們會寄一封確認信到這個 Email，點信中的連結確認是你本人後，再設定密碼。</p>
+        <p class="err" id="err" role="alert"></p>
+        <button class="auth-resend" id="resend" type="button" hidden>重寄驗證信</button>
+        <button class="btn-kick" id="submit" type="submit">登入</button>
+      </form>
+      <p class="hint">登入後，收藏和筆記本會跟著帳號跨裝置同步</p>
     </div>
 
-    <form id="form" novalidate>
-      <label class="field" id="nameField" hidden><span>暱稱</span><input id="name" type="text" autocomplete="nickname" maxlength="20" placeholder="大家怎麼叫你？"></label>
-      <label class="field"><span>Email</span><input id="email" type="email" autocomplete="email" placeholder="you@example.com"></label>
-      <label class="field"><span>密碼</span><input id="pw" type="password" autocomplete="current-password" placeholder="至少 6 個字元"></label>
-      <p class="err" id="err" role="alert"></p>
-      <button class="btn-kick" id="submit" type="submit">登入</button>
+    <!-- 點了確認信的連結回來：設定密碼完成註冊 -->
+    <form class="auth-finish" id="finishView" novalidate hidden>
+      <h1 class="auth-title">最後一步！</h1>
+      <p class="auth-note">信箱確認成功，幫帳號設定一組密碼，之後就能用 Email＋密碼登入。</p>
+      <label class="field" id="finishEmailField" hidden><span>註冊時填的 Email</span><input id="finishEmail" type="email" autocomplete="email" placeholder="you@example.com"></label>
+      <label class="field"><span>設定密碼</span><input id="newPw" type="password" autocomplete="new-password" placeholder="至少 6 個字元"></label>
+      <label class="field"><span>再輸入一次</span><input id="newPw2" type="password" autocomplete="new-password" placeholder="確認密碼"></label>
+      <p class="err" id="finishErr" role="alert"></p>
+      <button class="btn-kick" id="finishSubmit" type="submit">完成註冊</button>
     </form>
-    <p class="hint">登入解鎖更多功能</p>
   </main>
 
   <script src="auth.js"></script>
@@ -55,7 +85,13 @@
       const isToolFavorite = /^tool\/(?:gacha|slot|claw|wheel|card)\.html\?favorite=[\w-]+&curtain=open$/.test(next);
       const isToolDraft = /^tool\/(?:gacha|slot|claw|wheel|card)\.html\?draft=[\w%._~!*'()-]+$/.test(next);
       if (!/^[\w\-./]+\.html$/.test(next) && !/^tool\.html\?tool=[\w-]+$/.test(next) && !isToolFavorite && !isToolDraft) next = 'index.html';
-      if (Auth.user()) { location.replace(next); return; }
+      const go = () => (window.PickMeLoader ? window.PickMeLoader.go : (u) => { location.href = u; })(next); // 換頁 loader（page-loader.js）
+      const isFinish = new URLSearchParams(location.search).has('finishSignup');
+      if (Auth.user() && !isFinish) { location.replace(next); return; }
+
+      const FILE_MSG = '目前是直接打開檔案（file://），無法登入。請用本機伺服器（例如 VS Code 的 Live Server）或正式網址開啟網站。';
+      const fileMode = location.protocol === 'file:';
+      const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
       let mode = 'login';
       const tabs = $('#tabs'), err = $('#err');
@@ -63,28 +99,151 @@
         mode = m; tabs.dataset.m = m;
         tabs.querySelectorAll('button').forEach((b) => b.setAttribute('aria-selected', b.dataset.m === m));
         $('#nameField').hidden = m === 'login';
-        $('#submit').textContent = m === 'login' ? '登入' : '建立帳號';
-        $('#pw').autocomplete = m === 'login' ? 'current-password' : 'new-password';
-        err.textContent = '';
+        $('#pwField').hidden = m !== 'login';
+        $('#registerNote').hidden = m === 'login';
+        $('#submit').textContent = m === 'login' ? '登入' : '寄確認信';
+        err.textContent = ''; err.classList.remove('ok');
+        $('#resend').hidden = true;
       }
       tabs.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) setMode(b.dataset.m); });
 
-      function fail(msg, input) {
-        err.textContent = msg;
-        err.classList.remove('shake'); void err.offsetWidth; err.classList.add('shake');
-        input && input.focus();
+      const say = (box, msg, good) => {
+        box.classList.toggle('ok', !!good);
+        box.textContent = msg;
+        if (!good) { box.classList.remove('shake'); void box.offsetWidth; box.classList.add('shake'); }
+      };
+      const ok = (msg) => say(err, msg, true);
+      function fail(msg, input) { say(err, msg, false); input && input.focus(); }
+      if (fileMode) say(err, FILE_MSG);
+
+      // 送出時鎖住按鈕，避免重複送出
+      let busy = false;
+      async function run(button, task) {
+        if (busy) return;
+        if (fileMode) return fail(FILE_MSG);
+        busy = true;
+        const buttons = [...document.querySelectorAll('.auth-card button:not(#resend)')];
+        buttons.forEach((b) => { b.disabled = true; });
+        button.classList.add('is-busy');
+        $('#resend').hidden = true;
+        try {
+          await task();
+        } catch (ex) {
+          if (ex.code === 'auth/popup-closed-by-user' || ex.code === 'auth/cancelled-popup-request') err.textContent = '';
+          else fail(ex.message);
+          if (ex.code === 'pickool/email-not-verified') $('#resend').hidden = false;
+        } finally {
+          busy = false;
+          button.classList.remove('is-busy');
+          buttons.forEach((b) => { b.disabled = false; });
+        }
       }
+
       $('#form').addEventListener('submit', async (e) => {
         e.preventDefault();
-        const name = $('#name').value, email = $('#email').value, pw = $('#pw').value;
-        if (mode === 'register' && !name.trim()) return fail('請輸入暱稱。', $('#name'));
-        if (!/^\S+@\S+\.\S+$/.test(email.trim())) return fail('請輸入正確的 Email，例如 you@example.com。', $('#email'));
-        if (pw.length < 6) return fail('密碼至少要 6 個字元。', $('#pw'));
+        const name = $('#name').value.trim(), email = $('#email').value.trim(), pw = $('#pw').value;
+        if (mode === 'register' && !name) return fail('請輸入暱稱。', $('#name'));
+        if (!EMAIL_RE.test(email)) return fail('請輸入正確的 Email，例如 you@example.com。', $('#email'));
+        if (mode === 'login') {
+          if (pw.length < 6) return fail('密碼至少要 6 個字元。', $('#pw'));
+          return run($('#submit'), async () => { await Auth.login(email, pw); go(); });
+        }
+        run($('#submit'), async () => {
+          const r = await Auth.register(name, email);
+          ok(r.localOnly
+            ? `確認信已寄到 ${r.email}！網站目前在 localhost 執行，請「用這台電腦」打開信中的連結，並保持本機伺服器開著（用手機開會打不開）。`
+            : `確認信已寄到 ${r.email}！請到信箱點信中的連結完成註冊（找不到的話看看垃圾郵件）。`);
+        });
+      });
+
+      // 舊流程建立、還沒驗證的帳號：重寄驗證信（需要密碼）
+      let coolTimer = 0;
+      function cooldown(sec = 60) {
+        const button = $('#resend');
+        clearInterval(coolTimer);
+        button.disabled = true;
+        const tick = () => {
+          button.textContent = sec > 0 ? `重寄驗證信（${sec} 秒後可按）` : '重寄驗證信';
+          if (sec-- <= 0) { clearInterval(coolTimer); button.disabled = false; }
+        };
+        tick();
+        coolTimer = setInterval(tick, 1000);
+      }
+      $('#resend').addEventListener('click', async () => {
+        const email = $('#email').value.trim(), pw = $('#pw').value;
+        if (!EMAIL_RE.test(email)) return fail('請先輸入註冊時的 Email。', $('#email'));
+        if (pw.length < 6) return fail('請輸入密碼，再按「重寄驗證信」。', $('#pw'));
+        $('#resend').disabled = true;
         try {
-          await (mode === 'login' ? Auth.login(email, pw) : Auth.register(name, email, pw));
-          (window.PickMeLoader ? window.PickMeLoader.go : (u) => { location.href = u; })(next); // 換頁 loader（page-loader.js）
+          const r = await Auth.resendVerification(email, pw);
+          if (r?.verified) { ok('這個 Email 已經驗證過了，直接按「登入」就可以囉！'); $('#resend').hidden = true; $('#resend').disabled = false; return; }
+          ok(`已重新寄出驗證信到 ${email}，請到信箱收信。`);
+        } catch (ex) {
+          fail(ex.code === 'auth/too-many-requests' ? '驗證信剛寄出不久，請等 1 分鐘後再重寄。' : ex.message);
+        }
+        cooldown();
+      });
+
+      // Apple 登入：Firebase 與 Apple Developer 都設定好之後，把這裡改成 true 就會出現按鈕
+      const APPLE_READY = false;
+      $('#apple').hidden = !APPLE_READY;
+
+      // Google／Apple 登入（Firebase 彈出視窗）
+      $('#google').addEventListener('click', () => run($('#google'), async () => { await Auth.loginWithGoogle(); go(); }));
+      $('#apple').addEventListener('click', () => run($('#apple'), async () => { await Auth.loginWithApple(); go(); }));
+
+      // 忘記密碼：寄重設密碼信到輸入的 Email
+      $('#forgot').addEventListener('click', async () => {
+        const email = $('#email').value.trim();
+        if (!EMAIL_RE.test(email)) return fail('請先在上面輸入註冊時的 Email，再按「忘記密碼？」。', $('#email'));
+        try {
+          await Auth.resetPassword(email);
+          ok('已寄出重設密碼信，請到信箱收信（也看看垃圾郵件）。');
         } catch (ex) { fail(ex.message); }
       });
+
+      /* ---------- 從確認信的連結回來：完成註冊 ---------- */
+      if (isFinish) startFinish();
+      async function startFinish() {
+        const finishErr = $('#finishErr');
+        let linkOk = false;
+        try { linkOk = !fileMode && await Auth.isSignupLink(location.href); } catch { linkOk = false; }
+        if (!linkOk) {
+          history.replaceState(null, '', 'login.html');
+          if (Auth.user()) { location.replace(next); return; }
+          setMode('register');
+          return fail('這個確認連結無效或已經用過了，請重新寄一封確認信。');
+        }
+        $('#startView').hidden = true;
+        $('#finishView').hidden = false;
+        const pending = Auth.pendingSignup();
+        // 在別的瀏覽器／裝置開信時，要再填一次 Email 確認是本人
+        $('#finishEmailField').hidden = !!pending?.email;
+        let signedIn = false;
+        $('#finishView').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          if (busy) return;
+          const email = pending?.email || $('#finishEmail').value.trim();
+          const pw = $('#newPw').value, pw2 = $('#newPw2').value;
+          if (!EMAIL_RE.test(email)) { say(finishErr, '請輸入註冊時填的 Email。'); return $('#finishEmail').focus(); }
+          if (pw.length < 6) { say(finishErr, '密碼至少要 6 個字元。'); return $('#newPw').focus(); }
+          if (pw !== pw2) { say(finishErr, '兩次輸入的密碼不一樣，請再確認一次。'); return $('#newPw2').focus(); }
+          busy = true;
+          $('#finishSubmit').disabled = true;
+          try {
+            if (!signedIn) { await Auth.finishSignup(location.href, email); signedIn = true; }
+            await Auth.setPassword(pw);
+            history.replaceState(null, '', 'login.html');
+            say(finishErr, '註冊完成，歡迎來到 PickooL！', true);
+            setTimeout(go, 700);
+          } catch (ex) {
+            say(finishErr, ex.message);
+          } finally {
+            busy = false;
+            $('#finishSubmit').disabled = false;
+          }
+        });
+      }
     })();
   </script>
   <script src="site-home-logo.js"></script>

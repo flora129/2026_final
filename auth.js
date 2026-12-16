@@ -1,8 +1,22 @@
-/* 前端示範用登入系統：帳號、密碼雜湊、收藏清單都存在瀏覽器 localStorage。
-   上線時把這裡的函式換成呼叫後端 API 即可，其他頁面不用動。 */
+/* 會員系統
+   - 登入／註冊交給 Firebase Authentication（Email 密碼、Google），見 firebase-auth.js
+   - 登入成功後，目前使用者存在 localStorage（pickme_session），各頁面一樣用 Auth.user() 同步讀取
+   - 小夥伴名稱、簡介、位置、收藏等資料仍以 Email 為鍵存在這台瀏覽器的 localStorage */
 (() => {
   'use strict';
   const K_USERS = 'pickme_users', K_SESSION = 'pickme_session';
+  /* 網站上線後的正式網址（例如 'https://flora129.github.io/2026_final/'）。
+     有填的話，在 localhost 註冊時，確認信的連結也會帶到正式網址，手機等其他裝置也打得開。 */
+  const PUBLIC_SITE_URL = '';
+  const isLocalHost = () => /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+  // firebase-auth.js 跟 auth.js 放在同一層；子資料夾的頁面也要找得到
+  const FIREBASE_URL = new URL('firebase-auth.js', document.currentScript?.src || location.href).href;
+  let fbPromise = null;
+  const firebase = () => (fbPromise ||= import(FIREBASE_URL).catch((error) => {
+    fbPromise = null;
+    console.error(error);
+    throw new Error('登入服務載入失敗，請確認網路連線後再試一次。');
+  }));
   const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
   const keyed = (prefix) => {
     const user = read(K_SESSION, null);
@@ -90,41 +104,146 @@
 
   window.Auth = {
     user: () => read(K_SESSION, null),
-    async register(name, email, pw) {
-      email = norm(email);
+    /* 登入成功：把 Firebase 帳號和本機的個人資料合在一起，存成目前使用者 */
+    _start(fbUser, fallbackName = '') {
+      const email = norm(fbUser.email || '');
       const users = read(K_USERS, {});
-      if (users[email]) throw new Error('這個 Email 已經註冊過了，請直接登入。');
-      users[email] = { name: name.trim(), pw: await hash(pw), buddyName: '', bio: '', city: '', region: '' };
+      const old = users[email] || {};
+      const { pw, ...rest } = old;       // 舊版本機密碼雜湊已改由 Firebase 管理，不再保存
+      const account = {
+        ...rest,
+        uid: fbUser.uid,
+        provider: fbUser.provider,
+        name: String(old.name || fbUser.name || fallbackName || email.split('@')[0]).trim(),
+        buddyName: old.buddyName || '',
+        bio: old.bio || '',
+        city: old.city || '',
+        region: old.region || '',
+      };
+      users[email] = account;
       localStorage.setItem(K_USERS, JSON.stringify(users));
-      localStorage.setItem(K_SESSION, JSON.stringify({
+      const session = {
         email,
-        name: users[email].name,
-        buddyName: users[email].buddyName,
-        bio: users[email].bio,
-        city: users[email].city,
-        region: users[email].region,
-      }));
+        uid: account.uid,
+        provider: account.provider,
+        photo: fbUser.photo || '',
+        name: account.name,
+        buddyName: account.buddyName,
+        bio: account.bio,
+        city: account.city,
+        region: account.region,
+      };
+      localStorage.setItem(K_SESSION, JSON.stringify(session));
+      return session;
+    },
+    /* 檢查信箱網域是否真的能收信（查 DNS 的 MX 紀錄）。只送出網域，不送出完整 Email。
+       查不到結果（例如沒網路）時不擋，交給確認信把關。 */
+    async checkEmailDomain(email) {
+      const domain = norm(email).split('@')[1] || '';
+      if (!/^[a-z0-9.-]+\.[a-z]{2,}$/i.test(domain)) throw new Error('Email 格式不正確，例如 you@example.com。');
+      const bad = () => new Error(`「${domain}」這個網域收不到信，請確認 Email 有沒有打錯。`);
+      try {
+        const ask = async (type) => {
+          const res = await fetch(`https://dns.google/resolve?name=${encodeURIComponent(domain)}&type=${type}`, { cache: 'no-store' });
+          return res.ok ? res.json() : null;
+        };
+        const mx = await ask('MX');
+        if (!mx) return;
+        if (mx.Status === 3) throw bad();                                   // 網域不存在
+        const records = (mx.Answer || []).filter((a) => a.type === 15).map((a) => String(a.data).trim());
+        if (records.length) {
+          if (records.every((r) => /^0\s+\.?$/.test(r))) throw bad();      // Null MX：明確表示不收信
+          return;
+        }
+        const a = await ask('A');                                          // 沒有 MX 時，有 A 紀錄也能收信
+        if (a && !(a.Answer || []).some((x) => x.type === 1)) throw bad();
+      } catch (error) {
+        if (error.message?.includes('收不到信')) throw error;
+      }
+    },
+    /* 註冊第一步：寄確認信。點信裡的連結（證明信箱真的存在）才會建立帳號，再設定密碼。 */
+    async register(name, email) {
+      email = norm(email);
+      await this.checkEmailDomain(email);
+      const fb = await firebase();
+      const base = PUBLIC_SITE_URL && isLocalHost() ? PUBLIC_SITE_URL : location.href;
+      const finish = new URL('login.html', base);
+      finish.search = '?finishSignup=1';
+      await fb.sendSignupLink(email, finish.href);
+      localStorage.setItem('pickool_signup', JSON.stringify({ email, name: name.trim(), t: Date.now() }));
+      // 連結會回到 localhost：只有這台電腦、而且本機伺服器開著時才打得開
+      return { linkSent: true, email, localOnly: isLocalHost() && !PUBLIC_SITE_URL };
+    },
+    pendingSignup() {
+      const p = read('pickool_signup', null);
+      return p && Date.now() - (p.t || 0) < 3 * 864e5 ? p : null;
+    },
+    async isSignupLink(href) {
+      const fb = await firebase();
+      return fb.isSignupLink(href);
+    },
+    /* 註冊第二步：使用者點了確認信的連結 → 建立帳號並登入，再設定密碼 */
+    async finishSignup(href, email, name) {
+      const fb = await firebase();
+      const pending = this.pendingSignup();
+      email = norm(email || pending?.email || '');
+      name = String(name || (pending?.email === email ? pending.name : '') || '').trim();
+      const user = await fb.finishSignup(email, href);
+      if (name) {
+        const users = read(K_USERS, {});
+        users[email] = { ...(users[email] || {}), name };
+        localStorage.setItem(K_USERS, JSON.stringify(users));
+      }
+      localStorage.removeItem('pickool_signup');
+      return this._start(user, name);
+    },
+    async setPassword(pw) {
+      const fb = await firebase();
+      const session = this.user();
+      await fb.setPasswordAndName(pw, session?.name || '');
+    },
+    async resendVerification(email, pw) {
+      const fb = await firebase();
+      return fb.resendVerification(email.trim(), pw);
     },
     async login(email, pw) {
-      email = norm(email);
-      const rec = read(K_USERS, {})[email];
-      if (!rec || rec.pw !== await hash(pw)) throw new Error('Email 或密碼不正確，請再檢查一次。');
-      localStorage.setItem(K_SESSION, JSON.stringify({
-        email,
-        name: rec.name,
-        buddyName: rec.buddyName || '',
-        bio: rec.bio || '',
-        city: rec.city || '',
-        region: rec.region || '',
-      }));
+      const fb = await firebase();
+      try {
+        return this._start(await fb.login(email.trim(), pw));
+      } catch (error) {
+        // 舊版只存在這台瀏覽器的帳號：密碼正確就自動搬到 Firebase，之後都用 Firebase 登入
+        const legacy = read(K_USERS, {})[norm(email)];
+        if (legacy?.pw && /invalid|wrong-password|user-not-found/.test(error.code || '') && legacy.pw === await hash(pw)) {
+          await this.register(legacy.name || '', email);
+          const users = read(K_USERS, {});
+          const { pw: _old, ...rest } = users[norm(email)] || {};
+          users[norm(email)] = rest;
+          localStorage.setItem(K_USERS, JSON.stringify(users));
+          const e = new Error('會員系統升級了！已寄確認信到你的信箱，點信中的連結並重新設定密碼就能繼續使用。');
+          e.code = 'pickool/email-not-verified';
+          throw e;
+        }
+        throw error;
+      }
+    },
+    async loginWithGoogle() {
+      const fb = await firebase();
+      return this._start(await fb.loginWithGoogle());
+    },
+    async loginWithApple() {
+      const fb = await firebase();
+      return this._start(await fb.loginWithApple());
+    },
+    async resetPassword(email) {
+      const fb = await firebase();
+      await fb.resetPassword(email.trim());
     },
     async updateProfile({ name, buddyName = '', bio = '', currentPassword = '', newPassword = '' } = {}) {
       const session = this.user();
       if (!session?.email) throw new Error('請先登入後再修改個人資料。');
 
       const users = read(K_USERS, {});
-      const account = users[session.email];
-      if (!account) throw new Error('找不到帳號資料，請重新登入。');
+      const account = users[session.email] || { name: session.name || '' };
 
       const nextName = String(name || '').trim() || String(account.name || session.name || '').trim();
       if (!nextName) throw new Error('使用者名稱不可空白。');
@@ -137,13 +256,20 @@
       };
 
       if (currentPassword || newPassword) {
+        if (session.provider === 'google.com') throw new Error('Google 帳號的密碼請到 Google 帳戶修改。');
         if (!currentPassword || !newPassword) {
           throw new Error('變更密碼時，請同時輸入目前密碼與新密碼。');
         }
         if (newPassword.length < 6) throw new Error('新密碼至少要 6 個字元。');
-        if (account.pw !== await hash(currentPassword)) throw new Error('目前密碼不正確。');
-        nextAccount.pw = await hash(newPassword);
+        const fb = await firebase();
+        try {
+          await fb.changePassword(currentPassword, newPassword);
+        } catch (error) {
+          if (/invalid-credential|wrong-password/.test(error.code || '')) throw new Error('目前密碼不正確。');
+          throw error;
+        }
       }
+      if (nextName !== account.name) firebase().then((fb) => fb.updateName(nextName)).catch(() => {});
 
       users[session.email] = nextAccount;
       localStorage.setItem(K_USERS, JSON.stringify(users));
@@ -178,7 +304,10 @@
       localStorage.setItem(K_SESSION, JSON.stringify(nextSession));
       return nextSession;
     },
-    logout: () => localStorage.removeItem(K_SESSION),
+    async logout() {
+      localStorage.removeItem(K_SESSION);
+      try { await (await firebase()).logout(); } catch { /* 已在本機登出即可 */ }
+    },
     favs() {
       const u = this.user();
       if (!u) return [];

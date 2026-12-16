@@ -1,0 +1,9 @@
+rules_version = '2';
+// PickooL：每位使用者只能讀寫自己的同步資料（users/{uid}/data/...）
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{uid}/{document=**} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+  }
+}

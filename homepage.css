@@ -599,6 +599,7 @@ body.homepage-redesign.is-night .home-logo-night {
   display: flex;
   align-items: flex-start;
   gap: clamp(8px, 1.85vw, 36px);
+  justify-content: flex-end;
   pointer-events: none;
 }
 
@@ -606,6 +607,8 @@ body.homepage-redesign.is-night .home-logo-night {
   position: relative;
   display: block;
   flex: 0 0 clamp(60px, 10vw, 120px);
+  /* 寬度也要寫：Safari 會用按鈕圖片的原始寬度去算整排的寬，右邊多出空白、按鈕被往左推 */
+  width: clamp(60px, 10vw, 120px);
   border-radius: 18%;
   background: transparent;
   pointer-events: auto;
@@ -1084,11 +1087,13 @@ body.homepage-redesign.is-night .mw-bag-body {
 
     .home-nav .home-nav-link {
       flex-basis: min(58px, 17vw);
+      width: min(58px, 17vw);
     }
   }
 
   .home-nav-link {
     flex-basis: clamp(65px, 16vw, 100px);
+    width: clamp(65px, 16vw, 100px);
   }
 
   .home-hotspots {

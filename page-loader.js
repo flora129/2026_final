@@ -328,6 +328,15 @@
 
   window.PickMeLoader = { go, describe };
 
+  // 直接開啟（沒有網站外殼）的頁面也要跨裝置同步；在外殼裡時由 index.html 負責
+  try {
+    if (window.top === window && !window.PickooLSync && !document.querySelector('script[src*="cloud-sync.js"]')) {
+      const sync = document.createElement('script');
+      sync.src = asset('cloud-sync.js');
+      document.head.appendChild(sync);
+    }
+  } catch { /* 忽略 */ }
+
   if (!embedded) {
     const pending = readPending();
     if (pending) arrive(pending);
