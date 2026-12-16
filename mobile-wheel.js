@@ -44,9 +44,21 @@
 
   const targetSpeed = () => (reducedMotion.matches || paused ? 0 : AUTO_SPEED);
 
+  // 效能：直接設定每個轉動零件的 transform。
+  // 原本把 --spin／--swing 設在整個場景的共同父層上，每一幀都會讓整個首頁（雲、濾鏡、雲霄飛車）重算樣式，
+  // Safari 手機版每秒只剩 3～5 張畫面。
+  const rotors = [...wheel.querySelectorAll('.mw-rotor')];
+  const carsEl = carsLayer.querySelector('.mw-cars');
   const render = () => {
-    host.style.setProperty('--spin', `${angle}deg`);
-    host.style.setProperty('--swing', `${swing}deg`);
+    const a = angle.toFixed(2);
+    rotors.forEach((el) => {
+      el.style.transform = el.classList.contains('mw-rotor-shadow')
+        ? `translate(var(--mw-shadow-x), var(--mw-shadow-y)) rotate(${a}deg)`
+        : `rotate(${a}deg)`;
+    });
+    if (carsEl) carsEl.style.transform = `rotate(${a}deg)`;
+    const b = (swing - angle).toFixed(2);
+    bags.forEach((bag) => { bag.style.transform = `translate(calc(-1 * var(--ox)), calc(-1 * var(--oy))) rotate(${b}deg)`; });
   };
 
   const step = (time) => {

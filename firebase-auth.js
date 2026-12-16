@@ -125,6 +125,13 @@ export const setPasswordAndName = wrap(async (password, name) => {
 
 // 登入頁一打開就先把 Google 彈出視窗需要的元件準備好：
 // 不然第一次按的時候要先下載元件，視窗開得太慢會被瀏覽器當成廣告擋掉
+// 備援：有時（尤其 Safari）Google 視窗已經登入成功，但結果沒有順利傳回這個頁面，
+// 使用者得再按一次。這裡直接監聽 Firebase 的登入狀態，只要出現 Google 帳號就當作登入成功。
+export function watchGoogleSignIn(cb) {
+  return auth.onAuthStateChanged((u) => {
+    if (u && u.providerData?.some((p) => p.providerId === 'google.com')) cb(profile(u, 'google.com'));
+  });
+}
 export const warmUp = () => ready.then(() => getRedirectResult(auth)).catch(() => {});
 
 // （舊流程，保留給之前建立、還沒驗證的帳號用）註冊：建立帳號 → 寄驗證信 → 先登出

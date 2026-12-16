@@ -9,7 +9,7 @@
   position: fixed;
   inset: 0;
   z-index: 19;   /* 返回首頁按鈕（z-index 20）留在 footer 上方 */
-  background: #abdadf url("images/homepage/home-day-bg.png") center / cover no-repeat;
+  background: #abdadf url("images/homepage/home-day-bg.webp") center / cover no-repeat;
   transform: translateX(100%);
   visibility: hidden;
   overflow: hidden;
@@ -19,7 +19,7 @@
   user-select: none;
   -webkit-user-select: none;
 }
-html.is-night .pk-footer { background-color: #101322; background-image: url("images/homepage/home-night-bg.png"); }
+html.is-night .pk-footer { background-color: #101322; background-image: url("images/homepage/home-night-bg.webp"); }
 .pk-footer.is-visible { visibility: visible; }
 
 /* 與工具介紹頁的交界：滑入途中 footer 左緣是一段柔和的漸層（--ft-in 由 0→1），

@@ -189,7 +189,7 @@ for(let i=0;i<70;i++){const x=R(20,940),y=R(560,1200),c=C.flowers[i%4];if(Math.a
 /* ================= 會動的物件 ================= */
 // 五台工具機器（原本在 loader 下方的小圖示），站在草地上一起跳
 const TOOLS=['gacha','slot','claw','wheel','card'];
-const toolsSvg=TOOLS.map((t,i)=>`<g id="tool${i}"><ellipse class="tsh" rx="26" ry="6" fill="${C.toolShadow}" opacity="${NIGHT?.45:.28}"/><image href="images/tool-${t}.png" x="-32" y="-64" width="64" height="64"/></g>`).join('');
+const toolsSvg=TOOLS.map((t,i)=>`<g id="tool${i}"><ellipse class="tsh" rx="26" ry="6" fill="${C.toolShadow}" opacity="${NIGHT?.45:.28}"/><image href="images/tool-${t}.webp" x="-32" y="-64" width="64" height="64"/></g>`).join('');
 // 太陽光芒（旋轉）
 let rays='';if(NIGHT)rays=`<circle r="66" fill="#fff3c0" opacity=".14"/><circle r="54" fill="#fff3c0" opacity=".16"/><text class="zz" x="38" y="-40" font-size="22" font-weight="700" fill="#fff3c0" font-family="Huninn,sans-serif">z</text><text class="zz" x="54" y="-60" font-size="16" font-weight="700" fill="#fff3c0" font-family="Huninn,sans-serif">z</text>`;else for(let i=0;i<10;i++){const a=i/10*Math.PI*2;rays+=M(line([[Math.cos(a)*52,Math.sin(a)*52],[Math.cos(a)*66,Math.sin(a)*66]],6),{stroke:'#f5c445',sw:5,closed:false,j:1})}
 // 雲
@@ -416,6 +416,11 @@ measure();layoutSign();readHost();refreshLive();
 document.fonts?.ready.then(()=>layoutSign());
 frame(0);requestAnimationFrame(loop);
 bakeStill();
+// 角色和工具圖片全部載入後才顯示會動的圖層，網路慢時不會看到半張圖或空白的角色
+{const imgs=[...new Set([...document.querySelectorAll('#scene image')].map(i=>i.getAttribute('href')).filter(h=>h&&!h.startsWith('data:')))];
+ const layers=['d1','d2','d3'].map(L_);layers.forEach(l=>{l.style.opacity='0'});
+ const show=()=>layers.forEach(l=>{l.style.transition='opacity .4s ease-out';l.style.opacity=''});
+ Promise.race([Promise.all(imgs.map(h=>{const im=new Image();im.src=h;return(im.decode?im.decode():new Promise(r=>{im.onload=r})).catch(()=>{})})),new Promise(r=>setTimeout(r,2500))]).then(show)}
 </script>
 </body>
 </html>

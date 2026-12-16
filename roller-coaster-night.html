@@ -10,13 +10,16 @@ svg{width:100%;max-width:1600px;height:auto;display:block}
 /* 夜晚：點亮串燈 */
 /* 夜晚：軌道維持原本藍色（不壓暗） */
 #car image{filter:brightness(.7)}
-#pillarLights{animation:breathe 3.2s ease-in-out infinite}
+/* 效能：分成四層（軌道圖／柱子燈條圖／串燈 canvas／車子與前景），燈閃爍時不用重畫整張軌道圖 */
+.stack{position:relative;width:100%;max-width:1600px}
+.stack>svg{width:100%;max-width:none}
+#pillarImg,#lightsCv,#sceneTop{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#pillarImg{will-change:opacity}
+#pillarImg{animation:breathe 3.2s ease-in-out infinite}
 @keyframes breathe{0%,100%{opacity:.25}50%{opacity:1}}
 /* 軌道串燈追逐閃爍（CSS 動畫，不佔用車子的每格運算） */
-#lights>g{animation:chase 1.0472s ease-in-out infinite}
-@keyframes chase{0%,100%{opacity:.3}50%{opacity:1}}
 /* 減少動態時：燈保持常亮 */
-@media (prefers-reduced-motion:reduce){#lights>g,#pillarLights{animation:none}}
+@media (prefers-reduced-motion:reduce){#pillarImg{animation:none}}
 </style></head><body>
 <!-- ===== 場景 ===== -->
 <svg id="scene" viewBox="0 0 1920 1080" role="img" aria-label="雲霄飛車">
@@ -77,10 +80,9 @@ const hidden=(p,x,y)=>CROSS.some(c=>p.pi>=c.b[0]&&p.pi<=c.b[1]&&S.some(q=>q.pi>=
 let nextS=0,step=0;S.forEach((p,i)=>{if(p.s<nextS)return;nextS=p.s+30;step++;
  const nx=S[(i+1)%S.length],d=Math.hypot(nx.x-p.x,nx.y-p.y)||1,ox=-(nx.y-p.y)/d*EDGE,oy=(nx.x-p.x)/d*EDGE;
  [1,-1].forEach(side=>{const x=p.x+ox*side,y=p.y+oy*side;if(hidden(p,x,y))return;
-  const k=step,col=COLS[k%COLS.length],g=document.createElementNS(NS,'g'),X=x.toFixed(1),Y=y.toFixed(1);
-  g.innerHTML=`<circle cx="${X}" cy="${Y}" r="8" fill="${col}" opacity=".28"/><circle cx="${X}" cy="${Y}" r="2.8" fill="${col}"/><circle cx="${X}" cy="${Y}" r="1.2" fill="#fff"/>`;
-  g.style.animationDelay=(-(CHASE-(k*.15)%CHASE)).toFixed(3)+'s'; // 追逐相位：每顆晚 0.15 秒
-  lightsG.append(g);LIGHTS.push({g,k})})});
+  const k=step,col=COLS[k%COLS.length];
+  // 追逐相位：每顆晚 0.15 秒（畫在 canvas 上，見檔案最後的 drawLights）
+  LIGHTS.push({x,y,col,ph:CHASE-(k*.15)%CHASE})})});
 /* ===== 柱子螺旋燈條：每根柱子 [左x,右x,頂y,底y]，畫螺旋正面那半圈 ===== */
 const PILLARS=[[12, 46, 599, 1079], [88, 126, 515, 1075], [204, 241, 532, 1032], [347, 390, 539, 990], [443, 488, 424, 967], [658, 702, 247, 944], [867, 916, 840, 936], [1002, 1048, 608, 943], [1331, 1376, 801, 959], [1462, 1503, 657, 972], [1690, 1737, 353, 1022], [1849, 1893, 494, 1079]],PITCH=80;
 PILLARS.forEach(([x0,x1,yt,yb],n)=>{const cx=(x0+x1)/2,hw=(x1-x0)/2,col='#ffe14d';let d=''; // 柱子燈條：亮黃色
@@ -92,7 +94,9 @@ PILLARS.forEach(([x0,x1,yt,yb],n)=>{const cx=(x0+x1)/2,hw=(x1-x0)/2,col='#ffe14d
 {const pl=document.getElementById('pillarLights'),clip=document.getElementById('pillarClip'),img=document.createElementNS(NS,'image');
  const svg=`<svg xmlns="${NS}" viewBox="0 0 1920 1080" width="1920" height="1080"><defs>${clip.outerHTML}</defs><g clip-path="url(#pillarClip)">${pl.innerHTML}</g></svg>`;
  img.setAttribute('href','data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg));img.setAttribute('width',1920);img.setAttribute('height',1080);
- img.setAttribute('pointer-events','none');pl.replaceWith(img);img.id='pillarLights'}
+ img.setAttribute('pointer-events','none');
+ // 柱子燈條放到軌道圖上面的獨立圖層（HTML img），呼吸動畫只改透明度
+ const hi=new Image();hi.id='pillarImg';hi.alt='';hi.src=img.getAttribute('href');pl.remove();window.__pillarImg=hi}
 
 /* ===== 動畫：位置、速度、車身角度 ===== */
 const car=document.getElementById('car'),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -120,5 +124,29 @@ function tick(now){const dt=Math.min(.05,(now-prev)/1000);prev=now;
  const p=place(dt);
  requestAnimationFrame(tick)}
 function launch(){if(state==='run')return;state='run';v=0}
+/* ===== 圖層：軌道圖（原本的 svg）→ 柱子燈條 → 串燈 canvas → 車子＋前景遮擋 ===== */
+const scene=document.getElementById('scene'),stack=document.createElement('div');stack.className='stack';
+scene.before(stack);stack.append(scene);
+if(window.__pillarImg)stack.append(window.__pillarImg);
+const cv=document.createElement('canvas');cv.id='lightsCv';stack.append(cv);
+const topSvg=document.createElementNS(NS,'svg');topSvg.id='sceneTop';topSvg.setAttribute('viewBox','0 0 1920 1080');topSvg.setAttribute('aria-hidden','true');
+topSvg.append(car,front);stack.append(topSvg);
+lightsG.remove();
+const ctx=cv.getContext('2d');let cw=0,ch=0;
+function sizeCv(){const d=Math.min(2,devicePixelRatio||1);cw=Math.round(stack.clientWidth*d);ch=Math.round(stack.clientHeight*d);if(cv.width!==cw||cv.height!==ch){cv.width=cw;cv.height=ch}}
+new ResizeObserver(sizeCv).observe(stack);sizeCv();
+const T0=performance.now();let lastDraw=0;
+function drawLights(now){
+ if(!cw||!ch)return;
+ if(now-lastDraw<30)return;lastDraw=now;                 // 約 30 張／秒就很順，省一半運算
+ const t=reduce?0:(now-T0)/1000,k=cw/1920;
+ ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cw,ch);ctx.setTransform(k,0,0,k,0,0);
+ for(const L of LIGHTS){
+  const u=reduce?.5:((t+L.ph)/CHASE)%1,o=.3+.7*(.5-.5*Math.cos(u*Math.PI*2));
+  ctx.globalAlpha=o*.28;ctx.fillStyle=L.col;ctx.beginPath();ctx.arc(L.x,L.y,8,0,7);ctx.fill();
+  ctx.globalAlpha=o;ctx.beginPath();ctx.arc(L.x,L.y,2.8,0,7);ctx.fill();
+  ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(L.x,L.y,1.2,0,7);ctx.fill()}
+ ctx.globalAlpha=1}
+const tick0=tick;tick=function(now){drawLights(now);tick0(now)};
 place(1);requestAnimationFrame(tick);
 </script></body></html>

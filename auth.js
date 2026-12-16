@@ -234,6 +234,12 @@
     prepare() {
       return firebase().then((fb) => fb.warmUp()).catch(() => {});
     },
+    /* 登入頁用：偵測到 Google 已經登入（但彈出視窗的結果沒傳回來）時，直接當作登入成功 */
+    watchGoogle(cb) {
+      return firebase().then((fb) => fb.watchGoogleSignIn((u) => {
+        if (!this.user()?.uid) cb(this._start(u));
+      })).catch(() => {});
+    },
     async resetPassword(email) {
       const fb = await firebase();
       await fb.resetPassword(email.trim());
@@ -379,7 +385,7 @@
       const filename = target.split(/[?#]/, 1)[0].split('/').pop().replace(/\.html$/, '');
       const tool = filename.replace(/^(?:challenge|draw|food|gift|outfit|travel)-/, '');
       const image = topicToolImages[tool];
-      return image ? `images/tool-${image}.png` : null;
+      return image ? `images/tool-${image}.webp` : null;
     },
     toggleFav(id) {                       // 回傳切換後是否為「已收藏」；沒登入回傳 null
       const u = this.user(); if (!u) return null;

@@ -11,7 +11,7 @@
 <style>
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Kalam:wght@400;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap');
 :root{--ink:#33334b;--muted:#85869d;--cyan:#20d5e8;--paper:#fffaff;--pink:#f7d8e7;--line:#dce8ef;--purple:#7469a4}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;min-height:100dvh;padding:0;background:#abdadf url('images/homepage/home-day-bg.png') center/cover fixed;font-family:'DM Sans','Noto Sans TC',sans-serif;color:var(--ink);display:block;overflow-x:hidden}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;min-height:100dvh;padding:0;background:#abdadf url('images/homepage/home-day-bg.webp') center/cover fixed;font-family:'DM Sans','Noto Sans TC',sans-serif;color:var(--ink);display:block;overflow-x:hidden}
 button{font:inherit;cursor:pointer;color:inherit}
 .screen {
   width: 100%;
@@ -32,16 +32,16 @@ button{font:inherit;cursor:pointer;color:inherit}
 /* homepage-style sky decorations */
 .sky-deco{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
 .sky-deco .cloud{position:absolute;inset:-2% -6%;background:center top/cover no-repeat;opacity:.95;animation:cloud-drift 38s ease-in-out infinite alternate}
-.sky-deco .c1{background-image:url('images/homepage/home-day-cloud-one.png')}
-.sky-deco .c2{background-image:url('images/homepage/home-day-cloud-two.png');animation-duration:52s;animation-delay:-14s}
-.sky-deco .c3{background-image:url('images/homepage/home-day-cloud-three.png');animation-duration:44s;animation-delay:-26s}
+.sky-deco .c1{background-image:url('images/homepage/home-day-cloud-one.webp')}
+.sky-deco .c2{background-image:url('images/homepage/home-day-cloud-two.webp');animation-duration:52s;animation-delay:-14s}
+.sky-deco .c3{background-image:url('images/homepage/home-day-cloud-three.webp');animation-duration:44s;animation-delay:-26s}
 .sky-deco .ground{position:absolute;left:0;right:0;bottom:0;height:clamp(90px,17vh,170px);background:linear-gradient(180deg,#8fa4c5 0,#7890b3 14px,#6c84a8 100%);box-shadow:inset 0 5px 0 #a9bbd6;opacity:.92;transition:background .5s,box-shadow .5s}
 .sky-deco .ground:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,#ffffff12 0 3px,transparent 3px 9px)}
 /* night theme (shares the homepage's pickme_theme setting) */
-html.is-night body{background:#141a38 url('images/homepage/home-night-bg.png') center/cover fixed}
-html.is-night .sky-deco .c1{background-image:url('images/homepage/home-night-cloud-one.png')}
-html.is-night .sky-deco .c2{background-image:url('images/homepage/home-night-cloud-two.png')}
-html.is-night .sky-deco .c3{background-image:url('images/homepage/home-night-cloud-three.png')}
+html.is-night body{background:#141a38 url('images/homepage/home-night-bg.webp') center/cover fixed}
+html.is-night .sky-deco .c1{background-image:url('images/homepage/home-night-cloud-one.webp')}
+html.is-night .sky-deco .c2{background-image:url('images/homepage/home-night-cloud-two.webp')}
+html.is-night .sky-deco .c3{background-image:url('images/homepage/home-night-cloud-three.webp')}
 html.is-night .sky-deco .cloud{filter:brightness(.45)}
 html.is-night .sky-deco .ground{background:linear-gradient(180deg,#7387ab 0,#5f7499 14px,#4f6388 100%);box-shadow:inset 0 5px 0 #8fa3c6}
 html.is-night .index-book,html.is-night .info-paper{box-shadow:6px 8px 0 #0a0f2a99,0 14px 26px #05081a66}
@@ -119,8 +119,6 @@ html.is-night .sparkle{color:#fff1b0;text-shadow:0 0 12px #ffd76a}
 .profile-field input:focus,.profile-field textarea:focus{border-color:#9bbbd8;box-shadow:0 0 0 2px #9bbbd833}
 .profile-field input[readonly]{background:#f5f0f5;color:#898196}
 .profile-field textarea{min-height:64px;resize:vertical;line-height:1.5}
-.profile-password{display:grid;gap:7px;margin:0;padding:8px;border:1px dashed #e6d9e5;border-radius:8px}
-.profile-password legend{padding:0 4px;color:#756b91;font-size:10px;font-weight:700}
 .profile-location{display:grid;gap:7px;margin:0;padding:0;border:0}
 .profile-location legend{padding:0 0 4px;color:#756b91;font-size:10px;font-weight:700}
 .profile-location .profile-hint a{color:inherit}
@@ -129,6 +127,37 @@ html.is-night .sparkle{color:#fff1b0;text-shadow:0 0 12px #ffd76a}
 .profile-message[data-state="success"]{color:#43876a}
 .profile-save{border:0;border-radius:9px;background:#d9f0eb;padding:9px;color:#456d67;font-size:10px;font-weight:700;box-shadow:0 2px 0 #beded7}
 .profile-save:disabled{opacity:.55;cursor:not-allowed;}
+.account-card{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;margin:8px 0 12px;padding:10px 11px;background:#fff8fc;border:1px dashed #e6d9e5;border-radius:12px}
+.account-initial{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:#d9f0eb;color:#456d67;font-size:17px;font-weight:700;box-shadow:0 2px 0 #beded7}
+.account-id{min-width:0;display:grid;gap:2px}
+.account-id b{overflow:hidden;color:#4d4b64;font-size:13px;text-overflow:ellipsis;white-space:nowrap}
+.account-id span{overflow:hidden;color:#93899b;font-size:10px;text-overflow:ellipsis;white-space:nowrap}
+.account-method{padding:3px 8px;border-radius:999px;background:#e9e3f6;color:#6d5f95;font-size:9px;font-weight:700;white-space:nowrap}
+.profile-row{display:grid;grid-template-columns:1fr auto;gap:6px}
+.profile-row input{min-width:0}
+.profile-mini{border:0;border-radius:8px;background:#e9e3f6;padding:7px 10px;color:#625c84;font-size:10px;font-weight:700;white-space:nowrap;box-shadow:0 2px 0 #d6cdea;cursor:pointer}
+.profile-mini:disabled{opacity:.6;cursor:default}
+.profile-hint{font-weight:400}
+.account-actions{display:grid;gap:6px;margin-top:14px;padding-top:12px;border-top:1px dashed #d6c8d8}
+.account-action-row{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px}
+.account-action-row b{display:block;color:#756b91;font-size:10px}
+.account-action-row span{display:block;color:#93899b;font-size:9px;line-height:1.5}
+.account-view[hidden],.account-guest[hidden]{display:none}
+.account-guest{display:grid;gap:10px;margin-top:10px}
+.account-guest p{margin:0;color:#756b91;font-size:11px;line-height:1.7}
+.account-guest .profile-save{display:block;text-align:center;text-decoration:none}
+.confirm-backdrop{position:fixed;inset:0;z-index:9000;display:grid;place-items:center;padding:20px;background:#33334b66;backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);animation:confirm-fade .2s ease-out}
+.confirm-backdrop[hidden]{display:none}
+@keyframes confirm-fade{from{opacity:0}}
+.confirm-dialog{display:grid;gap:10px;width:min(340px,calc(100vw - 40px));box-sizing:border-box;padding:20px 20px 18px;border:2px solid #625c84;animation:confirm-in .28s cubic-bezier(.2,1.3,.4,1);border-radius:18px;background:#fffafd;box-shadow:6px 8px 0 #6d84a85e,0 20px 40px #3f5a8040;color:#4d4b64}
+@keyframes confirm-in{from{opacity:0;transform:translateY(10px) scale(.96)}}
+.confirm-dialog h3{margin:0;font-size:17px;color:#4d4b64}
+.confirm-dialog p{margin:0;color:#756b91;font-size:13px;line-height:1.7}
+.confirm-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}
+.confirm-actions button{min-height:40px;border-radius:10px;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.confirm-cancel{border:2px solid #d6cdea;background:#fff;color:#625c84}
+.confirm-ok{border:2px solid #625c84;background:#f9e8f4;color:#625c84;box-shadow:0 3px 0 #d6c5df}
+.confirm-actions button:focus-visible{outline:3px dashed #625c84;outline-offset:2px}
 .logout-button{width:100%;padding:9px;border:2px solid #625c84;border-radius:9px;background:#f9e8f4;box-shadow:0 3px 0 #d6c5df;color:#625c84;font-size:10px;font-weight:700;margin-top:10px;}
 .logout-button[hidden]{display:none}
 .logout-button:focus-visible{outline:3px dashed #625c84;outline-offset:3px}
@@ -194,6 +223,8 @@ html.is-night .sparkle{color:#fff1b0;text-shadow:0 0 12px #ffd76a}
  .profile-field input,.profile-field textarea{font-size:16px;padding:10px 11px;border-radius:9px}
  .profile-hint,.profile-message,.character-note,.character-status,.partner-status,.partner-intro{font-size:12px}
  .profile-save,.logout-button{min-height:44px;font-size:14px}
+ .profile-mini{min-height:44px;font-size:13px}
+ .account-id b{font-size:16px}.account-id span,.account-method,.account-action-row span{font-size:12px}.account-action-row b{font-size:13px}
  .subheading{font-size:22px}
  .character-category{min-height:38px;font-size:12px}
  .character-choice span,.partner-choice span{font-size:12px}
@@ -285,27 +316,38 @@ html.is-night .index-book{box-shadow:0 4px 0 #0a0f2a99,0 8px 16px #05081a66}
   <aside class="info-paper"><div class="paper-clip"></div><div class="paper-content">
    <section class="tab-page active" id="summary">
     <h2 class="subheading">Profile</h2>
-    <form class="profile-form" id="profileForm">
-     <label class="profile-field">Email<input id="profileEmail" type="email" readonly autocomplete="email"></label>
-     <fieldset class="profile-password">
-      <legend>密碼</legend>
-      <label class="profile-field">目前密碼<input id="currentPassword" type="password" autocomplete="current-password"></label>
-      <label class="profile-field">新密碼<input id="newPassword" type="password" autocomplete="new-password" minlength="6"></label>
-      <p class="profile-hint">變更密碼時需填寫目前密碼；新密碼至少 6 個字元。</p>
-     </fieldset>
-     <label class="profile-field">使用者名稱<input id="profileName" type="text" autocomplete="nickname" maxlength="20"></label>
-     <label class="profile-field">小夥伴名稱<input id="profileBuddyName" type="text" maxlength="20"></label>
-     <label class="profile-field">簡介<textarea id="profileBio" maxlength="240"></textarea></label>
-     <fieldset class="profile-location">
-      <legend>位置</legend>
-       <label class="profile-field"><input id="profileLocation" type="text" readonly placeholder="尚未設定縣市"></label>
-      <button class="profile-save" id="locationButton" type="button" hidden>使用裝置定位</button>
-      <p class="profile-message" id="locationMessage" role="status" aria-live="polite"></p>
-     </fieldset>
-     <p class="profile-message" id="profileMessage" role="status" aria-live="polite"></p>
-     <button class="profile-save" id="profileSave" type="submit">儲存</button>
-    <button class="logout-button" id="logoutButton" type="button" hidden>Logout</button>
-    </form>
+    <!-- 已登入：不論 Google 或 Email 登入，看到的內容都一樣 -->
+    <div class="account-view" id="accountView" hidden>
+     <div class="account-card">
+      <span class="account-initial" id="accountInitial" aria-hidden="true"></span>
+      <div class="account-id"><b id="accountName"></b><span id="accountEmail"></span></div>
+      <span class="account-method" id="accountMethod"></span>
+     </div>
+     <form class="profile-form" id="profileForm">
+      <label class="profile-field">暱稱<input id="profileName" type="text" autocomplete="nickname" maxlength="20" required></label>
+      <label class="profile-field">小夥伴名稱<input id="profileBuddyName" type="text" maxlength="20" placeholder="幫你的小夥伴取個名字"></label>
+      <div class="profile-field">所在縣市
+       <div class="profile-row"><input id="profileLocation" type="text" readonly placeholder="尚未設定" aria-label="所在縣市"><button class="profile-mini" id="locationButton" type="button">使用定位</button></div>
+       <p class="profile-hint">用來推薦附近的旅遊地點。</p>
+       <p class="profile-message" id="locationMessage" role="status" aria-live="polite"></p>
+      </div>
+      <p class="profile-message" id="profileMessage" role="status" aria-live="polite"></p>
+      <button class="profile-save" id="profileSave" type="submit">儲存變更</button>
+     </form>
+     <div class="account-actions">
+      <div class="account-action-row">
+       <div><b>密碼</b><span>寄一封信到你的 Email，照著信中步驟設定新密碼。</span></div>
+       <button class="profile-mini" id="passwordButton" type="button">寄送設定密碼信</button>
+      </div>
+      <p class="profile-message" id="passwordMessage" role="status" aria-live="polite"></p>
+      <button class="logout-button" id="logoutButton" type="button">登出</button>
+     </div>
+    </div>
+    <!-- 未登入 -->
+    <div class="account-guest" id="accountGuest" hidden>
+     <p>登入後就能設定暱稱、小夥伴名稱，收藏和紀錄也會跟著帳號跨裝置同步。</p>
+     <a class="profile-save" href="login.html?next=setting.html">登入 / 建立帳號</a>
+    </div>
    </section>
    <section class="tab-page" id="stats">
     <h2 class="subheading">Character</h2>
@@ -337,19 +379,78 @@ html.is-night .index-book{box-shadow:0 4px 0 #0a0f2a99,0 8px 16px #05081a66}
  </main>
 </div>
 <script src="auth.js"></script>
+<!-- 登出確認：用一般元素做（原生 <dialog> 會蓋過網站的自訂游標） -->
+<div class="confirm-backdrop" id="logoutDialog" hidden>
+ <div class="confirm-dialog" role="dialog" aria-modal="true" aria-labelledby="logoutTitle" aria-describedby="logoutDesc">
+  <h3 id="logoutTitle">確定要登出嗎？</h3>
+  <p id="logoutDesc">登出後，這台裝置上會暫時看不到你的收藏和紀錄；再次登入就會回來。</p>
+  <div class="confirm-actions">
+   <button class="confirm-cancel" type="button" data-answer="cancel">取消</button>
+   <button class="confirm-ok" type="button" data-answer="ok">登出</button>
+  </div>
+ </div>
+</div>
 <script src="topics-data.js"></script>
 <script src="travel-location.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 const logoutButton=$('logoutButton');
 const profileUser=Auth.user();
-logoutButton.hidden=!profileUser?.email;
-// Google 帳號的密碼由 Google 管理，這裡不顯示改密碼欄位
-if(profileUser?.provider==='google.com')document.querySelector('.profile-password').style.display='none';
-logoutButton.addEventListener('click',async()=>{
+$('accountView').hidden=!profileUser?.email;
+$('accountGuest').hidden=!!profileUser?.email;
+function renderAccount(user=Auth.user()){
+  if(!user?.email)return;
+  const name=user.name||user.email.split('@')[0];
+  $('accountName').textContent=name;
+  $('accountEmail').textContent=user.email;
+  $('accountInitial').textContent=[...name][0]||'？';
+  $('accountMethod').textContent=user.provider==='google.com'?'Google 登入':'Email 登入';
+}
+renderAccount(profileUser);
+// 登出前先確認
+const logoutDialog=$('logoutDialog');
+async function doLogout(){
   logoutButton.disabled=true;
   await Auth.logout();
   (window.PickMeLoader ? window.PickMeLoader.go : (u) => { location.href = u; })('index.html'); // 換頁 loader（page-loader.js）
+}
+function closeLogout(answer){
+  logoutDialog.hidden=true;
+  document.removeEventListener('keydown',logoutKeys,true);
+  if(answer==='ok')doLogout(); else logoutButton.focus();
+}
+function logoutKeys(e){
+  if(e.key==='Escape'){ e.preventDefault(); closeLogout('cancel'); return; }
+  if(e.key==='Tab'){   // 焦點只在兩個按鈕之間切換
+    const btns=[...logoutDialog.querySelectorAll('button')],i=btns.indexOf(document.activeElement);
+    e.preventDefault(); btns[(i+(e.shiftKey?-1:1)+btns.length)%btns.length].focus();
+  }
+}
+logoutButton.addEventListener('click',()=>{
+  logoutDialog.hidden=false;
+  document.addEventListener('keydown',logoutKeys,true);
+  logoutDialog.querySelector('.confirm-cancel').focus();
+});
+logoutDialog.addEventListener('click',e=>{
+  const b=e.target.closest('[data-answer]');
+  if(b) closeLogout(b.dataset.answer);
+  else if(e.target===logoutDialog) closeLogout('cancel');   // 點視窗外面＝取消
+});
+// 設定／變更密碼：一律寄信（Email 與 Google 帳號都一樣）
+$('passwordButton').addEventListener('click',async()=>{
+  const button=$('passwordButton'),msg=$('passwordMessage');
+  msg.dataset.state='';msg.textContent='';
+  button.disabled=true;
+  try{
+    await Auth.resetPassword(Auth.user().email);
+    msg.dataset.state='success';
+    msg.textContent=`已寄出信件到 ${Auth.user().email}，請到信箱設定新密碼。`;
+    let sec=60;const tick=()=>{button.textContent=sec>0?`已寄出（${sec} 秒）`:'寄送設定密碼信';if(sec--<=0){clearInterval(t);button.disabled=false}};const t=setInterval(tick,1000);tick();
+  }catch(error){
+    msg.dataset.state='error';
+    msg.textContent=error instanceof Error?error.message:'寄送失敗，請稍後再試。';
+    button.disabled=false;
+  }
 });
 function setPage(id){
   const target=document.getElementById(id);
@@ -375,14 +476,9 @@ const profileLocation=$('profileLocation');
 const locationButton=$('locationButton');
 const locationMessage=$('locationMessage');
 let lastGeocoderRequestAt=0;
-locationButton.hidden=!profileUser?.email;
 if(profileUser?.email){
-  $('profileEmail').value=profileUser.email;
   $('profileName').value=profileUser.name||'';
   $('profileBuddyName').value=profileUser.buddyName||'';
-  $('profileBio').value=profileUser.bio||'';
-}else{
-  profileForm.querySelectorAll('input,textarea,button').forEach(field=>field.disabled=true);
 }
 function renderProfileLocation(user=Auth.user()){
   const location=window.PickMeTravelLocation.getPreference(user);
@@ -456,7 +552,7 @@ async function requestLocation(){
     }
   }finally{
     locationButton.disabled=false;
-    locationButton.textContent='使用裝置定位';
+    locationButton.textContent='使用定位';
   }
 }
 locationButton.addEventListener('click',requestLocation);
@@ -468,18 +564,13 @@ profileForm.addEventListener('submit',async event=>{
     const updated=await Auth.updateProfile({
       name:$('profileName').value,
       buddyName:$('profileBuddyName').value,
-      bio:$('profileBio').value,
-      currentPassword:$('currentPassword').value,
-      newPassword:$('newPassword').value
+      bio:Auth.user()?.bio||''
     });
-    $('profileEmail').value=updated.email;
     $('profileName').value=updated.name;
     $('profileBuddyName').value=updated.buddyName||'';
-    $('profileBio').value=updated.bio||'';
-    $('currentPassword').value='';
-    $('newPassword').value='';
+    renderAccount(updated);
     profileMessage.dataset.state='success';
-    profileMessage.textContent='個人資料已儲存。';
+    profileMessage.textContent='已儲存。';
   }catch(error){
     profileMessage.dataset.state='error';
     profileMessage.textContent=error instanceof Error?error.message:'無法儲存個人資料，請稍後再試。';
@@ -487,34 +578,34 @@ profileForm.addEventListener('submit',async event=>{
 });
 const favoriteContent=$('favoriteContent');
 const favoriteTools=[
-  {id:'dice',name:'骰子',image:'images/tool-dice.png',bg:'#ffe5ed',href:'tool/dice.html'},
-  {id:'house',name:'小黑屋',image:'images/tool-house.png',bg:'#d8e8f4',href:'tool/house.html'},
-  {id:'gacha',name:'扭蛋機',image:'images/tool-gacha.png',bg:'#ffd9d4',href:'tool/gacha.html'},
-  {id:'slot',name:'拉霸機',image:'images/tool-slot.png',bg:'#ffe8a8',href:'tool/slot.html'},
-  {id:'claw',name:'娃娃機',image:'images/tool-claw.png',bg:'#d4efdf',href:'tool/claw.html'},
-  {id:'popsicle',name:'冰棒刮刮樂',image:'images/tool-popsicle.png',bg:'#c8ecf1',href:'tool/popsicle.html'},
-  {id:'spiral',name:'螺旋球球',image:'images/tool-spiral.png',bg:'#e7defc',href:'tool/spiral.html'},
-  {id:'catcher',name:'食材收集',image:'images/tool-catcher.png',bg:'#fff0d4',href:'tool/catcher.html'},
-  {id:'mole',name:'打地鼠',image:'images/tool-mole.png',bg:'#dff0dc',href:'tool/mole.html'},
-  {id:'sky',name:'飛行模擬器',image:'images/tool-flight.png',bg:'#dceeff',href:'tool/sky.html'},
-  {id:'fish',name:'捕魚',image:'images/tool-fish.png',bg:'#dff4f7',href:'tool/fish.html'},
-  {id:'puzzle',name:'拼圖',image:'images/tool-puzzle.png',bg:'#e7defc',href:'tool/puzzle.html'},
-  {id:'wheel',name:'轉盤',image:'images/tool-wheel.png',bg:'#d3e6ff',href:'tool/wheel.html'},
-  {id:'card',name:'抽卡機',image:'images/tool-card.png',bg:'#ffe0bd',href:'tool/card.html'},
-  {id:'poke',name:'戳戳樂',image:'images/tool-poke.png',bg:'#ffe6da',href:'tool/poke.html'},
-  {id:'rhythm',name:'音樂遊戲',image:'images/tool-rhythm.png',bg:'#f5e1f4',href:'tool/rhythm.html'},
-  {id:'flower',name:'剝花瓣',image:'images/tool-flower.png',bg:'#e5f3df',href:'tool/flower.html'},
-  {id:'maze',name:'迷宮',image:'images/tool-maze.png',bg:'#f4e9ff',href:'tool/maze.html'}
+  {id:'dice',name:'骰子',image:'images/tool-dice.webp',bg:'#ffe5ed',href:'tool/dice.html'},
+  {id:'house',name:'小黑屋',image:'images/tool-house.webp',bg:'#d8e8f4',href:'tool/house.html'},
+  {id:'gacha',name:'扭蛋機',image:'images/tool-gacha.webp',bg:'#ffd9d4',href:'tool/gacha.html'},
+  {id:'slot',name:'拉霸機',image:'images/tool-slot.webp',bg:'#ffe8a8',href:'tool/slot.html'},
+  {id:'claw',name:'娃娃機',image:'images/tool-claw.webp',bg:'#d4efdf',href:'tool/claw.html'},
+  {id:'popsicle',name:'冰棒刮刮樂',image:'images/tool-popsicle.webp',bg:'#c8ecf1',href:'tool/popsicle.html'},
+  {id:'spiral',name:'螺旋球球',image:'images/tool-spiral.webp',bg:'#e7defc',href:'tool/spiral.html'},
+  {id:'catcher',name:'食材收集',image:'images/tool-catcher.webp',bg:'#fff0d4',href:'tool/catcher.html'},
+  {id:'mole',name:'打地鼠',image:'images/tool-mole.webp',bg:'#dff0dc',href:'tool/mole.html'},
+  {id:'sky',name:'飛行模擬器',image:'images/tool-flight.webp',bg:'#dceeff',href:'tool/sky.html'},
+  {id:'fish',name:'捕魚',image:'images/tool-fish.webp',bg:'#dff4f7',href:'tool/fish.html'},
+  {id:'puzzle',name:'拼圖',image:'images/tool-puzzle.webp',bg:'#e7defc',href:'tool/puzzle.html'},
+  {id:'wheel',name:'轉盤',image:'images/tool-wheel.webp',bg:'#d3e6ff',href:'tool/wheel.html'},
+  {id:'card',name:'抽卡機',image:'images/tool-card.webp',bg:'#ffe0bd',href:'tool/card.html'},
+  {id:'poke',name:'戳戳樂',image:'images/tool-poke.webp',bg:'#ffe6da',href:'tool/poke.html'},
+  {id:'rhythm',name:'音樂遊戲',image:'images/tool-rhythm.webp',bg:'#f5e1f4',href:'tool/rhythm.html'},
+  {id:'flower',name:'剝花瓣',image:'images/tool-flower.webp',bg:'#e5f3df',href:'tool/flower.html'},
+  {id:'maze',name:'迷宮',image:'images/tool-maze.webp',bg:'#f4e9ff',href:'tool/maze.html'}
 ];
 const favoriteTopics=[
-  {id:'food',name:'大臺北食物',href:'topics.html#food-guide',image:'images/tool-catcher.png',bg:'#fff0d4'},
-  {id:'attraction',name:'大臺北景點',href:'topics.html#attraction-guide',image:'images/tool-maze.png',bg:'#f4e9ff'},
-  {id:'category-travel',name:'假日去哪逛',href:'select.html?category=travel',image:'images/tool-flower.png',bg:'#e5f3df'},
-  {id:'category-food',name:'三餐吃什麼',href:'select.html?category=food',image:'images/tool-catcher.png',bg:'#fff0d4'},
-  {id:'category-draw',name:'畫畫沒靈感',href:'select.html?category=draw',image:'images/tool-claw.png',bg:'#f4e9ff'},
-  {id:'category-challenge',name:'社牛大挑戰',href:'select.html?category=challenge',image:'images/tool-dice.png',bg:'#ffe5ed'},
-  {id:'category-outfit',name:'穿什麼',href:'select.html?category=outfit',image:'images/tool-card.png',bg:'#e8eefc'},
-  {id:'category-gift',name:'送禮靈感',href:'select.html?category=gift',image:'images/tool-fish.png',bg:'#dff4f7'}
+  {id:'food',name:'大臺北食物',href:'topics.html#food-guide',image:'images/tool-catcher.webp',bg:'#fff0d4'},
+  {id:'attraction',name:'大臺北景點',href:'topics.html#attraction-guide',image:'images/tool-maze.webp',bg:'#f4e9ff'},
+  {id:'category-travel',name:'假日去哪逛',href:'select.html?category=travel',image:'images/tool-flower.webp',bg:'#e5f3df'},
+  {id:'category-food',name:'三餐吃什麼',href:'select.html?category=food',image:'images/tool-catcher.webp',bg:'#fff0d4'},
+  {id:'category-draw',name:'畫畫沒靈感',href:'select.html?category=draw',image:'images/tool-claw.webp',bg:'#f4e9ff'},
+  {id:'category-challenge',name:'社牛大挑戰',href:'select.html?category=challenge',image:'images/tool-dice.webp',bg:'#ffe5ed'},
+  {id:'category-outfit',name:'穿什麼',href:'select.html?category=outfit',image:'images/tool-card.webp',bg:'#e8eefc'},
+  {id:'category-gift',name:'送禮靈感',href:'select.html?category=gift',image:'images/tool-fish.webp',bg:'#dff4f7'}
 ];
 let favoriteCategory='tools';
 function makeFavoriteAction(text,className,action,value){

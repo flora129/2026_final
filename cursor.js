@@ -213,7 +213,7 @@
       root.classList.remove('pm-partner-cursor');
       partnerImage.removeAttribute('src');
     };
-    partnerImage.src = assetUrl(`images/partners/${selectedPartner}.png`);
+    partnerImage.src = assetUrl(`images/partners/${selectedPartner}.webp`);
     root.classList.add('pm-partner-cursor');
   }
 

@@ -243,13 +243,13 @@ body.homepage-redesign.is-night .theme-toggle:focus-visible {
   position: absolute;
   inset: 0;
   overflow: hidden;
-  background-image: url("images/homepage/home-day-bg.png");
+  background-image: url("images/homepage/home-day-bg.webp");
   background-position: center;
   background-size: cover;
 }
 
 body.homepage-redesign.is-night .home-stage {
-  background-image: url("images/homepage/home-night-bg.png");
+  background-image: url("images/homepage/home-night-bg.webp");
 }
 
 .home-scene-frame {
@@ -397,8 +397,25 @@ body.homepage-redesign.is-night .home-night-cloud {
   initial-value: rgba(255, 207, 90, .8);
 }
 
-body.homepage-redesign.is-night .home-scene-frame {
-  animation: wheel-glow-cycle 10s linear infinite;
+/* 效能：不再每一幀改 --wheel-glow（Safari 每幀重算整個摩天輪的光暈，夜晚首頁很卡）。
+   改由 home-wheel-glow.js 事先畫好 5 種顏色的光暈圖，用透明度輪流淡入淡出。 */
+.wheel-glow-layer {
+  position: absolute;
+  z-index: 1;
+  display: none;
+  opacity: 0;
+  pointer-events: none;
+  will-change: opacity;
+  animation: wheel-glow-fade 10s linear infinite;
+  animation-delay: calc(var(--i, 0) * 2s - 10s);
+}
+body.homepage-redesign.is-night .home-scene-frame.has-wheel-glow .wheel-glow-layer { display: block; }
+.home-scene-frame.has-wheel-glow .home-art-wheel-night { filter: none; }
+@keyframes wheel-glow-fade {
+  0% { opacity: 1; }
+  20% { opacity: 0; }
+  80% { opacity: 0; }
+  100% { opacity: 1; }
 }
 
 @keyframes wheel-glow-cycle {
@@ -410,9 +427,8 @@ body.homepage-redesign.is-night .home-scene-frame {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  body.homepage-redesign.is-night .home-scene-frame {
-    animation: none;
-  }
+  .wheel-glow-layer { animation: none; }
+  .wheel-glow-layer:first-of-type { opacity: 1; }
 }
 /* ---------- 黑夜：摩天輪燈條 ----------
    亮光從中心沿輪輻往外流（4.8 秒一輪），抵達外圈時整圈一起亮起。
@@ -456,7 +472,7 @@ body.homepage-redesign.is-night .wheel-lights {
   stroke-linecap: round;
   stroke-dasharray: 34 166;
   stroke-dashoffset: 28;
-  animation: wl-run 4.8s cubic-bezier(.45, 0, .7, 1) infinite;
+  animation: wl-run 4.8s cubic-bezier(.45, 0, .7, 1) infinite, wl-tint 10s linear infinite;
 }
 
 .wl-rim-flash {
@@ -464,7 +480,20 @@ body.homepage-redesign.is-night .wheel-lights {
   stroke: color-mix(in srgb, var(--wheel-glow, rgb(255, 207, 90)) 65%, #fff);
   stroke-width: 9;
   opacity: 0;
-  animation: wl-flash 4.8s ease-out infinite;
+  animation: wl-flash 4.8s ease-out infinite, wl-tint 10s linear infinite;
+}
+
+/* 燈條光暈：不用模糊濾鏡（動畫時每幀重算很卡），改成墊一條寬的半透明線 */
+html.wl-no-filter .wl-glow { filter: none; }
+.wl-halo.wl-run { stroke-width: 30; stroke-opacity: .32; }
+.wl-halo.wl-rim-flash { stroke-width: 26; stroke-opacity: .38; }
+/* 燈條顏色跟著摩天輪光暈一起循環（金→粉→藍→紫→綠） */
+@keyframes wl-tint {
+  0%, 100% { stroke: rgb(255, 221, 140); }
+  20% { stroke: rgb(255, 174, 214); }
+  40% { stroke: rgb(154, 226, 255); }
+  60% { stroke: rgb(201, 182, 255); }
+  80% { stroke: rgb(165, 242, 203); }
 }
 
 @keyframes wl-run {
@@ -937,6 +966,8 @@ body.homepage-redesign.is-night .mw-rotor-shadow {
   pointer-events: auto;
   touch-action: none;
   cursor: pointer;
+  /* 每個福袋自己一層：轉動時只移動圖層，福袋的陰影／光暈不用每幀重算 */
+  will-change: transform;
   -webkit-tap-highlight-color: transparent;
   -webkit-touch-callout: none;
   user-select: none;

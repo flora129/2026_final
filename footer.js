@@ -290,7 +290,7 @@
       o += crayon(rrect(M.x + 22, M.y + 22, M.logo, M.h - 44, 14, 20), { fill: '#fffdf6', stroke: '#fff', sw: 3, j: .8 });
       const lh = M.h - 56, lw = Math.min(M.logo - 20, lh * 467 / 199);
       // logo 是外部圖片，不能放進預先畫好的點陣圖，改放在會動的那一層
-      logo = `<image href="images/pickme-logo.png" x="${F(M.x + 22 + (M.logo - lw) / 2)}" y="${F(M.y + 28)}" width="${F(lw)}" height="${F(lh)}"/>`;
+      logo = `<image href="images/pickme-logo.webp" x="${F(M.x + 22 + (M.logo - lw) / 2)}" y="${F(M.y + 28)}" width="${F(lw)}" height="${F(lh)}"/>`;
     }
     o += crayon(rrect(sx, M.y + 22, M.x + M.w - 22 - sx, M.h - 44, 12, 20), { fill: P.screen, stroke: '#fff', sw: 3, j: .8, grain: false });
     let bulbs = '';
@@ -376,7 +376,7 @@
       <g clip-path="url(#ft-mq-clip)"><text id="ft-mq-text" x="${F(mq.tx)}" y="${F(mq.ty)}" font-family="Huninn,'Noto Sans TC',sans-serif" font-weight="700" font-size="${mq.font}" fill="#ffe9a8" letter-spacing="3"></text></g>
       <rect x="${F(marqueeBox().x)}" y="${F(marqueeBox().y)}" width="${F(marqueeBox().w)}" height="${F(marqueeBox().h)}" fill="transparent"/>
     </g>
-    <g id="ft-train" clip-path="url(#ft-train-clip)">${ANIMALS.map((a, i) => { const c = carSvg(i); return `<g id="ft-car${i}" class="ft-hit" data-hit="car" data-i="${i}"><g class="ft-ride"><g class="spr">${c.back}</g><image href="images/partners/${a}.png" x="-44" y="-122" width="88" height="106" preserveAspectRatio="xMidYMax meet"/><g class="spr">${c.front}</g></g></g>`; }).join('')}</g>`;
+    <g id="ft-train" clip-path="url(#ft-train-clip)">${ANIMALS.map((a, i) => { const c = carSvg(i); return `<g id="ft-car${i}" class="ft-hit" data-hit="car" data-i="${i}"><g class="ft-ride"><g class="spr">${c.back}</g><image href="images/partners/${a}.webp" x="-44" y="-122" width="88" height="106" preserveAspectRatio="xMidYMax meet"/><g class="spr">${c.front}</g></g></g>`; }).join('')}</g>`;
     // 5) 最上層：山洞的眼睛和旗子、點山洞的範圍、點擊特效
     top.innerHTML = `${DEFS}<g id="ft-face"></g><path id="ft-tunnel-hit" class="ft-hit" data-hit="tunnel" fill="transparent" fill-rule="evenodd"/><g id="ft-fx" pointer-events="none"></g>`;
     const tunnel = drawTunnel(P);
@@ -449,7 +449,7 @@
   async function cloudSrc(n, night) {
     const key = `${n}-${night}`;
     if (cloudCache[key]) return cloudCache[key];
-    const img = await loadImg(`images/footer/cloud-${n}.png`);
+    const img = await loadImg(`images/footer/cloud-${n}.webp`);
     const iw = img.naturalWidth, ih = img.naturalHeight, pad = Math.round(iw * .05), drop = Math.round(iw * .025);
     const tint = document.createElement('canvas');
     tint.width = iw; tint.height = ih;

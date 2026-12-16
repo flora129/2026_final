@@ -56,7 +56,7 @@
 
   function renderSavedPreview() {
     const saved = PARTNERS.find(({ id }) => id === savedPartner);
-    preview.src = `images/partners/${savedPartner}.png`;
+    preview.src = `images/partners/${savedPartner}.webp`;
     preview.alt = `${saved.name}預覽`;
   }
 
@@ -64,7 +64,7 @@
     const selected = PARTNERS.find(({ id }) => id === selectedPartner);
     const itemId = `partner:${selectedPartner}`;
     const selectedOwned = wallet.isOwned(itemId);
-    preview.src = `images/partners/${selectedPartner}.png`;
+    preview.src = `images/partners/${selectedPartner}.webp`;
     preview.alt = `${selected.name}預覽`;
     saveButton.disabled = !dirty || !selectedOwned;
 
@@ -85,7 +85,7 @@
       button.setAttribute('aria-label', `選擇${name}作為滑鼠游標`);
 
       const image = document.createElement('img');
-      image.src = `images/partners/${id}.png`;
+      image.src = `images/partners/${id}.webp`;
       image.alt = '';
       image.draggable = false;
 

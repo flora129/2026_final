@@ -16,7 +16,7 @@
       logoLink.setAttribute('aria-label', 'PickooL 首頁');
 
       const logo = document.createElement('img');
-      logo.src = assetUrl('images/pickme-logo.png');
+      logo.src = assetUrl('images/pickme-logo.webp');
       logo.alt = 'PickooL!';
       logo.draggable = false;
       logoLink.appendChild(logo);

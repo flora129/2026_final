@@ -555,14 +555,14 @@
 
     cover = document.createElement('div');
     cover.className = 'topic-notebook-cover';
-    cover.innerHTML = `<span class="topic-notebook-cover-kicker">PICKOOL / NOTEBOOK</span><strong>${topicNames[topic]}</strong><img src="${assetUrl(`images/tool-${tool}.png`)}" alt="${toolNames[tool]}" draggable="false"><span>${toolNames[tool]}・自訂手帳</span>`;
+    cover.innerHTML = `<span class="topic-notebook-cover-kicker">PICKOOL / NOTEBOOK</span><strong>${topicNames[topic]}</strong><img src="${assetUrl(`images/tool-${tool}.webp`)}" alt="${toolNames[tool]}" draggable="false"><span>${toolNames[tool]}・自訂手帳</span>`;
     openingCover = document.createElement('div');
     openingCover.className = 'topic-notebook-opening-cover';
     openingCover.setAttribute('aria-hidden', 'true');
     const openingTitle = document.createElement('strong');
     openingTitle.textContent = topicNames[topic];
     const openingImage = document.createElement('img');
-    openingImage.src = assetUrl(`images/tool-${tool}.png`);
+    openingImage.src = assetUrl(`images/tool-${tool}.webp`);
     openingImage.alt = '';
     openingCover.append(openingTitle, openingImage, document.createTextNode('自訂選項筆記本'));
 

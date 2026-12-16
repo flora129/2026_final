@@ -130,12 +130,12 @@ body{
   /* ---------- 正面圖片 ---------- */
   function frontSVG(id, design) {
     if (design === 'logo') {
-      return `<rect width="400" height="400" fill="#dcecf7"/><image href="../images/pickme-logo.png" x="0" y="0" width="400" height="400" preserveAspectRatio="xMidYMid meet"/>`;
+      return `<rect width="400" height="400" fill="#dcecf7"/><image href="../images/pickme-logo.webp" x="0" y="0" width="400" height="400" preserveAspectRatio="xMidYMid meet"/>`;
     }
     const gradientId = `scene-gradient-${id}`;
     const scene = PARTNER_SCENES[design] || DEFAULT_SCENE;
     const [skyTop, skyMiddle, skyBottom] = scene.sky;
-    const artwork = `<image href="../images/partners/${design}.png" x="122" y="164" width="156" height="190" preserveAspectRatio="xMidYMid meet"/>`;
+    const artwork = `<image href="../images/partners/${design}.webp" x="122" y="164" width="156" height="190" preserveAspectRatio="xMidYMid meet"/>`;
     const trees = [[40,330,1],[68,342,.8],[300,335,1.1],[335,325,.9],[365,345,.8],[215,352,.7]]
       .map(([x,y,s], i) => `<path d="M${x} ${y-46*s}L${x-17*s} ${y}L${x+17*s} ${y}Z" fill="${scene.trees[i % 2]}"/><path d="M${x} ${y-62*s}L${x-12*s} ${y-26*s}L${x+12*s} ${y-26*s}Z" fill="${scene.trees[(i + 1) % 2]}"/><rect x="${x-2*s}" y="${y}" width="${4*s}" height="${10*s}" fill="#8a7468"/>`).join('');
     const dots = Array.from({length:26},(_,i)=>`<circle cx="${(i*47+13)%400}" cy="${372+(i*29)%24}" r="${2.4+(i%3)}" fill="${['#f7b6c6','#ffe39a','#fff','#c9b8ef'][i%4]}"/>`).join('');

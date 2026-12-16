@@ -4,7 +4,7 @@
 
   const canvas = document.createElement('canvas');
   canvas.className = 'fireworks-layer';
-  canvas.dataset.crackers = 'images/tool-intro-firecrackers.png';
+  canvas.dataset.crackers = 'images/tool-intro-firecrackers.webp';
   canvas.setAttribute('aria-hidden', 'true');
   stage.appendChild(canvas);
 })();

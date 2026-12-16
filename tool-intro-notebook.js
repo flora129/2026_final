@@ -414,7 +414,7 @@
       : '';
     book.innerHTML = `
       <button class="tool-notebook-close" type="button" aria-label="關閉筆記本">×</button>
-      <header class="tool-notebook-cover"><span>PICKOOL / NOTEBOOK</span><h2>${toolNames[tool]}</h2><img src="../images/tool-${tool}.png" alt=""><p>自訂選項筆記本</p></header>
+      <header class="tool-notebook-cover"><span>PICKOOL / NOTEBOOK</span><h2>${toolNames[tool]}</h2><img src="../images/tool-${tool}.webp" alt=""><p>自訂選項筆記本</p></header>
       <nav class="tool-notebook-tabs" aria-label="筆記本頁面">
         <button type="button" data-page="records" class="is-active">抽取記錄</button>
         <button type="button" data-page="edit">選項編輯</button>
@@ -462,7 +462,7 @@
     const openingTitle = document.createElement('strong');
     openingTitle.textContent = toolNames[tool];
     const openingImage = document.createElement('img');
-    openingImage.src = `../images/tool-${tool}.png`;
+    openingImage.src = `../images/tool-${tool}.webp`;
     openingImage.alt = '';
     openingCover.append(openingTitle, openingImage, document.createTextNode('自訂選項筆記本'));
     book.appendChild(openingCover);

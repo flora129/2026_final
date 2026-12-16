@@ -81,7 +81,7 @@
   const INK = '#6b4a3a';
   const svg = (inner) => `<svg viewBox="0 0 120 120" aria-hidden="true"><defs><filter id="pl-rough" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".05" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="2.6"/></filter></defs><g filter="url(#pl-rough)" stroke-linecap="round" stroke-linejoin="round">${inner}</g></svg>`;
   const star = (x, y, cls = '') => `<path class="pl-twinkle ${cls}" d="M${x} ${y - 7}l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#ffd36e" stroke="#e8b33f" stroke-width="1.5"/>`;
-  const toolImg = (tool) => `images/tool-${TOOL_IMAGES[tool] || tool}.png`;
+  const toolImg = (tool) => `images/tool-${TOOL_IMAGES[tool] || tool}.webp`;
 
   const DOODLES = {
     home: () => svg(`

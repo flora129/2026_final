@@ -619,7 +619,7 @@ body.loading .pin * { animation-play-state: paused !important; }
    避免 hover 動畫時瀏覽器重繪把工具名稱弄不見 */
 .tool-select-card::before {
   content: ""; position: absolute; inset: 0; z-index: 0;
-  background: url("images/tool-selection-card.png") center / 100% 100% no-repeat;
+  background: url("images/tool-selection-card.webp") center / 100% 100% no-repeat;
   filter: drop-shadow(0 7px 0 var(--ink));
   transition: filter .25s;
 }

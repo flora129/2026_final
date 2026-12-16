@@ -24,11 +24,11 @@
   </div>
 
   <a class="auth-home-link" href="index.html" aria-label="回到 PickooL 首頁">
-    <img src="images/pickme-logo.png" alt="PickooL" draggable="false">
+    <img src="images/pickme-logo.webp" alt="PickooL" draggable="false">
   </a>
 
   <main class="auth-card" id="card">
-    <img class="auth-illustration" src="images/login.png" alt="" draggable="false">
+    <img class="auth-illustration" src="images/login.webp" alt="" draggable="false">
 
     <!-- 登入 -->
     <section class="auth-view" data-view="login" aria-labelledby="loginTitle">
@@ -129,7 +129,8 @@
       const isToolFavorite = /^tool\/(?:gacha|slot|claw|wheel|card)\.html\?favorite=[\w-]+&curtain=open$/.test(next);
       const isToolDraft = /^tool\/(?:gacha|slot|claw|wheel|card)\.html\?draft=[\w%._~!*'()-]+$/.test(next);
       if (!/^[\w\-./]+\.html$/.test(next) && !/^tool\.html\?tool=[\w-]+$/.test(next) && !isToolFavorite && !isToolDraft) next = 'index.html';
-      const go = () => (window.PickMeLoader ? window.PickMeLoader.go : (u) => { location.href = u; })(next); // 換頁 loader（page-loader.js）
+      let going = false;
+      const go = () => { if (going) return; going = true; (window.PickMeLoader ? window.PickMeLoader.go : (u) => { location.href = u; })(next); }; // 換頁 loader（page-loader.js）
       const isFinish = params.has('finishSignup');
       if (Auth.user() && !isFinish) { location.replace(next); return; }
 
@@ -137,7 +138,11 @@
       const fileMode = location.protocol === 'file:';
       const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
       // 先在背景準備好 Firebase，按「Google 登入」時彈出視窗才不會被瀏覽器擋
-      if (!fileMode) Auth.prepare();
+      if (!fileMode) {
+        Auth.prepare();
+        // Google 視窗登入成功、但結果沒傳回來時（要按兩次的情況），偵測到就直接進網站
+        if (!isFinish) Auth.watchGoogle(() => go());
+      }
 
       /* ---------- 畫面切換 ---------- */
       const views = Object.fromEntries($$('.auth-view').map((v) => [v.dataset.view, v]));
@@ -192,6 +197,7 @@
           await task();
         } catch (ex) {
           if (ex.code === 'auth/popup-closed-by-user' || ex.code === 'auth/cancelled-popup-request') say(view, '');
+          else if (ex.code === 'auth/popup-blocked') fail(view, '登入視窗被瀏覽器擋住了，請允許這個網站開啟彈出式視窗後再按一次。');
           else fail(view, ex.message);
           if (ex.code === 'pickool/email-not-verified' && view === 'login') $('#resend').hidden = false;
         } finally {

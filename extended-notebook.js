@@ -522,7 +522,7 @@
       <header class="extended-notebook-header">
         <span>PickooL / NOTEBOOK</span>
         <h2 id="extended-notebook-title">${toolNames[tool]}</h2>
-        <img src="${assetUrl(`images/tool-${toolImages[tool] || tool}.png`)}" alt="" draggable="false">
+        <img src="${assetUrl(`images/tool-${toolImages[tool] || tool}.webp`)}" alt="" draggable="false">
         <p>自訂選項筆記本</p>
       </header>
       <nav class="extended-notebook-tabs" aria-label="筆記本頁面">
@@ -565,7 +565,7 @@
       <p class="extended-notebook-status" aria-live="polite"></p>
       <div class="extended-notebook-opening-cover" aria-hidden="true">
         <strong>${toolNames[tool]}</strong>
-        <img src="${assetUrl(`images/tool-${toolImages[tool] || tool}.png`)}" alt="" draggable="false">
+        <img src="${assetUrl(`images/tool-${toolImages[tool] || tool}.webp`)}" alt="" draggable="false">
         <span>自訂選項筆記本</span>
       </div>`;
 
@@ -645,14 +645,14 @@
 
     cover = document.createElement('div');
     cover.className = 'topic-notebook-cover';
-    cover.innerHTML = `<span class="topic-notebook-cover-kicker">PICKOOL / NOTEBOOK</span><strong>${topicNames[topic]}</strong><img src="${assetUrl(`images/tool-${toolImages[tool] || tool}.png`)}" alt="${toolNames[tool]}" draggable="false"><span>${toolNames[tool]}・自訂手帳</span>`;
+    cover.innerHTML = `<span class="topic-notebook-cover-kicker">PICKOOL / NOTEBOOK</span><strong>${topicNames[topic]}</strong><img src="${assetUrl(`images/tool-${toolImages[tool] || tool}.webp`)}" alt="${toolNames[tool]}" draggable="false"><span>${toolNames[tool]}・自訂手帳</span>`;
     openingCover = document.createElement('div');
     openingCover.className = 'topic-notebook-opening-cover';
     openingCover.setAttribute('aria-hidden', 'true');
     const openingTitle = document.createElement('strong');
     openingTitle.textContent = topicNames[topic];
     const openingImage = document.createElement('img');
-    openingImage.src = assetUrl(`images/tool-${toolImages[tool] || tool}.png`);
+    openingImage.src = assetUrl(`images/tool-${toolImages[tool] || tool}.webp`);
     openingImage.alt = '';
     openingCover.append(openingTitle, openingImage, document.createTextNode('自訂選項筆記本'));
 
