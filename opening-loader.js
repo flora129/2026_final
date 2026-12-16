@@ -67,10 +67,4 @@
   window.setTimeout(() => { rideDone = true; maybeClose(); }, RIDE_TIMEOUT);
   window.setTimeout(() => { startApp(); close(); }, MAX_WAIT);
 
-  // 跳過：首頁還沒載好的話，改用一般 loader 蓋到載好為止
-  opening.querySelector('.pickme-opening-skip')?.addEventListener('click', () => {
-    startApp();
-    if (!appReady) window.PickMeShellLoader?.cover(window.PickMeLoader?.describe(new URL('home.html', location.href).href), true);
-    close();
-  });
 })();

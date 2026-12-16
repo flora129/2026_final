@@ -51,44 +51,8 @@
   fill: #bfe6a8;
 }
 
-.pickme-opening-skip {
-  position: absolute;
-  right: max(14px, calc(env(safe-area-inset-right, 0px) + 14px));
-  bottom: max(14px, calc(env(safe-area-inset-bottom, 0px) + 14px));
-  padding: 8px 18px;
-  border: 3px solid #e0b070;
-  border-radius: 999px;
-  background: #fff8ec;
-  box-shadow: 0 4px 0 #e0b070;
-  color: #8a5a46;
-  cursor: pointer;
-  font: 700 16px/1.2 'Huninn', 'Noto Sans TC', 'PingFang TC', sans-serif;
-  letter-spacing: .12em;
-  opacity: 0;
-  animation: pickme-opening-skip-in .4s ease 1s forwards;
-}
-
-.pickme-opening-skip:hover {
-  transform: translateY(-2px);
-}
-
-.pickme-opening-skip:active {
-  transform: translateY(2px);
-  box-shadow: 0 1px 0 #e0b070;
-}
-
-.pickme-opening-skip:focus-visible {
-  outline: 3px dashed #8a5a46;
-  outline-offset: 3px;
-}
-
-@keyframes pickme-opening-skip-in {
-  to { opacity: 1; }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .pickme-opening { transition-duration: .01s; }
-  .pickme-opening-skip { animation: none; opacity: 1; }
 }
 
 /* 夜晚：loading.html 會畫夜晚版遊樂園；載入前的底色和捲起時的波浪也換成夜色 */

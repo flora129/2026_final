@@ -2,6 +2,15 @@
 // so the shell can keep it in the address bar and a browser reload stays on this page.
 (() => {
   'use strict';
+  // 新開的分頁（關掉再打開網站）：不記憶上次手動切換的日夜模式，改依本機時間；同一個分頁裡仍會記得
+  try {
+    if (!sessionStorage.getItem('pickool_tab')) {
+      sessionStorage.setItem('pickool_tab', '1');
+      localStorage.removeItem('pickme_theme');
+    }
+  } catch (error) {
+    // 無法使用儲存空間時照常運作
+  }
   if (window.parent === window) return;
 
   // file:// pages have an opaque origin, which postMessage cannot target by name.

@@ -1244,3 +1244,13 @@ body.homepage-redesign.is-night .mw-bag-body {
   }
 
 }
+
+/* 日夜切換：整個首頁柔和地交叉淡化 */
+html.theme-switching::view-transition-old(root),
+html.theme-switching::view-transition-new(root) {
+  animation-duration: .9s;
+  animation-timing-function: cubic-bezier(.4, 0, .2, 1);
+}
+/* 不支援 View Transitions 的瀏覽器：場景先淡出再淡入 */
+.home-stage { transition: opacity .32s ease; }
+.home-stage.theme-dip { opacity: .15; }

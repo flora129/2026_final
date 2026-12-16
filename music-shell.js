@@ -103,23 +103,50 @@
     console.warn('Unable to read the music preference.', error);
   }
 
-  const isHomePage = () => {
-    try {
-      const pathname = frame.contentWindow.location.pathname;
-      return HOME_PAGE_PATH.test(pathname);
-    } catch (error) {
-      if (lastInnerHref) return HOME_PAGE_PATH.test(new URL(lastInnerHref).pathname);
-      console.warn('Unable to determine the embedded page; disabling site music.', error);
-      return false;
-    }
-  };
+  /* ---------- 全站音樂（36 個工具遊戲頁面不播） ----------
+     - 進入工具遊戲頁：換頁的 loading 期間慢慢淡出
+     - 回到一般頁面：慢慢淡入
+     - 日夜切換：兩首音樂交叉淡化，不會一下子切斷
+     音樂開關按鈕只放在首頁（和日夜切換鈕並排），設定全站共用 */
+  const GAME_PAGE_PATH = /\/(?:tool|food|travel|draw|gift|outfit|challenge)\/[^/]+\.html$/i;
+  const MAX_VOLUME = 0.85;
+  const FADE_NAV = 900;      // 進入工具遊戲頁時淡出（loading 期間）
+  const FADE_IN = 1400;      // 淡入
+  const FADE_THEME = 1600;   // 日夜交叉淡化
 
-  const stopSiteMusic = () => {
-    if (dayMusic) dayMusic.pause();
-    if (nightMusic) nightMusic.pause();
-    activeMusic = null;
-    musicToggle.remove();
-    if (musicStatus) musicStatus.textContent = '';
+  const currentPath = () => {
+    let path = '';
+    try {
+      path = frame.contentWindow.location.pathname;
+    } catch (error) {
+      path = lastInnerHref ? new URL(lastInnerHref).pathname : '';
+    }
+    // 內容頁還沒載入（about:blank）時，用即將載入的頁面判斷
+    if (!path || path === 'blank') {
+      const pending = frame.getAttribute('src') || window.__pickoolOpeningSrc || DEFAULT_PAGE;
+      try { path = new URL(pending, shellBase).pathname; } catch (error) { path = ''; }
+    }
+    return path;
+  };
+  const isHomePage = () => HOME_PAGE_PATH.test(currentPath());
+  const isMusicPath = (path) => !GAME_PAGE_PATH.test(path || '');
+  let heading = null;   // 正要前往的頁面（換頁 loading 期間）
+
+  // 音量漸變（用計時器，分頁在背景時也能完成）
+  const fades = new Map();
+  const fade = (audio, to, ms, done) => {
+    clearInterval(fades.get(audio));
+    const from = audio.volume, start = performance.now();
+    if (ms <= 0 || Math.abs(from - to) < .01) { audio.volume = to; done?.(); return; }
+    fades.set(audio, setInterval(() => {
+      const k = Math.min(1, (performance.now() - start) / ms);
+      audio.volume = Math.max(0, Math.min(1, from + (to - from) * (k * k * (3 - 2 * k))));
+      if (k >= 1) { clearInterval(fades.get(audio)); fades.delete(audio); done?.(); }
+    }, 30));
+  };
+  const fadeOutAndPause = (audio, ms) => {
+    if (!audio || audio.paused) return;
+    fade(audio, 0, ms, () => audio.pause());
   };
 
   const getIsNight = () => {
@@ -130,27 +157,23 @@
       console.warn('Unable to read the theme preference.', error);
     }
     if (savedTheme === 'day' || savedTheme === 'night') return savedTheme === 'night';
-
     try {
       return frame.contentDocument.body.classList.contains('is-night');
     } catch (error) {
-      console.warn('Unable to read the embedded page theme; using the local time.', error);
+      // 讀不到內容頁時依時間
     }
-
     const hour = new Date().getHours();
     return hour >= 18 || hour < 6;
   };
 
   const updateMusicControl = () => {
-    if (!musicToggle) return;
     if (!isHomePage()) {
       musicToggle.remove();
       return;
     }
     if (!activeMusic) return;
-
     if (!musicToggle.isConnected) musicToggleParent.appendChild(musicToggle);
-    const isPlaying = !activeMusic.paused;
+    const isPlaying = musicEnabled && !activeMusic.paused;
     const label = isPlaying ? '關閉音樂' : '播放音樂';
     musicToggle.classList.toggle('is-playing', isPlaying);
     musicToggle.setAttribute('aria-pressed', String(isPlaying));
@@ -158,106 +181,100 @@
     musicToggle.hidden = false;
   };
 
-  const playActiveMusic = async () => {
-    if (!activeMusic || !musicEnabled || !isHomePage()) return;
-
-    try {
-      await activeMusic.play();
-      if (!isHomePage()) {
-        activeMusic.pause();
-        return;
+  // 依目前狀態決定：哪一首要（淡入）播放、哪一首要淡出
+  const shouldPlay = () => musicEnabled && isMusicPath(heading || currentPath());
+  const sync = (ms = FADE_IN) => {
+    if (!dayMusic || !nightMusic) return;
+    [dayMusic, nightMusic].forEach((audio) => {
+      if (audio === activeMusic && shouldPlay()) {
+        if (audio.paused) {
+          audio.volume = 0;
+          audio.play().then(() => {
+            if (musicStatus) musicStatus.textContent = '';
+            fade(audio, MAX_VOLUME, ms);
+            updateMusicControl();
+          }).catch((error) => {
+            updateMusicControl();
+            if (error.name === 'NotAllowedError') {
+              if (musicStatus) musicStatus.textContent = '瀏覽器阻止自動播放，請按音符按鈕播放音樂。';
+              return;
+            }
+            if (musicStatus) musicStatus.textContent = '音樂播放失敗，請稍後再試。';
+            console.error('Unable to play site music.', error);
+          });
+        } else {
+          fade(audio, MAX_VOLUME, ms);
+        }
+      } else {
+        fadeOutAndPause(audio, ms);
       }
-      if (musicStatus) musicStatus.textContent = '';
-    } catch (error) {
-      updateMusicControl();
-      if (error.name === 'NotAllowedError') {
-        if (musicStatus) musicStatus.textContent = '瀏覽器阻止自動播放，請按音符按鈕播放音樂。';
-        return;
-      }
-
-      if (musicStatus) musicStatus.textContent = '音樂播放失敗，請稍後再試。';
-      console.error('Unable to play site music.', error);
-    }
+    });
+    updateMusicControl();
   };
 
   const tryPlayAfterUserGesture = () => {
-    if (musicEnabled && activeMusic && activeMusic.paused) playActiveMusic();
+    if (shouldPlay() && activeMusic && activeMusic.paused) sync();
   };
-
   window.addEventListener('pointerdown', tryPlayAfterUserGesture, { once: true });
   window.addEventListener('keydown', tryPlayAfterUserGesture, { once: true });
 
   const updateTheme = () => {
     if (!dayMusic || !nightMusic) {
-      stopSiteMusic();
       if (musicStatus) musicStatus.textContent = '音樂元件載入失敗。';
       return;
     }
-
     const nextMusic = getIsNight() ? nightMusic : dayMusic;
     const isNight = nextMusic === nightMusic;
     document.documentElement.classList.toggle('is-night', isNight);
     document.body.classList.toggle('is-night', isNight);
-
-    if (activeMusic !== nextMusic) {
-      if (activeMusic) activeMusic.pause();
-      activeMusic = nextMusic;
-    }
-
-    if (!isHomePage()) {
-      stopSiteMusic();
-      return;
-    }
-
-    updateMusicControl();
-    if (musicEnabled && activeMusic.paused) playActiveMusic();
+    const switched = activeMusic && activeMusic !== nextMusic;
+    activeMusic = nextMusic;
+    // 日夜切換：交叉淡化（新的一首從同樣的節奏感開始淡入，舊的一首淡出）
+    sync(switched ? FADE_THEME : FADE_IN);
   };
 
-  musicToggle.addEventListener('click', () => {
-    if (!activeMusic || !isHomePage()) return;
-
-    if (!activeMusic.paused) {
-      musicEnabled = false;
-      try {
-        window.localStorage.setItem(MUSIC_STORAGE_KEY, 'false');
-      } catch (error) {
-        console.warn('Unable to save the music preference.', error);
-      }
-      activeMusic.pause();
-      if (musicStatus) musicStatus.textContent = '音樂已關閉。';
-      updateMusicControl();
-      return;
-    }
-
-    musicEnabled = true;
+  // 準備前往某一頁（由換頁 loader 或點連結通知）：要去工具遊戲頁就在 loading 期間淡出
+  let headingTimer = 0;
+  const headTo = (href) => {
     try {
-      window.localStorage.setItem(MUSIC_STORAGE_KEY, 'true');
+      const path = new URL(href, frame.contentWindow?.location.href || location.href).pathname;
+      if (isMusicPath(path)) return;
+      heading = path;
+      sync(FADE_NAV);
+      // 換頁被取消（例如拖曳時的點擊）就恢復音樂
+      clearTimeout(headingTimer);
+      headingTimer = setTimeout(() => { if (heading) { heading = null; sync(); } }, 6000);
+    } catch (error) {
+      // 無法解析就不處理
+    }
+  };
+  window.addEventListener('pickool:navigate', (event) => headTo(event.detail?.href));
+
+  musicToggle.addEventListener('click', () => {
+    if (!activeMusic) return;
+    musicEnabled = !(musicEnabled && !activeMusic.paused);
+    try {
+      window.localStorage.setItem(MUSIC_STORAGE_KEY, String(musicEnabled));
     } catch (error) {
       console.warn('Unable to save the music preference.', error);
     }
-    playActiveMusic();
-    updateMusicControl();
+    if (musicStatus) musicStatus.textContent = musicEnabled ? '' : '音樂已關閉。';
+    sync(500);
   });
 
   [dayMusic, nightMusic].forEach((music) => {
-    music.addEventListener('play', () => {
-      if (!isHomePage()) {
-        music.pause();
-        return;
-      }
-
-      updateMusicControl();
-    });
+    music.addEventListener('play', updateMusicControl);
     music.addEventListener('pause', updateMusicControl);
     music.addEventListener('error', () => {
       if (music !== activeMusic) return;
-
       if (musicStatus) musicStatus.textContent = '音樂檔案載入失敗。';
       console.error('Unable to load site music.', music.error);
     });
   });
 
   frame.addEventListener('load', () => {
+    heading = null;
+    clearTimeout(headingTimer);
     syncAddressBar();
     try {
       frame.contentWindow.addEventListener('hashchange', syncAddressBar);
@@ -275,14 +292,12 @@
 
       const themeToggle = embeddedDocument.getElementById('themeToggle');
       if (themeToggle) themeToggle.addEventListener('click', () => window.setTimeout(updateTheme, 0));
+      // 點連結前往工具遊戲頁：馬上開始淡出（有些頁面用自己的換場動畫，不經過換頁 loader）
       embeddedDocument.addEventListener('click', (event) => {
         const Element = frame.contentWindow.Element;
         const link = event.target instanceof Element ? event.target.closest('a[href]') : null;
-        if (!link) return;
-
-        const destination = new URL(link.href, embeddedDocument.location.href);
-        if (!HOME_PAGE_PATH.test(destination.pathname)) stopSiteMusic();
-      }, true);
+        if (link && link.target !== '_blank') headTo(link.href);
+      });
     } catch (error) {
       console.warn('Unable to observe the embedded page.', error);
     }

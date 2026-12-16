@@ -210,7 +210,7 @@
     }
     if (leaving) return;
     leaving = true;
-    const info = { ...describe(url.href), ...options };
+    const info = { ...describe(url.href), ...options, href: url.href };
     // 在網站外殼裡：loader 交給外殼顯示，換頁期間一直蓋著，等新頁面載好才捲走（不會閃兩次）
     const shell = shellLoader();
     if (shell) {
@@ -367,6 +367,8 @@
     let safety = 0;
     const cover = (info, instant) => {
       if (el) return;   // 已經蓋著
+      // 通知外殼要去哪一頁（音樂要不要在 loading 時淡出）
+      if (info?.href) window.dispatchEvent(new CustomEvent('pickool:navigate', { detail: { href: info.href } }));
       el = build(info || {}, instant ? 'is-instant pl-arrived' : 'is-below');
       document.body.appendChild(el);
       if (!instant) { void el.offsetWidth; el.classList.remove('is-below'); }

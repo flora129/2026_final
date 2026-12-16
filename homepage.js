@@ -72,10 +72,28 @@
 
   if (themeToggle) {
     themeToggle.addEventListener('click', () => {
-      const isNight = document.body.classList.toggle('is-night');
-      window.localStorage.setItem(THEME_STORAGE_KEY, isNight ? 'night' : 'day');
-      hasManualTheme = true;
-      updateHomepage(isNight ? 'night' : 'day');
+      const apply = () => {
+        const isNight = document.body.classList.toggle('is-night');
+        window.localStorage.setItem(THEME_STORAGE_KEY, isNight ? 'night' : 'day');
+        hasManualTheme = true;
+        updateHomepage(isNight ? 'night' : 'day');
+      };
+      // 日夜切換時整個畫面柔和地交叉淡化（支援的瀏覽器用 View Transitions；不支援的就快速淡出淡入）
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (reduce) { apply(); return; }
+      if (document.startViewTransition) {
+        document.documentElement.classList.add('theme-switching');
+        const vt = document.startViewTransition(apply);
+        vt.finished.finally(() => document.documentElement.classList.remove('theme-switching'));
+        return;
+      }
+      const stage = document.querySelector('.home-stage');
+      if (!stage) { apply(); return; }
+      stage.classList.add('theme-dip');
+      window.setTimeout(() => {
+        apply();
+        window.requestAnimationFrame(() => stage.classList.remove('theme-dip'));
+      }, 320);
     });
   }
 
