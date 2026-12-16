@@ -414,7 +414,7 @@
       : '';
     book.innerHTML = `
       <button class="tool-notebook-close" type="button" aria-label="關閉筆記本">×</button>
-      <header class="tool-notebook-cover"><span>PICKME / NOTEBOOK</span><h2>${toolNames[tool]}</h2><img src="../images/tool-${tool}.png" alt=""><p>自訂選項筆記本</p></header>
+      <header class="tool-notebook-cover"><span>PICKOOL / NOTEBOOK</span><h2>${toolNames[tool]}</h2><img src="../images/tool-${tool}.png" alt=""><p>自訂選項筆記本</p></header>
       <nav class="tool-notebook-tabs" aria-label="筆記本頁面">
         <button type="button" data-page="records" class="is-active">抽取記錄</button>
         <button type="button" data-page="edit">選項編輯</button>
@@ -453,7 +453,7 @@
     if (tool === 'card') {
       const pageNumber = document.createElement('div');
       pageNumber.className = 'tool-notebook-card-page-number';
-      pageNumber.innerHTML = '<span>PickMe</span><b>01 / 03</b>';
+      pageNumber.innerHTML = '<span>PickooL</span><b>01 / 03</b>';
       book.querySelector('.tool-notebook-content').appendChild(pageNumber);
     }
 

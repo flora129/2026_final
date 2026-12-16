@@ -22,16 +22,16 @@
   if (!isHomePage && !document.querySelector('.pickme-tool-nav')) {
     const nav = document.createElement('header');
     nav.className = 'pickme-tool-nav';
-    nav.setAttribute('aria-label', 'PickMe 首頁連結');
+    nav.setAttribute('aria-label', 'PickooL 首頁連結');
 
     const link = document.createElement('a');
     link.className = 'pickme-tool-logo';
     link.href = assetUrl('index.html');
-    link.setAttribute('aria-label', '回到 PickMe 首頁');
+    link.setAttribute('aria-label', '回到 PickooL 首頁');
 
     const logo = document.createElement('img');
     logo.src = assetUrl('images/pickme-logo.png');
-    logo.alt = 'PickMe';
+    logo.alt = 'PickooL';
     logo.draggable = false;
     link.appendChild(logo);
     nav.appendChild(link);

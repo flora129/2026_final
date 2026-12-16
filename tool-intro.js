@@ -87,6 +87,8 @@
     const gameLink = document.createElement('a');
     gameLink.className = 'card-game-link';
     gameLink.href = href;
+    // 關掉瀏覽器「拖曳連結」的原生行為，否則在卡片上按住拖曳時，左右滑動會被中斷
+    gameLink.draggable = false;
     gameLink.setAttribute('aria-label', `前往${name}遊戲`);
     card.appendChild(gameLink);
   });

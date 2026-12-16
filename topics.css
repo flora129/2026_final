@@ -229,7 +229,7 @@
 @media (prefers-reduced-motion: reduce) {
   .food-flip-inner, .attraction-photo img { transition: none; }
 }
-/* ===== PickMe 地區篩選器｜新版 ===== */
+/* ===== PickooL 地區篩選器｜新版 ===== */
 
 .location-filter {
   position: relative;

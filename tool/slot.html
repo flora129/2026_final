@@ -600,7 +600,10 @@ function stopReel(index) {
     const currentY = new DOMMatrixReadOnly(getComputedStyle(track).transform).m42;
     const currentIndex = Math.floor(Math.max(0, -currentY) / cellHeight);
     const valueIndex = Math.max(0, options.indexOf(displaySymbolValue(finalValue)));
-    const targetIndex = currentIndex + options.length + valueIndex;
+    // 長條上第 k 格顯示的是 options[k % 選項數]，所以要捲到「餘數等於結果位置」的那一格，
+    // 停下的畫面才會剛好是結果，不會在停住後又跳成別的項目。
+    const stepsToValue = ((valueIndex - currentIndex) % options.length + options.length) % options.length;
+    const targetIndex = currentIndex + options.length + stepsToValue;
 
     track.style.animation = "none";
     track.style.transform = `translateY(${currentY}px)`;
@@ -636,14 +639,13 @@ function showResult(results) {
         ? `恭喜連線！${results.join(" × ")}`
         : results.join(" × ");
     window.PickMeIntroNotebook?.record(record);
-    if (!isLine) return;
 
-    const text = "恭喜連線！";
-    msg.textContent = text;
+    // 每次轉完都顯示結果視窗；連線時另外加上「恭喜連線！」
+    msg.textContent = record;
     msg.style.color = "#c4631c";
-    msg.classList.add("win");
+    msg.classList.toggle("win", isLine);
     msg.classList.add("is-visible");
-    window.PickMeWallet?.awardToolCompletion("challenge-slot");
+    if (isLine) window.PickMeWallet?.awardToolCompletion("challenge-slot");
 }
 
 /* ===== 實體拉桿操作 ===== */

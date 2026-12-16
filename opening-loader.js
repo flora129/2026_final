@@ -19,7 +19,12 @@
     closed = true;
     opening.setAttribute('aria-busy', 'false');
     opening.classList.add('done');
-    const remove = () => opening.remove();
+    // 開場時外殼自己的游標可能還亮著；捲走後滑鼠在網站內容裡，由內容頁的游標接手
+    document.querySelector('.pm-cur')?.classList.remove('on');
+    const remove = () => {
+      opening.remove();
+      document.querySelector('.pm-cur')?.classList.remove('on');
+    };
     opening.addEventListener('transitionend', (event) => {
       if (event.target === opening && event.propertyName === 'transform') remove();
     });

@@ -150,6 +150,23 @@ h1{
   overflow:visible;
 }
 
+/* 骰子後面的顏料噴濺（參考工具圖示） */
+.dice-stage::before{
+  content:"";
+  position:absolute;
+  left:50%;
+  top:60%;
+  width:min(240px,100%);
+  aspect-ratio:1;
+  transform:translate(-50%,-50%) rotate(var(--splash-rotate,0deg));
+  background:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 200 200%27%3E%3Cg fill=%27%23e3a08f%27%3E%3Cpath d=%27M98 40c10-2 16 8 24 6 8-2 10-14 20-12 9 2 6 14 12 20 6 5 18 0 22 9 4 10-8 14-8 22 0 9 14 12 12 22-2 9-14 8-18 15-4 8 6 18-1 25-8 7-17-3-25 0-8 4-6 18-17 19-10 1-12-12-20-15-8-3-18 7-25 0-7-8 3-17 0-25-3-7-17-5-19-15-2-9 11-13 12-21 1-9-10-15-5-24 6-8 18-2 24-8 6-5 2-18 12-22 4-1 7 1 10 4z%27/%3E%3Cpath d=%27M150 46l18-20c4-4 10 2 6 6l-17 19z%27/%3E%3Cpath d=%27M40 70l-22-8c-5-2-3-9 2-8l23 9z%27/%3E%3Cpath d=%27M150 140l20 14c4 3 0 9-4 6l-20-14z%27/%3E%3Cpath d=%27M58 150l-12 20c-3 5-9 1-6-3l12-20z%27/%3E%3Ccircle cx=%27176%27 cy=%2718%27 r=%276%27/%3E%3Ccircle cx=%2714%27 cy=%2756%27 r=%275%27/%3E%3Ccircle cx=%27184%27 cy=%27164%27 r=%276%27/%3E%3Ccircle cx=%2736%27 cy=%27178%27 r=%276%27/%3E%3Ccircle cx=%27102%27 cy=%2718%27 r=%274%27/%3E%3Ccircle cx=%27110%27 cy=%27186%27 r=%275%27/%3E%3Ccircle cx=%27188%27 cy=%2796%27 r=%274%27/%3E%3Ccircle cx=%2710%27 cy=%27112%27 r=%275%27/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat;
+  opacity:.78;
+  pointer-events:none;
+}
+.dice-box:nth-child(3) .dice-stage::before{--splash-rotate:120deg}
+.dice-box:nth-child(5) .dice-stage::before{--splash-rotate:240deg}
+.dice-canvas,.dice-shadow{position:relative;z-index:1}
+
 .dice-shadow{
   position:absolute;
   width:75px;
@@ -263,6 +280,8 @@ h1{
 </style>
   <link rel="stylesheet" href="../blue-tool-theme.css">
   <link rel="stylesheet" href="../site-home-logo.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&display=swap" rel="stylesheet">
 </head>
 
 <body class="blue-tool-page">
@@ -372,22 +391,22 @@ const diceConfigs=[
     id:"dice1",
     sides:5,
     type:"d5",
-    color:"#f6c4d3",
-    dark:"#d87597"
+    color:"#cfe8ec",
+    dark:"#93bcc6"
   },
   {
     id:"dice2",
     sides:8,
     type:"d8",
-    color:"#e0d2f1",
-    dark:"#9b82bd"
+    color:"#dde3f5",
+    dark:"#a3acd0"
   },
   {
     id:"dice3",
     sides:10,
     type:"d10",
-    color:"#f8d8b2",
-    dark:"#d69a62"
+    color:"#d7eedf",
+    dark:"#98c4a8"
   }
 ];
 
@@ -773,67 +792,83 @@ function drawDie(obj){
   })).sort((a,b)=>a.depth-b.depth);
 
 
+  // ---- 手繪風畫法（參考工具圖示）：淺色冰透面、蠟筆顆粒、粗深色描邊、珊瑚紅手寫數字 ----
+  const ink="#2f2a2b";
+  const lw=Math.max(2.4,size*.017);
+  const seed=(obj.id||"d").charCodeAt((obj.id||"d").length-1);
+  // 頂點輕微偏移（固定值，不會閃動），讓描邊看起來像手畫
+  const wob=(index,axis)=>Math.sin(index*12.9898+axis*78.233+seed*3.1)*size*.006;
+  const tracePoly=(poly)=>{
+    ctx.beginPath();
+    ctx.moveTo(poly[0].x,poly[0].y);
+    poly.slice(1).forEach(p=>ctx.lineTo(p.x,p.y));
+    ctx.closePath();
+  };
+
   faces.forEach(({face,i})=>{
 
-    const poly=face.map(index=>points[index]);
+    const poly=face.map(index=>({
+      x:points[index].x+wob(index,0),
+      y:points[index].y+wob(index,1)
+    }));
 
     const center={
-
       x:poly.reduce((s,p)=>s+p.x,0)/poly.length,
-
       y:poly.reduce((s,p)=>s+p.y,0)/poly.length
-
     };
 
     const p0=poly[0];
     const p1=poly[1];
     const p2=poly[2];
-
-    const cross=
-      (p1.x-p0.x)*(p2.y-p0.y)-
-      (p1.y-p0.y)*(p2.x-p0.x);
-
+    const cross=(p1.x-p0.x)*(p2.y-p0.y)-(p1.y-p0.y)*(p2.x-p0.x);
 
     const info=getFaceInfo(obj,face,rotated);
-
     const front=info.towardCamera>0;
+    const facing=front
+      ? Math.max(0,Math.min(1,info.towardCamera/Math.hypot(...info.normal)/3.8))
+      : 0;
 
-
-    ctx.beginPath();
-
-    ctx.moveTo(poly[0].x,poly[0].y);
-
-    poly.slice(1).forEach(p=>
-      ctx.lineTo(p.x,p.y)
-    );
-
-    ctx.closePath();
-
-
-    const grad=ctx.createLinearGradient(
-      center.x-size*.2,
-      center.y-size*.2,
-      center.x+size*.2,
-      center.y+size*.2
-    );
-
-    grad.addColorStop(
-      0,
-      front?lighten(obj.color,18):obj.color
-    );
-
-    grad.addColorStop(
-      1,
-      front?obj.color:obj.dark
-    );
-
-    ctx.fillStyle=grad;
+    // 面：朝向鏡頭越正越亮
+    tracePoly(poly);
+    ctx.fillStyle=front?lighten(obj.color,Math.round(6+facing*20)):obj.dark;
     ctx.fill();
 
-    ctx.strokeStyle="rgba(255,255,255,.92)";
-    ctx.lineWidth=Math.max(1.5,size*.009);
-    ctx.stroke();
+    // 蠟筆顆粒
+    ctx.save();
+    tracePoly(poly);
+    ctx.clip();
+    ctx.globalAlpha=front?.55:.35;
+    ctx.fillStyle=getDiceGrain(ctx);
+    ctx.fillRect(0,0,w,h);
+    ctx.restore();
 
+    // 反光：沿著其中一條邊、往面內縮一點的白線
+    if(front&&poly.length>=3){
+      const a=poly[0],b=poly[1];
+      const inset=(p)=>({x:p.x+(center.x-p.x)*.2,y:p.y+(center.y-p.y)*.2});
+      const ia=inset(a),ib=inset(b);
+      ctx.beginPath();
+      ctx.moveTo(ia.x+(ib.x-ia.x)*.18,ia.y+(ib.y-ia.y)*.18);
+      ctx.lineTo(ia.x+(ib.x-ia.x)*.62,ia.y+(ib.y-ia.y)*.62);
+      ctx.strokeStyle="rgba(255,255,255,.85)";
+      ctx.lineWidth=lw*.8;
+      ctx.lineCap="round";
+      ctx.stroke();
+    }
+
+    // 描邊：主線＋一條淡淡的重描線
+    tracePoly(poly);
+    ctx.strokeStyle=ink;
+    ctx.lineWidth=lw;
+    ctx.lineJoin="round";
+    ctx.stroke();
+    ctx.save();
+    ctx.translate(size*.004,size*.003);
+    tracePoly(poly);
+    ctx.globalAlpha=.35;
+    ctx.lineWidth=lw*.45;
+    ctx.stroke();
+    ctx.restore();
 
     /* 顯示朝向使用者的數字 */
     const faceArea=Math.abs(cross)/2;
@@ -848,37 +883,33 @@ function drawDie(obj){
     ){
 
       let textAngle=Math.atan2(
-        points[face[0]].y-center.y,
-        points[face[0]].x-center.x
+        poly[0].y-center.y,
+        poly[0].x-center.x
       )+Math.PI/2;
 
       if(textAngle>Math.PI/2)textAngle-=Math.PI;
-
       if(textAngle< -Math.PI/2)textAngle+=Math.PI;
 
+      const fontSize=Math.max(20,size*.165);
 
       ctx.save();
-
       ctx.translate(center.x,center.y);
       ctx.rotate(textAngle);
 
-      ctx.fillStyle="#70495d";
+      // 淡藍色的骰子點點（圖示風格的裝飾）
+      ctx.fillStyle="rgba(120,192,205,.38)";
+      [[-.55,-.35],[.6,.4]].forEach(([dx,dy])=>{
+        ctx.beginPath();
+        ctx.arc(dx*fontSize*.62,dy*fontSize*.62,fontSize*.17,0,Math.PI*2);
+        ctx.fill();
+      });
 
-      ctx.font=`bold ${Math.max(19,size*.14)}px Arial`;
-
+      ctx.fillStyle="#d9634c";
+      ctx.font=`700 ${fontSize}px Caveat, "Comic Sans MS", "Chalkboard SE", "Marker Felt", sans-serif`;
       ctx.textAlign="center";
       ctx.textBaseline="middle";
-      ctx.lineJoin="round";
-
-      ctx.lineWidth=Math.max(3,size*.018);
-
-      ctx.strokeStyle="rgba(255,255,255,.95)";
-
       const label=geometry.labels[i]||1;
-
-      ctx.strokeText(String(label),0,0);
-      ctx.fillText(String(label),0,0);
-
+      ctx.fillText(String(label),0,fontSize*.04);
       ctx.restore();
 
     }
@@ -887,6 +918,35 @@ function drawDie(obj){
 
 }
 
+
+/* 蠟筆顆粒紋理（只產生一次） */
+let diceGrainCanvas=null;
+const diceGrainPatterns=new WeakMap();
+function getDiceGrain(ctx){
+  if(!diceGrainCanvas){
+    diceGrainCanvas=document.createElement("canvas");
+    diceGrainCanvas.width=diceGrainCanvas.height=140;
+    const g=diceGrainCanvas.getContext("2d");
+    for(let k=0;k<900;k++){
+      g.fillStyle=`rgba(255,255,255,${(.25+Math.random()*.55).toFixed(2)})`;
+      g.beginPath();
+      g.ellipse(Math.random()*140,Math.random()*140,.5+Math.random()*1.4,.4+Math.random()*.9,Math.random()*3,0,7);
+      g.fill();
+    }
+    for(let k=0;k<260;k++){
+      g.fillStyle=`rgba(60,90,100,${(.05+Math.random()*.1).toFixed(2)})`;
+      g.fillRect(Math.random()*140,Math.random()*140,1+Math.random(),1+Math.random());
+    }
+  }
+  if(!diceGrainPatterns.has(ctx))diceGrainPatterns.set(ctx,ctx.createPattern(diceGrainCanvas,"repeat"));
+  return diceGrainPatterns.get(ctx);
+}
+
+
+/* 手寫數字字體載入後重畫一次（避免先用系統字體） */
+document.fonts?.load('700 40px Caveat').then(()=>{
+  if(!isRolling)diceObjects.forEach(d=>drawDie(d));
+}).catch(()=>{});
 
 /* 顏色調整 */
 function lighten(hex,amount){

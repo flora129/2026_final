@@ -1,5 +1,5 @@
 /* =========================================================
-   PickMe 可愛滑鼠 + 點擊特效（所有頁面共用）
+   PickooL 可愛滑鼠 + 點擊特效（所有頁面共用）
    ① 星星小臉游標：會眨眼、跟著移動方向歪頭/拉伸、碰到可點的東西會開心、按下去會瞇眼
    ② 外圈虛線小圓環：慢半拍跟著游標
    ③ 移動時拖出小亮點；點擊時炸開星星 / 愛心 / 小圓點，偶爾蹦出 "Pick!"
@@ -163,16 +163,21 @@
   const embeddedFrame = document.getElementById('appContent');
   if (embeddedFrame) {
     embeddedFrame.addEventListener('pointerenter', () => cur.classList.remove('on'));
+    // 離開內容 iframe 時只記下位置；要等滑鼠真的在這一層移動（pointermove）才顯示，
+    // 否則滑鼠直接從 iframe 移出視窗時，這一層的游標會出現在邊緣並卡住
     embeddedFrame.addEventListener('pointerleave', (event) => {
       px = event.clientX;
       py = event.clientY;
       rx = ox = px;
       ry = oy = py;
       seen = true;
-      cur.classList.add('on');
-      scheduleCursorFrame();
     });
   }
+  // 滑鼠移進任何 iframe 後，這一層就收不到移動事件，游標會停在原地變成「卡在畫面上」。
+  // 所以一進入 iframe 就先藏起來，移回這一層時（pointermove）再出現。
+  document.addEventListener('pointerover', (event) => {
+    if (event.target instanceof HTMLIFrameElement) cur.classList.remove('on');
+  }, true);
   const ringPos = cur.querySelector('.pm-cur-ringpos');
   const star = cur.querySelector('.pm-cur-star');
   const svg = cur.querySelector('svg');
@@ -282,7 +287,9 @@
   window.addEventListener('pointermove', (e) => {
     if (e.pointerType === 'touch') return;
     px = e.clientX; py = e.clientY;
-    if (!seen) { seen = true; rx = ox = px; ry = oy = py; cur.classList.add('on'); }
+    if (!seen) { seen = true; rx = ox = px; ry = oy = py; }
+    // 滑鼠底下是 iframe 時由 iframe 裡的頁面負責（或顯示系統游標），這一層不顯示
+    cur.classList.toggle('on', !(e.target instanceof HTMLIFrameElement));
     star.style.transform = `translate3d(${px.toFixed(1)}px,${py.toFixed(1)}px,0)`;
     rx = px;
     ry = py;
@@ -295,17 +302,29 @@
   window.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'touch') cur.classList.add('is-down'); }, { passive: true });
   window.addEventListener('pointerup', () => cur.classList.remove('is-down'), { passive: true });
   window.addEventListener('pointercancel', () => cur.classList.remove('is-down'), { passive: true });
-  document.addEventListener('mouseleave', () => {
+  // 滑鼠移出視窗（或移到外層頁面）時隱藏。mouseleave 不會冒泡到 document，
+  // 所以要掛在 <html> 上；另外用 relatedTarget 為空的 pointerout 再保險一次。
+  const hideCursor = () => {
     cur.classList.remove('on');
     if (cursorFrame) window.cancelAnimationFrame(cursorFrame);
     cursorFrame = 0;
+  };
+  root.addEventListener('mouseleave', hideCursor);
+  document.addEventListener('pointerout', (event) => {
+    if (!event.relatedTarget && event.pointerType !== 'touch') hideCursor();
   });
-  document.addEventListener('mouseenter', () => {
-    if (seen) {
-      cur.classList.add('on');
-      scheduleCursorFrame();
-    }
+  window.addEventListener('blur', () => {
+    // 焦點移進 iframe 或切到別的視窗時，滑鼠不在這一層了
+    if (document.activeElement instanceof HTMLIFrameElement) hideCursor();
   });
+  // 3. 自我檢查：畫面在靜止的滑鼠下方變動時（例如開場捲走、遮罩移除），瀏覽器不一定會通知，
+  //    游標可能被留在原地。亮著的時候定期確認底下是不是變成 iframe，或已經在視窗外。
+  window.setInterval(() => {
+    if (!cur.classList.contains('on')) return;
+    const outside = px < 0 || py < 0 || px >= window.innerWidth || py >= window.innerHeight;
+    const under = outside ? null : document.elementFromPoint(px, py);
+    if (outside || under instanceof HTMLIFrameElement) hideCursor();
+  }, 300);
   window.addEventListener('blur', () => cur.classList.remove('is-down'));
 
   function loop() {

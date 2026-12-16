@@ -425,8 +425,16 @@
       && y >= item.y - pad && y <= item.y + item.h + pad;
   }
 
+  // 舞台本身（置中於視窗）的可視範圍：不受工具介紹頁滑入 footer 時舞台往左移的影響，
+  // 否則左邊的煙花筒會在滑動時一路被推到右邊
+  function stageViewBounds() {
+    const scale = canvas.getBoundingClientRect().width / WIDTH || 1;
+    const halfView = Math.min(WIDTH / 2, window.innerWidth / 2 / scale);
+    return { left: WIDTH / 2 - halfView, right: WIDTH / 2 + halfView };
+  }
+
   function fountainPosition(fountain, index) {
-    const bounds = visibleBounds();
+    const bounds = stageViewBounds();
     const x = index === 0
       ? Math.max(fountain.x, bounds.left + (bounds.left > 0 ? 130 : 8))
       : Math.min(fountain.x, bounds.right - fountain.w - 8);

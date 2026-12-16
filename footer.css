@@ -1,0 +1,65 @@
+/* =========================================================
+   PickooL footer（接在工具介紹頁最後一個工具後面）
+   - 背景和首頁一樣：白天青藍、夜晚深藍，加上斜格紋
+   - 場景（footer.js 畫的）：首頁風格的藍灰雲霄飛車軌道＋山洞，七個小夥伴坐車進洞
+   - 網站資訊放在上方的跑馬燈；左邊有熱氣球
+   - 場景裡很多東西可以點：小夥伴、山洞、熱氣球、氣球、雲、跑馬燈、天空
+   ========================================================= */
+.pk-footer {
+  position: fixed;
+  inset: 0;
+  z-index: 19;   /* 返回首頁按鈕（z-index 20）留在 footer 上方 */
+  background: #abdadf url("images/homepage/home-day-bg.png") center / cover no-repeat;
+  transform: translateX(100%);
+  visibility: hidden;
+  overflow: hidden;
+  font-family: 'Huninn', 'Chiron GoRound TC', 'Noto Sans TC', 'PingFang TC', sans-serif;
+  color: #34506f;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+html.is-night .pk-footer { background-color: #101322; background-image: url("images/homepage/home-night-bg.png"); }
+.pk-footer.is-visible { visibility: visible; }
+
+/* 與工具介紹頁的交界：滑入途中 footer 左緣是一段柔和的漸層（--ft-in 由 0→1），
+   和介紹頁自然交融；完全滑入後漸層消失，畫面完整。 */
+.pk-footer {
+  --ft-in: 0;
+  --ft-fade: clamp(220px, 34vw, 560px);
+  -webkit-mask-image: linear-gradient(to right, rgba(0,0,0,var(--ft-in)) 0, #000 var(--ft-fade));
+  mask-image: linear-gradient(to right, rgba(0,0,0,var(--ft-in)) 0, #000 var(--ft-fade));
+}
+
+.pk-footer-scene {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.pk-footer .ft-hit { cursor: pointer; }
+
+/* 燈泡：兩組輪流亮；點跑馬燈後變成彩色派對燈 */
+.pk-footer .ft-bulb { animation: ft-bulb 1s steps(1) infinite; }
+.pk-footer .ft-bulb.b { animation-delay: .5s; }
+@keyframes ft-bulb { 0% { opacity: 1; } 50% { opacity: .45; } }
+.pk-footer .ft-party .ft-bulb { animation: ft-party .24s steps(1) infinite; }
+.pk-footer .ft-party .ft-bulb.b { animation-delay: .12s; }
+@keyframes ft-party { 0% { fill: #ff9fc0; } 33% { fill: #9fe0ff; } 66% { fill: #c8ffb0; } }
+
+/* 網站資訊（畫面上由跑馬燈呈現；這段給螢幕閱讀器） */
+.pk-footer-info {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pk-footer .ft-bulb { animation: none; }
+}

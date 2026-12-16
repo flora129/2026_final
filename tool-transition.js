@@ -8,16 +8,16 @@
     if (!document.body.classList.contains('topics-page') && !document.querySelector('.pickme-tool-nav')) {
       const nav = document.createElement('header');
       nav.className = 'pickme-tool-nav';
-      nav.setAttribute('aria-label', 'PickMe 導覽');
+      nav.setAttribute('aria-label', 'PickooL 導覽');
 
       const logoLink = document.createElement('a');
       logoLink.className = 'pickme-tool-logo';
       logoLink.href = assetUrl('index.html');
-      logoLink.setAttribute('aria-label', 'PickMe 首頁');
+      logoLink.setAttribute('aria-label', 'PickooL 首頁');
 
       const logo = document.createElement('img');
       logo.src = assetUrl('images/pickme-logo.png');
-      logo.alt = 'PickMe!';
+      logo.alt = 'PickooL!';
       logo.draggable = false;
       logoLink.appendChild(logo);
 

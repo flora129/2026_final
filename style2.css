@@ -501,20 +501,28 @@ body.loading .pin * { animation-play-state: paused !important; }
 .tool-select-card {
   position: relative; justify-self: center; width: min(100%, 220px); aspect-ratio: 0.595; min-width: 0;
   color: var(--ink); text-decoration: none;
+  transition: transform .3s var(--pop);
+}
+/* 卡片底圖與陰影放在獨立的一層：濾鏡（filter）不包住名稱文字，
+   避免 hover 動畫時瀏覽器重繪把工具名稱弄不見 */
+.tool-select-card::before {
+  content: ""; position: absolute; inset: 0; z-index: 0;
   background: url("images/tool-selection-card.png") center / 100% 100% no-repeat;
   filter: drop-shadow(0 7px 0 var(--ink));
-  transition: transform .3s var(--pop), filter .25s;
+  transition: filter .25s;
 }
-.tool-select-card:hover { transform: translateY(-6px) rotate(-1deg); filter: drop-shadow(0 13px 0 var(--ink)); }
-.tool-select-card:active { transform: translateY(3px); filter: drop-shadow(0 3px 0 var(--ink)); }
+.tool-select-card:hover { transform: translateY(-6px) rotate(-1deg); }
+.tool-select-card:hover::before { filter: drop-shadow(0 13px 0 var(--ink)); }
+.tool-select-card:active { transform: translateY(3px); }
+.tool-select-card:active::before { filter: drop-shadow(0 3px 0 var(--ink)); }
 .tool-select-card:focus-visible { outline: 4px dashed var(--ink); outline-offset: 5px; }
 .tool-select-card img {
-  position: absolute; top: 27%; left: 50%; width: 76%; height: 43%; object-fit: contain;
+  position: absolute; z-index: 1; top: 27%; left: 50%; width: 76%; height: 43%; object-fit: contain;
   transform: translateX(-50%); transition: transform .35s var(--pop);
 }
 .tool-select-card:hover img { transform: translateX(-50%) rotate(-8deg) scale(1.08); }
 .tool-select-card span {
-  position: absolute; left: 14%; right: 14%; bottom: 7%; height: 13%;
+  position: absolute; z-index: 1; left: 14%; right: 14%; bottom: 7%; height: 13%;
   display: grid; place-items: center; font-size: clamp(16px, 1.8vw, 22px);
   letter-spacing: .08em; line-height: 1; white-space: nowrap;
 }

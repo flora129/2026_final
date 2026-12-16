@@ -645,7 +645,7 @@
 
     cover = document.createElement('div');
     cover.className = 'topic-notebook-cover';
-    cover.innerHTML = `<span class="topic-notebook-cover-kicker">PICKME / NOTEBOOK</span><strong>${topicNames[topic]}</strong><img src="${assetUrl(`images/tool-${toolImages[tool] || tool}.png`)}" alt="${toolNames[tool]}" draggable="false"><span>${toolNames[tool]}・自訂手帳</span>`;
+    cover.innerHTML = `<span class="topic-notebook-cover-kicker">PICKOOL / NOTEBOOK</span><strong>${topicNames[topic]}</strong><img src="${assetUrl(`images/tool-${toolImages[tool] || tool}.png`)}" alt="${toolNames[tool]}" draggable="false"><span>${toolNames[tool]}・自訂手帳</span>`;
     openingCover = document.createElement('div');
     openingCover.className = 'topic-notebook-opening-cover';
     openingCover.setAttribute('aria-hidden', 'true');
@@ -701,7 +701,7 @@
           <button type="button" class="topic-notebook-reset-pool">補回所有抽取選項</button>
         </article>
       </div>
-      <div class="topic-notebook-page-number"><span>PickMe</span><b>01 / 03</b></div>
+      <div class="topic-notebook-page-number"><span>PickooL</span><b>01 / 03</b></div>
     `;
 
     const closeButton = document.createElement('button');

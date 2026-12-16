@@ -578,7 +578,11 @@ function stopReel(index) {
     const currentY = transform === "none" ? 0 : new DOMMatrixReadOnly(transform).m42;
     const currentIndex = Math.floor(Math.max(0, -currentY) / cellHeight);
     const valueIndex = spinOptions[index].indexOf(finalValue);
-    const targetIndex = currentIndex + spinOptions[index].length + Math.max(0, valueIndex);
+    // 長條上第 k 格顯示的是 options[k % 選項數]，所以要捲到「餘數等於結果位置」的那一格，
+    // 停下的畫面才會剛好是結果，不會在停住後又跳成別的項目。
+    const optionCount = spinOptions[index].length;
+    const stepsToValue = ((Math.max(0, valueIndex) - currentIndex) % optionCount + optionCount) % optionCount;
+    const targetIndex = currentIndex + optionCount + stepsToValue;
 
     track.style.animation = "none";
     track.style.transform = `translateY(${currentY}px)`;

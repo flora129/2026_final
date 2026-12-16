@@ -279,6 +279,8 @@ html:not([data-home-theme-ready="true"]) .home-art {
 }
 
 .home-roller-coaster {
+  /* 背景裝飾：不接收滑鼠，游標與左滑手勢都留在首頁本身處理（否則首頁的小夥伴游標會卡在進入背景的位置） */
+  pointer-events: none;
   position: absolute;
   top: 0;
   right: 0;
