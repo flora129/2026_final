@@ -100,9 +100,12 @@ addEventListener('keydown',e=>{if(e.target.closest?.('input,textarea,select'))re
 addEventListener('pointermove',e=>{if(dx!==null){tgt+=(e.clientX-dx)/sc;dx=e.clientX;clampT();noteInput()}});
 addEventListener('pointerup',()=>{if(dx!==null)lastInput=performance.now();dx=null});
 let footShown=false;
-(function tick(){const d=(tgt-off)*.12;off+=d;vel+=(d-vel)*.15;
- {const Lt=lim(),ex=Lt.end-tgt;
-  if(dx===null&&ex>.5&&ex<Lt.view-.5&&performance.now()-lastInput>160){
+// 給 tool-intro.js（左下角箭頭）用：目前是否在 footer、以及滑回工具介紹頁
+window.PickooLIntro={...(window.PickooLIntro||{}),inFooter:()=>{const L=lim();return L.end-tgt>L.view*.5},backToTools:()=>{const L=lim();tgt=L.end;lastTgt=tgt;lastDir=1;lastInput=0}};
+// 工具介紹頁 ↔ footer：停下來 60ms 就決定要滑到哪一邊，而且在交界區用比較快的速度滑過去
+(function tick(){const Lz=lim(),inSeam=Lz.end-off>1||Lz.end-tgt>1,d=(tgt-off)*(inSeam?.2:.12);off+=d;vel+=(d-vel)*.15;
+ {const Lt=Lz,ex=Lt.end-tgt;
+  if(dx===null&&ex>.5&&ex<Lt.view-.5&&performance.now()-lastInput>60){
    const p=ex/Lt.view,toFooter=lastDir<0?p>.15:p>.85;tgt=toFooter?Lt.min:Lt.end;lastTgt=tgt}}
  const L=lim(),cardOff=Math.max(off,L.end),extra=Math.max(0,L.end-off),p=Math.min(1,extra/L.view);
  S.style.translate=`${-extra*sc}px 0`;
@@ -151,7 +154,7 @@ box.addEventListener('click',pop);box.addEventListener('keydown',e=>{if(e.key===
     <p>© 2026 PickooL</p>
   </section>
 </footer>
-<script src="footer.js?v=9"></script><script src="tool-intro.js?v=5"></script><script src="tool-intro-fireworks-setup.js?v=1"></script><script src="fireworks.js?v=night-cracker-7"></script><script src="cursor.js"></script><script>
+<script src="footer.js?v=10"></script><script src="tool-intro.js?v=6"></script><script src="tool-intro-fireworks-setup.js?v=1"></script><script src="fireworks.js?v=night-cracker-7"></script><script src="cursor.js"></script><script>
 // 卡片圖片和 footer 圖層都準備好、再畫兩幀，才通知外殼把 loader 捲走（從首頁 Tools 按鈕進來時會看到 loader）
 (() => {
   const decode = (im) => (im.complete && im.naturalWidth) ? Promise.resolve() : (im.decode ? im.decode() : new Promise((r) => im.addEventListener('load', r, { once: true }))).catch(() => {});

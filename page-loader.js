@@ -37,7 +37,7 @@
   };
   // 底色和開場動畫一樣：白天一種、夜晚一種（與 page-loader.css 一致，用於新頁面一開始的純色遮罩）
   const DAY_BG = '#bfe7fb';
-  const NIGHT_BG = '#1a2550';
+  const NIGHT_BG = '#1d3e60';
   const TOOL_NAMES = {
     dice: '骰子', house: '小黑屋', slot: '拉霸機', claw: '夾娃娃機', popsicle: '冰棒刮刮樂',
     spiral: '螺旋球球', catcher: '食材收集', mole: '打地鼠', sky: '飛行模擬器', fish: '捕魚',
@@ -344,7 +344,7 @@
   if (!document.querySelector('link[href*="page-loader.css"]')) {
     const css = document.createElement('link');
     css.rel = 'stylesheet';
-    css.href = asset('page-loader.css');
+    css.href = asset('page-loader.css?v=night-blue');
     document.head.appendChild(css);
   }
 

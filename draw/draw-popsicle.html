@@ -4,10 +4,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="stylesheet" href="../extended-notebook.css">
-<script src="../extended-notebook.js"></script>
+<link rel="stylesheet" href="../extended-notebook.css?v=gold">
+<script src="../extended-notebook.js?v=audio"></script>
 <title>PickooL｜冰棒刮刮樂</title>
 <script src="../page-sync.js"></script>
+<script src="../site-theme.js"></script>
 <script src="../page-loader.js"></script>
 
 <style>
@@ -44,7 +45,7 @@ header{
 
 header h1{
     margin:0;
-    color:#bd6d8b;
+    color:var(--pk-gold);
     font-size:30px;
     letter-spacing:3px;
 }
@@ -63,25 +64,25 @@ header p{
 
 .primary-btn{
     border:none;
-    background:linear-gradient(135deg,#edabc2,#d77f9e);
-    color:white;
+    background:linear-gradient(135deg,#efdaa9,#d9bd7d);
+    color:#6b4a1f;
     padding:13px 28px;
     border-radius:30px;
     font-size:15px;
     font-weight:bold;
-    box-shadow:0 5px 14px #d77f9e44;
+    box-shadow:0 5px 14px #d9bd7d44;
     transition:.2s;
 }
 
 .primary-btn:hover{
     transform:translateY(-2px);
-    box-shadow:0 7px 18px #d77f9e66;
+    box-shadow:0 7px 18px #d9bd7d66;
 }
 
 .secondary-btn{
-    border:1px solid #e8b2c5;
+    border:1px solid #e9d8b1;
     background:white;
-    color:#bc7791;
+    color:var(--pk-gold);
     padding:11px 22px;
     border-radius:25px;
     font-size:14px;
@@ -124,7 +125,7 @@ header p{
 
 .brand{
     font-weight:bold;
-    color:#ae6985;
+    color:var(--pk-gold);
     letter-spacing:3px;
     font-size:14px;
 }
@@ -134,7 +135,7 @@ header p{
     align-items:center;
     gap:7px;
     font-size:11px;
-    color:#a86e84;
+    color:var(--pk-gold);
 }
 
 .light-dot{
@@ -388,7 +389,8 @@ header p{
    抽取畫面
 ================================= */
 
-#drawScreen{text-align:center}
+#drawScreen{text-align:center;padding-top:calc(1.48vh + 12.29vh + 16px)} /* 上方文字和頁面頂部留空間，也不壓到 logo */
+@media(max-width:720px){#drawScreen{padding-top:84px}}
 
 .stage{
     width:360px;
@@ -609,14 +611,14 @@ header p{
 
 /* 電腦版也讓出左上角 logo 的位置（和手機版一樣，logo 不壓到冰箱） */
 @media(min-width:721px){
-    .fridge-scene{padding-top:140px}
+    .fridge-scene{padding-top:max(200px, calc(1.48vh + 12.29vh + 60px))}
 }
 
 .brand{
     font-family:"Huninn","Chiron GoRound TC","Noto Sans TC",sans-serif;
     font-size:22px;
     letter-spacing:2px;
-    color:#e0607e;
+    color:var(--pk-gold);
     text-shadow:2px 2px 0 #fff;
 }
 .fridge-light{
@@ -661,10 +663,18 @@ header p{
     .fridge-top .fridge-light{font-size:0}
     .fridge-shell{padding:14px 12px}
 }
+/* 白底上的文字用深棕金色 */
+.secondary-btn{color:var(--pk-gold-card)!important}
+.progress-wrap{background:#efe3c4!important}
+.progress{background:linear-gradient(90deg,#f6d58a,#d9a640)!important}
+.scratch-info{margin:0 auto 15px;width:fit-content;background:#fffaf0;border:1px solid #ead7a8;padding:10px 20px;border-radius:25px;color:var(--pk-gold-card);font-size:14px}
+.status{color:var(--pk-gold);font-size:14px;min-height:22px;margin:8px}
+#drawScreen{padding-bottom:56px;box-sizing:border-box} /* 按鈕不要貼底 */
 </style>
   <link rel="stylesheet" href="../blue-tool-theme.css">
   <link rel="stylesheet" href="../site-home-logo.css">
   <script src="../popsicle-art.js"></script>
+<link rel="stylesheet" href="../tool-theme.css?v=gold">
 </head>
 
 <body class="blue-tool-page">
@@ -723,9 +733,13 @@ header p{
 
     </div>
 
+    <div class="scratch-info" id="scratchInfo">等待包裝撕開……</div>
+
     <div class="progress-wrap">
         <div class="progress" id="progress"></div>
     </div>
+
+    <div class="status" id="status">請稍候</div>
 
     <div class="draw-buttons">
 
@@ -904,6 +918,9 @@ function pickPopsicle(id){
 
     document.getElementById("stickLabel").textContent=selectedOption;
 
+    document.getElementById("scratchInfo").textContent="等待包裝撕開……";
+    document.getElementById("status").textContent="請稍候";
+
     document.getElementById("progress").style.width="0%";
 
     document.getElementById("continueBtn").disabled=true;
@@ -931,10 +948,50 @@ function pickPopsicle(id){
 
         scratchEnabled=true;
 
+        document.getElementById("scratchInfo").textContent="用滑鼠或手指大口擦掉冰棒上的冰體";
+        document.getElementById("status").textContent="開始擦拭冰棒！";
+
     },900);
 }
 
+// 效能：每種顏色的冰棒畫好後存起來（形狀都一樣），點冰棒時直接貼上，不用每次重畫和數像素
+const iceCache=new Map();
+let iceBaseCount=null;
 function drawIce(){
+    const key=popColorOf(pickedPopId).join(",");
+    const cached=iceCache.get(key);
+    if(cached){
+        ctx.globalCompositeOperation="source-over";
+        ctx.clearRect(0,0,canvas.width,canvas.height);
+        ctx.drawImage(cached,0,0);
+        initialPixels=iceBaseCount;
+        return;
+    }
+    paintIce();
+    const copy=document.createElement("canvas");
+    copy.width=canvas.width;copy.height=canvas.height;
+    copy.getContext("2d").drawImage(canvas,0,0);
+    iceCache.set(key,copy);
+    iceBaseCount=initialPixels;
+}
+// 頁面閒下來時先把每種顏色畫好（冰櫃畫面時刮刮區是隱藏的，看不到）
+(()=>{
+    const idle=window.requestIdleCallback||((fn)=>setTimeout(fn,300));
+    let n=1;
+    const warm=()=>{
+        if(n>POP_PALETTE.length)return;
+        if(!scratchEnabled&&document.getElementById("drawScreen").classList.contains("hidden")){
+            const keep=pickedPopId;
+            pickedPopId=n++;
+            drawIce();
+            pickedPopId=keep;
+        }
+        idle(warm);
+    };
+    setTimeout(()=>idle(warm),800);
+})();
+
+function paintIce(){
 
     // 手繪風冰棒（參考工具圖示）：圓頂冰棒＋奶油淋醬滴落、粗深色描邊、蠟筆顆粒
     // 冰棒範圍維持 x 75~285、y 35~350，擦拭進度與木棍位置都不受影響
@@ -1152,6 +1209,8 @@ function checkScratchProgress(){
     document.getElementById("progress").style.width=
         percentage+"%";
 
+    document.getElementById("status").textContent=`冰體擦除進度：${percentage}%`;
+
     if(isStickLabelRevealed()||percentage>=92){
         revealResult();
     }
@@ -1167,6 +1226,11 @@ function revealResult(){
     ctx.clearRect(0,0,canvas.width,canvas.height);
 
     document.getElementById("progress").style.width="100%";
+
+    document.getElementById("scratchInfo").textContent="冰體已完全消失！";
+    // 顯示木棍上的結果（自訂筆記本可能把它換成自己的選項，訊息要一致）
+    document.getElementById("status").textContent=
+        `恭喜！你抽到了「${document.getElementById("stickLabel").textContent.trim()}」`;
 
     document.getElementById("continueBtn").disabled=false;
     window.PickMeWallet.awardToolCompletion("draw-popsicle");

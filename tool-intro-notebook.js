@@ -831,10 +831,23 @@
     window.PickMeIntroTool?.refresh?.(getConfig());
   }
 
+  // 提示音共用一個音效引擎：每次都新建會讓畫面停頓約 0.2 秒（例如點冰棒時）。
+  // 頁面閒下來時先建好（尚未互動時是暫停狀態），播放時再喚醒，點下去就不會卡。
+  function sharedAudioContext() {
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextClass) return null;
+    if (!window.__pickoolAudio || window.__pickoolAudio.state === 'closed') window.__pickoolAudio = new AudioContextClass();
+    const context = window.__pickoolAudio;
+    if (context.state === 'suspended') context.resume().catch(() => {});
+    return context;
+  }
+  (window.requestIdleCallback || ((fn) => setTimeout(fn, 1200)))(() => { try { sharedAudioContext(); } catch (error) { /* 忽略 */ } });
+
   function playSound() {
     if (!state.sound) return;
     try {
-      const context = new AudioContext();
+      const context = sharedAudioContext();
+      if (!context) return;
       const oscillator = context.createOscillator();
       const gain = context.createGain();
       oscillator.frequency.value = 660;
@@ -844,7 +857,6 @@
       gain.connect(context.destination);
       oscillator.start();
       oscillator.stop(context.currentTime + 0.12);
-      oscillator.addEventListener('ended', () => context.close(), { once: true });
     } catch (error) {
       console.error('播放筆記本提示音效失敗。', error);
     }

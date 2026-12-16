@@ -107,10 +107,10 @@ body.tool-game-active .topic-page-actions { display: none !important; }
   font-weight: 700;
   cursor: pointer;
 }
-.extended-notebook-tabs button.is-active { color: #6a3e4c; background: #fffaf1; }
+.extended-notebook-tabs button.is-active { color: #5c481b; background: #fffaf1; }
 .extended-notebook-page { display: none; overflow: auto; padding: 22px clamp(16px, 4vw, 30px); }
 .extended-notebook-page.is-active { display: block; }
-.extended-notebook-page h3 { margin: 0 0 9px; color: #af6079; font-size: 24px; }
+.extended-notebook-page h3 { margin: 0 0 9px; color: #93742b; font-size: 24px; }
 .extended-notebook-help { margin: 0 0 14px; color: #8d7273; font-size: 14px; line-height: 1.65; }
 .extended-notebook-clear,
 .extended-notebook-refill,
@@ -121,7 +121,7 @@ body.tool-game-active .topic-page-actions { display: none !important; }
   padding: 11px 14px;
   border: 2px solid #b98289;
   border-radius: 999px;
-  color: #724a55;
+  color: #69521e;
   background: #fff3f4;
   font: inherit;
   font-weight: 700;
@@ -129,7 +129,7 @@ body.tool-game-active .topic-page-actions { display: none !important; }
 }
 .extended-notebook-save-favorite { color: #fff; background: #a65d75; }
 .extended-notebook-save-favorite:disabled { opacity: .75; cursor: default; }
-.extended-notebook-favorite-name { display: grid; gap: 5px; margin-top: 8px; color: #724a55; font-size: 13px; font-weight: 700; }
+.extended-notebook-favorite-name { display: grid; gap: 5px; margin-top: 8px; color: #69521e; font-size: 13px; font-weight: 700; }
 .extended-notebook-favorite-name input { width: 100%; padding: 9px 10px; border: 1px solid #d5b9aa; border-radius: 9px; color: #604651; font: inherit; }
 .extended-notebook-switch { display: flex; justify-content: space-between; gap: 12px; padding: 12px 3px; border-bottom: 1px dashed #d9bfb3; }
 .extended-notebook-switch span { display: grid; gap: 4px; }
@@ -142,7 +142,7 @@ body.tool-game-active .topic-page-actions { display: none !important; }
 .extended-notebook-records time,
 .extended-notebook-empty { color: #9f8584; font-size: 13px; }
 .extended-notebook-records strong { overflow-wrap: anywhere; }
-.extended-notebook-status { min-height: 22px; margin: 0; padding: 0 24px 12px; color: #a34d68; font-size: 13px; }
+.extended-notebook-status { min-height: 22px; margin: 0; padding: 0 24px 12px; color: #806525; font-size: 13px; }
 body.extended-notebook-open { overflow: hidden; }
 @media (max-width: 560px) {
   .extended-page-actions { right: 12px; bottom: max(12px, env(safe-area-inset-bottom)); gap: 7px; }
@@ -241,14 +241,14 @@ body.extended-notebook-open { overflow: hidden; }
 }
 .extended-notebook-page h3 {
   margin: 0 0 9px;
-  color: #af6079;
+  color: #93742b;
   font-size: 24px;
 }
 .extended-notebook-clear,
 .extended-notebook-refill {
   padding: 8px 13px;
   border: 2px solid #b98289;
-  color: #724a55;
+  color: #69521e;
   background: #fff3f4;
   font-family: inherit;
   font-size: 14px;
@@ -357,7 +357,7 @@ body.extended-notebook-open { overflow: hidden; }
   border-radius: 12px;
 }
 .extended-notebook-option-number {
-  color: #ac7c7a;
+  color: #a78330;
   font: 700 13px 'Caveat', cursive;
 }
 .extended-notebook-option-value {
@@ -388,7 +388,7 @@ body.extended-notebook-open { overflow: hidden; }
   height: 32px;
   padding: 0;
   border: 0;
-  color: #b04f66;
+  color: #876a27;
   background: transparent;
   font: inherit;
   font-size: 20px;
@@ -420,7 +420,7 @@ body.extended-notebook-open { overflow: hidden; }
   padding: 9px 13px;
   border: 2px solid #b98289;
   border-radius: 999px;
-  color: #724a55;
+  color: #69521e;
   background: #fff3f4;
   font: inherit;
   font-weight: 700;

@@ -290,7 +290,7 @@
       o += crayon(rrect(M.x + 22, M.y + 22, M.logo, M.h - 44, 14, 20), { fill: '#fffdf6', stroke: '#fff', sw: 3, j: .8 });
       const lh = M.h - 56, lw = Math.min(M.logo - 20, lh * 467 / 199);
       // logo 是外部圖片，不能放進預先畫好的點陣圖，改放在會動的那一層
-      logo = `<image href="images/pickme-logo.webp" x="${F(M.x + 22 + (M.logo - lw) / 2)}" y="${F(M.y + 28)}" width="${F(lw)}" height="${F(lh)}"/>`;
+      logo = `<image class="ft-hit" data-hit="home" href="images/pickme-logo.webp" x="${F(M.x + 22 + (M.logo - lw) / 2)}" y="${F(M.y + 28)}" width="${F(lw)}" height="${F(lh)}"/>`;
     }
     o += crayon(rrect(sx, M.y + 22, M.x + M.w - 22 - sx, M.h - 44, 12, 20), { fill: P.screen, stroke: '#fff', sw: 3, j: .8, grain: false });
     let bulbs = '';
@@ -372,9 +372,9 @@
     // 3) 跑馬燈文字＋燈泡、小火車
     mid.innerHTML = `<defs><clipPath id="ft-mq-clip"><rect x="${F(mq.clip[0])}" y="${F(mq.clip[1])}" width="${F(mq.clip[2])}" height="${F(mq.clip[3])}"/></clipPath>
       <clipPath id="ft-train-clip"><rect x="-1000" y="-2000" width="${1000 + MOUTH_CLIP_X}" height="${H + 4000}"/></clipPath></defs>
-    <g id="ft-marquee" class="ft-hit" data-hit="marquee">${mq.bulbs}
+    <g id="ft-marquee" class="ft-hit" data-hit="marquee"><rect x="${F(marqueeBox().x)}" y="${F(marqueeBox().y)}" width="${F(marqueeBox().w)}" height="${F(marqueeBox().h)}" fill="transparent"/>
+      ${mq.bulbs}
       <g clip-path="url(#ft-mq-clip)"><text id="ft-mq-text" x="${F(mq.tx)}" y="${F(mq.ty)}" font-family="Huninn,'Noto Sans TC',sans-serif" font-weight="700" font-size="${mq.font}" fill="#ffe9a8" letter-spacing="3"></text></g>
-      <rect x="${F(marqueeBox().x)}" y="${F(marqueeBox().y)}" width="${F(marqueeBox().w)}" height="${F(marqueeBox().h)}" fill="transparent"/>
     </g>
     <g id="ft-train" clip-path="url(#ft-train-clip)">${ANIMALS.map((a, i) => { const c = carSvg(i); return `<g id="ft-car${i}" class="ft-hit" data-hit="car" data-i="${i}"><g class="ft-ride"><g class="spr">${c.back}</g><image href="images/partners/${a}.webp" x="-44" y="-122" width="88" height="106" preserveAspectRatio="xMidYMax meet"/><g class="spr">${c.front}</g></g></g>`; }).join('')}</g>`;
     // 5) 最上層：山洞的眼睛和旗子、點山洞的範圍、點擊特效
@@ -710,6 +710,10 @@
     const p = toSvg(e);
     const hit = e.target.closest('[data-hit]');
     const kind = hit?.dataset.hit, i = +(hit?.dataset.i || 0);
+    if (kind === 'home') {          // 跑馬燈上的 PickooL logo：回首頁
+      if (window.PickooLIntro?.goHome) window.PickooLIntro.goHome(); else location.assign('index.html');
+      return;
+    }
     if (kind === 'car') {
       hops[i] = T;
       bubble(i, SAYINGS[(Math.random() * SAYINGS.length) | 0]);

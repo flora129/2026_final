@@ -311,15 +311,13 @@
   window.addEventListener('scroll', updateTopButton, { passive: true });
   updateTopButton();
 
-  const pupils = topButton.querySelectorAll('.top-ghost-pupil');
+  // 小企鵝的眼睛跟著滑鼠轉
+  const eyes = topButton.querySelectorAll('.top-penguin-eye');
   document.addEventListener('pointermove', event => {
     const bounds = topButton.getBoundingClientRect();
-    const x = Math.max(-1, Math.min(1, (event.clientX - (bounds.left + bounds.width / 2)) / (bounds.width * 0.42)));
-    const y = Math.max(-1, Math.min(1, (event.clientY - (bounds.top + bounds.height * 0.43)) / (bounds.height * 0.3)));
-    pupils.forEach(pupil => {
-      pupil.style.left = `${28.7 + x * 25}%`;
-      pupil.style.top = `${29.7 + y * 24}%`;
-    });
+    const x = Math.max(-1, Math.min(1, (event.clientX - (bounds.left + bounds.width / 2)) / (bounds.width * 1.2)));
+    const y = Math.max(-1, Math.min(1, (event.clientY - (bounds.top + bounds.height * 0.4)) / (bounds.height * 1.2)));
+    eyes.forEach(eye => { eye.style.setProperty('--ex', x.toFixed(3)); eye.style.setProperty('--ey', y.toFixed(3)); });
   }, { passive: true });
 
   const blinkTopGhost = () => {

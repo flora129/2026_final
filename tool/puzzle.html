@@ -5,11 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <title>PickooL｜拼圖</title>
 <script src="../page-sync.js"></script>
+<script src="../site-theme.js"></script>
 <script src="../page-loader.js"></script>
-<link rel="stylesheet" href="../extended-notebook.css">
+<link rel="stylesheet" href="../extended-notebook.css?v=gold">
 <link rel="stylesheet" href="../cursor.css">
 <link rel="stylesheet" href="../site-home-logo.css">
-<script src="../extended-notebook.js"></script>
+<script src="../extended-notebook.js?v=audio"></script>
 <script src="../token-economy.js"></script>
 <style>
 :root{
@@ -60,7 +61,14 @@ body{
 .back{transform:rotateY(180deg)}
 
 @media (prefers-reduced-motion:reduce){#group{transition-duration:.01s}}
+
+/* 電腦版：拼圖板往下讓出左上角 logo 的位置（大小跟著縮一點，整塊還是放得下） */
+@media(min-width:721px){
+  body{padding-top:calc(1.48vh + 12.29vh + 16px)}
+  :root{--b:min(92vw, calc(100dvh - 1.48vh - 12.29vh - 56px), 720px)}
+}
 </style>
+<link rel="stylesheet" href="../tool-theme.css?v=gold">
 </head>
 <body>
 <div class="board" id="board"><div id="group"></div></div>

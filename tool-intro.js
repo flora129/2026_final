@@ -167,19 +167,28 @@
     if (!window.localStorage.getItem(themeStorageKey)) updateTheme();
   }, 60_000);
 
-  backLink?.addEventListener('click', (event) => {
-    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    event.preventDefault();
-    if (leavingForHome) return;
-
+  // 回首頁（往右滑回首頁的動畫）：工具介紹頁的箭頭、footer 跑馬燈上的 PickooL logo 都用這個
+  const goHome = () => {
+    if (leavingForHome || !backLink) return;
     leavingForHome = true;
     if (prefersReducedMotion) {
       window.location.assign(backLink.href);
       return;
     }
-
     document.body.classList.add('is-leaving-for-home');
     window.setTimeout(() => window.location.assign(backLink.href), 360);
+  };
+  window.PickooLIntro = { ...(window.PickooLIntro || {}), goHome };
+
+  backLink?.addEventListener('click', (event) => {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    // 在 footer 時：箭頭是滑回工具介紹頁（回首頁改點跑馬燈上的 logo）
+    if (window.PickooLIntro?.inFooter?.()) {
+      window.PickooLIntro.backToTools();
+      return;
+    }
+    goHome();
   });
 
   if (

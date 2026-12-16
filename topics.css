@@ -1,8 +1,20 @@
 .topics-page {
   min-height: 100vh;
+  /* 素色漸層（左邊較亮、右邊較深，兩團柔和亮光）＋細顆粒：白天淺藍、夜晚深藍 */
   background:
-    radial-gradient(circle at 30% 5%, rgba(255, 255, 255, .75), transparent 34rem),
-    linear-gradient(160deg, #f8e9c6, #efd8a9);
+    url("images/tool-bg-noise-day.png") 0 0 / 160px 160px repeat,
+    radial-gradient(ellipse 28% 42% at 12% 44%, rgba(236, 236, 234, .95), rgba(236, 236, 234, 0) 70%),
+    radial-gradient(ellipse 22% 32% at 60% 94%, rgba(234, 236, 236, .9), rgba(234, 236, 236, 0) 70%),
+    linear-gradient(100deg, #d3e3ed 0%, #cde1ee 25%, #c0ddf0 50%, #b1d8f1 75%, #a9d6f2 100%);
+  background-color: #c3def0;
+}
+html.is-night .topics-page {
+  background:
+    url("images/tool-bg-noise.png") 0 0 / 160px 160px repeat,
+    radial-gradient(ellipse 28% 42% at 12% 44%, rgba(62, 86, 134, .9), rgba(62, 86, 134, 0) 70%),
+    radial-gradient(ellipse 22% 32% at 60% 94%, rgba(62, 86, 134, .85), rgba(62, 86, 134, 0) 70%),
+    linear-gradient(100deg, #284670 0%, #213f66 25%, #193b5b 50%, #0e3551 75%, #073049 100%);
+  background-color: #193b5b;
 }
 .topics-page main { padding: 116px clamp(18px, 5vw, 72px) 36px; }
 .topics-hero { max-width: 1040px; margin: 0 auto 72px; text-align: center; }
@@ -445,4 +457,33 @@
   .region-options {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+}
+/* 夜晚：直接放在深藍底上的標題文字改成淺色 */
+html.is-night .topics-hero h1 { color: #f3ecdc; }
+html.is-night .topics-hero > p:not(.s-tag) { color: #f0cf8a; }
+html.is-night .topics-hero .s-tag { color: #2b2b2b; background: #f3ecdc; }
+
+/* 背景改放在固定的獨立圖層（捲動時不用重畫整片背景，Safari 才不會卡） */
+.topics-page { background: transparent !important; }
+html:has(> body.topics-page) { background: #c3def0; }
+html.is-night:has(> body.topics-page) { background: #193b5b; }
+.topics-page::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    url("images/tool-bg-noise-day.png") 0 0 / 160px 160px repeat,
+    radial-gradient(ellipse 28% 42% at 12% 44%, rgba(236, 236, 234, .95), rgba(236, 236, 234, 0) 70%),
+    radial-gradient(ellipse 22% 32% at 60% 94%, rgba(234, 236, 236, .9), rgba(234, 236, 236, 0) 70%),
+    linear-gradient(100deg, #d3e3ed 0%, #cde1ee 25%, #c0ddf0 50%, #b1d8f1 75%, #a9d6f2 100%);
+  transform: translateZ(0);
+}
+html.is-night .topics-page::before {
+  background:
+    url("images/tool-bg-noise.png") 0 0 / 160px 160px repeat,
+    radial-gradient(ellipse 28% 42% at 12% 44%, rgba(62, 86, 134, .9), rgba(62, 86, 134, 0) 70%),
+    radial-gradient(ellipse 22% 32% at 60% 94%, rgba(62, 86, 134, .85), rgba(62, 86, 134, 0) 70%),
+    linear-gradient(100deg, #284670 0%, #213f66 25%, #193b5b 50%, #0e3551 75%, #073049 100%);
 }

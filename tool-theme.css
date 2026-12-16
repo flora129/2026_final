@@ -1,0 +1,47 @@
+/* =========================================================
+   工具遊戲頁共用背景（漸層＋星星＋細顆粒）
+   - 白天：淺藍到白＋星星；夜晚：深藍漸層＋另一組星星（有黃色星星）
+   - 用 CSS 漸層＋向量星星＋小張顆粒紋理重現，檔案很小、任何螢幕大小都清楚
+   - 小黑屋、迷宮、捕魚、音樂遊戲這類一進去就是深色場景的頁面不套用
+   - 原本粉色的文字改成首頁摩天輪那種金黃色（--pk-gold，白天深一點、夜晚亮一點）
+   ========================================================= */
+:root {
+  --pk-bg: #bfe0f4;            /* 背景的代表色（半透明遮罩用） */
+  --pk-gold: #9a6a0a;          /* 白天：深一點的金色，淺藍背景上才看得清楚 */
+  --pk-gold-card: #9a6a0a;     /* 白色卡片上的金色字（白天、夜晚都用這個） */
+  --pk-soft-text: #6f8796;     /* 直接放在背景上的次要文字 */
+  --pk-stars: url("images/tool-bg-stars.svg");
+  --pk-noise: url("images/tool-bg-noise-day.png");
+  --pk-gradient: linear-gradient(#a9d6f2 0%, #b4dbf3 10%, #bee0f5 20%, #c7e4f6 30%, #d2e9f8 40%, #ddeef9 50%, #e4f1fa 60%, #eaf5fb 70%, #f1f8fd 80%, #f8fcfe 90%, #ffffff 100%);
+}
+html.is-night {
+  --pk-bg: #2c4564;
+  --pk-gold: #e9b949;
+  --pk-soft-text: #e4ecf7;
+  --pk-stars: url("images/tool-bg-stars-night.svg");
+  --pk-noise: url("images/tool-bg-noise.png");
+  --pk-gradient: linear-gradient(#203338 0%, #233741 10%, #263b4a 20%, #283e53 30%, #29405a 40%, #2c4564 50%, #2e486d 60%, #304b75 70%, #324e7d 80%, #355185 90%, #38568f 100%);
+}
+html {
+  background: var(--pk-bg) !important;
+}
+body,
+body.blue-tool-page {
+  background: transparent !important;
+}
+/* 背景放在一個固定的獨立圖層：捲動時只移動內容，不用每次重畫整片背景
+   （background-attachment: fixed 在 Safari 會讓捲動很卡，冰棒櫃那頁每秒只剩約 8 張） */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    var(--pk-stars) center / cover no-repeat,
+    var(--pk-noise) 0 0 / 160px 160px repeat,
+    var(--pk-gradient);
+  background-color: var(--pk-bg);
+  transform: translateZ(0);
+  will-change: transform;
+}

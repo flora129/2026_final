@@ -4,19 +4,20 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="stylesheet" href="../extended-notebook.css">
-<script src="../extended-notebook.js"></script>
+<link rel="stylesheet" href="../extended-notebook.css?v=gold">
+<script src="../extended-notebook.js?v=audio"></script>
 <title>PickooL｜食材收集</title>
 <script src="../page-sync.js"></script>
+<script src="../site-theme.js"></script>
 <script src="../page-loader.js"></script>
 
 <style>
 *{box-sizing:border-box}
 
 :root{
-    --pink:#f3b5c9;
-    --deep:#d77f9e;
-    --light:#ffe8ef;
+    --pink:#bae6ee;
+    --deep:#86c4d0;
+    --light:#eafafd;
     --cream:#fff9f5;
     --dark:#485e63;
 }
@@ -26,7 +27,7 @@ body{
     font-family:Arial,"Noto Sans TC",sans-serif;
     color:var(--dark);
     overflow:hidden;
-    background:#fff3f7;
+    background:var(--pk-bg);
 }
 
 button{font-family:inherit;cursor:pointer}
@@ -42,10 +43,7 @@ button{font-family:inherit;cursor:pointer}
     position:absolute;
     inset:0;
     overflow:hidden;
-    background:
-        radial-gradient(circle at 20% 20%,#ffffff 0 3px,transparent 4px),
-        radial-gradient(circle at 70% 35%,#ffffff 0 3px,transparent 4px),
-        linear-gradient(180deg,#fff8fa,#fce4ed);
+    background:transparent;   /* 露出共用的星空背景 */
 }
 
 #play-area::after{
@@ -54,8 +52,8 @@ button{font-family:inherit;cursor:pointer}
     bottom:0;
     width:100%;
     height:95px;
-    background:linear-gradient(#f8dce7,#f1c5d7);
-    border-top:3px solid #e8b3c8;
+    background:linear-gradient(#def2f6,#c8e7ee);
+    border-top:3px solid #b7dde4;
 }
 
 /* 頂部資訊 */
@@ -89,12 +87,12 @@ button{font-family:inherit;cursor:pointer}
 
 .info-card{
     background:#ffffffed;
-    border:2px solid #f3c7d7;
+    border:2px solid #cae9f0;
     border-radius:16px;
     padding:9px 17px;
     min-width:105px;
     text-align:center;
-    box-shadow:0 3px 10px #d99bb333;
+    box-shadow:0 3px 10px #a0ccd433;
 }
 
 .info-card small{
@@ -105,7 +103,7 @@ button{font-family:inherit;cursor:pointer}
 
 .info-card strong{
     font-size:21px;
-    color:#bd6687;
+    color:var(--pk-gold);
 }
 
 /* 掉落食材 */
@@ -188,7 +186,7 @@ button{font-family:inherit;cursor:pointer}
     display:flex;
     align-items:center;
     justify-content:center;
-    background:#fff5f7dd;
+    background:color-mix(in srgb,var(--pk-bg) 35%,transparent);
     backdrop-filter:blur(5px);
 }
 
@@ -197,14 +195,14 @@ button{font-family:inherit;cursor:pointer}
     padding:38px 28px;
     text-align:center;
     background:white;
-    border:3px solid #f3c4d5;
+    border:3px solid #c8e9ef;
     border-radius:28px;
-    box-shadow:0 12px 35px #c98ba833;
+    box-shadow:0 12px 35px #90bcc433;
 }
 
 .start-card h1{
     font-size:28px;
-    color:#c76f91;
+    color:var(--pk-gold);
     margin:0 0 12px;
 }
 
@@ -216,13 +214,13 @@ button{font-family:inherit;cursor:pointer}
 
 .main-button{
     border:none;
-    background:linear-gradient(135deg,#efaac2,#d9799e);
-    color:white;
+    background:linear-gradient(135deg,#ffe08a,#f2b93b);
+    color:#6b4a1f;
     padding:13px 42px;
     border-radius:30px;
     font-size:17px;
     font-weight:bold;
-    box-shadow:0 5px 12px #d98ba955;
+    box-shadow:0 5px 12px #d9a43a55;
     margin-top:15px;
 }
 
@@ -233,7 +231,9 @@ button{font-family:inherit;cursor:pointer}
     position:absolute;
     inset:0;
     z-index:30;
-    background:#fff7f9;
+    /* 結算（菜單）頁：跟著白天／夜晚的背景色 */
+    background:color-mix(in srgb,var(--pk-bg) 92%,transparent);
+    backdrop-filter:blur(6px);
     overflow-y:auto;
     padding:30px 20px 45px;
 }
@@ -245,22 +245,22 @@ button{font-family:inherit;cursor:pointer}
 
 .result-title{
     text-align:center;
-    color:#c76f91;
+    color:var(--pk-gold);
     font-size:30px;
     margin:8px 0;
 }
 
 .result-subtitle{
     text-align:center;
-    color:#a68191;
+    color:var(--pk-soft-text);
     margin-bottom:28px;
     font-size:14px;
 }
 
 .section-title{
     font-size:20px;
-    color:#b96787;
-    border-left:5px solid #e8a4bc;
+    color:var(--pk-gold);
+    border-left:5px solid #a9d9e3;
     padding-left:12px;
     margin:25px 0 15px;
 }
@@ -275,11 +275,11 @@ button{font-family:inherit;cursor:pointer}
 
 .collected-item{
     background:white;
-    border:1px solid #f1d3df;
+    border:1px solid #d5eaef;
     border-radius:17px;
     padding:12px 7px;
     text-align:center;
-    box-shadow:0 3px 8px #d99bb322;
+    box-shadow:0 3px 8px #a0ccd422;
 }
 
 .collected-item img{
@@ -305,15 +305,15 @@ button{font-family:inherit;cursor:pointer}
 
 .recipe-card{
     background:white;
-    border:1px solid #f0ccda;
+    border:1px solid #cfe8ed;
     border-radius:20px;
     padding:17px;
-    box-shadow:0 4px 12px #d99bb322;
+    box-shadow:0 4px 12px #a0ccd422;
     text-align:center;
 }
 
 .recipe-card h3{
-    color:#bd6d8d;
+    color:var(--pk-gold);
     font-size:19px;
     margin:8px 0 12px;
 }
@@ -376,9 +376,13 @@ button{font-family:inherit;cursor:pointer}
     .controls-hint{font-size:11px}
     .recipe-image{width:150px;height:130px}
 }
+
+/* 白色卡片上的金色字：夜晚也用深金色，才看得清楚 */
+.start-card h1,#timer,#count{color:var(--pk-gold-card)!important}
 </style>
   <link rel="stylesheet" href="../blue-tool-theme.css">
   <link rel="stylesheet" href="../site-home-logo.css">
+<link rel="stylesheet" href="../tool-theme.css?v=gold">
 </head>
 
 <body class="blue-tool-page">

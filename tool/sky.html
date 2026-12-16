@@ -4,12 +4,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="stylesheet" href="../extended-notebook.css">
-<script src="../extended-notebook.js"></script>
+<link rel="stylesheet" href="../extended-notebook.css?v=gold">
+<script src="../extended-notebook.js?v=audio"></script>
 <script src="../auth.js"></script>
 <script src="../topics-data.js"></script>
 <title>PickooL｜飛行模擬器</title>
 <script src="../page-sync.js"></script>
+<script src="../site-theme.js"></script>
 <script src="../page-loader.js"></script>
 
 <script type="importmap">
@@ -55,7 +56,7 @@ button{
   display:flex;
   justify-content:center;
   align-items:center;
-  background:rgba(244, 253, 255, .88);
+  background:color-mix(in srgb,var(--pk-bg) 40%,transparent);
   backdrop-filter:blur(8px);
   padding:20px;
 }
@@ -76,7 +77,7 @@ button{
 
 h1{
   margin:0 0 10px;
-  color:#bd6689;
+  color:var(--pk-gold);
   font-size:clamp(25px,5vw,38px);
 }
 
@@ -87,20 +88,20 @@ h1{
 }
 
 .primary{
-  background:linear-gradient(135deg,#f5b5cb,#d77f9e);
-  color:white;
+  background:linear-gradient(135deg,#f7e2b3,#d9bd7d);
+  color:#6b4a1f;
   font-size:18px;
   font-weight:bold;
   padding:14px 38px;
   border-radius:30px;
-  box-shadow:0 5px 0 #bd6e8c;
+  box-shadow:0 5px 0 #bfa66c;
   transition:.2s;
 }
 
 .primary:hover{transform:translateY(-2px)}
 .primary:active{
   transform:translateY(2px);
-  box-shadow:0 2px 0 #bd6e8c;
+  box-shadow:0 2px 0 #bfa66c;
 }
 
 .primary:disabled{
@@ -203,7 +204,7 @@ h1{
 }
 
 .map-card.selected{
-  outline:4px solid #d77f9e;
+  outline:4px solid #d9bd7d;
   transform:scale(1.05);
 }
 
@@ -311,7 +312,7 @@ h1{
 }
 
 .event-alert-icon{
-  color:#ff4d55;
+  color:var(--pk-gold);
   font-size:19px;
   line-height:1;
 }
@@ -354,7 +355,7 @@ h1{
 .ck-btn.on,.ck-btn:active{transform:translateY(1px);background:#3d2f12;box-shadow:inset 0 0 9px #ffb347}
 .ck-btn.land{color:#7dffa6;min-width:92px}
 .ck-btn.land.ready{background:#12361f;box-shadow:0 0 12px #38ff7a,inset 0 0 8px #38ff7a;animation:ckpulse 1s infinite}
-.ck-btn.warn{color:#ff7b7b;pointer-events:none}
+.ck-btn.warn{color:var(--pk-gold);pointer-events:none}
 .ck-btn.warn.on{background:#5a1212;box-shadow:0 0 12px #f33,inset 0 0 8px #f33;animation:ckpulse .6s infinite}
 @keyframes ckpulse{50%{opacity:.6}}
 .ck-screens{left:50%;top:19%;width:min(66%,900px);height:47%;transform:translateX(-50%);display:grid;grid-template-columns:1.1fr 1.1fr 1fr 1.1fr 1.1fr;gap:1.2%;padding:1.2%;background:linear-gradient(#4a9fe0,#7cc7f5);border:3px solid #0a0d12;border-radius:6px;box-shadow:0 0 0 2px #2a3140,0 0 30px rgba(80,170,255,.4)}
@@ -363,7 +364,7 @@ h1{
 .ecam{display:grid;grid-template-rows:1fr 1fr;gap:4%;min-height:0}
 .ecam .scr{padding:3px 6px;font:clamp(7px,.85vw,11px)/1.5 monospace;color:#9dfcc0;white-space:nowrap}
 .ecam b{color:#66d9ff}
-.ecam #targetArrow{font-size:1.3em;color:#ff7bf0}
+.ecam #targetArrow{font-size:1.3em;color:var(--pk-gold)}
 .bar{height:6px;background:#17314a;margin:2px 0}.bar i{display:block;height:100%;width:0;background:#7dffa6}
 .weather-display,.situation-display{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:4px;color:#aef;font:clamp(7px,.85vw,11px)/1.5 "Microsoft JhengHei",sans-serif;text-align:center}
 .weather-display .big{font-size:clamp(18px,2.2vw,28px);line-height:1.1}
@@ -490,7 +491,7 @@ h1{
 .result-value{
   max-width:100%;
   font-size:clamp(30px,7vw,52px);
-  color:#c96f91;
+  color:var(--pk-gold);
   font-weight:bold;
   margin:15px 0 30px;
   overflow-wrap:anywhere;
@@ -528,8 +529,17 @@ h1{
   #eventAlert{top:92px;max-width:92vw;white-space:normal;text-align:center}
 }
 body.tool-game-active .pickme-tool-nav{display:none} /* 遊戲進行中不顯示左上角 logo，回到地圖選擇／結算畫面再出現 */
+
+/* 電腦版：畫面內容往下讓出左上角 logo 的位置（矮螢幕時標題才不會被 logo 壓到） */
+@media(min-width:721px){
+  .screen{box-sizing:border-box;padding-top:calc(1.48vh + 12.29vh + 8px);overflow-y:auto}
+}
+
+/* 白色卡片上的金色字：夜晚也用深金色，才看得清楚 */
+#mapScreen h1{color:var(--pk-gold-card)!important}
 </style>
   <link rel="stylesheet" href="../blue-tool-theme.css">
+<link rel="stylesheet" href="../tool-theme.css?v=gold">
 </head>
 
 <body>

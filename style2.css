@@ -285,6 +285,19 @@ body.loading .pin * { animation-play-state: paused !important; }
   background: #fffdf6; border: 3px solid var(--ink); border-radius: 999px;
   box-shadow: 0 3px 0 var(--ink);
 }
+/* 小企鵝頭（取代原本的小精靈）：眼睛跟著滑鼠轉、會眨眼 */
+.top-ghost-sprite.top-penguin { width: 80px; height: 66px; margin-bottom: 2px; }
+.top-penguin img { image-rendering: auto; filter: drop-shadow(0 3px 0 rgba(43, 43, 43, .18)); }
+.top-penguin-eye {
+  --ex: 0; --ey: 0;
+  position: absolute; top: 54.6%; width: 6.2%; height: 8.6%;
+  background: #3b2f2a; border-radius: 50%;
+  translate: calc(-50% + var(--ex) * 55%) calc(-50% + var(--ey) * 40%);
+  transition: scale .07s linear;
+}
+.top-penguin-eye.eye-left { left: 36.6%; }
+.top-penguin-eye.eye-right { left: 66.9%; }
+.top-ghost.is-blinking .top-penguin-eye { scale: 1 .12; }
 .top-ghost:hover .top-ghost-sprite { animation: ghost-hover .55s var(--pop); }
 .top-ghost.is-launching .top-ghost-sprite { animation: ghost-launch .7s cubic-bezier(.2, .8, .3, 1); }
 .top-ghost:focus-visible { outline: 4px dashed var(--ink); outline-offset: 4px; border-radius: 24px; }
@@ -297,7 +310,7 @@ body.loading .pin * { animation-play-state: paused !important; }
   100% { translate: 0 0; scale: 1; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .top-ghost, .top-ghost-sprite { transition: none; animation: none !important; }
+  .top-ghost, .top-ghost-sprite, .top-penguin-eye { transition: none; animation: none !important; }
 }
 .slide { pointer-events: none; }
 .slide.is-current { pointer-events: auto; }
@@ -420,9 +433,12 @@ body.loading .pin * { animation-play-state: paused !important; }
 .auth-page {
   box-sizing: border-box; min-height: 100vh; min-height: 100svh; display: grid; place-items: center;
   padding: 120px 20px 60px; overflow-x: clip; overflow-y: visible; position: relative;
-  background: radial-gradient(circle at 30% 75%, #fff4d9 0, rgba(255, 244, 217, 0) 55%), linear-gradient(160deg, #f8e9c6, #efd8a9);
+  /* 和首頁一樣：底色＋斜格紋，白天／夜晚兩種 */
+  background: #abdadf url("images/homepage/home-day-bg.webp") center / cover no-repeat fixed;
 }
+html.is-night .auth-page { background-color: #101322; background-image: url("images/homepage/home-night-bg.webp"); }
 .auth-page .bg { position: fixed; }
+.auth-page .bg-blob, .auth-page .bg-wave { display: none; }
 .auth-page .pickme-tool-nav { display: none; }
 .auth-home-link {
   position: absolute; top: clamp(12px, 1.48vh, 22px); left: clamp(14px, 2.29vw, 32px); z-index: 5;

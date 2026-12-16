@@ -4,10 +4,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="stylesheet" href="../extended-notebook.css">
-<script src="../extended-notebook.js"></script>
+<link rel="stylesheet" href="../extended-notebook.css?v=gold">
+<script src="../extended-notebook.js?v=audio"></script>
 <title>PickooL｜3D 螺旋球球決定器</title>
 <script src="../page-sync.js"></script>
+<script src="../site-theme.js"></script>
 <script src="../page-loader.js"></script>
 
 <style>
@@ -48,7 +49,7 @@ body {
     overflow: hidden;
     border: none;
     border-radius: 0;
-    background: #aed7dd;
+    background: transparent;   /* 露出工具頁共用的星空背景 */
     box-shadow: none;
 }
 
@@ -99,7 +100,7 @@ body {
 
 .result-value {
     width: 100%;
-    color: #bd6688;
+    color: var(--pk-gold);
     font-size: 45px;
     font-weight: bold;
     line-height: 1.35;
@@ -135,6 +136,7 @@ body {
 }
 </style>
   <link rel="stylesheet" href="../blue-tool-theme.css">
+<link rel="stylesheet" href="../tool-theme.css?v=gold">
 </head>
 
 <body class="blue-tool-page">
@@ -243,8 +245,9 @@ const roadColors = [
 
 const scene = new THREE.Scene();
 
-scene.background = new THREE.Color("#aed7dd");
-scene.fog = new THREE.Fog("#aed7dd", 30, 75);
+// 天空透明，露出工具頁共用的星空背景；遠處用背景的青藍色淡出
+scene.background = null;
+scene.fog = new THREE.Fog(document.documentElement.classList.contains("is-night") ? "#2c4564" : "#d6ecf8", 30, 75);
 
 const camera = new THREE.PerspectiveCamera(
     55,
@@ -256,8 +259,9 @@ const camera = new THREE.PerspectiveCamera(
 const renderer = new THREE.WebGLRenderer({
     canvas,
     antialias: true,
-    alpha: false
+    alpha: true
 });
+renderer.setClearColor(0x000000, 0);
 
 renderer.setPixelRatio(
     Math.min(window.devicePixelRatio, 2)

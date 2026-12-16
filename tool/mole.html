@@ -4,10 +4,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="stylesheet" href="../extended-notebook.css">
-<script src="../extended-notebook.js"></script>
+<link rel="stylesheet" href="../extended-notebook.css?v=gold">
+<script src="../extended-notebook.js?v=audio"></script>
 <title>PickooL｜打地鼠</title>
 <script src="../page-sync.js"></script>
+<script src="../site-theme.js"></script>
 <script src="../page-loader.js"></script>
 
 <style>
@@ -49,13 +50,13 @@ button{font-family:inherit}
 
 .header h1{
     font-size:32px;
-    color:#c85e83;
+    color:var(--pk-gold);
     margin:0 0 9px;
     letter-spacing:2px;
 }
 
 .header p{
-    color:#a98792;
+    color:var(--pk-soft-text);
     font-size:14px;
     margin:0;
 }
@@ -88,7 +89,7 @@ button{font-family:inherit}
 .info-value{
     font-size:27px;
     font-weight:800;
-    color:#d56d91;
+    color:var(--pk-gold);
 }
 
 .info-value small{font-size:13px}
@@ -292,20 +293,20 @@ button{font-family:inherit}
 
 .main-btn{
     border:none;
-    background:linear-gradient(135deg,#f5a9c1,#d96e96);
-    color:white;
+    background:linear-gradient(135deg,#f7dfa7,#dcba6b);
+    color:#6b4a1f;
     font-size:17px;
     font-weight:800;
     padding:14px 48px;
     border-radius:50px;
     cursor:pointer;
-    box-shadow:0 5px 12px #d77b9b50;
+    box-shadow:0 5px 12px #d9bc7950;
     transition:.2s;
 }
 
 .main-btn:hover{
     transform:translateY(-3px);
-    box-shadow:0 8px 16px #d77b9b55;
+    box-shadow:0 8px 16px #d9bc7955;
 }
 
 .main-btn:disabled{
@@ -363,7 +364,7 @@ button{font-family:inherit}
 
 .result-title{
     font-size:22px;
-    color:#cb6689;
+    color:var(--pk-gold);
     font-weight:800;
 }
 
@@ -382,13 +383,13 @@ button{font-family:inherit}
 
 .winner-label{
     font-size:13px;
-    color:#b78c9b;
+    color:var(--pk-gold);
 }
 
 .winner-name{
     font-size:25px;
     font-weight:900;
-    color:#cb6689;
+    color:var(--pk-gold);
     margin:12px 0;
     word-break:break-word;
 }
@@ -407,8 +408,8 @@ button{font-family:inherit}
 
 .result-btn{
     border:none;
-    background:#e88eaa;
-    color:white;
+    background:#eace8c;
+    color:#6b4a1f;
     padding:13px 38px;
     border-radius:30px;
     font-size:15px;
@@ -454,19 +455,19 @@ button{font-family:inherit}
     .game-panel{padding:15px 10px}
     .main-btn{padding:13px 40px}
 }
+
+/* 白色卡片上的金色字：夜晚也用深金色，才看得清楚 */
+#time,#score,.info small{color:var(--pk-gold-card)!important}
 </style>
   <link rel="stylesheet" href="../blue-tool-theme.css">
   <link rel="stylesheet" href="../site-home-logo.css">
+<link rel="stylesheet" href="../tool-theme.css?v=gold">
 </head>
 
 <body class="blue-tool-page">
 
 <div class="page">
 
-    <header class="header">
-        <h1>♡ 可愛打地鼠 ♡</h1>
-        <p>快來打地鼠，看看今天命運會選出什麼！</p>
-    </header>
 
     <section class="info">
 

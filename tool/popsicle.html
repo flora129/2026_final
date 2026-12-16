@@ -4,10 +4,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="stylesheet" href="../extended-notebook.css">
-<script src="../extended-notebook.js"></script>
+<link rel="stylesheet" href="../extended-notebook.css?v=gold">
+<script src="../extended-notebook.js?v=audio"></script>
 <title>PickooL｜冰棒刮刮樂</title>
 <script src="../page-sync.js"></script>
+<script src="../site-theme.js"></script>
 <script src="../page-loader.js"></script>
 
 <style>
@@ -40,13 +41,13 @@ header{
 
 header h1{
     margin:0;
-    color:#bd6d8b;
+    color:var(--pk-gold);
     font-size:30px;
     letter-spacing:3px;
 }
 
 header p{
-    color:#a77c8e;
+    color:var(--pk-soft-text);
     font-size:14px;
 }
 
@@ -59,25 +60,25 @@ header p{
 
 .primary-btn{
     border:none;
-    background:linear-gradient(135deg,#edabc2,#d77f9e);
-    color:white;
+    background:linear-gradient(135deg,#efdaa9,#d9bd7d);
+    color:#6b4a1f;
     padding:13px 28px;
     border-radius:30px;
     font-size:15px;
     font-weight:bold;
-    box-shadow:0 5px 14px #d77f9e44;
+    box-shadow:0 5px 14px #d9bd7d44;
     transition:.2s;
 }
 
 .primary-btn:hover{
     transform:translateY(-2px);
-    box-shadow:0 7px 18px #d77f9e66;
+    box-shadow:0 7px 18px #d9bd7d66;
 }
 
 .secondary-btn{
-    border:1px solid #e8b2c5;
+    border:1px solid #e9d8b1;
     background:white;
-    color:#bc7791;
+    color:var(--pk-gold);
     padding:11px 22px;
     border-radius:25px;
     font-size:14px;
@@ -120,7 +121,7 @@ header p{
 
 .brand{
     font-weight:bold;
-    color:#ae6985;
+    color:var(--pk-gold);
     letter-spacing:3px;
     font-size:14px;
 }
@@ -130,7 +131,7 @@ header p{
     align-items:center;
     gap:7px;
     font-size:11px;
-    color:#a86e84;
+    color:var(--pk-gold);
 }
 
 .light-dot{
@@ -387,7 +388,7 @@ header p{
 
 .count{
     font-size:14px;
-    color:#a77c8e;
+    color:var(--pk-soft-text);
     margin-bottom:12px;
 }
 
@@ -395,17 +396,18 @@ header p{
    抽取畫面
 ================================= */
 
-#drawScreen{text-align:center}
+#drawScreen{text-align:center;padding-top:calc(1.48vh + 12.29vh + 16px)} /* 上方文字和頁面頂部留空間，也不壓到 logo */
+@media(max-width:720px){#drawScreen{padding-top:84px}}
 
 .draw-title{
-    color:#bd7791;
+    color:var(--pk-gold);
     font-size:21px;
     margin-bottom:5px;
 }
 
 .draw-subtitle{
     font-size:14px;
-    color:#aa8392;
+    color:var(--pk-soft-text);
     margin-bottom:15px;
 }
 
@@ -513,7 +515,7 @@ header p{
     top:150px;
     left:50%;
     transform:translateX(-50%);
-    color:#bb6988;
+    color:var(--pk-gold);
     background:#ffffffdd;
     border-radius:20px;
     padding:10px 20px;
@@ -561,7 +563,7 @@ header p{
     border:1px solid #edc4d3;
     padding:10px 20px;
     border-radius:25px;
-    color:#ad7189;
+    color:var(--pk-gold);
     font-size:14px;
 }
 
@@ -590,7 +592,7 @@ header p{
 }
 
 .status{
-    color:#ae748c;
+    color:var(--pk-gold);
     font-size:14px;
     min-height:22px;
     margin:8px;
@@ -666,14 +668,14 @@ header p{
 
 /* 電腦版也讓出左上角 logo 的位置（和手機版一樣，logo 不壓到冰箱） */
 @media(min-width:721px){
-    .fridge-scene{padding-top:140px}
+    .fridge-scene{padding-top:max(200px, calc(1.48vh + 12.29vh + 60px))}
 }
 
 .brand{
     font-family:"Huninn","Chiron GoRound TC","Noto Sans TC",sans-serif;
     font-size:22px;
     letter-spacing:2px;
-    color:#e0607e;
+    color:var(--pk-gold);
     text-shadow:2px 2px 0 #fff;
 }
 .fridge-light{
@@ -718,10 +720,16 @@ header p{
     .fridge-top .fridge-light{font-size:0}
     .fridge-shell{padding:14px 12px}
 }
+/* 白底上的文字用深棕金色 */
+.secondary-btn,.wrapper-label,.scratch-info{color:var(--pk-gold-card)!important}
+.scratch-info{background:#fffaf0!important;border-color:#ead7a8!important}
+.progress-wrap{background:#efe3c4!important}
+.progress{background:linear-gradient(90deg,#f6d58a,#d9a640)!important}
 </style>
   <link rel="stylesheet" href="../blue-tool-theme.css">
   <link rel="stylesheet" href="../site-home-logo.css">
   <script src="../popsicle-art.js"></script>
+<link rel="stylesheet" href="../tool-theme.css?v=gold">
 </head>
 
 <body class="blue-tool-page">
@@ -769,10 +777,6 @@ header p{
 </main>
 
 <main id="drawScreen" class="screen hidden">
-
-    <div class="draw-title" id="drawTitle">你的冰棒</div>
-
-    <div class="draw-subtitle">包裝正在自動撕開……</div>
 
     <div class="stage">
 
@@ -968,8 +972,6 @@ function pickPopsicle(id){
     document.getElementById("fridgeScreen").classList.add("hidden");
     document.getElementById("drawScreen").classList.remove("hidden");
 
-    document.getElementById("drawTitle").textContent=
-        `你選擇了冰棒 ${id}`;
 
     document.getElementById("stickLabel").textContent=
         `選項 ${selectedOption}`;
@@ -1015,7 +1017,44 @@ function pickPopsicle(id){
     },900);
 }
 
+// 效能：每種顏色的冰棒畫好後存起來（形狀都一樣），點冰棒時直接貼上，不用每次重畫和數像素
+const iceCache=new Map();
+let iceBaseCount=null;
 function drawIce(){
+    const key=popColorOf(pickedPopId).join(",");
+    const cached=iceCache.get(key);
+    if(cached){
+        ctx.globalCompositeOperation="source-over";
+        ctx.clearRect(0,0,canvas.width,canvas.height);
+        ctx.drawImage(cached,0,0);
+        initialPixels=iceBaseCount;
+        return;
+    }
+    paintIce();
+    const copy=document.createElement("canvas");
+    copy.width=canvas.width;copy.height=canvas.height;
+    copy.getContext("2d").drawImage(canvas,0,0);
+    iceCache.set(key,copy);
+    iceBaseCount=initialPixels;
+}
+// 頁面閒下來時先把每種顏色畫好（冰櫃畫面時刮刮區是隱藏的，看不到）
+(()=>{
+    const idle=window.requestIdleCallback||((fn)=>setTimeout(fn,300));
+    let n=1;
+    const warm=()=>{
+        if(n>POP_PALETTE.length)return;
+        if(!scratchEnabled&&document.getElementById("drawScreen").classList.contains("hidden")){
+            const keep=pickedPopId;
+            pickedPopId=n++;
+            drawIce();
+            pickedPopId=keep;
+        }
+        idle(warm);
+    };
+    setTimeout(()=>idle(warm),800);
+})();
+
+function paintIce(){
 
     // 手繪風冰棒（參考工具圖示）：圓頂冰棒＋奶油淋醬滴落、粗深色描邊、蠟筆顆粒
     // 冰棒範圍維持 x 75~285、y 35~350，擦拭進度與木棍位置都不受影響

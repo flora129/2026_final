@@ -4,10 +4,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="stylesheet" href="../extended-notebook.css">
-<script src="../extended-notebook.js"></script>
+<link rel="stylesheet" href="../extended-notebook.css?v=gold">
+<script src="../extended-notebook.js?v=audio"></script>
 <title>PickooL｜幸運骰子決定器</title>
 <script src="../page-sync.js"></script>
+<script src="../site-theme.js"></script>
 <script src="../page-loader.js"></script>
 
 <style>
@@ -41,7 +42,7 @@ body{
 }
 
 h1{
-  color:var(--deep);
+  color:var(--pk-gold);
   font-size:30px;
   margin:0 0 8px;
 }
@@ -72,8 +73,8 @@ h1{
   flex:1;
   max-width:210px;
   padding:24px 12px;
-  border:2px solid #f4c5d4;
-  background:#fff4f7;
+  border:2px solid #f5e6c4;
+  background:#fffcf4;
   border-radius:18px;
   color:var(--dark);
   cursor:pointer;
@@ -82,13 +83,13 @@ h1{
 
 .mode-btn:hover{
   transform:translateY(-4px);
-  background:#ffe3ec;
+  background:#fef6e4;
 }
 
 .mode-symbol{
   display:block;
   font-size:42px;
-  color:var(--deep);
+  color:var(--pk-gold);
   font-weight:bold;
   margin-bottom:8px;
 }
@@ -101,8 +102,8 @@ h1{
 .main-btn{
   border:0;
   border-radius:30px;
-  background:linear-gradient(135deg,#ef9eb9,#d87597);
-  color:white;
+  background:linear-gradient(135deg,#f1d89c,#dabb73);
+  color:#6b4a1f;
   font-size:17px;
   font-weight:bold;
   padding:14px 40px;
@@ -181,13 +182,13 @@ h1{
 
 .operator{
   font-size:24px;
-  color:#c69bb1;
+  color:var(--pk-gold);
   font-weight:bold;
 }
 
 .status{
   font-size:14px;
-  color:#b47c94;
+  color:var(--pk-gold);
   min-height:22px;
   margin-top:12px;
 }
@@ -202,14 +203,14 @@ h1{
 
 .result-label{
   font-size:14px;
-  color:#ad8196;
+  color:var(--pk-gold);
   margin-bottom:8px;
 }
 
 .result-number{
   font-size:42px;
   font-weight:bold;
-  color:var(--deep);
+  color:var(--pk-gold);
 }
 
 .result-calculation{
@@ -240,7 +241,7 @@ h1{
 .final-number{
   font-size:48px;
   font-weight:bold;
-  color:var(--deep);
+  color:var(--pk-gold);
   margin:8px 0;
 }
 
@@ -277,11 +278,15 @@ h1{
     transition-duration:.01ms!important;
   }
 }
+
+/* 白色卡片上的金色字：夜晚也用深金色，才看得清楚 */
+.mode-symbol{color:var(--pk-gold-card)!important}
 </style>
   <link rel="stylesheet" href="../blue-tool-theme.css">
   <link rel="stylesheet" href="../site-home-logo.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../tool-theme.css?v=gold">
 </head>
 
 <body class="blue-tool-page">

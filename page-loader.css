@@ -130,7 +130,13 @@
 
 /* ---------- 配色：和進入網站的開場動畫一樣，白天一種、夜晚一種 ---------- */
 /* 各類型只換中間的小插畫與文字，底色統一 */
-.pickme-loader.pl-night { --pl-bg: #1a2550; --pl-ink: #ffe9b8; }
+.pickme-loader.pl-night { --pl-bg: #1d3e60; --pl-ink: #ffe9b8; }   /* 和夜晚主題頁一樣的藍（素色） */
+/* 夜晚：底色上的點點調暗，不要全白那麼明顯 */
+.pickme-loader.pl-night {
+  background-image:
+    radial-gradient(circle at 14px 14px, rgba(200, 214, 255, .16) 0 2.6px, transparent 3.2px),
+    radial-gradient(circle at 40px 36px, rgba(200, 214, 255, .09) 0 2px, transparent 2.6px);
+}
 .pickme-loader.pl-night .pickme-loader-text { text-shadow: 0 2px 0 rgba(0, 0, 0, .35); }
 .pickme-loader.pl-night .pickme-loader-doodle { --pl-ink: #6b5a8f; }
 

@@ -109,17 +109,17 @@
   position: absolute;
   top: 13px;
   left: 20px;
-  color: #e8b2c3;
+  color: #d9bd7d;
   font-size: 20px;
 }
 .pickme-result-title {
-  color: #c77f9a;
+  color: #b58e35;
   font-size: 14px;
   font-weight: bold;
   letter-spacing: 5px;
 }
 .pickme-result-text {
-  color: #b94e78;
+  color: #8c6f29;
   font-size: clamp(20px, 5vw, 32px);
   font-weight: bold;
   line-height: 1.5;
