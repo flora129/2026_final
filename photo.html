@@ -356,6 +356,9 @@ const STICKERS=[
 let mode=null,bg=0,items=[],sel=null,stream=null;
 let shooting=false,counting=false,shots=[],chosen=0,frame=0;
 let stickers=[],stickerSel=-1,strokes=[],penCur=null,penColor='#d7263d';
+let wallKey=KEY;          // 本機存放位置（登入後換成帳號專屬的快取）
+let wallCloud=null;       // 登入後的雲端同步狀態
+let wallDragging=null;    // 正在拖曳的照片：同步進來時先不要動它
 let cur='start',drag=null,wall=load();
 let setting={name:'',buddyName:'',character:[],partner:[]};
 
@@ -368,16 +371,108 @@ const video=document.createElement('video');
 video.muted=true;
 video.playsInline=true;
 
+/* 「我的牆」：沒登入存在這台瀏覽器；登入後每張照片存在雲端 users/{uid}/photos，跨裝置同步 */
+
 function load(){
-try{return JSON.parse(localStorage.getItem(KEY)||'[]')}
+try{return JSON.parse(localStorage.getItem(wallKey)||'[]')}
 catch{return[]}
 }
 
+function recJson(r){
+return JSON.stringify(r,(k,v)=>k==='secret'||k==='liked'?undefined:v);
+}
+
 function save(){
+let ok=true;
 try{
-localStorage.setItem(KEY,JSON.stringify(wall,(k,v)=>k==='secret'?undefined:v));
-return true;
-}catch{return false}
+localStorage.setItem(wallKey,JSON.stringify(wall,(k,v)=>k==='secret'?undefined:v));
+}catch{ok=false}
+if(wallCloud){
+pushWall();
+return true;   // 雲端才是主要存放處，本機快取存不下也沒關係
+}
+return ok;
+}
+
+/* 只把有變動的照片寫到雲端；本機刪掉的照片雲端也刪掉 */
+function pushWall(){
+const {fs,col,synced}=wallCloud;
+const ids=new Set();
+wall.forEach(r=>{
+const id=String(r.id);
+ids.add(id);
+const j=recJson(r);
+if(synced.get(id)===j)return;
+synced.set(id,j);
+fs.setDoc(fs.doc(col,id),JSON.parse(j)).catch(err=>console.warn('照片同步失敗',err));
+});
+[...synced.keys()].forEach(id=>{
+if(ids.has(id))return;
+synced.delete(id);
+fs.deleteDoc(fs.doc(col,id)).catch(err=>console.warn('照片刪除同步失敗',err));
+});
+}
+
+async function startWallSync(){
+if(!isLoggedIn())return;
+try{
+await cloudInit();
+const u=await cloud.fb.waitForUser();
+if(!u||!isLoggedIn())return;
+const fs=cloud.fs;
+const col=fs.collection(cloud.db,'users',u.uid,'photos');
+
+// 這台瀏覽器之前存的照片：第一次同步時搬進帳號
+const migKey='pickool_photo_wall_migrated:'+u.uid;
+let legacy=[];
+if(!localStorage.getItem(migKey)){
+try{legacy=JSON.parse(localStorage.getItem(KEY)||'[]')}catch{}
+}
+
+wallKey='pickool_photo_wall:'+u.uid;
+wallCloud={fs,col,uid:u.uid,synced:new Map()};
+const cached=load();
+if(cached.length){
+wall=cached;
+if(!$('#modal').classList.contains('on'))renderWalls();
+}
+
+let first=true;
+fs.onSnapshot(col,snap=>{
+const remote=snap.docs.map(d=>d.data()).filter(r=>r&&r.id!=null).sort((a,b)=>a.id-b.id);
+wallCloud.synced=new Map(remote.map(r=>[String(r.id),recJson(r)]));
+// 合併進現有的照片物件（保留正在打開、拖曳中的那張）
+const byId=new Map(wall.map(r=>[String(r.id),r]));
+const next=remote.map(r=>{
+const old=byId.get(String(r.id));
+if(!old)return r;
+if(old!==wallDragging){
+const keep={secret:old.secret,liked:old.liked};
+Object.keys(old).forEach(k=>{if(!(k in r))delete old[k]});
+Object.assign(old,r,keep);
+}
+return old;
+});
+wall=next;
+if(first){
+first=false;
+if(legacy.length){
+const have=new Set(wall.map(r=>String(r.id)));
+legacy.forEach(r=>{if(!have.has(String(r.id)))wall.push(r)});
+wall.sort((a,b)=>a.id-b.id);
+}
+localStorage.setItem(migKey,'1');
+if(legacy.length)localStorage.removeItem(KEY);
+save();
+}
+try{localStorage.setItem(wallKey,JSON.stringify(wall,(k,v)=>k==='secret'?undefined:v))}catch{}
+if(!$('#modal').classList.contains('on')&&!wallDragging)renderWalls();
+},err=>{
+console.warn('我的牆同步失敗',err);
+});
+}catch(err){
+console.warn('我的牆無法同步',err);
+}
 }
 
 function sleep(ms){return new Promise(r=>setTimeout(r,ms))}
@@ -1819,6 +1914,7 @@ moved:false
 if(mine){
 d.classList.add('drag');
 d.setPointerCapture(e.pointerId);
+wallDragging=r;
 }
 });
 
@@ -1844,12 +1940,19 @@ d.addEventListener('pointerup',()=>{
 if(!st)return;
 
 d.classList.remove('drag');
+wallDragging=null;
 
 const moved=st.moved;
 st=null;
 
 if(mine&&moved)save();
 else openModal(r,mine);
+});
+
+d.addEventListener('pointercancel',()=>{
+d.classList.remove('drag');
+wallDragging=null;
+st=null;
 });
 
 return d;
@@ -1999,6 +2102,7 @@ wall.forEach(w=>{if(w.cloudId&&w.secret&&!photoKeys()[w.cloudId])setPhotoKey(w.c
 save();
 renderWalls();
 listenPublic();
+startWallSync();
 go('start');
 
 })();

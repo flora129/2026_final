@@ -312,6 +312,33 @@ export async function watchFriendships(cb, onError) {
 
 export function currentUid() { return auth.currentUser?.uid || ''; }
 
+/* 等 Firebase 確認登入狀態（換裝置、重新整理時要一點時間還原），最多等 timeout 毫秒 */
+export async function waitForUser(timeout = 8000) {
+  await ready;
+  if (auth.currentUser) return auth.currentUser;
+  return new Promise((resolve) => {
+    const off = auth.onAuthStateChanged((u) => { if (u) { off(); resolve(u); } });
+    setTimeout(() => { off(); resolve(auth.currentUser); }, timeout);
+  });
+}
+
+/* 好友列用：每個聊天室最新的一則訊息 */
+export async function watchLastMessage(otherUid, cb, onError) {
+  const { fs, db, me } = await store();
+  if (!me) throw needLogin();
+  const q = fs.query(
+    fs.collection(db, 'chats', [me.uid, otherUid].sort().join('_'), 'messages'),
+    fs.orderBy('createdAt', 'desc'),
+    fs.limit(1),
+  );
+  return fs.onSnapshot(q, (snap) => {
+    const d = snap.docs[0];
+    if (!d) return cb(null);
+    const x = d.data({ serverTimestamps: 'estimate' });
+    cb({ text: x.text || '', mine: x.from === me.uid, at: x.createdAt?.toMillis?.() || Date.now() });
+  }, onError);
+}
+
 // ---- 聊天室：chats/{兩人的 uid 排序後用 _ 連起來}/messages ----
 // 只有已經成為好友的兩個人能讀寫；reactions 是 { uid: 心情符號代號 }，每個人只能改自己的
 const chatId = (a, b) => [a, b].sort().join('_');
@@ -331,24 +358,28 @@ export async function watchChat(otherUid, cb, onError) {
         id: d.id,
         from: x.from,
         mine: x.from === me.uid,
-        text: x.text,
+        text: x.text || '',
         at: x.createdAt?.toMillis?.() || Date.now(),
         reactions: x.reactions || {},
+        replyTo: x.replyTo || null,
         pending: d.metadata.hasPendingWrites,
       };
     }));
   }, onError);
 }
 
-export async function sendMessage(otherUid, text) {
+/* 傳訊息：可以附上回覆的訊息 */
+export async function sendMessage(otherUid, text, extra = {}) {
   const { fs, db, me } = await store();
   if (!me) throw needLogin();
-  await fs.addDoc(fs.collection(db, 'chats', chatId(me.uid, otherUid), 'messages'), {
+  const data = {
     from: me.uid,
-    text: String(text).slice(0, 500),
+    text: String(text || '').slice(0, 500),
     createdAt: fs.serverTimestamp(),
     reactions: {},
-  });
+  };
+  if (extra.replyTo) data.replyTo = extra.replyTo;
+  await fs.addDoc(fs.collection(db, 'chats', chatId(me.uid, otherUid), 'messages'), data);
 }
 
 /* 對訊息表達心情；key 傳空字串就是收回 */
@@ -358,6 +389,13 @@ export async function reactMessage(otherUid, messageId, key) {
   await fs.updateDoc(fs.doc(db, 'chats', chatId(me.uid, otherUid), 'messages', messageId), {
     [`reactions.${me.uid}`]: key ? key : fs.deleteField(),
   });
+}
+
+/* 收回訊息（不限時間） */
+export async function unsendMessage(otherUid, message) {
+  const { fs, db, me } = await store();
+  if (!me) throw needLogin();
+  await fs.deleteDoc(fs.doc(db, 'chats', chatId(me.uid, otherUid), 'messages', message.id));
 }
 
 // 給 cloud-sync.js（Firestore 跨裝置同步）共用同一個 Firebase 實例

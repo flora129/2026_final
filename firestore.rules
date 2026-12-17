@@ -67,7 +67,7 @@ service cloud.firestore {
         && (resource.data.from == request.auth.uid || resource.data.to == request.auth.uid);
     }
 
-    // 聊天室：chats/{uidA_uidB}（兩個 uid 排序後相連）/messages/{id}
+    // 聊天室：chats/{uidA_uidB}（兩個 uid 排序後相連）
     // 只有已經互為好友（friendships 為 accepted）的兩個人能讀寫
     function friendsAccepted(a, b) {
       return (exists(/databases/$(database)/documents/friendships/$(a + '_' + b))
@@ -75,28 +75,41 @@ service cloud.firestore {
           || (exists(/databases/$(database)/documents/friendships/$(b + '_' + a))
                && get(/databases/$(database)/documents/friendships/$(b + '_' + a)).data.status == 'accepted');
     }
+    function chatMember(chat) {
+      return request.auth != null
+        && chat.split('_').size() == 2
+        && request.auth.uid in chat.split('_')
+        && friendsAccepted(chat.split('_')[0], chat.split('_')[1]);
+    }
+    // 七隻動物 × 表情，例如 bear-heart；舊版只有動物名稱也接受
+    function validMood(v) {
+      return v is string && v.matches('(bear|bird|bunny|cat|dog|fox|pingue)(-[a-z0-9]{1,12})?');
+    }
+
     match /chats/{chat}/messages/{mid} {
-      function members() { return chat.split('_'); }
-      function isMember() {
-        return request.auth != null && members().size() == 2 && request.auth.uid in members();
-      }
-      allow read: if isMember() && friendsAccepted(members()[0], members()[1]);
+      allow read: if chatMember(chat);
       // 傳訊息：只能用自己的名義、1～500 字、時間用伺服器時間
-      allow create: if isMember() && friendsAccepted(members()[0], members()[1])
-        && request.resource.data.keys().hasOnly(['from', 'text', 'createdAt', 'reactions'])
+      allow create: if chatMember(chat)
+        && request.resource.data.keys().hasOnly(['from', 'text', 'createdAt', 'reactions', 'replyTo'])
         && request.resource.data.from == request.auth.uid
         && request.resource.data.text is string
         && request.resource.data.text.size() > 0
         && request.resource.data.text.size() <= 500
         && request.resource.data.createdAt == request.time
-        && request.resource.data.reactions == {};
-      // 心情符號：只能改 reactions 裡自己的那一格，而且只能是七種動物之一
-      allow update: if isMember() && friendsAccepted(members()[0], members()[1])
+        && request.resource.data.reactions == {}
+        && (request.resource.data.get('replyTo', null) == null
+            || (request.resource.data.replyTo is map
+                && request.resource.data.replyTo.keys().hasOnly(['id', 'from', 'text'])
+                && request.resource.data.replyTo.text is string
+                && request.resource.data.replyTo.text.size() <= 120));
+      // 心情符號：只能改 reactions 裡自己的那一格
+      allow update: if chatMember(chat)
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['reactions'])
         && request.resource.data.reactions.diff(resource.data.reactions).affectedKeys().hasOnly([request.auth.uid])
         && (!(request.auth.uid in request.resource.data.reactions)
-            || request.resource.data.reactions[request.auth.uid] in ['bear', 'bird', 'bunny', 'cat', 'dog', 'fox', 'pingue']);
-      allow delete: if false;
+            || validMood(request.resource.data.reactions[request.auth.uid]));
+      // 收回：自己的訊息隨時都能收回
+      allow delete: if chatMember(chat) && resource.data.from == request.auth.uid;
     }
 
     // 拍貼留言牆的公共牆：所有人（包含沒登入的人）都看得到、都能發佈
