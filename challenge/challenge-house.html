@@ -54,8 +54,9 @@ body.tool-game-active .pickme-tool-nav{display:none} /* 遊戲進行中不顯示
 body.mobile-playing #mobile-controls{display:block}
 body.touch-device #hint{left:auto;right:12px;bottom:18px;transform:none;max-width:calc(100vw - 170px);white-space:normal;text-align:center;font-size:11px}
 .overlay{
-  position:fixed;inset:0;z-index:10;background:rgba(0,0,0,.94);
+  position:fixed;inset:0;z-index:10;background:rgba(54,85,91,.38);
   display:flex;justify-content:center;align-items:center;padding:20px;
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
 }
 .modal{
   width:min(440px,100%);

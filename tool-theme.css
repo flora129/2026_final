@@ -45,3 +45,17 @@ body::before {
   transform: translateZ(0);
   will-change: transform;
 }
+
+/* 工具開始／教學頁：保留遊戲畫面並加入模糊，但不要變成純色遮罩 */
+:is(
+  #startOverlay,
+  #setupOverlay,
+  #start-screen,
+  #start,
+  .start-overlay,
+  .tutorial-overlay
+) {
+  background: rgba(54, 85, 91, 0.38) !important;
+  backdrop-filter: blur(8px) !important;
+  -webkit-backdrop-filter: blur(8px) !important;
+}

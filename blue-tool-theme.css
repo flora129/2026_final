@@ -9,3 +9,10 @@ body.blue-tool-page {
 .pickme-curtain-loader.pickme-tool-loader .pickme-curtain-wave {
   fill: #aed7dd;
 }
+
+/* 開始／教學畫面統一使用模糊半透明背景 */
+:is(#startOverlay, #setupOverlay, #start-screen, #start, .start-overlay, .tutorial-overlay) {
+  background: rgba(54, 85, 91, 0.38) !important;
+  backdrop-filter: blur(8px) !important;
+  -webkit-backdrop-filter: blur(8px) !important;
+}

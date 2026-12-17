@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="stylesheet" href="../extended-notebook.css?v=rules">
 <script src="../extended-notebook.js?v=rules2"></script>
-<title>PickooL｜3D 螺旋球球決定器</title>
+<title>PickooL｜螺旋球球</title>
 <script src="../page-sync.js"></script>
 <script src="../site-theme.js"></script>
 <script src="../page-loader.js"></script>
@@ -62,6 +62,59 @@ body {
 }
 
 /* 結果視窗 */
+
+.start-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(54, 85, 91, 0.38);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 110;
+    padding: 20px;
+    backdrop-filter: blur(4px);
+}
+
+.start-overlay.hidden {
+    display: none;
+}
+
+.start-card {
+    width: min(420px, 88vw);
+    background: linear-gradient(145deg, #fafeff, #ffeaf1);
+    border: 5px solid white;
+    border-radius: 24px;
+    padding: 28px 24px 24px;
+    text-align: center;
+    color: var(--dark);
+    box-shadow: 0 10px 0 #e0a1b7, 0 18px 35px rgba(40, 73, 80, 0.2);
+    animation: popIn 0.4s ease;
+}
+
+.start-card h1 {
+    margin: 0 0 12px;
+    color: var(--pk-gold);
+    font-size: 26px;
+}
+
+.start-card p {
+    margin: 8px 0;
+    font-size: 15px;
+    line-height: 1.8;
+}
+
+.start-btn {
+    width: 100%;
+    margin-top: 18px;
+    border: 0;
+    border-radius: 999px;
+    padding: 13px 20px;
+    background: linear-gradient(135deg, #efdaa9, #d9bd7d);
+    color: #6b4a1f;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+}
 
 .result-overlay {
     position: fixed;
@@ -141,6 +194,15 @@ body {
 
 <body class="blue-tool-page">
 
+<div class="start-overlay" id="startOverlay">
+    <div class="start-card">
+        <h1>螺旋球球</h1>
+        <p>點一下螢幕讓球球開始沿螺旋滾動，再點一下螢幕停止。</p>
+        <p>球球停在哪一段螺旋道路，就會依該區段決定最終選項。</p>
+        <button class="start-btn" id="startBtn" type="button">開始遊戲</button>
+    </div>
+</div>
+
 <div class="container">
     <div class="scene-wrapper" id="sceneWrapper">
         <canvas id="scene"></canvas>
@@ -171,6 +233,8 @@ const canvas = document.getElementById("scene");
 const sceneWrapper = document.getElementById("sceneWrapper");
 const resultOverlay = document.getElementById("resultOverlay");
 const resultValue = document.getElementById("resultValue");
+const startOverlay = document.getElementById("startOverlay");
+const startBtn = document.getElementById("startBtn");
 
 const SLOT_COUNT = 30;
 
@@ -1131,6 +1195,8 @@ document.addEventListener("pointerdown", (event) => {
         ".extended-page-actions, .topic-page-actions, .extended-notebook-overlay, .topic-notebook-overlay"
     )) return;
 
+    if (startOverlay && startOverlay.classList.contains("hidden") === false) return;
+
     // 結果視窗內的點擊只負責關閉結果
     if (resultOverlay.contains(event.target)) return;
 
@@ -1180,6 +1246,18 @@ resultOverlay.addEventListener("click", () => {
     resetBall();
 
 });
+
+    startBtn.addEventListener("pointerdown", (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+    });
+
+    startBtn.addEventListener("click", (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        startOverlay.classList.add("hidden");
+        startGame();
+    });
 
 
 /* =====================================
