@@ -83,8 +83,8 @@ html.is-night .sparkle{color:#fff1b0;text-shadow:0 0 12px #ffd76a}
 .index-kicker{font:700 10px 'Kalam',cursive;letter-spacing:2px;color:#a18ca8;margin:0 0 5px 3px}.index-heading{font:700 17px 'Kalam',cursive;color:#645c83;margin:0 0 19px 3px;line-height:1.1}.index-heading small{display:block;font:9px 'DM Sans',sans-serif;color:#aaa0b1;letter-spacing:1px;margin-top:5px}
 .bookmarks{display:flex;flex-direction:column;gap:12px;align-items:stretch}
 .bookmark{position:relative;border:0;text-align:left;min-height:49px;padding:8px 7px 8px 11px;border-radius:0 10px 10px 0;background:#f7dce9;box-shadow:2px 3px 0 #e4c4d5;display:flex;align-items:center;gap:7px;transition:transform .25s,box-shadow .25s;isolation:isolate}
-.bookmark:nth-child(2){background:#d9f0eb;box-shadow:2px 3px 0 #beded7}.bookmark:nth-child(3){background:#e6e0f5;box-shadow:2px 3px 0 #d0c7e5}.bookmark:nth-child(4){background:#faedcf;box-shadow:2px 3px 0 #e8d9b6}
-.bookmark:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:#d99ab9}.bookmark:nth-child(2):before{background:#8fc9b8}.bookmark:nth-child(3):before{background:#aa9bd0}.bookmark:nth-child(4):before{background:#d7b86f}
+.bookmark:nth-child(2){background:#d9f0eb;box-shadow:2px 3px 0 #beded7}.bookmark:nth-child(3){background:#e6e0f5;box-shadow:2px 3px 0 #d0c7e5}.bookmark:nth-child(4){background:#faedcf;box-shadow:2px 3px 0 #e8d9b6}.bookmark:nth-child(5){background:#d8e8f8;box-shadow:2px 3px 0 #bdd3ea}
+.bookmark:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:#d99ab9}.bookmark:nth-child(2):before{background:#8fc9b8}.bookmark:nth-child(3):before{background:#aa9bd0}.bookmark:nth-child(4):before{background:#d7b86f}.bookmark:nth-child(5):before{background:#7fa9d6}
 .bookmark .num{font:700 10px 'Kalam',cursive;color:#9b8298}.bookmark .label{font:700 11px 'Kalam',cursive;line-height:1.1;flex:1}.bookmark .symbol{font-size:13px;color:#a18ca8}
 .bookmark.active{transform:translateX(12px);box-shadow:5px 5px 0 #c8b7d0;z-index:2;filter:saturate(1.12)}.bookmark.active:after{content:"";position:absolute;right:-10px;top:0;bottom:0;width:11px;background:inherit;clip-path:polygon(0 0,100% 12%,100% 88%,0 100%)}
 /* center stage */
@@ -138,6 +138,93 @@ html.is-night .sparkle{color:#fff1b0;text-shadow:0 0 12px #ffd76a}
 .profile-mini{border:0;border-radius:8px;background:#e9e3f6;padding:7px 10px;color:#625c84;font-size:10px;font-weight:700;white-space:nowrap;box-shadow:0 2px 0 #d6cdea;cursor:pointer}
 .profile-mini:disabled{opacity:.6;cursor:default}
 .profile-hint{font-weight:400}
+.friends-empty{margin-top:10px;padding:14px;border:1px dashed #d6cdea;border-radius:10px;background:#fffafd;color:#756b91;font-size:11px;font-weight:700;display:grid;gap:10px}
+.friends-empty p{margin:0}
+.friend-search{margin-top:8px}
+#friendCode{font-family:ui-monospace,Menlo,monospace;letter-spacing:.18em;font-weight:700;text-transform:uppercase}
+.friends-title{margin:14px 0 6px;color:#756b91;font-size:11px;font-weight:700}
+.friend-list,#friendResult{display:grid;gap:8px}
+#friendResult:not(:empty){margin:8px 0 4px}
+.friends-none{margin:0;color:#93899b;font-size:10px;line-height:1.6}
+.friend-card{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:6px 10px;padding:8px 10px;border:1px solid #eee2ec;border-radius:12px;background:#fffafd}
+.friend-info{display:grid;gap:2px;min-width:0}
+.friend-info b{color:#4d4b64;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.friend-info span{color:#93899b;font-size:9px}
+.friend-actions{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap}
+@media(max-width:520px){.friend-card{grid-template-columns:auto 1fr}.friend-actions{grid-column:1 / -1}}
+.profile-mini.is-quiet{background:#f3eef3;color:#8b8297;box-shadow:0 2px 0 #e2dae2}
+/* 頭像：跟首頁的帳號頭像同款；待確認的邀請用紅色底 */
+.friend-avatar{position:relative;display:grid;width:52px;aspect-ratio:1;place-items:center;overflow:hidden;border:3px solid #fffdf6;border-radius:50%;background:#f8f3e8;box-shadow:0 2px 0 #315b70,0 4px 10px #19475b40;transition:background .4s}
+.friend-avatar.is-request{background:#f26d6d}
+.friend-avatar.is-waiting{background:#e4e1ea}
+.friend-avatar-character{position:absolute;inset:0;transform:scale(2);transform-origin:center 8%}
+.friend-avatar.is-sm{width:34px;border-width:2px;box-shadow:0 1px 0 #315b70}
+.friend-avatar.is-xs{width:26px;border-width:2px;box-shadow:none}
+.friend-avatar.is-lg{width:76px}
+.friend-card.is-open{cursor:pointer;transition:transform .15s,box-shadow .15s}
+.friend-card.is-open:hover{transform:translateY(-2px);box-shadow:0 4px 10px #a48fb433}
+/* 好友頁 */
+.friend-back,.chat-back{border:0;background:none;color:#756b91;font-family:inherit;font-size:12px;font-weight:700;cursor:pointer;padding:4px 0}
+.fd-stage{position:relative;height:250px;margin:6px auto 0;max-width:280px;border-radius:16px;background:radial-gradient(circle at 50% 70%,#fff3c0 0,#fffafd 70%)}
+.fd-character{position:absolute;left:50%;bottom:6px;height:240px;aspect-ratio:440/590;transform:translateX(-50%)}
+.fd-character img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.fd-partner{position:absolute;right:6%;bottom:6px;height:31%;object-fit:contain;filter:drop-shadow(0 3px 3px #075f8b33)}
+.fd-name{margin:8px 0 10px;text-align:center;color:#4d4b64;font-size:15px}
+.fd-actions{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center}
+.fd-actions .profile-save{cursor:pointer}
+#friendsApp [hidden]{display:none!important}
+/* 聊天室（IG 風格） */
+.chat{position:relative;display:flex;flex-direction:column;height:min(600px,calc(100dvh - 240px));min-height:380px;margin:4px -6px 0;border:1px solid #eee2ec;border-radius:16px;background:#fff;overflow:hidden}
+.chat-head{display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid #f0e8ef;background:#fffafd}
+.chat-back{font-size:22px;line-height:1;padding:0 4px}
+.chat-head b{color:#4d4b64;font-size:13px}
+.chat-body{flex:1;overflow-y:auto;padding:10px 10px 14px;display:flex;flex-direction:column;gap:2px;overscroll-behavior:contain}
+.chat-hint{margin:auto;color:#93899b;font-size:11px;text-align:center}
+.chat-empty{margin:auto;display:grid;justify-items:center;gap:8px;color:#93899b;font-size:12px;font-weight:700}
+.chat-empty p{margin:0}
+.chat-time{margin:10px 0 6px;text-align:center;color:#a79fb3;font-size:10px;font-weight:700}
+.chat-row{position:relative;display:flex;align-items:flex-end;gap:6px;max-width:100%}
+.chat-row.is-start{margin-top:6px}
+.chat-row.is-mine{flex-direction:row-reverse}
+.chat-face{width:26px;flex:none}
+.chat-stack{position:relative;display:flex;flex-direction:column;max-width:72%}
+.chat-row.is-mine .chat-stack{align-items:flex-end}
+.chat-bubble{padding:8px 12px;border-radius:18px;font-size:13px;line-height:1.45;white-space:pre-wrap;word-break:break-word;user-select:text;-webkit-user-select:text}
+.chat-row.is-theirs .chat-bubble{background:#efeef3;color:#262333}
+.chat-row.is-mine .chat-bubble{background:linear-gradient(135deg,#8a5cf6,#4f8ff7);color:#fff}
+.chat-row.is-theirs:not(.is-start) .chat-bubble{border-top-left-radius:6px}
+.chat-row.is-theirs:not(.is-end) .chat-bubble{border-bottom-left-radius:6px}
+.chat-row.is-mine:not(.is-start) .chat-bubble{border-top-right-radius:6px}
+.chat-row.is-mine:not(.is-end) .chat-bubble{border-bottom-right-radius:6px}
+.chat-bubble.is-pending{opacity:.6}
+.chat-reacts{display:flex;align-items:center;gap:1px;margin-top:-6px;padding:2px 5px;border:2px solid #fff;border-radius:99px;background:#efeef3;cursor:pointer;z-index:1;align-self:flex-start}
+.chat-row.is-mine .chat-reacts{align-self:flex-end}
+.chat-reacts .mood{width:20px}
+.chat-react-count{margin-left:2px;color:#6a6278;font-size:10px;font-weight:700}
+.chat-react-btn{flex:none;width:26px;height:26px;margin-bottom:2px;border:0;border-radius:50%;background:none;color:#b3a9c0;cursor:pointer;opacity:0;transition:opacity .15s}
+.chat-react-btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.chat-row:hover .chat-react-btn,.chat-react-btn:focus-visible{opacity:1}
+@media(hover:none){.chat-react-btn{display:none}}
+.chat-input{display:flex;gap:8px;align-items:center;margin:8px;padding:4px 4px 4px 14px;border:1px solid #e6d9e5;border-radius:99px;background:#fffafd}
+.chat-input input{flex:1;min-width:0;border:0;background:none;font:inherit;font-size:13px;color:#4d4b64;outline:none;padding:6px 0}
+.chat-input button{border:0;background:none;color:#4f8ff7;font-weight:700;font-size:13px;padding:6px 10px;cursor:pointer}
+.chat-input button:disabled{color:#c9c1d4;cursor:default}
+/* 心情符號：slot 動物＋表情記號 */
+.mood{position:relative;display:inline-block;width:30px;aspect-ratio:1;flex:none}
+.mood img{position:absolute;inset:8%;width:84%;height:84%;object-fit:contain}
+.mood svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.chat-picker{position:absolute;z-index:6;display:flex;gap:2px;padding:5px 6px;border-radius:99px;background:#fff;box-shadow:0 6px 20px #3f2a5a33,0 0 0 1px #eee2ec}
+.chat-picker[hidden]{display:none}
+.chat-picker button{display:grid;place-items:center;width:38px;height:38px;border:0;border-radius:50%;background:none;cursor:pointer;transition:transform .15s,background .15s}
+.chat-picker button:hover{transform:translateY(-4px) scale(1.18)}
+.chat-picker button.on{background:#efe7ff}
+.chat-picker .mood{width:32px}
+.chat-picker button:hover .mood svg{animation:mood-pop .5s ease}
+@keyframes mood-pop{0%{transform:scale(.6)}60%{transform:scale(1.15)}100%{transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){.chat-picker button:hover .mood svg{animation:none}}
+.friend-avatar-character img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:contain}
+.invite-field{margin-top:10px}
+.invite-field input{font-family:ui-monospace,Menlo,monospace;letter-spacing:.18em;font-weight:700;color:#4d4b64!important}
 .account-actions{display:grid;gap:6px;margin-top:14px;padding-top:12px;border-top:1px dashed #d6c8d8}
 .account-action-row{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px}
 .account-action-row b{display:block;color:#756b91;font-size:10px}
@@ -303,6 +390,7 @@ html.is-night .index-book{box-shadow:0 4px 0 #0a0f2a99,0 8px 16px #05081a66}
     <button class="bookmark" data-page="stats"><span class="label">Character</span></button>
     <button class="bookmark" data-page="moves"><span class="label">Partner</span></button>
     <button class="bookmark" data-page="details"><span class="label">Favorite</span></button>
+    <button class="bookmark" data-page="friends"><span class="label">Friends</span></button>
    </nav>
   </aside>
   <section class="center">
@@ -322,6 +410,10 @@ html.is-night .index-book{box-shadow:0 4px 0 #0a0f2a99,0 8px 16px #05081a66}
       <span class="account-initial" id="accountInitial" aria-hidden="true"></span>
       <div class="account-id"><b id="accountName"></b><span id="accountEmail"></span></div>
       <span class="account-method" id="accountMethod"></span>
+     </div>
+     <div class="profile-field invite-field">我的邀請碼
+      <div class="profile-row"><input id="inviteCode" type="text" readonly placeholder="分配中…" aria-label="我的邀請碼"><button class="profile-mini" id="inviteCopy" type="button" disabled>複製</button></div>
+      <p class="profile-hint" id="inviteHint">每個帳號專屬一組，無法更改。</p>
      </div>
      <form class="profile-form" id="profileForm">
       <label class="profile-field">暱稱<input id="profileName" type="text" autocomplete="nickname" maxlength="20" required></label>
@@ -375,6 +467,46 @@ html.is-night .index-book{box-shadow:0 4px 0 #0a0f2a99,0 8px 16px #05081a66}
     </div>
    </section>
    <section class="tab-page" id="details"><h2 class="subheading">Favorite</h2><div id="favoriteContent"></div></section>
+   <section class="tab-page" id="friends"><h2 class="subheading">Friends</h2>
+    <div id="friendsApp">
+     <div id="friendsHome">
+     <form class="friend-search" id="friendSearch" autocomplete="off">
+      <label class="profile-field">用邀請碼加好友
+       <div class="profile-row"><input id="friendCode" type="text" inputmode="latin" maxlength="8" placeholder="輸入 8 碼邀請碼" aria-label="好友的邀請碼"><button class="profile-mini" type="submit">搜尋</button></div>
+      </label>
+     </form>
+     <p class="profile-message" id="friendMsg" role="status" aria-live="polite"></p>
+     <div id="friendResult"></div>
+     <h3 class="friends-title">好友</h3>
+     <div class="friend-list" id="friendList"><p class="friends-none">載入中…</p></div>
+     </div>
+     <!-- 好友頁：角色＋小夥伴 -->
+     <div class="friend-detail" id="friendDetail" hidden>
+      <button class="friend-back" id="fdBack" type="button">‹ 好友</button>
+      <div class="fd-stage" id="fdStage"></div>
+      <h3 class="fd-name" id="fdName"></h3>
+      <div class="fd-actions">
+       <button class="profile-save" id="fdChat" type="button">聊天室</button>
+       <button class="profile-mini is-quiet" id="fdRemove" type="button">刪除好友</button>
+      </div>
+      <p class="profile-message" id="fdMsg" role="status" aria-live="polite"></p>
+     </div>
+     <!-- 即時聊天室 -->
+     <div class="chat" id="friendChat" hidden>
+      <header class="chat-head">
+       <button class="chat-back" id="chatBack" type="button" aria-label="回到好友頁">‹</button>
+       <span id="chatFace"></span>
+       <b id="chatName"></b>
+      </header>
+      <div class="chat-body" id="chatBody" aria-live="polite"></div>
+      <form class="chat-input" id="chatForm" autocomplete="off">
+       <input id="chatText" type="text" maxlength="500" placeholder="傳送訊息…" aria-label="訊息">
+       <button id="chatSend" type="submit" disabled>傳送</button>
+      </form>
+      <div class="chat-picker" id="chatPicker" role="menu" aria-label="選擇心情" hidden></div>
+     </div>
+    </div>
+   </section>
   </div></aside>
  </main>
 </div>
@@ -407,6 +539,35 @@ function renderAccount(user=Auth.user()){
   $('accountMethod').textContent=user.provider==='google.com'?'Google 登入':'Email 登入';
 }
 renderAccount(profileUser);
+// 邀請碼：先顯示快取，再向雲端確認（舊帳號第一次打開時會自動分配）
+function showInvite(code){
+  $('inviteCode').value=code||'';
+  $('inviteCopy').disabled=!code;
+}
+if(profileUser?.email){
+  showInvite(Auth.cachedInviteCode());
+  Auth.inviteCode().then(code=>{
+    if(code)return showInvite(code);
+    if(!$('inviteCode').value){
+      $('inviteCode').placeholder='請重新登入';
+      $('inviteHint').textContent='登入狀態已過期，重新登入後就會顯示邀請碼。';
+    }
+  }).catch(err=>{
+    console.warn('邀請碼讀取失敗',err);
+    if(!$('inviteCode').value){
+      $('inviteCode').placeholder='暫時無法取得';
+      $('inviteHint').textContent='邀請碼暫時無法取得，請稍後重新整理。';
+    }
+  });
+}
+$('inviteCopy').addEventListener('click',async()=>{
+  const code=$('inviteCode').value;
+  if(!code)return;
+  try{await navigator.clipboard.writeText(code)}
+  catch{$('inviteCode').select();document.execCommand('copy')}
+  $('inviteCopy').textContent='已複製';
+  setTimeout(()=>{$('inviteCopy').textContent='複製'},1500);
+});
 // 登出前先確認
 const logoutDialog=$('logoutDialog');
 async function doLogout(){
@@ -569,6 +730,7 @@ profileForm.addEventListener('submit',async event=>{
     $('profileName').value=updated.name;
     $('profileBuddyName').value=updated.buddyName||'';
     renderAccount(updated);
+    window.dispatchEvent(new CustomEvent('pickme:profile-saved'));
     profileMessage.dataset.state='success';
     profileMessage.textContent='已儲存。';
   }catch(error){
@@ -736,6 +898,7 @@ window.addEventListener('storage',event=>{
 });
 </script>
 <script src="character-appearance.js"></script>
+<script src="friends.js" defer></script>
 <script src="token-economy.js"></script>
 <script src="character-customizer.js"></script>
 <script src="site-home-logo.js"></script>

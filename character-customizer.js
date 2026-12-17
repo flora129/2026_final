@@ -327,6 +327,7 @@
       dirty = false;
       saveButton.disabled = true;
       setStatus('角色造型已儲存。', 'success');
+      window.dispatchEvent(new CustomEvent('pickme:character-saved'));
     } catch {
       setStatus('儲存失敗，請確認瀏覽器允許此網站使用本機儲存空間。', 'error');
     }

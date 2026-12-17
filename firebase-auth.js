@@ -192,5 +192,173 @@ export const updateName = wrap(async (name) => {
 
 export const logout = wrap(async () => { await signOut(auth); });
 
+// ---- 邀請碼：每個帳號一組，第一次需要時分配，之後永遠不變 ----
+// 存在 Firestore 的 invites/{uid}（自己的邀請碼）和 inviteCodes/{code}（反查是誰的，確保不重複），
+// 安全規則只允許「建立一次」，不能修改或刪除。
+const FS_URL = 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
+const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';   // 拿掉容易看錯的 I、O、0、1
+function makeInviteCode() {
+  const a = new Uint32Array(8);
+  crypto.getRandomValues(a);
+  return [...a].map((n) => CODE_CHARS[n % CODE_CHARS.length]).join('');
+}
+export async function ensureInviteCode() {
+  await ready;
+  const user = auth.currentUser;
+  if (!user) return '';
+  const fs = await import(FS_URL);
+  const db = fs.getFirestore(app);
+  const mine = fs.doc(db, 'invites', user.uid);
+  const snap = await fs.getDoc(mine);
+  if (snap.exists()) return snap.data().code;
+  for (let i = 0; i < 6; i++) {
+    const code = makeInviteCode();
+    const result = await fs.runTransaction(db, async (t) => {
+      const again = await t.get(mine);
+      if (again.exists()) return again.data().code;       // 別的分頁剛好先分配好了
+      const taken = await t.get(fs.doc(db, 'inviteCodes', code));
+      if (taken.exists()) return '';                      // 撞號：換一組再試
+      t.set(fs.doc(db, 'inviteCodes', code), { uid: user.uid });
+      t.set(mine, { code, createdAt: fs.serverTimestamp() });
+      return code;
+    });
+    if (result) return result;
+  }
+  throw new Error('邀請碼分配失敗，請稍後再試。');
+}
+
+// ---- 好友 ----
+// profiles/{uid}：給好友看的公開資料（暱稱、目前的頭像造型）
+// friendships/{from_to}：好友邀請；對方按「確定添加好友」後 status 變成 accepted
+async function store() {
+  await ready;
+  const fs = await import(FS_URL);
+  return { fs, db: fs.getFirestore(app), me: auth.currentUser };
+}
+function needLogin() {
+  const e = new Error('請先登入。');
+  e.code = 'pickool/need-login';
+  return e;
+}
+
+export async function publishProfile(name, avatar, partner = '') {
+  const { fs, db, me } = await store();
+  if (!me) return;
+  await fs.setDoc(fs.doc(db, 'profiles', me.uid), {
+    name: String(name || '').slice(0, 40),
+    avatar: avatar || {},
+    partner: String(partner || '').slice(0, 20),
+    updatedAt: fs.serverTimestamp(),
+  });
+}
+
+const profileCache = new Map();
+export async function getProfile(uid, fresh = false) {
+  if (!fresh && profileCache.has(uid)) return profileCache.get(uid);
+  const { fs, db } = await store();
+  const snap = await fs.getDoc(fs.doc(db, 'profiles', uid));
+  const p = snap.exists() ? { uid, ...snap.data() } : { uid, name: '', avatar: {} };
+  profileCache.set(uid, p);
+  return p;
+}
+
+export async function findByInviteCode(code) {
+  const { fs, db, me } = await store();
+  if (!me) throw needLogin();
+  const snap = await fs.getDoc(fs.doc(db, 'inviteCodes', String(code).trim().toUpperCase()));
+  if (!snap.exists()) return null;
+  const uid = snap.data().uid;
+  profileCache.delete(uid);
+  return { ...(await getProfile(uid)), self: uid === me.uid };
+}
+
+export async function sendFriendRequest(toUid) {
+  const { fs, db, me } = await store();
+  if (!me) throw needLogin();
+  await fs.setDoc(fs.doc(db, 'friendships', `${me.uid}_${toUid}`), {
+    from: me.uid, to: toUid, status: 'pending', createdAt: fs.serverTimestamp(),
+  });
+}
+
+export async function acceptFriend(id) {
+  const { fs, db, me } = await store();
+  if (!me) throw needLogin();
+  await fs.updateDoc(fs.doc(db, 'friendships', id), { status: 'accepted', acceptedAt: fs.serverTimestamp() });
+}
+
+export async function removeFriendship(id) {
+  const { fs, db, me } = await store();
+  if (!me) throw needLogin();
+  await fs.deleteDoc(fs.doc(db, 'friendships', id));
+}
+
+/* 即時監聽和自己有關的好友關係：cb([{ id, uid(對方), status, incoming }]) */
+export async function watchFriendships(cb, onError) {
+  const { fs, db, me } = await store();
+  if (!me) throw needLogin();
+  const col = fs.collection(db, 'friendships');
+  const parts = { in: [], out: [] };
+  const emit = () => cb([...parts.in, ...parts.out]);
+  const listen = (field, key, incoming) => fs.onSnapshot(fs.query(col, fs.where(field, '==', me.uid)), (snap) => {
+    parts[key] = snap.docs.map((d) => {
+      const x = d.data();
+      return { id: d.id, uid: incoming ? x.from : x.to, status: x.status, incoming, t: x.createdAt?.toMillis?.() || 0 };
+    });
+    emit();
+  }, onError);
+  const a = listen('to', 'in', true), b = listen('from', 'out', false);
+  return () => { a(); b(); };
+}
+
+export function currentUid() { return auth.currentUser?.uid || ''; }
+
+// ---- 聊天室：chats/{兩人的 uid 排序後用 _ 連起來}/messages ----
+// 只有已經成為好友的兩個人能讀寫；reactions 是 { uid: 心情符號代號 }，每個人只能改自己的
+const chatId = (a, b) => [a, b].sort().join('_');
+
+export async function watchChat(otherUid, cb, onError) {
+  const { fs, db, me } = await store();
+  if (!me) throw needLogin();
+  const q = fs.query(
+    fs.collection(db, 'chats', chatId(me.uid, otherUid), 'messages'),
+    fs.orderBy('createdAt'),
+    fs.limitToLast(300),
+  );
+  return fs.onSnapshot(q, (snap) => {
+    cb(snap.docs.map((d) => {
+      const x = d.data({ serverTimestamps: 'estimate' });
+      return {
+        id: d.id,
+        from: x.from,
+        mine: x.from === me.uid,
+        text: x.text,
+        at: x.createdAt?.toMillis?.() || Date.now(),
+        reactions: x.reactions || {},
+        pending: d.metadata.hasPendingWrites,
+      };
+    }));
+  }, onError);
+}
+
+export async function sendMessage(otherUid, text) {
+  const { fs, db, me } = await store();
+  if (!me) throw needLogin();
+  await fs.addDoc(fs.collection(db, 'chats', chatId(me.uid, otherUid), 'messages'), {
+    from: me.uid,
+    text: String(text).slice(0, 500),
+    createdAt: fs.serverTimestamp(),
+    reactions: {},
+  });
+}
+
+/* 對訊息表達心情；key 傳空字串就是收回 */
+export async function reactMessage(otherUid, messageId, key) {
+  const { fs, db, me } = await store();
+  if (!me) throw needLogin();
+  await fs.updateDoc(fs.doc(db, 'chats', chatId(me.uid, otherUid), 'messages', messageId), {
+    [`reactions.${me.uid}`]: key ? key : fs.deleteField(),
+  });
+}
+
 // 給 cloud-sync.js（Firestore 跨裝置同步）共用同一個 Firebase 實例
 export { app, auth, ready };

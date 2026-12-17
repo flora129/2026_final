@@ -136,6 +136,30 @@
       localStorage.setItem(K_SESSION, JSON.stringify(session));
       return session;
     },
+    /* 好友功能等需要直接用 Firebase 的頁面 */
+    cloud() {
+      return firebase();
+    },
+    /* 邀請碼：每個帳號一組、不能更改。先回傳本機快取，再向雲端確認（沒有就分配一組） */
+    cachedInviteCode() {
+      const s = this.user();
+      return s?.uid ? (read('pickool_invite_codes', {})[s.uid] || '') : '';
+    },
+    async inviteCode() {
+      const s = this.user();
+      if (!s?.uid) return '';
+      const fb = await firebase();
+      const code = await fb.ensureInviteCode();
+      if (code && this.user()?.uid === s.uid) {
+        const all = read('pickool_invite_codes', {});
+        all[s.uid] = code;
+        localStorage.setItem('pickool_invite_codes', JSON.stringify(all));
+      }
+      return code;
+    },
+    _assignInvite() {
+      this.inviteCode().catch((e) => console.warn('[PickooL] 邀請碼分配失敗：', e));
+    },
     /* 檢查信箱網域是否真的能收信（查 DNS 的 MX 紀錄）。只送出網域，不送出完整 Email。
        查不到結果（例如沒網路）時不擋，交給確認信把關。 */
     async checkEmailDomain(email) {
@@ -195,7 +219,9 @@
         localStorage.setItem(K_USERS, JSON.stringify(users));
       }
       localStorage.removeItem('pickool_signup');
-      return this._start(user, name);
+      const session = this._start(user, name);
+      this._assignInvite();                 // 註冊完成就分配邀請碼
+      return session;
     },
     async setPassword(pw) {
       const fb = await firebase();
@@ -209,7 +235,9 @@
     async login(email, pw) {
       const fb = await firebase();
       try {
-        return this._start(await fb.login(email.trim(), pw));
+        const session = this._start(await fb.login(email.trim(), pw));
+        this._assignInvite();
+        return session;
       } catch (error) {
         // 舊版只存在這台瀏覽器的帳號：密碼正確就自動搬到 Firebase，之後都用 Firebase 登入
         const legacy = read(K_USERS, {})[norm(email)];
@@ -228,7 +256,9 @@
     },
     async loginWithGoogle() {
       const fb = await firebase();
-      return this._start(await fb.loginWithGoogle());
+      const session = this._start(await fb.loginWithGoogle());
+      this._assignInvite();                 // 第一次用 Google 登入＝註冊
+      return session;
     },
     /* 登入頁一打開就呼叫：先載入 Firebase，按 Google 登入時彈出視窗才不會被瀏覽器擋 */
     prepare() {
@@ -237,7 +267,11 @@
     /* 登入頁用：偵測到 Google 已經登入（但彈出視窗的結果沒傳回來）時，直接當作登入成功 */
     watchGoogle(cb) {
       return firebase().then((fb) => fb.watchGoogleSignIn((u) => {
-        if (!this.user()?.uid) cb(this._start(u));
+        if (!this.user()?.uid) {
+          const session = this._start(u);
+          this._assignInvite();
+          cb(session);
+        }
       })).catch(() => {});
     },
     async resetPassword(email) {

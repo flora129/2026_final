@@ -86,20 +86,34 @@ object-fit:contain;
 pointer-events:none;
 }
 
+/* 第五步：底色、貼紙、畫筆三區 */
+.deco-sec{padding:12px 0;border-top:2px dashed var(--line)}
+.deco-sec:first-of-type{border-top:0;padding-top:4px}
+.deco-sec h3{margin:0 0 8px;font-size:16px;font-weight:900}
+.swatches{gap:8px}
+#penColors{gap:6px}
+#frames{gap:8px}
+#penColors button{width:28px;height:28px;border-radius:50%;border:2px solid var(--ink);padding:0;cursor:pointer}
+#penColors button.on,.color-custom.on{outline:3px solid var(--acc);outline-offset:2px}
+.color-custom{width:30px;height:30px;border-radius:50%;overflow:hidden;border:2px solid var(--ink);cursor:pointer;display:inline-block;background:conic-gradient(red,yellow,lime,cyan,blue,magenta,red)}
+#frameCustom{width:38px;height:38px;border-width:3px}
+.color-custom input{opacity:0;width:100%;height:100%;cursor:pointer;border:0;padding:0}
+.size-row{margin-top:10px;gap:10px;font-weight:700}
+.size-row input{flex:1;max-width:260px;accent-color:var(--acc)}
+.size-row input:disabled{opacity:.4}
+
 /* 復原、重做 */
 .history-tools{display:flex;justify-content:flex-end;gap:8px;margin-top:10px}
 .history-btn{width:42px;height:42px;display:grid;place-items:center;border:2px solid var(--ink);border-radius:9px;background:var(--card);color:var(--ink);cursor:pointer;padding:0}
 .history-btn svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .history-btn:disabled{opacity:.35;cursor:not-allowed}
 
-.wall{position:relative;height:560px;border:4px solid var(--ink);border-radius:8px;overflow:hidden;background:radial-gradient(var(--cork2) 1.5px,transparent 2px) 0 0/14px 14px,var(--cork);touch-action:none}
+.wall{position:relative;min-height:560px;border:4px solid var(--ink);border-radius:8px;overflow:hidden;background:radial-gradient(var(--cork2) 1.5px,transparent 2px) 0 0/14px 14px,var(--cork);touch-action:none}
 .pin{position:absolute;width:132px;cursor:grab;user-select:none}
 .pin img{display:block;width:100%;height:auto;box-shadow:0 5px 10px #0005;pointer-events:none}
 .pin:before{content:"";position:absolute;top:-12px;left:50%;transform:translateX(-50%);z-index:2;width:14px;height:14px;border-radius:50%;background:#e54b61;border:2px solid #fff;box-shadow:0 2px 3px #0005}
 .pin .tag{position:absolute;right:-6px;bottom:-8px;background:var(--ink);color:var(--bg);font-size:11px;font-weight:700;border-radius:99px;padding:0 8px}
 .pin.drag{cursor:grabbing;z-index:9}
-.pin .by{position:absolute;left:50%;bottom:-10px;transform:translateX(-50%);white-space:nowrap;background:var(--card);color:var(--ink);border:2px solid var(--ink);font-size:11px;font-weight:700;border-radius:99px;padding:0 8px}
-#mBy{font-weight:700;margin:8px 0 0}
 .empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;color:#fffdf7;font-weight:700;text-shadow:0 1px 3px #0009}
 .modal{position:fixed;inset:0;background:#0a0c2899;display:none;place-items:center;padding:16px;z-index:20}
 .modal.on{display:grid}
@@ -164,7 +178,7 @@ pointer-events:none;
 </div>
 
 <div class="panel step" data-s="shoot">
-<h2>連拍三張</h2>
+<h2 id="shootTitle">連拍三張</h2>
 <button class="btn main" id="shootBtn">開始拍攝</button>
 <div class="msg" id="shootMsg"></div>
 <div class="row thumbs" id="taken"></div>
@@ -177,8 +191,32 @@ pointer-events:none;
 
 <div class="panel step" data-s="deco">
 <h2>裝飾照片</h2>
+
+<section class="deco-sec">
+<h3>底色</h3>
+<div class="row swatches">
 <div class="row" id="frames"></div>
+<label class="color-custom" id="frameCustom" title="自訂底色"><input type="color" id="framePick" value="#fff3c4" aria-label="自訂照片底色"></label>
+</div>
+</section>
+
+<section class="deco-sec">
+<h3>貼紙</h3>
 <div class="row pick" id="stks"></div>
+<div class="row size-row">
+<label for="stkSize">尺寸</label>
+<input type="range" id="stkSize" min="0.4" max="3" step="0.05" value="1" disabled>
+</div>
+</section>
+
+<section class="deco-sec">
+<h3>畫筆</h3>
+<input type="checkbox" id="pen" hidden>
+<div class="row swatches">
+<div class="row" id="penColors" role="radiogroup" aria-label="畫筆顏色"></div>
+<label class="color-custom" id="penCustom" title="自訂畫筆顏色"><input type="color" id="penPick" value="#d7263d" aria-label="自訂畫筆顏色"></label>
+</div>
+</section>
 
 <div class="history-tools">
 <button class="history-btn" id="undo" title="復原" aria-label="復原" disabled>
@@ -204,10 +242,7 @@ pointer-events:none;
 <input type="text" id="sign" maxlength="48" readonly>
 <div class="row" style="margin-top:10px">
 <span class="sw">日期：<span id="todayDate"></span></span>
-<label class="sw"><input type="checkbox" id="pen"> 手寫</label>
-<button class="btn" id="clearPen">清除手寫</button>
 </div>
-<p class="hint">開啟手寫後，可在照片下方白色留白處畫字。</p>
 </div>
 
 <div class="panel step" data-s="privacy">
@@ -240,12 +275,10 @@ pointer-events:none;
 </section>
 
 <section id="mine" class="view">
-<p class="hint">拖曳照片換位置，點一下可以改公開設定或取下。</p>
 <div class="wall" id="wallMine"></div>
 </section>
 
 <section id="pub" class="view">
-<p class="hint">這裡只會出現設為「所有人」的照片。點照片可以按愛心。</p>
 <div class="wall" id="wallPub"></div>
 </section>
 </main>
@@ -267,16 +300,19 @@ pointer-events:none;
 </div>
 </div>
 <div id="mView" style="display:none">
-<p id="mBy"></p>
 <div class="row">
 <button class="heart" id="mHeart"></button>
+<button class="btn" id="mPubDel" style="display:none">刪除我的照片</button>
 <button class="btn main" id="mClose2" style="margin-left:auto">關閉</button>
 </div>
+<p class="msg" id="mMsg2"></p>
 </div>
 </div>
 </div>
 
 <script src="auth.js"></script>
+<script src="character-appearance.js"></script>
+<script src="token-economy.js"></script>
 <script>
 (()=>{
 'use strict';
@@ -314,12 +350,12 @@ const STICKERS=[
 {src:'images/slot/dog.png'},
 {src:'images/slot/fox.png'},
 {src:'images/slot/pingue.png'},
-{src:'images/homepage/home-day-logo-object.png'}
+{src:'images/homepage/home-day-logo-object.png',size:84}
 ];
 
 let mode=null,bg=0,items=[],sel=null,stream=null;
 let shooting=false,counting=false,shots=[],chosen=0,frame=0;
-let stickers=[],stickerSel=-1,strokes=[],penCur=null;
+let stickers=[],stickerSel=-1,strokes=[],penCur=null,penColor='#d7263d';
 let cur='start',drag=null,wall=load();
 let setting={name:'',buddyName:'',character:[],partner:[]};
 
@@ -339,7 +375,7 @@ catch{return[]}
 
 function save(){
 try{
-localStorage.setItem(KEY,JSON.stringify(wall));
+localStorage.setItem(KEY,JSON.stringify(wall,(k,v)=>k==='secret'?undefined:v));
 return true;
 }catch{return false}
 }
@@ -416,7 +452,13 @@ setting.partner=collectImages(partnerValue);
 if(!setting.character.length)setting.character=[defaultAvatar('character')];
 if(!setting.partner.length)setting.partner=[defaultAvatar('partner')];
 
+if(isLoggedIn()){
 $('#sign').value=[setting.name,setting.buddyName].filter(Boolean).join(' × ');
+}else{
+const no=+localStorage.getItem(ANON_KEY)||0;
+$('#sign').value=no?anonLabel(no):'使用者（取得編號中）';
+fillAnonSign();
+}
 
 const status=[];
 status.push(u?'已讀取登入設定':'未登入，使用預設角色');
@@ -425,40 +467,129 @@ status.push('Partner 已就緒');
 if($('#memberStatus'))$('#memberStatus').textContent=status.join('／');
 
 buildItems();
+loadFigures();
+}
+
+/* Setting 裡目前存的角色（多層圖疊成一張）和小夥伴 */
+const figures={character:null,partner:null};
+const PARTNER_IDS=['cat','penguin','pink','white','rabbit','bear','fox'];
+
+function loadImg(src){
+return new Promise(res=>{
+const im=new Image();
+im.onload=()=>res(im);
+im.onerror=()=>res(null);
+im.src=src;
+});
+}
+
+/* 裁掉透明邊；half 只留頭到腹部（frac：腹部在身高的比例） */
+function makeFigure(src,frac){
+const w=src.width,h=src.height;
+const d=src.getContext('2d').getImageData(0,0,w,h).data;
+let t=h,b=-1,l=w,r=-1;
+for(let y=0;y<h;y++){
+for(let x=0;x<w;x++){
+if(d[(y*w+x)*4+3]>20){
+if(y<t)t=y;
+if(y>b)b=y;
+if(x<l)l=x;
+if(x>r)r=x;
+}
+}
+}
+if(b<0)return null;
+const crop=(hh)=>{
+const c=document.createElement('canvas');
+c.width=r-l+1;
+c.height=hh;
+c.getContext('2d').drawImage(src,l,t,c.width,hh,0,0,c.width,hh);
+return c;
+};
+// fill：看得到的部分佔原圖高度的比例（用來對照 Setting 舞台的大小比例）
+return{full:crop(b-t+1),half:crop(Math.round((b-t+1)*frac)),fill:(b-t+1)/h};
+}
+
+function toCanvas(images,w,h){
+const c=document.createElement('canvas');
+c.width=w;
+c.height=h;
+const x=c.getContext('2d');
+images.forEach(im=>{if(im)x.drawImage(im,0,0,w,h)});
+return c;
+}
+
+let figureTask=0;
+
+async function loadFigures(){
+const task=++figureTask;
+const A=window.PickMeCharacter;
+let character=null,partner=null;
+
+if(A){
+let state=A.defaults;
+try{
+const saved=localStorage.getItem(A.storageKey());
+if(saved)state=A.normalizeState(JSON.parse(saved));
+}catch{}
+const layers=await Promise.all(A.getLayers(state).map(n=>loadImg('images/character/'+encodeURIComponent(n))));
+const first=layers.find(Boolean);
+if(first)character=makeFigure(toCanvas(layers,first.naturalWidth,first.naturalHeight),.64);
+}
+
+let pid='penguin';
+try{
+const v=localStorage.getItem(window.PickMeWallet?.partnerStorageKey?.()||'pickme_selected_partner');
+if(PARTNER_IDS.includes(v))pid=v;
+}catch{}
+const p=await loadImg('images/partners/'+pid+'.webp');
+if(p)partner=makeFigure(toCanvas([p],p.naturalWidth,p.naturalHeight),.72);
+
+if(task!==figureTask)return;
+figures.character=character;
+figures.partner=partner;
+buildItems();
+}
+
+/* 開鏡頭時：角色在左下、小夥伴在右下，只到腹部、向內傾斜 45 度，固定不能移動 */
+function drawCornerFigures(c){
+if(mode!=='cam')return;
+// 最後一個數字：傾斜後最高點離照片下緣是照片高度的幾分之幾
+[[figures.character,1,.45],[figures.partner,-1,.45/2]].forEach(([fig,dir,top])=>{
+if(!fig)return;
+const im=fig.half;
+const ratio=im.width/im.height;
+const h=W*top/(Math.SQRT1_2*(1+ratio/2));
+const w=h*ratio;
+c.save();
+// 腹部切口的中心放在照片角落，切口剛好落在畫面外
+c.translate(dir>0?0:W,W);
+c.rotate(dir*Math.PI/4);
+c.drawImage(im,-w/2,-h,w,h);
+c.restore();
+});
 }
 
 function buildItems(){
 items=[];
 
-const add=(kind,src,index)=>items.push({
-id:kind+'-'+index,
-kind,src,
-x:kind==='character'?82:248,
-y:198,s:1,f:false,
-rotation:mode==='cam'?Math.PI/6:0
-});
-
-setting.character.forEach((src,i)=>add('character',src,i));
-setting.partner.forEach((src,i)=>add('partner',src,i));
-
-if(!items.length){
-items=[
-{id:'character-placeholder',kind:'character',placeholder:'Character',x:82,y:198,s:1,f:false},
-{id:'partner-placeholder',kind:'partner',placeholder:'Partner',x:248,y:198,s:1,f:false}
-];
+// 不開鏡頭：角色和小夥伴並排站在正中間，腳底對齊，固定不動
+if(mode==='solo'){
+const ground=W; // 腳底貼齊照片最下緣
+const cs=1.8;
+// Setting 舞台上：小夥伴圖高 128px、角色圖高 590px
+// 小夥伴再放大 1.5 倍
+const ps=1.5*(figures.character&&figures.partner?cs*(128/590)*figures.partner.fill/figures.character.fill:cs*.25);
+if(figures.character)items.push({id:'character',kind:'character',img:figures.character.full,x:140,y:ground-W*.4*cs/2,s:cs,f:false,rotation:0});
+if(figures.partner)items.push({id:'partner',kind:'partner',img:figures.partner.full,x:222,y:ground-W*.4*ps/2,s:ps,f:false,rotation:0});
 }
 
-if(mode==='solo')items.forEach(it=>{
-it.x=165;
-it.y=198;
-it.rotation=0;
-});
-
-sel=items[0]||null;
+sel=null;
 syncSel();
 }
 
-function flow(){return FLOW}
+// 不開鏡頭只拍一張，不需要「挑照片」
+function flow(){return mode==='solo'?FLOW.filter(s=>s!=='pick'):FLOW}
 
 function go(s){
 cur=s;
@@ -478,6 +609,8 @@ p.style.display=p.dataset.s===s?'block':'none';
 
 $('#stageBox').style.display=pl?'none':'block';
 $('#polBox').style.display=pl?'block':'none';
+
+$('#shootTitle').textContent=mode==='solo'?'拍一張':'連拍三張';
 
 if(inFlow){
 const f=flow(),i=f.indexOf(s);
@@ -529,7 +662,9 @@ $('#vis').value='private';
 readSetting();
 
 $$('#stks button').forEach(b=>b.classList.remove('on'));
-$$('#frames .fr').forEach((b,i)=>b.classList.toggle('on',i===0));
+markFrame();
+activeSticker=null;
+markPen();
 }
 
 $('#goStart').onclick=()=>{
@@ -543,7 +678,6 @@ if(cur==='mode'){
 stopCam();
 return go('start');
 }
-if(cur==='pick')return go('arrange');
 
 const f=flow();
 go(f[f.indexOf(cur)-1]);
@@ -780,26 +914,7 @@ const imageCache=new Map();
 function drawMember(c,it){
 const height=W*.4*it.s;
 
-if(it.placeholder){
-c.save();
-c.translate(it.x,it.y);
-c.rotate(it.rotation||0);
-c.fillStyle='#fffdf7dd';
-c.strokeStyle='#1d2b64';
-c.lineWidth=3;
-c.beginPath();
-c.roundRect(-48,-height/2,96,height,16);
-c.fill();
-c.stroke();
-c.fillStyle='#1d2b64';
-c.font='bold 14px sans-serif';
-c.textAlign='center';
-c.fillText(it.placeholder,0,5);
-c.restore();
-return;
-}
-
-let im=imageCache.get(it.src);
+let im=it.img||imageCache.get(it.src);
 
 if(!im){
 im=new Image();
@@ -808,14 +923,15 @@ im.src=it.src;
 imageCache.set(it.src,im);
 }
 
-if(!im.complete||!im.naturalWidth)return;
+const iw=im.naturalWidth||im.width,ih=im.naturalHeight||im.height;
+if(!iw||(im instanceof HTMLImageElement&&!im.complete))return;
 
 c.save();
 c.translate(it.x,it.y);
 c.rotate(it.rotation||0);
 c.scale(it.f?-1:1,1);
 
-const ratio=im.naturalWidth/im.naturalHeight;
+const ratio=iw/ih;
 const h=height,w=h*ratio;
 
 c.drawImage(im,-w/2,-h/2,w,h);
@@ -825,6 +941,7 @@ c.restore();
 function render(ring){
 drawCamera(sc);
 
+drawCornerFigures(sc);
 items.forEach(it=>drawMember(sc,it));
 
 if(ring&&sel){
@@ -855,6 +972,7 @@ y:(e.clientY-r.top)*cv.height/r.height
 
 /* 角色拖曳 */
 stage.addEventListener('pointerdown',e=>{
+if(mode==='solo')return;
 const p=pt(e,stage);
 sel=null;
 
@@ -894,8 +1012,10 @@ this.disabled=true;
 $('#prev').disabled=true;
 $('#taken').innerHTML='';
 
-for(let i=0;i<3;i++){
-$('#shootMsg').textContent='第 '+(i+1)+' 張，準備好了嗎？';
+const total=mode==='solo'?1:3;
+
+for(let i=0;i<total;i++){
+$('#shootMsg').textContent=total>1?'第 '+(i+1)+' 張，準備好了嗎？':'準備好了嗎？';
 counting=true;
 
 for(let n=3;n>0;n--){
@@ -928,7 +1048,7 @@ f.style.transition='opacity .5s';
 f.style.opacity=0;
 },60);
 
-if(i<2){
+if(i<total-1){
 $('#shootMsg').textContent='喀嚓！換個姿勢。';
 await sleep(1800);
 }
@@ -938,7 +1058,7 @@ shooting=false;
 this.disabled=false;
 $('#prev').disabled=false;
 chosen=0;
-go('pick');
+go(total>1?'pick':'deco');
 };
 
 function buildThumbs(){
@@ -978,8 +1098,16 @@ $('#todayDate').textContent=dateStr();
 }
 
 /* 拍立得繪製 */
+function customFrame(){
+const hex=$('#framePick').value;
+const n=parseInt(hex.slice(1),16);
+const lum=(.299*(n>>16&255)+.587*(n>>8&255)+.114*(n&255))/255;
+return{bg:hex,ink:lum>.55?'#1d2b64':'#fffdf7',pen:lum>.55?'#d7263d':'#ffd166'};
+}
+
 function drawPol(){
-const F=FR[frame];
+const F=frame==='custom'?customFrame():FR[frame];
+syncStkSize();
 
 pc.fillStyle=F.bg;
 pc.fillRect(0,0,360,480);
@@ -990,7 +1118,7 @@ pc.strokeStyle='#0002';
 pc.lineWidth=1;
 pc.strokeRect(15.5,15.5,329,329);
 
-/* 繪製已放置的圖片貼紙 */
+/* 繪製已放置的圖片貼紙（保持原圖比例） */
 stickers.forEach(s=>{
 let im=imageCache.get(s.src);
 
@@ -1004,7 +1132,8 @@ imageCache.set(s.src,im);
 }
 
 if(im.complete&&im.naturalWidth){
-pc.drawImage(im,s.x-23,s.y-23,46,46);
+const b=stickerBox(s,im);
+pc.drawImage(im,b.x,b.y,b.w,b.h);
 }
 });
 
@@ -1030,17 +1159,28 @@ pc.fillText(line,338,462);
 pc.globalAlpha=1;
 }
 
-pc.strokeStyle=F.pen;
 pc.lineWidth=3;
 pc.lineCap='round';
 pc.lineJoin='round';
 
-strokes.forEach(s=>{
+strokes.forEach(st=>{
+const pts=Array.isArray(st)?st:st.p;
+pc.strokeStyle=Array.isArray(st)?F.pen:st.c;
 pc.beginPath();
-s.forEach((p,i)=>i?pc.lineTo(p.x,p.y):pc.moveTo(p.x,p.y));
-if(s.length===1)pc.lineTo(s[0].x+.1,s[0].y);
+pts.forEach((p,i)=>i?pc.lineTo(p.x,p.y):pc.moveTo(p.x,p.y));
+if(pts.length===1)pc.lineTo(pts[0].x+.1,pts[0].y);
 pc.stroke();
 });
+
+if(cur==='deco'&&activeSticker&&!$('#pen').checked){
+const b=stickerBox(activeSticker,imageCache.get(activeSticker.src));
+pc.save();
+pc.strokeStyle='#d7263d';
+pc.lineWidth=2;
+pc.setLineDash([5,4]);
+pc.strokeRect(b.x-4,b.y-4,b.w+8,b.h+8);
+pc.restore();
+}
 }
 
 /* 復原與重做 */
@@ -1068,6 +1208,7 @@ historyIndex=index;
 const state=JSON.parse(history[historyIndex]);
 stickers=state.stickers;
 strokes=state.strokes;
+activeSticker=null;
 
 penCur=null;
 drawPol();
@@ -1091,12 +1232,23 @@ b.title=f.n;
 
 b.onclick=()=>{
 frame=i;
-$$('#frames .fr').forEach((x,k)=>x.classList.toggle('on',k===i));
+markFrame();
 drawPol();
 };
 
 $('#frames').appendChild(b);
 });
+
+function markFrame(){
+$$('#frames .fr').forEach((x,k)=>x.classList.toggle('on',k===frame));
+$('#frameCustom').classList.toggle('on',frame==='custom');
+}
+
+$('#framePick').oninput=function(){
+frame='custom';
+markFrame();
+drawPol();
+};
 
 /* 圖片貼紙選單 */
 STICKERS.forEach((s,i)=>{
@@ -1117,12 +1269,20 @@ console.warn('貼紙縮圖載入失敗：',s.src);
 
 b.appendChild(im);
 
+// 按一下就把貼紙放到照片中間（並選取它），之後可以拖移、調整大小
 b.onclick=()=>{
-stickerSel=stickerSel===i?-1:i;
-
-$$('#stks button').forEach((x,k)=>{
-x.classList.toggle('on',k===stickerSel);
-});
+const st={
+src:s.src,
+size:s.size||46,
+k:1,
+x:180+(Math.random()*40-20),
+y:180+(Math.random()*40-20)
+};
+stickers.push(st);
+activeSticker=st;
+setPen(false);
+saveHistory();
+drawPol();
 };
 
 $('#stks').appendChild(b);
@@ -1130,48 +1290,129 @@ $('#stks').appendChild(b);
 
 $('#cap').addEventListener('input',drawPol);
 /* 清除手寫 */
-$('#clearPen').onclick=()=>{
-if(!strokes.length)return;
-strokes=[];
-saveHistory();
-drawPol();
+const PEN_COLORS=['#d7263d','#1d2b64','#222222','#ffffff','#ffd166','#ff8fab','#2a9d8f','#6a4c93'];
+
+function markPen(){
+const on=$('#pen').checked;
+$$('#penColors button').forEach(b=>b.classList.toggle('on',on&&b.dataset.c===penColor));
+$('#penCustom').classList.toggle('on',on&&!PEN_COLORS.includes(penColor));
+pol.style.cursor=on?'crosshair':'';
+}
+
+function setPen(on){
+$('#pen').checked=on;
+markPen();
+if(typeof drawPol==='function'&&cur==='deco')drawPol();
+}
+
+PEN_COLORS.forEach(c=>{
+const b=document.createElement('button');
+b.type='button';
+b.dataset.c=c;
+b.style.background=c;
+b.setAttribute('aria-label','手寫顏色 '+c);
+b.onclick=()=>{
+const off=$('#pen').checked&&penColor===c;
+penColor=c;
+setPen(!off);
+};
+$('#penColors').appendChild(b);
+});
+
+$('#penPick').oninput=function(){
+penColor=this.value;
+setPen(true);
 };
 
-/* 貼紙放置、手寫 */
+markPen();
+
+/* 貼紙依原圖比例縮放：最長邊 = size */
+let activeSticker=null;
+
+function stickerBox(s,im){
+const size=(s.size||46)*(s.k||1);
+let w=size,h=size;
+if(im&&im.naturalWidth){
+const r=im.naturalWidth/im.naturalHeight;
+if(r>=1)h=size/r;else w=size*r;
+}
+return{x:s.x-w/2,y:s.y-h/2,w,h};
+}
+
+let stickerDrag=null;
+
+function syncStkSize(){
+const ok=!!activeSticker&&stickers.includes(activeSticker);
+if(!ok)activeSticker=null;
+$('#stkSize').disabled=!ok;
+if(ok)$('#stkSize').value=activeSticker.k||1;
+}
+
+$('#stkSize').oninput=function(){
+if(!activeSticker)return;
+activeSticker.k=+this.value;
+drawPol();
+};
+$('#stkSize').onchange=()=>{if(activeSticker)saveHistory()};
+
+/* 貼紙拖移、手寫 */
 pol.addEventListener('pointerdown',e=>{
 const p=pt(e,pol);
 
-if(cur==='deco'&&stickerSel>=0&&p.x>15&&p.x<345&&p.y>15&&p.y<345){
-const sticker=STICKERS[stickerSel];
-
-stickers.push({
-src:sticker.src,
-x:p.x,
-y:p.y
-});
-
-saveHistory();
-drawPol();
-
-}else if(cur==='write'&&$('#pen').checked&&p.y>=350){
-penCur=[p];
+if(cur==='deco'&&$('#pen').checked){
+penCur={c:penColor,p:[p]};
 strokes.push(penCur);
 pol.setPointerCapture(e.pointerId);
 drawPol();
+}else if(cur==='deco'){
+// 從最上面的貼紙開始找，按到哪張就拖哪張
+for(let i=stickers.length-1;i>=0;i--){
+const s=stickers[i];
+const b=stickerBox(s,imageCache.get(s.src));
+if(p.x>=b.x&&p.x<=b.x+b.w&&p.y>=b.y&&p.y<=b.y+b.h){
+stickers.splice(i,1);
+stickers.push(s);
+activeSticker=s;
+stickerDrag={s,dx:p.x-s.x,dy:p.y-s.y,moved:false};
+pol.setPointerCapture(e.pointerId);
+drawPol();
+return;
+}
+}
+if(activeSticker){
+activeSticker=null;
+drawPol();
+}
 }
 });
 
 pol.addEventListener('pointermove',e=>{
+if(stickerDrag){
+const p=pt(e,pol);
+const d=stickerDrag;
+d.s.x=Math.max(15,Math.min(345,p.x-d.dx));
+d.s.y=Math.max(15,Math.min(345,p.y-d.dy));
+d.moved=true;
+drawPol();
+return;
+}
 if(!penCur)return;
 
 const p=pt(e,pol);
-if(p.y<350)p.y=350;
+p.x=Math.max(0,Math.min(pol.width,p.x));
+p.y=Math.max(0,Math.min(pol.height,p.y));
 
-penCur.push(p);
+penCur.p.push(p);
 drawPol();
 });
 
 function finishPen(){
+if(stickerDrag){
+const moved=stickerDrag.moved;
+stickerDrag=null;
+if(moved)saveHistory();
+return;
+}
 if(!penCur)return;
 penCur=null;
 saveHistory();
@@ -1209,7 +1450,9 @@ import('./firebase-auth.js'),
 import('https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js')
 ]);
 cloud.fs=fs;
+cloud.fb=fb;
 cloud.db=fs.getFirestore(fb.app);
+try{await fb.ready}catch{}
 })();
 cloud.ready.catch(()=>{cloud.ready=null});
 }
@@ -1228,7 +1471,7 @@ return;
 }
 const {collection,query,orderBy,limit,onSnapshot}=cloud.fs;
 onSnapshot(
-query(collection(cloud.db,'publicPhotos'),orderBy('createdAt','desc'),limit(80)),
+query(collection(cloud.db,'publicPhotos'),orderBy('createdAt','desc'),limit(200)),
 snap=>{
 cloud.list=snap.docs.map(d=>({id:d.id,...d.data()})).filter(r=>!r.removed&&r.img);
 cloud.loading=false;
@@ -1253,26 +1496,59 @@ function saveLiked(set){
 try{localStorage.setItem(LIKED_KEY,JSON.stringify([...set]))}catch{}
 }
 
-/* 發布者名稱：有登入用會員名稱；沒登入就領一個流水號「使用者00001」，同一個瀏覽器之後都用同一號 */
-async function authorName(){
-let u=null;
-try{u=window.Auth?.user?.()||null}catch{}
-const name=String(u?.name||u?.displayName||'').trim();
-if(name)return name.slice(0,20);
+/* 發布者：有登入用會員名稱；沒登入就領一個流水號「使用者00001」，同一個瀏覽器之後都用同一號 */
+function isLoggedIn(){
+try{return !!window.Auth?.user?.()}catch{return false}
+}
 
-let no=+localStorage.getItem(ANON_KEY)||0;
-if(!no){
+function anonLabel(no){
+return '使用者'+String(no).padStart(5,'0');
+}
+
+let anonTask=null;
+
+function anonNumber(){
+const saved=+localStorage.getItem(ANON_KEY)||0;
+if(saved)return Promise.resolve(saved);
+if(!anonTask){
+anonTask=(async()=>{
+await cloudInit();
 const {doc,runTransaction}=cloud.fs;
 const ref=doc(cloud.db,'counters','publicAuthors');
-no=await runTransaction(cloud.db,async t=>{
+const no=await runTransaction(cloud.db,async t=>{
 const snap=await t.get(ref);
 const next=snap.exists()?snap.data().next:1;
 t.set(ref,{next:next+1});
 return next;
 });
 localStorage.setItem(ANON_KEY,String(no));
+return no;
+})();
+anonTask.catch(()=>{}).finally(()=>{anonTask=null});
 }
-return '使用者'+String(no).padStart(5,'0');
+return anonTask;
+}
+
+/* 把編號填進「發布者」欄位（沒登入時） */
+async function fillAnonSign(){
+if(isLoggedIn())return true;
+try{
+const no=await anonNumber();
+if(!isLoggedIn()){
+$('#sign').value=anonLabel(no);
+if(typeof drawPol==='function')drawPol();
+}
+return true;
+}catch(err){
+console.warn('取得使用者編號失敗',err);
+if(!isLoggedIn()&&!/^使用者\d{5}$/.test($('#sign').value))$('#sign').value='使用者';
+return false;
+}
+}
+
+async function authorName(){
+if(!isLoggedIn()&&!(await fillAnonSign()))throw new Error('取得使用者編號失敗');
+return ($('#sign').value.trim()||'使用者').slice(0,48);
 }
 
 /* 取下公開照片時要出示的「鑰匙」：雲端只存它的雜湊，別人拿不到鑰匙就不能取下 */
@@ -1287,15 +1563,41 @@ const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text));
 return btoa(String.fromCharCode(...new Uint8Array(buf)));
 }
 
+/* 誰能刪公共牆的照片：
+   有登入 → 用帳號認人，換裝置、關掉頁面都還能刪
+   沒登入 → 鑰匙只放在這個分頁（sessionStorage），關掉頁面後就再也不能刪 */
+const KEYS_KEY='pickool_photo_keys';
+
+function photoKeys(){
+try{return JSON.parse(sessionStorage.getItem(KEYS_KEY)||'{}')}
+catch{return{}}
+}
+
+function setPhotoKey(id,key){
+const m=photoKeys();
+if(key)m[id]=key;else delete m[id];
+try{sessionStorage.setItem(KEYS_KEY,JSON.stringify(m))}catch{}
+}
+
+function myUid(){
+return cloud.fb?.auth?.currentUser?.uid||'';
+}
+
+function canDeletePublic(id,uid){
+return !!photoKeys()[id]||(!!uid&&uid===myUid());
+}
+
 async function publishPublic(r){
 await cloudInit();
 if(!crypto.subtle)throw new Error('需要 https 或 localhost 才能公開照片');
 const {collection,addDoc,serverTimestamp}=cloud.fs;
 const secret=makeSecret();
 const author=await authorName();
+const uid=myUid();
 const ref=await addDoc(collection(cloud.db,'publicPhotos'),{
 img:r.img,
 author,
+uid,
 x:r.x,
 y:r.y,
 r:r.r,
@@ -1304,19 +1606,44 @@ removed:false,
 ownerHash:await sha256b64(secret),
 createdAt:serverTimestamp()
 });
+setPhotoKey(ref.id,secret);
 r.cloudId=ref.id;
-r.secret=secret;
+r.uid=uid;
 r.author=author;
+}
+
+/* 從公共牆取下（id：雲端照片編號，uid：發佈者帳號） */
+async function takeDown(id,uid){
+await cloudInit();
+const key=photoKeys()[id];
+const byAccount=!!uid&&uid===myUid();
+if(!key&&!byAccount){
+const e=new Error('已經不能刪除這張照片');
+e.code='pickool/no-key';
+throw e;
+}
+const {doc,updateDoc}=cloud.fs;
+await updateDoc(doc(cloud.db,'publicPhotos',id),byAccount?{removed:true,img:''}:{removed:true,img:'',proof:key});
+setPhotoKey(id,null);
+// 我的牆上對應的那張改成不公開
+wall.forEach(w=>{
+if(w.cloudId===id){
+delete w.cloudId;
+delete w.secret;
+w.vis='private';
+}
+});
+save();
 }
 
 async function unpublish(r){
 if(!r.cloudId)return;
-await cloudInit();
-const {doc,updateDoc}=cloud.fs;
-await updateDoc(doc(cloud.db,'publicPhotos',r.cloudId),{removed:true,img:'',proof:r.secret});
-delete r.cloudId;
-delete r.secret;
+// 舊版存在本機的鑰匙，搬到這個分頁用
+if(r.secret&&!photoKeys()[r.cloudId])setPhotoKey(r.cloudId,r.secret);
+await takeDown(r.cloudId,r.uid);
 }
+
+const NO_KEY_MSG='沒登入時發佈的照片，關掉頁面後就不能從公共牆刪除了。';
 
 /* 發布照片 */
 let posting=false;
@@ -1328,9 +1655,7 @@ const face=mode==='cam';
 
 if(v==='public'&&face&&!window.confirm('公開後，其他人會看到你的臉。確定要公開嗎？'))return;
 
-if(wall.length>=MAXP){
-return say('牆已經貼滿 '+MAXP+' 張，請先取下一些照片。');
-}
+
 
 const out=document.createElement('canvas');
 out.width=300;
@@ -1351,8 +1676,7 @@ id:Date.now(),
 img:imageData,
 vis:v,
 face,
-x:8+Math.random()*62,
-y:8+Math.random()*48,
+...nextSlot(),
 r:Math.round(Math.random()*16-8),
 likes:0,
 liked:false
@@ -1395,10 +1719,34 @@ go('start');
 $('#toWall').onclick=()=>show('mine');
 
 /* 照片牆 */
+/* 牆可以往下延伸：y 以 560px 為 100%，超過 100 就代表在下面 */
+const WALL_BASE=560,PIN_H=200;
+
+function wallPx(y){return y/100*WALL_BASE}
+
+function fitWall(el,bottom){
+el.style.height=Math.max(WALL_BASE,bottom+40)+'px';
+}
+
+function nextSlot(){
+const n=wall.length,col=n%4,row=Math.floor(n/4);
+// 找目前最下面一排，接在它後面，避免跟拖曳過的照片重疊
+const used=wall.length?Math.max(...wall.map(r=>r.y)):-36;
+const y=n%4===0?Math.max(4+row*36,used+36):Math.max(4+row*36,used);
+return{x:3+col*23+Math.random()*3,y:y+Math.random()*3};
+}
+
+function hashNum(str){
+let h=0;
+for(const ch of String(str))h=(h*31+ch.charCodeAt(0))|0;
+return Math.abs(h);
+}
+
 function renderWalls(){
 const m=$('#wallMine'),p=$('#wallPub');
 m.innerHTML='';
 p.innerHTML='';
+fitWall(m,wall.length?Math.max(...wall.map(r=>wallPx(r.y)+PIN_H)):0);
 
 if(!wall.length){
 m.innerHTML='<div class="empty">牆還是空的。<br>先去「拍貼機」拍第一張合照吧。</div>';
@@ -1414,14 +1762,31 @@ cloud.err||(cloud.loading?'公共牆載入中…':'還沒有公開的照片。<b
 )+'</div>';
 }
 
-pubs.forEach(r=>p.appendChild(pin(r,false)));
+const pw=p.clientWidth||$('main').clientWidth||900;
+const cols=Math.max(2,Math.floor(pw/170));
+const cellW=pw/cols;
+pubs.forEach((r,i)=>{
+const d=pin(r,false);
+const j=hashNum(r.id);
+const col=i%cols,row=Math.floor(i/cols);
+d.style.left=Math.max(4,col*cellW+(cellW-132)/2+(j%17-8))+'px';
+d.style.top=(24+row*220+(j%13))+'px';
+p.appendChild(d);
+});
+fitWall(p,pubs.length?24+Math.ceil(pubs.length/cols)*220:0);
 }
+
+let wallResize=0;
+window.addEventListener('resize',()=>{
+clearTimeout(wallResize);
+wallResize=setTimeout(()=>{if($('#pub').classList.contains('on'))renderWalls()},150);
+});
 
 function pin(r,mine){
 const d=document.createElement('div');
 d.className='pin';
 d.style.left=r.x+'%';
-d.style.top=r.y+'%';
+d.style.top=wallPx(r.y)+'px';
 d.style.transform='rotate('+r.r+'deg)';
 
 const im=document.createElement('img');
@@ -1434,11 +1799,6 @@ const tag=document.createElement('span');
 tag.className='tag';
 tag.textContent=VT[r.vis];
 d.appendChild(tag);
-}else if(r.author){
-const by=document.createElement('span');
-by.className='by';
-by.textContent=r.author;
-d.appendChild(by);
 }
 
 let st=null;
@@ -1471,10 +1831,13 @@ const dy=e.clientY-st.sy;
 if(Math.abs(dx)+Math.abs(dy)>4)st.moved=true;
 
 r.x=Math.max(0,Math.min(80,st.ox+dx/st.w*100));
-r.y=Math.max(0,Math.min(75,st.oy+dy/st.h*100));
+// 往下拖可以讓牆延伸（每次最多多 160px）
+r.y=Math.max(0,Math.min((st.h-PIN_H+160)/WALL_BASE*100,st.oy+dy/WALL_BASE*100));
 
 d.style.left=r.x+'%';
-d.style.top=r.y+'%';
+d.style.top=wallPx(r.y)+'px';
+const need=wallPx(r.y)+PIN_H;
+if(need+40>d.parentNode.clientHeight)fitWall(d.parentNode,need);
 });
 
 d.addEventListener('pointerup',()=>{
@@ -1503,10 +1866,12 @@ $('#mMsg').textContent='';
 $('#mDel').textContent='從牆上取下並刪除';
 
 $('#mEdit').style.display=mine?'block':'none';
+$('#mMsg2').textContent='';
+$('#mPubDel').textContent='刪除我的照片';
+$('#mPubDel').style.display=!mine&&canDeletePublic(r.id,r.uid)?'inline-block':'none';
 $('#mView').style.display=mine?'none':'block';
 
 $('#mVis').value=r.vis;
-$('#mBy').textContent=mine?'':'發布者：'+(r.author||'匿名');
 heartText();
 
 $('#modal').classList.add('on');
@@ -1535,6 +1900,23 @@ console.warn('愛心沒有存到雲端',err);
 }
 };
 
+$('#mPubDel').onclick=async function(){
+const r=openR;
+if(!r)return;
+this.disabled=true;
+$('#mMsg2').textContent='刪除中…';
+try{
+await takeDown(r.id,r.uid);
+cloud.list=cloud.list.filter(x=>x.id!==r.id);
+closeModal();
+}catch(err){
+console.warn('刪除失敗',err);
+$('#mMsg2').textContent=err.code==='pickool/no-key'?NO_KEY_MSG:'刪除失敗，請稍後再試一次。';
+}finally{
+this.disabled=false;
+}
+};
+
 $('#mVis').onchange=async function(){
 const r=openR,to=this.value,from=r.vis;
 if(to===from)return;
@@ -1549,18 +1931,13 @@ $('#mMsg').textContent='已更新為「'+VT[r.vis]+'」。';
 }catch(err){
 console.warn('公開設定更新失敗',err);
 this.value=from;
-$('#mMsg').textContent='更新失敗，請確認網路後再試一次。';
+$('#mMsg').textContent=err.code==='pickool/no-key'?NO_KEY_MSG:'更新失敗，請確認網路後再試一次。';
 }finally{
 this.disabled=false;
 }
 };
 
 $('#mDel').onclick=async function(){
-if(!delArm){
-delArm=true;
-this.textContent='再按一次，確定刪除';
-return;
-}
 
 const r=openR;
 if(r.cloudId){
@@ -1569,8 +1946,11 @@ try{
 await unpublish(r);
 }catch(err){
 console.warn('從公共牆取下失敗',err);
+if(err.code!=='pickool/no-key'){
 $('#mMsg').textContent='公共牆上的照片取下失敗，請確認網路後再試一次。';
 return;
+}
+// 已經沒有鑰匙：公共牆那張留著，只從我的牆拿掉
 }finally{
 this.disabled=false;
 }
@@ -1614,6 +1994,9 @@ b.onclick=()=>show(b.dataset.v);
 
 readSetting();
 updateTodayDate();
+// 舊版把鑰匙存在本機：搬到這個分頁，關掉後就失效
+wall.forEach(w=>{if(w.cloudId&&w.secret&&!photoKeys()[w.cloudId])setPhotoKey(w.cloudId,w.secret)});
+save();
 renderWalls();
 listenPublic();
 go('start');
