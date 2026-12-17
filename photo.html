@@ -1238,7 +1238,7 @@ if(!$('#modal').classList.contains('on'))renderWalls();
 err=>{
 console.warn('公共牆讀取失敗',err);
 cloud.loading=false;
-cloud.err='公共牆暫時讀不到，請稍後再試。';
+cloud.err=err?.code==='permission-denied'?'公共牆還沒開放：Firebase 的 Firestore 規則尚未發布新版。':'公共牆暫時讀不到，請稍後再試。';
 renderWalls();
 }
 );
@@ -1366,7 +1366,7 @@ try{
 await publishPublic(rec);
 }catch(err){
 console.warn('公開失敗',err);
-say('貼到公共牆失敗，請確認網路後再試一次。');
+say(err?.code==='permission-denied'?'公共牆還沒開放：Firebase 的 Firestore 規則尚未發布新版。':'貼到公共牆失敗（'+(err?.code||err?.message||'未知錯誤')+'），請稍後再試。');
 return;
 }finally{
 posting=false;
