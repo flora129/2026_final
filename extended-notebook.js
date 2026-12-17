@@ -86,7 +86,7 @@
     ? 'foods'
     : topic === 'travel' && tool === 'maze'
       ? 'attractions'
-      : null;
+    : null;
   const storageKey = `pickme_extended_notebook:${tool}:${topic ? `${encodeURIComponent(topic)}:` : ''}`;
   let persistentKey;
   let favoriteConfig = null;

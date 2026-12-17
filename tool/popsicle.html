@@ -781,7 +781,7 @@ header p{
     <div class="stage">
 
         <div class="stick">
-            <div class="stick-label" id="stickLabel">選項 1</div>
+            <div class="stick-label" id="stickLabel">選項1</div>
         </div>
 
         <canvas id="iceCanvas" width="720" height="820"></canvas>
@@ -821,7 +821,7 @@ header p{
 
 const TOTAL=50;
 window.PickMePageData = {
-    options: Array.from({length: TOTAL}, (_, index) => String(index + 1))
+    options: Array.from({length: TOTAL}, (_, index) => `選項${index + 1}`)
 };
 
 let assignment={};
@@ -918,8 +918,11 @@ window.addEventListener("pickme-notebook-options",()=>{
 function newGame(){
 
     total=popTotal();
+    const pool=window.PickMeNotebook&&window.PickMeNotebook.pool;
     const options=shuffle(
-        Array.from({length:total},(_,i)=>i+1)
+        pool&&pool.length
+            ? pool.slice(0,total)
+            : Array.from({length:TOTAL},(_,i)=>`選項${i+1}`)
     );
 
     assignment={};
@@ -1006,7 +1009,7 @@ function pickPopsicle(id){
 
 
     document.getElementById("stickLabel").textContent=
-        `選項 ${selectedOption}`;
+        selectedOption;
 
     document.getElementById("scratchInfo").textContent=
         "等待包裝撕開……";

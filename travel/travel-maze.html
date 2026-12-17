@@ -265,13 +265,13 @@ import {PointerLockControls} from "three/addons/controls/PointerLockControls.js"
 ========================= */
 
 const defaultPlaces=[
-  {name:"台北101",desc:"台北最具代表性的摩天大樓，可以欣賞信義區的都市景觀。"},
+  {name:"臺北101",desc:"臺北最具代表性的摩天大樓，可以欣賞信義區的都市景觀。"},
   {name:"西門町",desc:"充滿流行文化、街頭表演與特色商店的熱鬧商圈。"},
-  {name:"象山",desc:"可以從步道高處欣賞台北市區與台北101的景色。"},
+  {name:"象山",desc:"可以從步道高處欣賞臺北市區與臺北101的景色。"},
   {name:"饒河街觀光夜市",desc:"以傳統小吃、夜市攤販與熱鬧街景聞名。"},
-  {name:"士林夜市",desc:"台北知名夜市，聚集各式小吃與商店。"},
-  {name:"寧夏夜市",desc:"以台灣傳統小吃與在地夜市氛圍聞名。"},
-  {name:"大稻埕",desc:"保留老台北街區特色，融合歷史建築與商業文化。"},
+  {name:"士林夜市",desc:"臺北知名夜市，聚集各式小吃與商店。"},
+  {name:"寧夏夜市",desc:"以臺灣傳統小吃與在地夜市氛圍聞名。"},
+  {name:"大稻埕",desc:"保留老臺北街區特色，融合歷史建築與商業文化。"},
   {name:"迪化街",desc:"具有傳統街屋、南北貨商店與歷史建築特色。"},
   {name:"中正紀念堂",desc:"以大型廣場、紀念建築與寬闊步道聞名。"},
   {name:"國立故宮博物院",desc:"收藏大量中國歷史文物與藝術品。"},
@@ -281,14 +281,8 @@ const defaultPlaces=[
   {name:"北投溫泉",desc:"以溫泉文化、溫泉旅館與自然景觀聞名。"},
   {name:"貓空",desc:"以茶文化、山景與纜車景觀聞名。"}
 ];
-const travelLocation=window.PickMeTravelLocation.getPreference();
-const destinationCity=travelLocation?.city||"臺北市";
-const localPlaces=travelLocation
-  ? window.PickMeTravelLocation.getAttractions(travelLocation.city)
-    .map(place=>({name:place.name,desc:place.description||place.address||""}))
-    .filter(place=>place.name)
-  : [];
-const places=localPlaces.length?localPlaces:defaultPlaces;
+let destinationCity="臺北市";
+let places=defaultPlaces;
 window.PickMePageData = { options: places.map(({name}) => name) };
 
 function applyDestinationCity(city){
@@ -307,11 +301,56 @@ function applyDestinationCity(city){
   if(startLogoCity)startLogoCity.textContent=`${destinationName}散步`;
 }
 
-applyDestinationCity(destinationCity);
+function applyRecommendedPlaces(city){
+  const recommended=window.PickMeTravelLocation
+    ?.getAttractions(city)
+    ?.map(place=>({name:place.name,desc:place.description||place.address||""}))
+    ?.filter(place=>place.name);
+  if(Array.isArray(recommended)&&recommended.length){
+    places=recommended;
+  }else{
+    places=defaultPlaces;
+  }
+  destinationCity=city||"臺北市";
+  applyDestinationCity(destinationCity);
+  window.PickMePageData={options:places.map(({name})=>name)};
+  const values=places.map(({name})=>name);
+  window.PickMeNotebook={pool:values.slice(),values:values.slice()};
+  window.dispatchEvent(new CustomEvent("pickme-notebook-options",{detail:{pool:values.slice(),values:values.slice()}}));
+}
+
+async function requestDeviceLocation(){
+  if(!window.isSecureContext||!navigator.geolocation)return;
+  try{
+    const position=await new Promise((resolve,reject)=>{
+      navigator.geolocation.getCurrentPosition(resolve,reject,{
+        enableHighAccuracy:false,
+        maximumAge:300000,
+        timeout:10000
+      });
+    });
+    const url=new URL("https://nominatim.openstreetmap.org/reverse");
+    url.searchParams.set("format","jsonv2");
+    url.searchParams.set("addressdetails","1");
+    url.searchParams.set("accept-language","zh-TW");
+    url.searchParams.set("lat",String(position.coords.latitude));
+    url.searchParams.set("lon",String(position.coords.longitude));
+    const response=await fetch(url);
+    if(!response.ok)return;
+    const result=await response.json();
+    const location=window.PickMeTravelLocation?.resolveAddress(result.address);
+    if(location?.city)applyRecommendedPlaces(location.city);
+  }catch(error){
+    console.warn("無法取得迷宮定位資訊，改用臺北市景點。",error);
+  }
+}
+
+applyRecommendedPlaces("臺北市");
+requestDeviceLocation();
 
 window.addEventListener("pickme-location-city-changed",event=>{
   const city=event.detail?.city;
-  if(city)applyDestinationCity(city);
+  if(city)applyRecommendedPlaces(city);
 });
 
 window.addEventListener("storage",event=>{
@@ -1132,7 +1171,7 @@ function buildGround(){
 }
 
 /* =========================
-   台式街屋招牌貼圖
+   臺式街屋招牌貼圖
 ========================= */
 
 const shops=[
@@ -1141,7 +1180,7 @@ const shops=[
   {name:"巷口滷味",sub:"冷滷・熱滷",color:"#d9b36e"},
   {name:"珍珠奶茶",sub:"手搖飲專賣店",color:"#e6c8a7"},
   {name:"傳統理髮廳",sub:"男士理髮",color:"#d5d9d0"},
-  {name:"台灣小吃",sub:"炒飯・炒麵・湯品",color:"#edc477"},
+  {name:"臺灣小吃",sub:"炒飯・炒麵・湯品",color:"#edc477"},
   {name:"水果行",sub:"新鮮水果",color:"#d5e2a7"},
   {name:"五金百貨",sub:"家庭生活用品",color:"#d7d1c5"},
   {name:"機車行",sub:"維修・保養",color:"#c6d2d8"},
@@ -1151,7 +1190,7 @@ const shops=[
   {name:"洗衣店",sub:"專業洗衣",color:"#d3dce7"},
   {name:"老地方麵店",sub:"在地好味道",color:"#e5c49b"},
   {name:"便利商店",sub:"24H OPEN",color:"#d9e4d8"},
-  {name:"茶行",sub:"台灣好茶",color:"#d8c9a8"},
+  {name:"茶行",sub:"臺灣好茶",color:"#d8c9a8"},
   {name:"家庭理髮",sub:"平價剪髮",color:"#e0d2bd"},
   {name:"雜貨店",sub:"柑仔店",color:"#e8d1a5"}
 ];
@@ -1280,7 +1319,7 @@ function createAwning(x,y,z,side,color){
 }
 
 /* =========================
-   台式建築立面
+   臺式建築立面
 ========================= */
 
 function buildBuildings(){

@@ -5,8 +5,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
 <link rel="stylesheet" href="../extended-notebook.css?v=rules">
+<link rel="stylesheet" href="../tool-transition.css?v=gold">
 <script src="../extended-notebook.js?v=rules2"></script>
-<title>PickooL｜城市迷宮</title>
+<title id="mazePageTitle">PickooL｜都市散步迷宮</title>
 <script src="../page-sync.js"></script>
 <script src="../page-loader.js"></script>
 
@@ -18,6 +19,8 @@
   }
 }
 </script>
+<script src="../auth.js"></script>
+<script src="../topics-data.js"></script>
 
 <style>
 *{box-sizing:border-box}
@@ -36,10 +39,6 @@ body{
 }
 #game{position:fixed;inset:0}
 canvas{display:block;touch-action:none}
-#mobile-controls{display:none;position:fixed;left:max(18px,env(safe-area-inset-left));bottom:max(18px,env(safe-area-inset-bottom));width:132px;height:132px;z-index:6;touch-action:none;user-select:none;-webkit-user-select:none} /* 手機版方向搖桿放在左下角 */
-#joystick-base{position:absolute;inset:0;border:2px solid rgba(255,255,255,.55);border-radius:50%;background:rgba(40,33,44,.58);box-shadow:0 4px 18px #0007}
-#joystick-knob{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px;border:2px solid #fff9;border-radius:50%;background:rgba(243,181,201,.84);box-shadow:0 2px 8px #0007;transform:translate(0,0);pointer-events:none}
-body.mobile-playing #mobile-controls{display:block}
 #hud{
   position:fixed;
   inset:0;
@@ -78,13 +77,17 @@ body.mobile-playing #mobile-controls{display:block}
   position:absolute;
   right:20px;
   bottom:20px;
-  background:#28212cbd;
+  background:#454592;
   padding:12px 16px;
   border-radius:10px;
   color:white;
   font-size:12px;
   line-height:1.9;
 }
+#mobile-controls{display:none;position:fixed;left:max(18px,env(safe-area-inset-left));bottom:max(18px,env(safe-area-inset-bottom));width:132px;height:132px;z-index:6;touch-action:none;user-select:none;-webkit-user-select:none} /* 手機版方向搖桿放在左下角 */
+#joystick-base{position:absolute;inset:0;border:2px solid rgba(255,255,255,.55);border-radius:50%;background:rgba(40,33,44,.58);box-shadow:0 4px 18px #0007}
+#joystick-knob{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px;border:2px solid #fff9;border-radius:50%;background:rgba(243,181,201,.84);box-shadow:0 2px 8px #0007;transform:translate(0,0);pointer-events:none}
+body.mobile-playing #mobile-controls{display:block}
 .overlay{
   position:fixed;
   inset:0;
@@ -93,7 +96,7 @@ body.mobile-playing #mobile-controls{display:block}
   justify-content:center;
   align-items:center;
   padding:20px;
-  background:#17141cbd;
+  background:#2e2e45;
   backdrop-filter:blur(9px);
 }
 .panel{
@@ -161,6 +164,9 @@ h1{
   color:#b2985b;
   border:1px solid #e9dcbc;
 }
+#loadingOverlay{
+  display:none;
+}
 #pauseOverlay,#resultOverlay{display:none}
 .result-place{
   font-size:34px;
@@ -192,8 +198,7 @@ body.tool-game-active .pickme-tool-nav{display:none} /* 遊戲進行中不顯示
 <div id="hud">
   <div class="hud-top">
     <div class="hud-box">
-      <strong>台北都市迷宮</strong>
-      <span>｜單張地圖</span>
+      <strong>迷宮</strong>
     </div>
     <div class="hud-box">
       探索時間：<strong id="timer">00:00</strong>
@@ -210,28 +215,26 @@ body.tool-game-active .pickme-tool-nav{display:none} /* 遊戲進行中不顯示
 
 <div class="overlay" id="startOverlay">
   <div class="panel">
-    <div class="logo">PICKOOL · TAIPEI WALK</div>
-    <h1>台北都市散步迷宮</h1>
+    <h1>都市迷宮</h1>
     <div class="subtitle">
-      在台北的街道與巷弄中探索。<br>
-      從唯一的入口出發，尋找 <span class="exit-n">15</span> 個不同的出口。
+      在迷宮的街道與巷弄中探索。<br>
+      從唯一的入口出發，尋找不同的出口。
     </div>
-    <div class="info">
-      <div><strong>1</strong><span>張迷宮</span></div>
-      <div><strong class="exit-n">15</strong><span>個出口</span></div>
-      <div><strong class="exit-n">15</strong><span>個選項</span></div>
-    </div>
-    <button class="btn" id="startBtn">開始都市探索</button>
     <div class="subtitle" id="touch-instructions" hidden>底部圓盤移動・滑動畫面控制方向</div>
-    <div class="subtitle" style="margin:17px 0 0;font-size:11px">
-      建議使用電腦與滑鼠遊玩
-    </div>
+    <button class="btn" id="startBtn">開始</button>
+  </div>
+</div>
+
+<!-- 建立迷宮時的載入畫面（樣式與小動畫來自 page-loader.css / page-loader.js，顯示與文字由本頁控制） -->
+<div class="pickme-loader pickme-loader--travel is-static" id="loadingOverlay" role="status" aria-live="polite" aria-busy="true">
+  <div class="pickme-loader-body">
+    <div class="pickme-loader-doodle" data-pickme-doodle="travel"></div>
+    <p class="pickme-loader-text" id="loadingMessage">正在建立迷宮<span>.</span><span>.</span><span>.</span></p>
   </div>
 </div>
 
 <div class="overlay" id="pauseOverlay">
   <div class="panel">
-    <div class="logo">PICKOOL · PAUSE</div>
     <h1>探索暫停中</h1>
     <div class="subtitle">你可以繼續探索，或重新生成這張迷宮。</div>
     <button class="btn" id="resumeBtn">繼續探索</button>
@@ -242,9 +245,8 @@ body.tool-game-active .pickme-tool-nav{display:none} /* 遊戲進行中不顯示
 
 <div class="overlay" id="resultOverlay">
   <div class="panel">
-    <div class="logo">PICKOOL · DESTINATION</div>
     <h1>成功抵達出口</h1>
-    <div class="subtitle">本次抵達的台北景點</div>
+    <div class="subtitle">本次抵達的選項</div>
     <div class="result-place" id="resultPlace"></div>
     <div class="result-sub" id="resultDesc"></div>
     <button class="btn" id="againBtn">重新探索</button>
@@ -257,27 +259,15 @@ import * as THREE from "three";
 import {PointerLockControls} from "three/addons/controls/PointerLockControls.js";
 
 /* =========================
-   景點資料
+   迷宮出口選項
 ========================= */
 
-const places=[
-  {name:"台北101",desc:"台北最具代表性的摩天大樓，可以欣賞信義區的都市景觀。"},
-  {name:"西門町",desc:"充滿流行文化、街頭表演與特色商店的熱鬧商圈。"},
-  {name:"象山",desc:"可以從步道高處欣賞台北市區與台北101的景色。"},
-  {name:"饒河街觀光夜市",desc:"以傳統小吃、夜市攤販與熱鬧街景聞名。"},
-  {name:"士林夜市",desc:"台北知名夜市，聚集各式小吃與商店。"},
-  {name:"寧夏夜市",desc:"以台灣傳統小吃與在地夜市氛圍聞名。"},
-  {name:"大稻埕",desc:"保留老台北街區特色，融合歷史建築與商業文化。"},
-  {name:"迪化街",desc:"具有傳統街屋、南北貨商店與歷史建築特色。"},
-  {name:"中正紀念堂",desc:"以大型廣場、紀念建築與寬闊步道聞名。"},
-  {name:"國立故宮博物院",desc:"收藏大量中國歷史文物與藝術品。"},
-  {name:"華山1914文化創意產業園區",desc:"由舊工業建築改造而成的藝文展演空間。"},
-  {name:"松山文創園區",desc:"結合展覽、設計、文創商店與歷史建築。"},
-  {name:"陽明山",desc:"具有山林、步道與自然景觀的休閒區域。"},
-  {name:"北投溫泉",desc:"以溫泉文化、溫泉旅館與自然景觀聞名。"},
-  {name:"貓空",desc:"以茶文化、山景與纜車景觀聞名。"}
-];
-window.PickMePageData = { options: places.map(({name}) => name) };
+const defaultPlaces=Array.from({length:15},(_,index)=>{
+  const number=["一","二","三","四","五","六","七","八","九","十","十一","十二","十三","十四","十五"][index];
+  return {name:`選項${number}`,desc:`迷宮中的第${number}個出口選項。`};
+});
+let places=defaultPlaces;
+window.PickMePageData={options:places.map(({name})=>name)};
 
 const N=35;
 const CELL=5;
@@ -378,6 +368,12 @@ function bindTouchLook(canvas){
   canvas.addEventListener("pointerup",releaseLook);
   canvas.addEventListener("pointercancel",releaseLook);
 }
+
+function setHomeLogoVisible(visible){
+  const logo=document.querySelector(".pickme-tool-nav");
+  if(logo)logo.style.display=visible?"":"none";
+}
+
 function rand(a,b){return Math.random()*(b-a)+a}
 
 function shuffle(arr){
@@ -801,6 +797,7 @@ $("game").appendChild(renderer.domElement);
 bindTouchLook(renderer.domElement);
 
 controls=new PointerLockControls(camera,document.body);
+controls.pointerSpeed=2.5;
 scene.add(new THREE.HemisphereLight(0xffffff,0x77716b,1.5));
 
 const sun=new THREE.DirectionalLight(0xffe8d1,2);
@@ -883,7 +880,7 @@ function generateMaze(){
    15 個隨機出口
 ========================= */
 
-/* 有幾個選項就有幾個出口（最多 40 個）；沒有自訂就用內建的景點 */
+/* 有幾個選項就有幾個出口（最多 40 個）；沒有自訂就用內建選項 */
 const MAX_EXITS=40;
 function mazePlaceList(){
   const values=window.PickMeNotebook&&window.PickMeNotebook.values;
@@ -917,7 +914,7 @@ function generateExits(){
   const sz=N-1;
 
   const pool=shuffle(candidates.filter(p=>
-    !(p.x===sx&&p.z===sz)
+    Math.abs(p.x-sx)+Math.abs(p.z-sz)>=4
   ));
 
   const selected=[];
@@ -956,7 +953,7 @@ function generateExits(){
     return{
       x:p.x,z:p.z,side:p.side,
       worldX:x,worldZ:z,
-      place:shuffledPlaces[i],
+      place:shuffledPlaces[i%shuffledPlaces.length],
       group:null,ring:null,triggered:false
     };
   });
@@ -1084,7 +1081,7 @@ function buildGround(){
 }
 
 /* =========================
-   台式街屋招牌貼圖
+   臺式街屋招牌貼圖
 ========================= */
 
 const shops=[
@@ -1093,7 +1090,7 @@ const shops=[
   {name:"巷口滷味",sub:"冷滷・熱滷",color:"#d9b36e"},
   {name:"珍珠奶茶",sub:"手搖飲專賣店",color:"#e6c8a7"},
   {name:"傳統理髮廳",sub:"男士理髮",color:"#d5d9d0"},
-  {name:"台灣小吃",sub:"炒飯・炒麵・湯品",color:"#edc477"},
+  {name:"臺灣小吃",sub:"炒飯・炒麵・湯品",color:"#edc477"},
   {name:"水果行",sub:"新鮮水果",color:"#d5e2a7"},
   {name:"五金百貨",sub:"家庭生活用品",color:"#d7d1c5"},
   {name:"機車行",sub:"維修・保養",color:"#c6d2d8"},
@@ -1103,7 +1100,7 @@ const shops=[
   {name:"洗衣店",sub:"專業洗衣",color:"#d3dce7"},
   {name:"老地方麵店",sub:"在地好味道",color:"#e5c49b"},
   {name:"便利商店",sub:"24H OPEN",color:"#d9e4d8"},
-  {name:"茶行",sub:"台灣好茶",color:"#d8c9a8"},
+  {name:"茶行",sub:"臺灣好茶",color:"#d8c9a8"},
   {name:"家庭理髮",sub:"平價剪髮",color:"#e0d2bd"},
   {name:"雜貨店",sub:"柑仔店",color:"#e8d1a5"}
 ];
@@ -1232,7 +1229,7 @@ function createAwning(x,y,z,side,color){
 }
 
 /* =========================
-   台式建築立面
+   臺式建築立面
 ========================= */
 
 function buildBuildings(){
@@ -2442,6 +2439,7 @@ function showResult(exit){
   $("resultPlace").textContent=exit.place.name;
   $("resultDesc").textContent=exit.place.desc;
   $("resultOverlay").style.display="flex";
+  setHomeLogoVisible(true);
   window.PickMeWallet.awardToolCompletion("travel-maze");
 }
 
@@ -2450,31 +2448,51 @@ function showResult(exit){
 ========================= */
 
 function startGame(){
-
+  const loadingStartedAt=performance.now();
+  gameState="loading";
+  setHomeLogoVisible(false);
   keys={};
-  generateMaze();
-  generateExits();
-  createCity();
-
-  const sx=Math.floor(N/2);
-  const sz=N-1;
-
-  camera.position.set(wx(sx),PLAYER_HEIGHT,wz(sz));
-  camera.rotation.set(0,0,0);
-
-  startTime=performance.now();
-  keys={};
-  gameState="playing";
-  document.body.classList.add("tool-game-active");
-  document.body.classList.toggle("mobile-playing",touchDevice);
-
   $("timer").textContent="00:00";
   $("startOverlay").style.display="none";
   $("pauseOverlay").style.display="none";
   $("resultOverlay").style.display="none";
-  $("hud").style.display="block";
+  $("hud").style.display="none";
+  $("loadingMessage").firstChild.textContent="正在建立迷宮";
+  $("loadingOverlay").style.display="grid";
 
   if(!touchDevice)controls.lock();
+
+  requestAnimationFrame(()=>setTimeout(()=>{
+    generateMaze();
+    generateExits();
+    $("loadingMessage").firstChild.textContent="正在布置城市景觀";
+
+    requestAnimationFrame(()=>{
+      createCity();
+
+      const minimumLoadingTime=350;
+      const remainingLoadingTime=Math.max(
+        0,
+        minimumLoadingTime-(performance.now()-loadingStartedAt)
+      );
+
+      setTimeout(()=>{
+        const sx=Math.floor(N/2);
+        const sz=N-1;
+
+        camera.position.set(wx(sx),PLAYER_HEIGHT,wz(sz));
+        camera.rotation.set(0,0,0);
+
+        startTime=performance.now();
+        keys={};
+        gameState="playing";
+        document.body.classList.add("tool-game-active");
+        document.body.classList.toggle("mobile-playing",touchDevice);
+        $("loadingOverlay").style.display="none";
+        $("hud").style.display="block";
+      },remainingLoadingTime);
+    });
+  },0));
 }
 
 /* =========================
@@ -2486,6 +2504,7 @@ controls.addEventListener("unlock",()=>{
   if(gameState==="playing"){
     gameState="paused";
     $("pauseOverlay").style.display="flex";
+    setHomeLogoVisible(true);
   }
 });
 
@@ -2494,6 +2513,7 @@ controls.addEventListener("lock",()=>{
   if(gameState==="playing"){
     $("pauseOverlay").style.display="none";
     $("hud").style.display="block";
+    setHomeLogoVisible(false);
   }
 });
 
@@ -2509,6 +2529,7 @@ function goHome(){
   $("pauseOverlay").style.display="none";
   $("resultOverlay").style.display="none";
   $("startOverlay").style.display="flex";
+  setHomeLogoVisible(true);
 
   disposeCity();
   clearCollisionData();
@@ -2540,6 +2561,7 @@ $("resumeBtn").onclick=()=>{
   gameState="playing";
   document.body.classList.add("tool-game-active");
   document.body.classList.toggle("mobile-playing",touchDevice);
+  setHomeLogoVisible(false);
   if(!touchDevice)controls.lock();
 };
 
@@ -2619,6 +2641,7 @@ window.addEventListener("resize",()=>{
   renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
 });
 </script>
+
 <script src="../cursor.js"></script>
 <script src="../token-economy.js"></script>
 <script src="../site-home-logo.js"></script>
