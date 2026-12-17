@@ -398,5 +398,75 @@ export async function unsendMessage(otherUid, message) {
   await fs.deleteDoc(fs.doc(db, 'chats', chatId(me.uid, otherUid), 'messages', message.id));
 }
 
+/* ---- 已讀：chats/{chatId} 文件裡的 reads.{uid} ＝ 這個人最後一次看聊天室的時間 ---- */
+const readTime = (snap, uid) => {
+  const t = snap.exists() ? snap.data({ serverTimestamps: 'estimate' })?.reads?.[uid] : null;
+  return t?.toMillis?.() || 0;
+};
+
+/* 即時監聽兩個人的已讀時間：cb({ mine, theirs })（毫秒，沒看過是 0） */
+export async function watchReads(otherUid, cb, onError) {
+  const { fs, db, me } = await store();
+  if (!me) throw needLogin();
+  return fs.onSnapshot(fs.doc(db, 'chats', chatId(me.uid, otherUid)), (snap) => {
+    cb({ mine: readTime(snap, me.uid), theirs: readTime(snap, otherUid) });
+  }, onError);
+}
+
+/* 自己看過聊天室了：記下現在的時間 */
+export async function markRead(otherUid) {
+  const { fs, db, me } = await store();
+  if (!me) throw needLogin();
+  await fs.setDoc(fs.doc(db, 'chats', chatId(me.uid, otherUid)), {
+    reads: { [me.uid]: fs.serverTimestamp() },
+  }, { merge: true });
+}
+
+/* 未讀訊息：每位好友「最新一則是對方傳的、而且比我最後看聊天室的時間還新」就是未讀
+   cb({ [好友 uid]: true/false })；首頁頭像的紅點、好友列的粗體和藍點都用這個 */
+export async function watchUnread(cb, onError) {
+  const user = await waitForUser();
+  if (!user) throw needLogin();
+  const { fs, db } = await store();
+  const me = user.uid;
+  const friends = new Map();   // uid → { last, read, stops }
+  const emit = () => {
+    const out = {};
+    friends.forEach((f, uid) => { out[uid] = Boolean(f.last && !f.last.mine && f.last.at > f.read); });
+    cb(out);
+  };
+  const add = (uid) => {
+    const f = { last: null, read: 0, stops: [] };
+    friends.set(uid, f);
+    const id = chatId(me, uid);
+    f.stops.push(fs.onSnapshot(fs.query(
+      fs.collection(db, 'chats', id, 'messages'), fs.orderBy('createdAt', 'desc'), fs.limit(1),
+    ), (snap) => {
+      const x = snap.docs[0]?.data({ serverTimestamps: 'estimate' });
+      f.last = x ? { mine: x.from === me, at: x.createdAt?.toMillis?.() || Date.now() } : null;
+      emit();
+    }, onError));
+    f.stops.push(fs.onSnapshot(fs.doc(db, 'chats', id), (snap) => {
+      f.read = readTime(snap, me);
+      emit();
+    }, onError));
+  };
+  const stopLinks = await watchFriendships((links) => {
+    const accepted = new Set(links.filter((l) => l.status === 'accepted').map((l) => l.uid));
+    friends.forEach((f, uid) => {
+      if (accepted.has(uid)) return;
+      f.stops.forEach((stop) => stop());
+      friends.delete(uid);
+    });
+    accepted.forEach((uid) => { if (!friends.has(uid)) add(uid); });
+    emit();
+  }, onError);
+  return () => {
+    stopLinks();
+    friends.forEach((f) => f.stops.forEach((stop) => stop()));
+    friends.clear();
+  };
+}
+
 // 給 cloud-sync.js（Firestore 跨裝置同步）共用同一個 Firebase 實例
 export { app, auth, ready };

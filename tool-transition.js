@@ -107,14 +107,14 @@
     const loadNotebook = () => {
       const stylesheet = document.createElement('link');
       stylesheet.rel = 'stylesheet';
-      stylesheet.href = assetUrl('topic-notebook.css');
+      stylesheet.href = assetUrl('topic-notebook.css?v=nb3');
       stylesheet.addEventListener('error', () => {
         console.error('無法載入主題自訂筆記本樣式。');
       }, { once: true });
       document.head.appendChild(stylesheet);
 
       const script = document.createElement('script');
-      script.src = assetUrl('topic-notebook.js');
+      script.src = assetUrl('topic-notebook.js?v=nb3');
       script.addEventListener('error', () => {
         console.error('無法載入主題自訂筆記本功能。');
       }, { once: true });
@@ -141,14 +141,14 @@
     const loadNotebook = () => {
       const stylesheet = document.createElement('link');
       stylesheet.rel = 'stylesheet';
-      stylesheet.href = assetUrl('tool-intro-notebook.css');
+      stylesheet.href = assetUrl('tool-intro-notebook.css?v=nb3');
       stylesheet.addEventListener('error', () => {
         console.error('無法載入工具介紹自訂筆記本樣式。');
       }, { once: true });
       document.head.appendChild(stylesheet);
 
       const script = document.createElement('script');
-      script.src = assetUrl('tool-intro-notebook.js');
+      script.src = assetUrl('tool-intro-notebook.js?v=nb3');
       script.addEventListener('error', () => {
         console.error('無法載入工具介紹自訂筆記本功能。');
       }, { once: true });

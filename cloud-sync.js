@@ -151,7 +151,7 @@
   async function start(session) {
     let fb, fs;
     try {
-      [fb, fs] = await Promise.all([import(asset('firebase-auth.js')), import(FS_URL)]);
+      [fb, fs] = await Promise.all([import(asset('firebase-auth.js?v=read1')), import(FS_URL)]);
       await fb.ready;
     } catch (error) {
       console.warn('[PickooL 同步] 無法載入 Firebase：', error);

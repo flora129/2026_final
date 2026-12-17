@@ -4,7 +4,7 @@
 <script src="../page-loader.js"></script>
 <meta name="claude:search" content="第一人稱 3D 海底魚叉捕魚遊戲，也是一個 20 選項的隨機選擇器。在魚群中游泳、瞄準並射擊，捕到第一隻帶淡淡金色光暈的魚就會揭曉對應的選項。類似抽籤、轉盤的遊戲化版本。">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="stylesheet" href="../extended-notebook.css?v=rules">
+<link rel="stylesheet" href="../extended-notebook.css?v=nb3">
 <link rel="stylesheet" href="../site-home-logo.css">
 <style>
 html,body{margin:0;height:100%;overflow:hidden;background:#06324a;font-family:system-ui,"Noto Sans TC",sans-serif;color:#e8f6ff}
@@ -52,7 +52,8 @@ const $=id=>document.getElementById(id), R=Math.random, rr=(a,b)=>a+R()*(b-a), V
 const logoNav=document.querySelector('.pickme-tool-nav');
 const showLogo=visible=>{logoNav.style.display=visible?'':'none'};
 const OPTION_COUNT=20;
-const BUILT_IN_OPTIONS=Array.from({length:OPTION_COUNT},(_,i)=>'選項 '+(i+1));
+const pickZh=(n)=>{const d='零一二三四五六七八九';if(n<=10)return n===10?'十':d[n];if(n<20)return '十'+d[n%10];return d[Math.floor(n/10)]+'十'+(n%10?d[n%10]:'');};  // 1 → 一、12 → 十二
+const BUILT_IN_OPTIONS=Array.from({length:OPTION_COUNT},(_,i)=>'選項'+pickZh(i+1));
 window.PickMePageData={options:BUILT_IN_OPTIONS};
 let opts=[],bag=[],playing=false,dist=0,armed=false,nextSpawn=0,gold=null,T=0,lastShot=0,recoil=0;
 const touchDevice=window.matchMedia('(pointer: coarse)').matches||navigator.maxTouchPoints>0||window.matchMedia('(max-width: 768px)').matches;
@@ -253,5 +254,5 @@ addEventListener('resize',()=>{cam.aspect=innerWidth/innerHeight;cam.updateProje
 loop();
 </script>
 <script src="../auth.js"></script>
-<script src="../extended-notebook.js?v=rules2"></script>
+<script src="../extended-notebook.js?v=nb3"></script>
 </body></html>

@@ -4,8 +4,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="stylesheet" href="../extended-notebook.css?v=rules">
-<script src="../extended-notebook.js?v=rules2"></script>
+<link rel="stylesheet" href="../extended-notebook.css?v=nb3">
+<script src="../extended-notebook.js?v=nb3"></script>
 <title>PickooL｜螺旋球球</title>
 <script src="../page-sync.js"></script>
 <script src="../site-theme.js"></script>
@@ -257,9 +257,10 @@ const FALL_DURATION = 900;
    預設選項
 ===================================== */
 
+const pickZh=(n)=>{const d='零一二三四五六七八九';if(n<=10)return n===10?'十':d[n];if(n<20)return '十'+d[n%10];return d[Math.floor(n/10)]+'十'+(n%10?d[n%10]:'');};  // 1 → 一、12 → 十二
 const defaultOptions = Array.from(
     { length: 30 },
-    (_, i) => `選項 ${i + 1}`
+    (_, i) => `選項${pickZh(i + 1)}`
 );
 window.PickMePageData = { options: defaultOptions };
 
@@ -1177,7 +1178,8 @@ function finishGame(index) {
 
     sceneWrapper.classList.remove("running");
 
-    const selectedOption = assignments[index];
+    // 選項比洞少時循環對應（選項由自訂筆記本提供，數量不一定剛好）
+    const selectedOption = assignments.length ? assignments[index % assignments.length] : "";
 
     resultValue.textContent = selectedOption;
 

@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="stylesheet" href="../extended-notebook.css?v=rules">
-<script src="../extended-notebook.js?v=rules2"></script>
+<link rel="stylesheet" href="../extended-notebook.css?v=nb3">
+<script src="../extended-notebook.js?v=nb3"></script>
 <title>PickooL｜戳戳樂</title>
 <script src="../page-sync.js"></script>
 <script src="../site-theme.js"></script>
@@ -372,6 +372,11 @@ function closeResult() {
 /* 初始化 */
 
 createGrid();
+
+// 自訂筆記本換了選項：還沒戳任何一格時，照新的選項重新填入獎項
+window.addEventListener("pickme-notebook-options", () => {
+    if (!grid.querySelector(".opened")) availablePrizes = [...prizes];
+});
 
 </script>
 

@@ -32,6 +32,17 @@
     outfit: '穿什麼',
     gift: '送禮靈感',
   };
+  // 筆記本左側封面：介紹頁顯示工具卡片上的名稱；主題區上方是工具選擇頁的大標題、圖示下方是工具卡片上的名稱
+  const CARD_NAMES = { catcher: '食材收集', dice: '骰子', flower: '剝花瓣', fish: '捕魚', gachagacha: '扭蛋機', house: '小黑屋', maze: '迷宮', mole: '打地鼠', popsicle: '冰棒刮刮樂', poke: '戳戳樂', puzzle: '拼圖', rhythm: '音遊', sky: '飛行模擬器', spiral: '螺旋球球', teeth: '小貓牙齒', gacha: '扭蛋機', slot: '拉霸機', claw: '夾娃娃機', wheel: '轉盤', card: '抽卡機' };
+  const SELECT_TITLES = { challenge: '社牛大挑戰', draw: '畫畫沒靈感', food: '等會要來吃什麼', gift: '禮物選什麼', outfit: '出門穿什麼', travel: '假日出去玩' };
+  // 中文數字：1 → 一、12 → 十二（新增選項的預設名稱「選項一」「選項二」…）
+  function toChineseNumber(number) {
+    const digits = ['零', '一', '二', '三', '四', '五', '六', '七', '八', '九'];
+    if (number <= 10) return number === 10 ? '十' : digits[number];
+    if (number < 20) return `十${digits[number % 10]}`;
+    if (number < 100) return `${digits[Math.floor(number / 10)]}十${number % 10 ? digits[number % 10] : ''}`;
+    return String(number);
+  }
   const toolNames = {
     card: '抽卡機',
     claw: '娃娃機',
@@ -73,6 +84,7 @@
   let activeTab = 0;
   let resultObserver = null;
   let lastAppliedResult = '';
+  let externalChoice = null;   // 遊戲在動畫前已向筆記本拿走的結果（抽卡機、扭蛋機）
   let noteStatus;
   let optionsList;
   let recordList;
@@ -555,16 +567,16 @@
 
     cover = document.createElement('div');
     cover.className = 'topic-notebook-cover';
-    cover.innerHTML = `<span class="topic-notebook-cover-kicker">PICKOOL / NOTEBOOK</span><strong>${topicNames[topic]}</strong><img src="${assetUrl(`images/tool-${tool}.webp`)}" alt="${toolNames[tool]}" draggable="false"><span>${toolNames[tool]}・自訂手帳</span>`;
+    cover.innerHTML = `<span class="topic-notebook-cover-kicker">PICKOOL / NOTEBOOK</span><strong>${SELECT_TITLES[topic]}</strong><img src="${assetUrl(`images/notebook/tool-${tool}.webp`)}" alt="${CARD_NAMES[tool]}" draggable="false"><span>${CARD_NAMES[tool]}</span>`;
     openingCover = document.createElement('div');
     openingCover.className = 'topic-notebook-opening-cover';
     openingCover.setAttribute('aria-hidden', 'true');
     const openingTitle = document.createElement('strong');
-    openingTitle.textContent = topicNames[topic];
+    openingTitle.textContent = SELECT_TITLES[topic];
     const openingImage = document.createElement('img');
-    openingImage.src = assetUrl(`images/tool-${tool}.webp`);
+    openingImage.src = assetUrl(`images/notebook/tool-${tool}.webp`);
     openingImage.alt = '';
-    openingCover.append(openingTitle, openingImage, document.createTextNode('自訂選項筆記本'));
+    openingCover.append(openingTitle, openingImage, document.createTextNode(CARD_NAMES[tool]));
 
     const pages = document.createElement('div');
     pages.className = 'topic-notebook-pages';
@@ -587,7 +599,7 @@
           <p class="topic-notebook-slot-note" hidden>預設選項沿用拉霸機原本內容；新增自訂選項後，該分類改用你的選項。</p>
           <div class="topic-notebook-option-list"></div>
           <form class="topic-notebook-add-form">
-            <input type="text" maxlength="60" placeholder="留白會自動新增「選項1」" aria-label="新選項">
+            <input type="text" maxlength="60" placeholder="留白會自動新增選項" aria-label="新選項">
             <button type="submit">新增選項</button>
           </form>
           <button type="button" class="topic-notebook-reset-options">重設項目</button>
@@ -690,7 +702,7 @@
         : targetGroup?.options || state.options;
       const value = rawValue || (
         tool === 'slot' && targetGroup?.key === 'people'
-          ? nextNumericOption(targetGroup.options)
+          ? nextNumericOption(targetGroup.options)   // 人數類別維持數字
           : nextOptionName(optionsForNaming)
       );
       if (tool === 'card' && state.options.some((option) => option.value === value)) {
@@ -790,6 +802,7 @@
     renderRecords();
     if (tool !== 'slot') syncWheelOptions();
     installResultTracking();
+    installChooseApi();
     installSoundSetting();
   }
 
@@ -899,8 +912,8 @@
   function nextOptionName(options) {
     const values = new Set(options.map((option) => option.value));
     let number = 1;
-    while (values.has(`選項${number}`)) number += 1;
-    return `選項${number}`;
+    while (values.has(`選項${toChineseNumber(number)}`)) number += 1;
+    return `選項${toChineseNumber(number)}`;
   }
 
   function nextNumericOption(options) {
@@ -1013,7 +1026,7 @@
     if (!state.records.length) {
       const empty = document.createElement('li');
       empty.className = 'topic-notebook-empty';
-      empty.textContent = '還沒有抽取記錄，開始使用工具後結果會出現在這裡。';
+      empty.textContent = '還沒有抽取記錄';
       recordList.appendChild(empty);
       return;
     }
@@ -1232,6 +1245,22 @@
       return;
     }
 
+    if (externalChoice !== null) {
+      // 遊戲在動畫前就從筆記本拿了結果，畫面已經照這個結果演：直接記錄，不再改寫
+      externalChoice = null;
+      lastAppliedResult = original;
+      state.records.push({
+        date: new Intl.DateTimeFormat('zh-TW', { dateStyle: 'short', timeStyle: 'short' }).format(new Date()),
+        result: original,
+        original,
+      });
+      if (state.records.length > 100) state.records.splice(0, state.records.length - 100);
+      saveState();
+      renderRecords();
+      if (state.sound) playNotebookSound();
+      return;
+    }
+
     const count = tool === 'claw' ? 3 : 1;
     const selected = chooseOptions(count);
     if (!selected.length) return;
@@ -1241,50 +1270,7 @@
     const selectedOption = state.options.find((option) => option.value === selected[0]);
     const rarity = selectedOption?.rarity || defaultRarities.get(selected[0]) || 'R';
     target.textContent = result;
-    if (tool === 'card') {
-      const rarityElement = document.querySelector('#card-rarity');
-      if (rarityElement) rarityElement.textContent = getCardRarityLabel(rarity);
-      const card = document.querySelector('#card-output');
-      if (card) {
-        card.classList.remove('SSR', 'SR', 'R');
-        card.classList.add(rarity);
-      }
-      if (target.tagName === 'IMG') {
-        let label = document.querySelector('.topic-notebook-card-result');
-        if (!label) {
-          label = document.createElement('span');
-          label.className = 'topic-notebook-card-result';
-          target.parentElement.appendChild(label);
-        }
-        let rarityLabel = document.querySelector('.topic-notebook-card-rarity');
-        if (!rarityLabel) {
-          rarityLabel = document.createElement('span');
-          rarityLabel.className = 'topic-notebook-card-rarity';
-          target.parentElement.appendChild(rarityLabel);
-        }
-        const imagePath = topic === 'outfit'
-          ? window.getOutfitCardImage?.(selected[0])
-          : null;
-        if (imagePath) {
-          target.classList.remove('image-error');
-          target.style.display = '';
-          target.alt = selected[0];
-          target.src = imagePath;
-          target.parentElement.classList.remove('is-text-result');
-          label.hidden = true;
-          rarityLabel.hidden = true;
-        } else {
-          target.alt = result;
-          target.style.display = 'none';
-          target.parentElement.classList.add('is-text-result');
-          label.textContent = result;
-          label.hidden = false;
-          rarityLabel.className = `topic-notebook-card-rarity is-${rarity}`;
-          rarityLabel.textContent = rarity;
-          rarityLabel.hidden = false;
-        }
-      }
-    }
+    if (tool === 'card') presentCard(target, result, selected[0], rarity);
     if (tool === 'claw') {
       const modalResult = document.querySelector('.pickme-result-text');
       if (modalResult) modalResult.textContent = result;
@@ -1299,6 +1285,74 @@
     saveState();
     renderRecords();
     if (state.sound) playNotebookSound();
+  }
+
+  // 抽卡機：把結果畫在卡片上（有對應圖片就顯示圖片，否則顯示文字卡）
+  function presentCard(target, result, value, rarity) {
+    const selected = [value];
+    const rarityElement = document.querySelector('#card-rarity');
+    if (rarityElement) rarityElement.textContent = getCardRarityLabel(rarity);
+    const card = document.querySelector('#card-output');
+    if (card) {
+      card.classList.remove('SSR', 'SR', 'R');
+      card.classList.add(rarity);
+    }
+    if (target.tagName === 'IMG') {
+      let label = document.querySelector('.topic-notebook-card-result');
+      if (!label) {
+        label = document.createElement('span');
+        label.className = 'topic-notebook-card-result';
+        target.parentElement.appendChild(label);
+      }
+      let rarityLabel = document.querySelector('.topic-notebook-card-rarity');
+      if (!rarityLabel) {
+        rarityLabel = document.createElement('span');
+        rarityLabel.className = 'topic-notebook-card-rarity';
+        target.parentElement.appendChild(rarityLabel);
+      }
+      const imagePath = topic === 'outfit'
+        ? window.getOutfitCardImage?.(selected[0])
+        : null;
+      if (imagePath) {
+        target.classList.remove('image-error');
+        target.style.display = '';
+        target.alt = selected[0];
+        target.src = imagePath;
+        target.parentElement.classList.remove('is-text-result');
+        label.hidden = true;
+        rarityLabel.hidden = true;
+      } else {
+        target.alt = result;
+        target.style.display = 'none';
+        target.parentElement.classList.add('is-text-result');
+        label.textContent = result;
+        label.hidden = false;
+        rarityLabel.className = `topic-notebook-card-rarity is-${rarity}`;
+        rarityLabel.textContent = rarity;
+        rarityLabel.hidden = false;
+      }
+    }
+  }
+
+  // 給抽卡機、扭蛋機在動畫開始前取得結果：畫面從頭到尾都照這個結果演，和記錄一致
+  function installChooseApi() {
+    if (tool !== 'card' && tool !== 'gacha') return;
+    window.PickMeTopicNotebook = {
+      choose() {
+        if (state.noReplacement && !state.groups.length && !state.remaining.length) {
+          state.remaining = expandOptions(state.options);   // 抽完了就自動補回
+        }
+        const [value] = chooseOptions(1);
+        if (!value) return null;
+        externalChoice = value;
+        const option = state.options.find((item) => item.value === value);
+        return { value, rarity: option?.rarity || defaultRarities.get(value) || 'R' };
+      },
+      presentCard(value, rarity) {
+        const target = getResultTarget();
+        if (target) presentCard(target, value, value, rarity);
+      },
+    };
   }
 
   function getCardRarityLabel(rarity) {

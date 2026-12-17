@@ -1642,7 +1642,7 @@ function cloudInit(){
 if(!cloud.ready){
 cloud.ready=(async()=>{
 const [fb,fs]=await Promise.all([
-import('./firebase-auth.js'),
+import('./firebase-auth.js?v=read1'),
 import('https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js')
 ]);
 cloud.fs=fs;

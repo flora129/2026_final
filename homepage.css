@@ -258,7 +258,8 @@ body.homepage-redesign.is-night .home-stage {
   left: 50%;
   width: max(100vw, 177.7778vh);
   aspect-ratio: 16 / 9;
-  transform: translate(-50%, -50%);
+  /* --scene-dy：超寬螢幕時整個場景往上挪，最下面的福袋才不會被裁掉（home-bag-fit.js） */
+  transform: translate(-50%, calc(-50% + var(--scene-dy, 0px)));
   pointer-events: none;
 }
 
@@ -1444,3 +1445,27 @@ html.is-entering-from-tool-intro .home-experience {
     transition: none;
   }
 }
+
+/* 寬螢幕：六個福袋用同一個比例、以鉤子為支點一起縮小（比例由 home-bag-fit.js 依視窗算出），最下面的福袋才不會被裁掉 */
+.case-hotspot {
+  scale: var(--bag-k, 1);
+  transform-origin: var(--bag-pivot-x, 50%) var(--bag-pivot-y, 0%);
+}
+
+/* 頭像右上角的紅點：有好友傳來還沒讀的訊息（home-unread.js） */
+.account-unread-dot {
+  position: absolute;
+  z-index: 3;
+  top: 50%;
+  left: 50%;
+  width: clamp(11px, 1.1vw, 16px);
+  aspect-ratio: 1;
+  border: 2px solid #fffdf6;
+  border-radius: 50%;
+  background: #ff4d5e;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .25);
+  transform: translate(calc(var(--av-w, 60px) * .24), calc(var(--av-w, 60px) * -.5));
+  pointer-events: none;
+}
+.account-unread-dot[hidden],
+.account-hotspot:not(.is-authenticated) .account-unread-dot { display: none; }

@@ -86,6 +86,19 @@ service cloud.firestore {
       return v is string && v.matches('(bear|bird|bunny|cat|dog|fox|pingue)(-[a-z0-9]{1,12})?');
     }
 
+    // 聊天室文件：只記錄已讀時間 reads.{uid}；每個人只能把自己的已讀時間設成「現在」
+    match /chats/{chat} {
+      allow read: if chatMember(chat);
+      allow create: if chatMember(chat)
+        && request.resource.data.keys().hasOnly(['reads'])
+        && request.resource.data.reads.keys().hasOnly([request.auth.uid])
+        && request.resource.data.reads[request.auth.uid] == request.time;
+      allow update: if chatMember(chat)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['reads'])
+        && request.resource.data.reads.diff(resource.data.get('reads', {})).affectedKeys().hasOnly([request.auth.uid])
+        && request.resource.data.reads[request.auth.uid] == request.time;
+    }
+
     match /chats/{chat}/messages/{mid} {
       allow read: if chatMember(chat);
       // 傳訊息：只能用自己的名義、1～500 字、時間用伺服器時間

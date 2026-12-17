@@ -23,6 +23,17 @@
     sky: 'flight',
     gachagacha: 'gacha',
   };
+  // 筆記本左側封面：介紹頁顯示工具卡片上的名稱；主題區上方是工具選擇頁的大標題、圖示下方是工具卡片上的名稱
+  const CARD_NAMES = { catcher: '食材收集', dice: '骰子', flower: '剝花瓣', fish: '捕魚', gachagacha: '扭蛋機', house: '小黑屋', maze: '迷宮', mole: '打地鼠', popsicle: '冰棒刮刮樂', poke: '戳戳樂', puzzle: '拼圖', rhythm: '音遊', sky: '飛行模擬器', spiral: '螺旋球球', teeth: '小貓牙齒', gacha: '扭蛋機', slot: '拉霸機', claw: '夾娃娃機', wheel: '轉盤', card: '抽卡機' };
+  const SELECT_TITLES = { challenge: '社牛大挑戰', draw: '畫畫沒靈感', food: '等會要來吃什麼', gift: '禮物選什麼', outfit: '出門穿什麼', travel: '假日出去玩' };
+  // 中文數字：1 → 一、12 → 十二（新增選項的預設名稱「選項一」「選項二」…）
+  function toChineseNumber(number) {
+    const digits = ['零', '一', '二', '三', '四', '五', '六', '七', '八', '九'];
+    if (number <= 10) return number === 10 ? '十' : digits[number];
+    if (number < 20) return `十${digits[number % 10]}`;
+    if (number < 100) return `${digits[Math.floor(number / 10)]}十${number % 10 ? digits[number % 10] : ''}`;
+    return String(number);
+  }
   const topicNames = {
     challenge: '社牛大挑戰',
     draw: '畫畫沒靈感',
@@ -73,6 +84,12 @@
   const POKE_FILL = '銘謝惠顧';
   // 由遊戲本身決定結果的工具：筆記本只提供選項、記錄結果，不另外抽
   const GAME_DRIVEN = new Set(['mole', 'rhythm', 'maze']);
+  // 畫面和記錄要一致：遊戲自己抽、自己演動畫，筆記本不再事後改寫結果文字，只負責提供選項和記錄。
+  // 這些遊戲每一回合都從 PickMePageData.options 讀選項：筆記本把這個陣列換成「目前可抽的選項」
+  // （抽取後不放回時＝還沒抽過的），遊戲抽到什麼，畫面和記錄就是什麼。
+  const SYNC_REMAINING = new Set(['dice', 'house', 'spiral', 'flower', 'sky', 'fish']);
+  // 戳戳樂：16 格的板子自己管理戳過的格子，所以給完整的選項（不足 16 格補「銘謝惠顧」）
+  const SYNC_FULL = new Set(['poke']);
   const RULE_TEXT = {
     catcher: '食材的選項固定，不能新增或調整數量。',
     mole: '有幾個選項就有幾種顏色的光，每個選項數量固定為 1。',
@@ -123,9 +140,11 @@
   let settleTimer;
   let lastSource = '';
   let lastApplied = '';
+  let gameOptions = null;   // 遊戲自己的選項陣列（PickMePageData.options），由筆記本同步內容
+  let pristineGameOptions = null;   // 同步前的原始預設選項（還原全部選項用）
 
   function readDefaultOptions() {
-    let values = locationKind ? readLocationOptionValues(selectedCity) : window.PickMePageData?.options;
+    let values = locationKind ? readLocationOptionValues(selectedCity) : (pristineGameOptions || window.PickMePageData?.options);
     if (!Array.isArray(values) && typeof options !== 'undefined' && Array.isArray(options)) {
       values = options.map((item) => {
         if (typeof item === 'string') return item;
@@ -264,8 +283,25 @@
     return list;
   }
 
+  /* 把遊戲的選項陣列換成目前可抽的選項（見 SYNC_REMAINING / SYNC_FULL） */
+  function syncGameOptions() {
+    if (!Array.isArray(gameOptions)) return;
+    let list;
+    if (SYNC_FULL.has(tool)) {
+      list = optionPool(activeOptions());
+    } else if (SYNC_REMAINING.has(tool)) {
+      if (state.noReplacement && !state.remaining.length) resetRemainingOptions();
+      list = state.noReplacement ? state.remaining.slice() : optionPool(activeOptions());
+    } else {
+      return;
+    }
+    if (!list.length) return;
+    gameOptions.splice(0, gameOptions.length, ...list);
+  }
+
   /* 把目前的選項提供給遊戲（打地鼠、音遊、迷宮、冰棒等會依選項調整畫面） */
   function publishOptions() {
+    syncGameOptions();
     const pool = optionPool(activeOptions());
     const values = [...new Set(pool)];
     window.PickMeNotebook = { pool: pool.slice(), values };
@@ -383,9 +419,10 @@
       localStorage.setItem(persistentKey, JSON.stringify(state));
     } catch (error) {
       console.error('儲存自訂筆記本失敗。', error);
-      setStatus('儲存失敗，請檢查瀏覽器儲存空間設定。');
     }
     updateFavoriteButton();
+    // 選項、抽取後不放回、剩餘選項有變動時，同步給遊戲
+    if (gameOptions) publishOptions();
   }
 
   function setStatus(message) {
@@ -548,8 +585,8 @@
       <button class="extended-notebook-close" type="button" aria-label="關閉筆記本">×</button>
       <header class="extended-notebook-header">
         <span>PickooL / NOTEBOOK</span>
-        <h2 id="extended-notebook-title">${toolNames[tool]}</h2>
-        <img src="${assetUrl(`images/tool-${toolImages[tool] || tool}.webp`)}" alt="" draggable="false">
+        <h2 id="extended-notebook-title">${CARD_NAMES[tool]}</h2>
+        <img src="${assetUrl(`images/notebook/tool-${toolImages[tool] || tool}.webp`)}" alt="" draggable="false">
       </header>
       <nav class="extended-notebook-tabs" aria-label="筆記本頁面">
         <button type="button" class="is-active" data-page="records">抽取記錄</button>
@@ -566,7 +603,7 @@
         ${RULE_TEXT[tool] ? `<p class="notebook-rule">${RULE_TEXT[tool]}</p>` : ''}
         <div class="extended-notebook-option-list"></div>
         <form class="extended-notebook-add-form"${LOCKED_OPTIONS ? ' hidden' : ''}>
-          <input type="text" maxlength="500" placeholder="留白會自動新增「選項1」" aria-label="新選項">
+          <input type="text" maxlength="500" placeholder="留白會自動新增選項" aria-label="新選項">
           <button type="submit">新增選項</button>
         </form>
         <button class="extended-notebook-reset-options" type="button">還原全部選項</button>
@@ -589,8 +626,8 @@
       </section>
       <p class="extended-notebook-status" aria-live="polite"></p>
       <div class="extended-notebook-opening-cover" aria-hidden="true">
-        <strong>${toolNames[tool]}</strong>
-        <img src="${assetUrl(`images/tool-${toolImages[tool] || tool}.webp`)}" alt="" draggable="false">
+        <strong>${CARD_NAMES[tool]}</strong>
+        <img src="${assetUrl(`images/notebook/tool-${toolImages[tool] || tool}.webp`)}" alt="" draggable="false">
       </div>`;
 
     overlay.appendChild(dialog);
@@ -667,7 +704,7 @@
   function createTopicNotebook() {
     const stylesheet = document.createElement('link');
     stylesheet.rel = 'stylesheet';
-    stylesheet.href = assetUrl('topic-notebook.css?v=rules');
+    stylesheet.href = assetUrl('topic-notebook.css?v=nb3');
     document.head.appendChild(stylesheet);
 
     overlay = document.createElement('div');
@@ -685,16 +722,16 @@
 
     cover = document.createElement('div');
     cover.className = 'topic-notebook-cover';
-    cover.innerHTML = `<span class="topic-notebook-cover-kicker">PICKOOL / NOTEBOOK</span><strong>${topicNames[topic]}</strong><img src="${assetUrl(`images/tool-${toolImages[tool] || tool}.webp`)}" alt="${toolNames[tool]}" draggable="false"><span>${toolNames[tool]}・自訂手帳</span>`;
+    cover.innerHTML = `<span class="topic-notebook-cover-kicker">PICKOOL / NOTEBOOK</span><strong>${SELECT_TITLES[topic]}</strong><img src="${assetUrl(`images/notebook/tool-${toolImages[tool] || tool}.webp`)}" alt="${CARD_NAMES[tool]}" draggable="false"><span>${CARD_NAMES[tool]}</span>`;
     openingCover = document.createElement('div');
     openingCover.className = 'topic-notebook-opening-cover';
     openingCover.setAttribute('aria-hidden', 'true');
     const openingTitle = document.createElement('strong');
-    openingTitle.textContent = topicNames[topic];
+    openingTitle.textContent = SELECT_TITLES[topic];
     const openingImage = document.createElement('img');
-    openingImage.src = assetUrl(`images/tool-${toolImages[tool] || tool}.webp`);
+    openingImage.src = assetUrl(`images/notebook/tool-${toolImages[tool] || tool}.webp`);
     openingImage.alt = '';
-    openingCover.append(openingTitle, openingImage, document.createTextNode('自訂選項筆記本'));
+    openingCover.append(openingTitle, openingImage, document.createTextNode(CARD_NAMES[tool]));
 
     const pages = document.createElement('div');
     pages.className = 'topic-notebook-pages';
@@ -716,7 +753,7 @@
           ${RULE_TEXT[tool] ? `<p class="notebook-rule">${RULE_TEXT[tool]}</p>` : ''}
           <div class="topic-notebook-option-list"></div>
           <form class="topic-notebook-add-form"${LOCKED_OPTIONS ? ' hidden' : ''}>
-            <input type="text" maxlength="60" placeholder="留白會自動新增「選項1」" aria-label="新選項">
+            <input type="text" maxlength="60" placeholder="留白會自動新增選項" aria-label="新選項">
             <button type="submit">新增選項</button>
           </form>
           <button type="button" class="topic-notebook-reset-options">還原全部選項</button>
@@ -854,9 +891,7 @@
     if (!state.records.length) {
       const empty = document.createElement('li');
       empty.className = topic ? 'topic-notebook-empty' : 'extended-notebook-empty';
-      empty.textContent = topic
-        ? '還沒有抽取記錄，開始使用工具後結果會出現在這裡。'
-        : '尚無抽取記錄。';
+      empty.textContent = '還沒有抽取記錄';
       records.appendChild(empty);
       return;
     }
@@ -1020,8 +1055,8 @@
 
   function nextPlainOptionName() {
     let number = 1;
-    while (plainOptionDraft.includes(`選項${number}`)) number += 1;
-    return `選項${number}`;
+    while (plainOptionDraft.includes(`選項${toChineseNumber(number)}`)) number += 1;
+    return `選項${toChineseNumber(number)}`;
   }
 
   function renderOptionEditor() {
@@ -1089,8 +1124,8 @@
   function nextOptionName(options) {
     const values = new Set(options.map((option) => option.value));
     let number = 1;
-    while (values.has(`選項${number}`)) number += 1;
-    return `選項${number}`;
+    while (values.has(`選項${toChineseNumber(number)}`)) number += 1;
+    return `選項${toChineseNumber(number)}`;
   }
 
   function saveTopicOptions() {
@@ -1194,13 +1229,14 @@
     const original = readResultText(target);
     if (!original || original === lastApplied || original === lastSource) return;
     lastSource = original;
-    const selected = chooseOption(original);
-    const display = result.append && selected !== original
-      ? `${original}；自訂結果：${selected}`
-      : selected;
-    lastApplied = display;
-    if (display !== original) target.textContent = display;
-    recordResult(display);
+    lastApplied = original;
+    // 遊戲已經從筆記本提供的選項抽好、畫面也照結果演完：直接記錄，不改寫畫面上的結果
+    if (state.noReplacement && SYNC_REMAINING.has(tool)) {
+      const index = state.remaining.indexOf(original);
+      if (index >= 0) state.remaining.splice(index, 1);
+      if (!state.remaining.length) resetRemainingOptions();
+    }
+    recordResult(original);
   }
 
   function observeResults() {
@@ -1233,6 +1269,10 @@
   }
 
   function initialize() {
+    if (Array.isArray(window.PickMePageData?.options)) {
+      gameOptions = window.PickMePageData.options;
+      pristineGameOptions = gameOptions.slice();
+    }
     if (locationKind) selectedCity = getInitialLocationCity();
     defaultOptions = readDefaultOptions();
     loadState();

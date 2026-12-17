@@ -169,6 +169,12 @@ html.is-night .sparkle{color:#fff1b0;text-shadow:0 0 12px #ffd76a}
 .friend-last.is-empty{color:#b3abbd}
 .friend-last-text{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .friend-last-time{flex:none;white-space:nowrap}
+/* 未讀訊息：最新訊息粗體、右邊藍色點點 */
+.friend-card.has-unread{position:relative;padding-right:30px}
+.friend-last.is-unread,.friend-last.is-unread span{color:#4d4b64;font-weight:800}
+.friend-unread-dot{position:absolute;top:50%;right:14px;width:10px;height:10px;border-radius:50%;background:#2f80ed;box-shadow:0 0 0 2px #fffafd;transform:translateY(-50%)}
+/* 聊天室：自己最新一則訊息被對方看過，右下角顯示「已讀」 */
+.chat-seen{align-self:flex-end;margin-top:3px;color:#93899b;font-size:11px;line-height:1}
 .friends-none a{color:#6a4fd6}
 .friend-card.is-open:hover{transform:translateY(-2px);box-shadow:0 4px 10px #a48fb433}
 /* 好友頁 */
@@ -350,7 +356,7 @@ html.is-night .sparkle{color:#fff1b0;text-shadow:0 0 12px #ffd76a}
 /* changing pages */
 .tab-page{display:none;animation:pageIn .28s ease}.tab-page.active{display:block}@keyframes pageIn{from{opacity:0;transform:translateX(9px)}to{opacity:1;transform:none}}
 .subheading{font:700 19px 'Kalam','Noto Sans TC',cursive;color:#625a7b;margin:8px 0 4px}.subnote{font:10px 'Kalam',sans-serif;color:#9d91a2;margin:0 0 13px}.move{display:flex;gap:9px;align-items:center;padding:9px 7px;margin:8px 0;background:#fff8fc;border:1px dashed #e5d4e2;border-radius:10px}.move-icon{width:34px;height:34px;flex:0 0 34px;border-radius:10px;background:#f7dfeb;display:grid;place-items:center;font-size:17px}.move:nth-of-type(3) .move-icon{background:#def2ed}.move:nth-of-type(4) .move-icon{background:#e9e3f6}.move b{display:block;font-size:10px;color:#55516b}.move small{display:block;font-size:8px;color:#9a91a1;margin-top:3px}.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}.detail{padding:9px 8px;background:#fff8fc;border:1px dashed #e6d9e5;border-radius:8px;font-size:8px;color:#95899a}.detail b{display:block;font:700 13px 'Kalam',cursive;color:#5d5874;margin-top:4px}.memo{padding:12px 10px;background:#fff9ed;border-left:3px solid #e8b7c9;color:#746d83;font:13px/2 'Kalam','Noto Sans TC',cursive;min-height:175px;box-shadow:2px 3px 8px #cdb8c322}.memo-meta{margin-top:12px;font-size:9px;color:#93899b}
-.partner-intro{font-size:10px;line-height:1.7;color:#91869a;margin:0 0 11px}.partner-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}.partner-option{display:grid;grid-template-rows:minmax(83px,1fr) auto;gap:3px;min-width:0}.partner-choice{min-width:0;min-height:83px;padding:6px 3px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:#fff8fc;border:1px solid #eadce9;border-radius:10px;box-shadow:0 2px 0 #f0e5ed;transition:transform .15s,background .15s,border-color .15s}.partner-choice:hover{transform:translateY(-2px)}.partner-choice[aria-pressed="true"]{background:#edf8f5;border:2px solid #79c7ad;box-shadow:0 2px 0 #c5e7db}.partner-choice img{display:block;width:46px;height:46px;object-fit:contain;pointer-events:none}.partner-choice span{font-size:9px;font-weight:700;color:#6d667d;white-space:nowrap}.partner-status{grid-column:1/-1;min-height:14px;margin:0;color:#93899b;font-size:9px;line-height:1.4}.partner-status[data-state="error"]{color:#b85469}.partner-status[data-state="success"]{color:#43876a}
+.partner-intro{font-size:10px;line-height:1.7;color:#91869a;margin:0 0 11px}.partner-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}.partner-option{display:grid;grid-template-rows:minmax(83px,1fr) auto;gap:3px;min-width:0}.partner-choice{min-width:0;min-height:83px;padding:6px 3px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:#fff8fc;border:1px solid #eadce9;border-radius:10px;box-shadow:0 2px 0 #f0e5ed;transition:transform .15s,background .15s,border-color .15s}.partner-choice:hover{transform:translateY(-2px)}.partner-choice[aria-pressed="true"]{background:#edf8f5;border:2px solid #79c7ad;box-shadow:0 2px 0 #c5e7db}.partner-choice img{display:block;width:46px;height:46px;object-fit:contain;pointer-events:none}.partner-choice span{font-size:11px;font-weight:700;color:#6d667d;white-space:nowrap}.partner-status{grid-column:1/-1;min-height:14px;margin:0;color:#93899b;font-size:9px;line-height:1.4}.partner-status[data-state="error"]{color:#b85469}.partner-status[data-state="success"]{color:#43876a}
 .partner-footer{display:grid;grid-template-columns:1fr auto;gap:5px;align-items:center;border-top:1px dashed #d6c8d8;padding-top:7px}
 .partner-save{min-height:34px;padding:9px 14px;border:0;border-radius:8px;background:#d9f0eb;color:#456d67;font-size:11px;font-weight:700;box-shadow:0 2px 0 #beded7}
 .partner-save:disabled{opacity:.55;cursor:not-allowed}
@@ -409,6 +415,97 @@ html.is-night .index-book{box-shadow:0 4px 0 #0a0f2a99,0 8px 16px #05081a66}
 @media(prefers-reduced-motion:reduce){.index-book,.info-paper,.character-preview,.partner-preview,.sky-deco .cloud{animation:none!important}}
 </style>  <link rel="stylesheet" href="site-home-logo.css">
 <link rel="icon" type="image/png" href="images/favicon.png">
+<style>
+/* 桌機版：設定頁的字放大到看得清楚的大小（原本 8～13px 放大約 4px、最小 13px；14～17px 放大 3px）。手機版維持原樣 */
+@media(min-width:901px){
+  .token-wallet a{font-size:15px}
+  .back{font-size:16px}
+  .index-kicker{font-size:14px}
+  .index-heading{font-size:20px}
+  .index-heading small{font-size:13px}
+  .bookmark .num{font-size:14px}
+  .bookmark .label{font-size:15px}
+  .bookmark .symbol{font-size:17px}
+  .stage-bottom{font-size:15px}
+  .paper-topline{font-size:13px}
+  .profile-field{font-size:14px}
+  .profile-location legend{font-size:14px}
+  .profile-hint,.profile-message{font-size:13px}
+  .profile-save{font-size:14px}
+  .account-initial{font-size:20px}
+  .account-id b{font-size:17px}
+  .account-id span{font-size:14px}
+  .account-method{font-size:13px}
+  .profile-mini{font-size:14px}
+  .friends-empty{font-size:15px}
+  .friends-title{font-size:15px}
+  .friends-none{font-size:14px}
+  .friend-info b{font-size:16px}
+  .friend-info span{font-size:13px}
+  .friend-card.is-open .friend-info b{font-size:18px}
+  .friend-last,.friend-last span{font-size:14px}
+  #friendCode{font-size:15px;padding-top:9px;padding-bottom:9px}
+  .chat-seen{font-size:13px}
+  .fd-name{font-size:18px}
+  .chat-head b{font-size:17px}
+  .chat-hint{font-size:15px}
+  .chat-empty{font-size:16px}
+  .chat-time{font-size:14px}
+  .chat-bubble{font-size:17px}
+  .chat-quote span{font-size:13px}
+  .chat-quote p{font-size:15px}
+  .chat-replying b{font-size:14px}
+  .chat-replying span{font-size:15px}
+  .chat-toast{font-size:15px}
+  .chat-react-count{font-size:14px}
+  .chat-input input{font-size:17px}
+  .chat-input button{font-size:17px}
+  .msg-actions button{font-size:17px}
+  .account-action-row b{font-size:14px}
+  .account-action-row span{font-size:13px}
+  .account-guest p{font-size:15px}
+  .confirm-dialog h3{font-size:20px}
+  .confirm-dialog p{font-size:17px}
+  .confirm-actions button{font-size:17px}
+  .logout-button{font-size:14px}
+  .favorite-tab{font-size:14px}
+  .favorite-empty{font-size:16px}
+  .favorite-name{font-size:17px}
+  .favorite-action{font-size:14px}
+  .character-category{font-size:13px}
+  .character-group-title{font-size:14px}
+  .character-choice{font-size:14px}
+  .character-choice span{font-size:15px}
+  .character-choice-ownership,.partner-choice-ownership{font-size:13px}
+  .character-purchase,.partner-purchase{font-size:14px}
+  .character-note{font-size:13px}
+  .character-status{font-size:13px}
+  .character-save{font-size:15px}
+  .character-reset{font-size:13px}
+  .type-tag{font-size:13px}
+  .dex-no{font-size:13px}
+  .level-line{font-size:13px}
+  .hp-head{font-size:13px}
+  .description{font-size:13px}
+  .section-label{font-size:16px}
+  .radar text{font-size:13px}
+  .stat{font-size:13px}
+  .stat b{font-size:13px}
+  .paper-stamp{font-size:14px}
+  .subnote{font-size:14px}
+  .move-icon{font-size:20px}
+  .move b{font-size:14px}
+  .move small{font-size:13px}
+  .detail{font-size:13px}
+  .detail b{font-size:17px}
+  .memo{font-size:17px}
+  .memo-meta{font-size:13px}
+  .partner-intro{font-size:14px}
+  .partner-choice span{font-size:15px}   /* 和衣服、表情的名稱一樣大 */
+  .partner-status{font-size:13px}
+  .partner-save{font-size:15px}
+}
+</style>
 </head>
 <body>
 <div class="sky-deco" aria-hidden="true"><span class="cloud c1"></span><span class="cloud c2"></span><span class="cloud c3"></span><span class="ground"></span></div>
@@ -605,13 +702,13 @@ if(profileUser?.email){
     if(code)return showInvite(code);
     if(!$('inviteCode').value){
       $('inviteCode').placeholder='請重新登入';
-      $('inviteHint').textContent='登入狀態已過期，重新登入後就會顯示邀請碼。';
+      $('inviteHint')&&($('inviteHint').textContent='登入狀態已過期，重新登入後就會顯示邀請碼。');
     }
   }).catch(err=>{
     console.warn('邀請碼讀取失敗',err);
     if(!$('inviteCode').value){
       $('inviteCode').placeholder='暫時無法取得';
-      $('inviteHint').textContent='邀請碼暫時無法取得，請稍後重新整理。';
+      $('inviteHint')&&($('inviteHint').textContent='邀請碼暫時無法取得，請稍後重新整理。');
     }
   });
 }
@@ -953,7 +1050,7 @@ window.addEventListener('storage',event=>{
 });
 </script>
 <script src="character-appearance.js"></script>
-<script src="friends.js" defer></script>
+<script src="friends.js?v=read1" defer></script>
 <script src="token-economy.js"></script>
 <script src="character-customizer.js"></script>
 <script src="site-home-logo.js"></script>

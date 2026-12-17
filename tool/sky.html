@@ -4,8 +4,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="stylesheet" href="../extended-notebook.css?v=rules">
-<script src="../extended-notebook.js?v=rules2"></script>
+<link rel="stylesheet" href="../extended-notebook.css?v=nb3">
+<script src="../extended-notebook.js?v=nb3"></script>
 <script src="../auth.js"></script>
 <script src="../topics-data.js"></script>
 <title>PickooL｜飛行模擬器</title>
@@ -1785,6 +1785,10 @@ document.getElementById("restartButton").addEventListener("click",()=>{
   startGame();
 });
 
+// 自訂筆記本換了選項：還在選地圖、還沒選的時候，照新的選項重新排地圖卡
+window.addEventListener("pickme-notebook-options",()=>{
+  if(document.getElementById("mapScreen").classList.contains("active")&&selectedMap===null)startGame();
+});
 startGame();
 
 /* =========================

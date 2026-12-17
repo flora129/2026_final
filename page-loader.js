@@ -64,7 +64,8 @@
 
     if (file === 'index.html' || file === 'home.html') return { type: 'home' };
     if (file === 'topics.html') return { type: 'topics' };
-    if (file === 'tool-intro.html') return { type: 'intro' };
+    // 工具介紹頁的拍貼機區段（首頁的 Photo 按鈕）用拍貼機的 loader
+    if (file === 'tool-intro.html') return { type: url.searchParams.get('at') === 'booth' ? 'photo' : 'intro' };
     if (file === 'photo.html') return { type: url.searchParams.get('view') ? 'board' : 'photo' };
     if (file === 'login.html' || file === 'setting.html') return { type: 'account' };
     if (file === 'select.html') return { type: TOPICS[category] ? category : 'tool' };

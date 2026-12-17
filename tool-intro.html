@@ -59,7 +59,7 @@ html.is-night .tool-intro-back{border-color:rgba(221,235,255,.75);background:rgb
 #peng.out{animation:peng-pop 1.05s ease-in-out both}
 @keyframes peng-pop{0%{opacity:0;transform:translateY(200px) scale(.2)}12%{opacity:1;transform:translateY(-28px) scale(1.05)}22%{opacity:1;transform:translateY(0) scale(1)}31%{opacity:1;transform:translateY(-10px) scale(1.02)}40%{opacity:1;transform:translateY(0) scale(1)}70%{opacity:1;transform:translateY(120px) scale(.65)}100%{opacity:0;transform:translateY(200px) scale(.2)}}
 .fx{position:absolute;left:0;top:0;width:44px;height:44px;z-index:8;pointer-events:none;filter:url(#crayon)}
-#box{z-index:7;cursor:pointer;transform-origin:50% 100%}
+#box{z-index:7;cursor:pointer;transform-origin:50% 100%}#stage>.bl,#stage>#box,#stage>#peng,#stage>.fx,#stage>.fireworks-layer{translate:0 var(--bshift,0px)}
 #box.shake{animation:shake .4s}
 @keyframes shake{25%{transform:rotate(-5deg)}75%{transform:rotate(5deg)}}
 @media (prefers-reduced-motion:reduce){.bl.fly{animation-duration:1.5s}#peng.out{animation-duration:.25s}}
@@ -83,12 +83,14 @@ function fit(){sc=Math.max(innerWidth/1920,innerHeight/1080);S.style.transform=`
  // 左上角 logo 下方要留空：繩子（連同卡片）往下移到 logo 下面，不壓到線；卡片縮小一點，底部不超出畫面
  // （用 offsetLeft/offsetTop 量 logo：從首頁滑進來時整頁正在做滑入動畫，getBoundingClientRect 會量到動畫中的位置）
  {const lg=document.getElementById('tiLogo'),r=lg?(()=>{const w=lg.offsetWidth,h=lg.offsetHeight,x=lg.offsetLeft,y=lg.offsetTop;return w?{right:Math.min(x+w,innerWidth/2),bottom:Math.min(y+h,innerHeight/3)}:null})():null,crop=(1080*sc-innerHeight)/2/sc,left=960-view/2;
-  let ropeTop=1e9;if(r)for(let x=left;x<=left+(r.right+20)/sc;x+=20)ropeTop=Math.min(ropeTop,ry0(x)-16);
+  let ropeTop=1e9;if(r)for(let x=left;x<=left+(r.right+20)/sc;x+=20)ropeTop=Math.min(ropeTop,ry0(x)-16-72*(compact?CK:.86));   // 72：夾子凸出繩子上方的高度
   // 繩子以右端為支點微微往下斜：左邊讓出 logo 的位置，右端照樣延伸到畫面外，不會露出線頭
   const XL=r?left+(r.right+20)/sc:left;DY=r?Math.max(0,(r.bottom+18)/sc+crop-ropeTop):0;TK=Math.min(.06,DY/Math.max(600,XE-XL));
   if(!compact)CK=.86;
   const room=1080-crop-24-TK*(XE-960)-ry0(960);if(760*CK>room)CK=Math.max(.3,room/760);
-  SP=580*CK;P=SP*N;X0=compact?960-SP/2:Math.max(286,960-view/2+330*CK);ROPE.style.top='0px';ROPE.style.transformOrigin=`${XE}px ${ry0(XE)}px`;ROPE.style.transform=`rotate(${-Math.atan(TK)}rad) scaleX(1.04)`;   // 稍微拉長，左端也延伸到畫面外
+  SP=580*CK;P=SP*N;X0=compact?960-SP/2:Math.max(286,960-view/2+330*CK);
+  // 寬螢幕時舞台上下會被裁掉：底部的氣球、驚喜箱、企鵝、夜晚的鞭炮一起往上移，貼齊視窗底部
+  S.style.setProperty('--bshift',(-Math.max(0,crop)).toFixed(1)+'px');ROPE.style.top='0px';ROPE.style.transformOrigin=`${XE}px ${ry0(XE)}px`;ROPE.style.transform=`rotate(${-Math.atan(TK)}rad) scaleX(1.04)`;   // 稍微拉長，左端也延伸到畫面外
   // 只顯示畫面看得到的那一段：滑到拍貼機時，舞台右邊多出來的繩子不會跟著滑進來
   S.style.clipPath=`inset(0 ${Math.max(0,960-view/2-1)}px 0 ${Math.max(0,960-view/2-1)}px)`;S.style.setProperty('--sv-l',Math.max(0,960-view/2)+'px');S.style.setProperty('--sv-w',Math.min(1920,view)+'px')}
  S.classList.toggle('is-compact',compact);if(typeof placeSurprise==='function')placeSurprise()}

@@ -595,12 +595,13 @@ async function draw() {
     drawingMessage.classList.remove("show");
 
 
-    // 5. 決定稀有度
-    const rarity = getRarity();
+    // 5. 決定稀有度（有自訂筆記本時，在動畫開始前就向筆記本拿結果，畫面和記錄才會一致）
+    const notebookPick = window.PickMeTopicNotebook?.choose?.() || null;
+    const rarity = notebookPick ? notebookPick.rarity : getRarity();
 
 
     // 6. 抽取穿搭風格
-    const styleName = getRandomStyle(rarity);
+    const styleName = notebookPick ? notebookPick.value : getRandomStyle(rarity);
 
 
     // 7. 取得圖片路徑
@@ -633,7 +634,8 @@ async function draw() {
 
     };
 
-    cardImage.src = imagePath;
+    if (notebookPick) window.PickMeTopicNotebook.presentCard(styleName, rarity);   // 自訂選項沒有圖片時改成文字卡
+    else cardImage.src = imagePath;
 
 
     // 9. 設定卡片稀有度

@@ -959,6 +959,8 @@ function drawNumber() {
     const customSelection = customMode
         ? window.PickMeIntroNotebook?.choose()?.[0] || null
         : null;
+    // 主題區的自訂筆記本：在扭蛋滾出來之前就決定結果，畫面和記錄一致
+    const topicSelection = customSelection ? null : window.PickMeTopicNotebook?.choose?.() || null;
     if (customMode && !customSelection) {
         document.getElementById('cardNumber').innerText = '請先開啟自訂筆記本設定可抽取項目。';
         return;
@@ -994,7 +996,7 @@ function drawNumber() {
 
         machine.classList.remove('shake-machine');
 
-        const chosenDestination = customSelection?.value ||
+        const chosenDestination = customSelection?.value || topicSelection?.value ||
             destinations[
                 Math.floor(Math.random() * destinations.length)
             ];

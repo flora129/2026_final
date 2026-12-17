@@ -4,8 +4,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="stylesheet" href="../extended-notebook.css?v=rules">
-<script src="../extended-notebook.js?v=rules2"></script>
+<link rel="stylesheet" href="../extended-notebook.css?v=nb3">
+<script src="../extended-notebook.js?v=nb3"></script>
 <title>PickooL｜骰子</title>
 <script src="../page-sync.js"></script>
 <script src="../site-theme.js"></script>
@@ -551,10 +551,16 @@ function makeGeometry(type){
   return {
     v,
     f,
-    labels:Array.from(
-      {length:20},
-      (_,i)=>Math.floor(i/2)+1
-    )
+    // 每個數字放在兩個「不可能同時朝向鏡頭」的三角形上，同一個數字不會同時出現兩次：
+    // 上半圈第 i 面＝i+1；下半圈對應的是第 i+6（i 為偶數）或 i+4（i 為奇數）面
+    labels:(()=>{
+      const labels=Array(20);
+      for(let i=0;i<10;i++){
+        labels[2*i]=i+1;
+        labels[2*((i+(i%2===0?6:4))%10)+1]=i+1;
+      }
+      return labels;
+    })()
   };
 
 }
@@ -797,6 +803,16 @@ function drawDie(obj){
 
   })).sort((a,b)=>a.depth-b.depth);
 
+  // 同一個數字有兩面都朝向鏡頭時，只畫在露出比較多的那一面（不會同時看到兩個一樣的數字）
+  const labelFace={};
+  geometry.f.forEach((face,i)=>{
+    if(getFaceInfo(obj,face,rotated).towardCamera<=0)return;
+    const [a,b,c]=face.map(index=>points[index]);
+    const area=Math.abs((b.x-a.x)*(c.y-a.y)-(b.y-a.y)*(c.x-a.x));
+    const label=geometry.labels[i]||1;
+    if(!labelFace[label]||area>labelFace[label].area)labelFace[label]={i,area};
+  });
+
 
   // ---- 手繪風畫法（參考工具圖示）：淺色冰透面、蠟筆顆粒、粗深色描邊、珊瑚紅手寫數字 ----
   const ink="#2f2a2b";
@@ -881,6 +897,7 @@ function drawDie(obj){
 
     if(
       front&&
+      labelFace[geometry.labels[i]||1]?.i===i&&
       faceArea>size*size*.003&&
       center.x>0&&
       center.x<w&&

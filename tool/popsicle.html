@@ -4,8 +4,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="stylesheet" href="../extended-notebook.css?v=rules">
-<script src="../extended-notebook.js?v=rules2"></script>
+<link rel="stylesheet" href="../extended-notebook.css?v=nb3">
+<script src="../extended-notebook.js?v=nb3"></script>
 <title>PickooL｜冰棒刮刮樂</title>
 <script src="../page-sync.js"></script>
 <script src="../site-theme.js"></script>
@@ -782,7 +782,7 @@ header p{
     <div class="stage">
 
         <div class="stick">
-            <div class="stick-label" id="stickLabel">選項1</div>
+            <div class="stick-label" id="stickLabel">選項一</div>
         </div>
 
         <canvas id="iceCanvas" width="720" height="820"></canvas>
@@ -821,8 +821,9 @@ header p{
 <script>
 
 const TOTAL=50;
+const pickZh=(n)=>{const d='零一二三四五六七八九';if(n<=10)return n===10?'十':d[n];if(n<20)return '十'+d[n%10];return d[Math.floor(n/10)]+'十'+(n%10?d[n%10]:'');};  // 1 → 一、12 → 十二
 window.PickMePageData = {
-    options: Array.from({length: TOTAL}, (_, index) => `選項${index + 1}`)
+    options: Array.from({length: TOTAL}, (_, index) => `選項${pickZh(index + 1)}`)
 };
 
 let assignment={};
@@ -923,7 +924,7 @@ function newGame(){
     const options=shuffle(
         pool&&pool.length
             ? pool.slice(0,total)
-            : Array.from({length:TOTAL},(_,i)=>`選項${i+1}`)
+            : Array.from({length:TOTAL},(_,i)=>`選項${pickZh(i+1)}`)
     );
 
     assignment={};

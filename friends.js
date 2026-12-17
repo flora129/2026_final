@@ -70,6 +70,9 @@
   const profiles = new Map();
   let current = null;      // 目前打開的好友 { link, profile }
   let stopChat = null;
+  let stopReads = null;    // 聊天室的已讀時間監聽
+  let theirRead = 0;       // 對方最後看聊天室的時間（毫秒）
+  let unread = {};         // 好友 uid → 有沒有未讀訊息
 
   function myAvatar() {
     try {
@@ -193,6 +196,10 @@
       stopChat();
       stopChat = null;
     }
+    if (view !== 'chat' && stopReads) {
+      stopReads();
+      stopReads = null;
+    }
   }
 
   /* 好友列表：待確認的邀請（紅底）→ 好友（首頁頭像底色）→ 我送出、等對方確認的 */
@@ -222,6 +229,7 @@
       return card(p, 'waiting', '已送出邀請，等待對方確認', [button('取消', () => fb.removeFriendship(link.id), 'is-quiet')]);
     }));
     list.replaceChildren(...cards);
+    paintUnread();
     syncLastWatchers();
     if (!cards.length) {
       list.innerHTML = '<p class="friends-none">還沒有好友。把 Profile 裡的邀請碼分享給朋友，或在上面輸入朋友的邀請碼。</p>';
@@ -293,6 +301,27 @@
           else stop?.();
         })
         .catch(() => lastWatchers.delete(uid));
+    });
+  }
+
+  /* 未讀：最新訊息改粗體，右邊加藍色點點 */
+  function paintUnread() {
+    document.querySelectorAll('.friend-last[data-uid]').forEach((el) => {
+      const on = Boolean(unread[el.dataset.uid]);
+      el.classList.toggle('is-unread', on);
+      const cardEl = el.closest('.friend-card');
+      if (!cardEl) return;
+      cardEl.classList.toggle('has-unread', on);
+      let dot = cardEl.querySelector('.friend-unread-dot');
+      if (on && !dot) {
+        dot = document.createElement('span');
+        dot.className = 'friend-unread-dot';
+        dot.setAttribute('role', 'img');
+        dot.setAttribute('aria-label', '有未讀訊息');
+        cardEl.appendChild(dot);
+      } else if (!on && dot) {
+        dot.remove();
+      }
     });
   }
 
@@ -376,9 +405,15 @@
     $('chatFace').replaceChildren(avatar(p.avatar, 'friend', 'sm'));
     $('chatBody').innerHTML = '<p class="chat-hint">載入中…</p>';
     messages = [];
+    theirRead = 0;
     setReply(null);
     show('chat');
+    const chatUid = current.link.uid;
     try {
+      stopReads = await fb.watchReads(chatUid, (r) => {
+        theirRead = r.theirs;
+        paintSeen();
+      }, (error) => console.warn('[PickooL 聊天] 已讀狀態讀取失敗：', error));
       stopChat = await fb.watchChat(current.link.uid, (list) => {
         const body = $('chatBody');
         const nearBottom = body.scrollHeight - body.scrollTop - body.clientHeight < 80;
@@ -387,6 +422,7 @@
         if (replying && !messages.some((m) => m.id === replying.id)) setReply(null);
         renderChat();
         if (nearBottom || (grew && list[list.length - 1]?.mine)) body.scrollTop = body.scrollHeight;
+        markSeen();
       }, (error) => {
         console.warn('[PickooL 聊天] 讀取失敗：', error);
         $('chatBody').innerHTML = `<p class="chat-hint">${errorText(error, '聊天室暫時讀不到，請稍後再試。')}</p>`;
@@ -397,6 +433,31 @@
       console.warn('[PickooL 聊天] 無法開啟：', error);
       $('chatBody').innerHTML = '<p class="chat-hint">聊天室暫時打不開，請稍後再試。</p>';
     }
+  }
+
+  /* 自己正在看聊天室：記下已讀（對方那邊就會看到「已讀」，好友列的未讀也會消失） */
+  function markSeen() {
+    if (!current || $('friendChat').hidden || document.visibilityState !== 'visible') return;
+    const last = messages[messages.length - 1];
+    if (last && last.mine && last.at <= lastMarked) return;
+    lastMarked = Date.now();
+    fb.markRead(current.link.uid).catch((error) => console.warn('[PickooL 聊天] 無法記錄已讀：', error));
+  }
+  let lastMarked = 0;
+  document.addEventListener('visibilitychange', markSeen);
+
+  /* 已讀：對方看過聊天室後，在自己最新一則訊息的右下角顯示「已讀」 */
+  function paintSeen() {
+    const body = $('chatBody');
+    body.querySelectorAll('.chat-seen').forEach((el) => el.remove());
+    const last = messages[messages.length - 1];
+    if (!last || !last.mine || last.pending || theirRead < last.at) return;
+    const stack = body.querySelector(`.chat-row[data-id="${last.id}"] .chat-stack`);
+    if (!stack) return;
+    const seen = document.createElement('span');
+    seen.className = 'chat-seen';
+    seen.textContent = '已讀';
+    stack.appendChild(seen);
   }
 
   function timeLabel(ms) {
@@ -510,6 +571,7 @@
       body.appendChild(row);
     });
     body.scrollTop = keep;
+    paintSeen();
     if (menuFor) placeMenu();
   }
 
@@ -857,6 +919,11 @@
         console.warn('[PickooL 好友] 讀取失敗：', error);
         $('friendList').innerHTML = `<p class="friends-none">${errorText(error, '好友列表暫時讀不到，請稍後再試。')}</p>`;
       });
+      fb.watchUnread((map) => {
+        unread = map;
+        paintUnread();
+      }, (error) => console.warn('[PickooL 好友] 未讀狀態讀取失敗：', error))
+        .catch((error) => console.warn('[PickooL 好友] 未讀狀態無法啟動：', error));
     } catch (error) {
       console.warn('[PickooL 好友] 無法啟動：', error);
       $('friendList').innerHTML = '<p class="friends-none">好友列表暫時讀不到，請重新登入後再試。</p>';

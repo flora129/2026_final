@@ -10,7 +10,7 @@
   const PUBLIC_SITE_URL = 'https://flora129.github.io/2026_final/';
   const isLocalHost = () => /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
   // firebase-auth.js 跟 auth.js 放在同一層；子資料夾的頁面也要找得到
-  const FIREBASE_URL = new URL('firebase-auth.js', document.currentScript?.src || location.href).href;
+  const FIREBASE_URL = new URL('firebase-auth.js?v=read1', document.currentScript?.src || location.href).href;
   let fbPromise = null;
   const firebase = () => (fbPromise ||= import(FIREBASE_URL).catch((error) => {
     fbPromise = null;

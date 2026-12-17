@@ -479,3 +479,25 @@ body.extended-notebook-open { overflow: hidden; }
 .extended-notebook-reset-options:hover{background:#f7ece4}
 .extended-notebook-option-quantity:disabled,.topic-notebook-option-quantity:disabled{opacity:.55;cursor:not-allowed}
 .extended-notebook-add-form[hidden],.topic-notebook-add-form[hidden]{display:none!important}
+
+/* 筆記本最底下的狀態提示文字不顯示（左側封面因此填滿到底） */
+.extended-notebook-status,
+.tool-notebook-status,
+.topic-notebook-status { display: none !important; }
+
+/* 分頁標題下的說明文字、開關與選項下的小字說明都不顯示 */
+.extended-notebook-help,
+.tool-notebook-help,
+.topic-notebook-help,
+.topic-notebook-slot-note,
+.notebook-rule,
+.extended-notebook-switch small,
+.tool-notebook-switch small,
+.tool-notebook-mode small,
+.topic-notebook-switch-row small,
+.topic-notebook-reset-pool-row small { display: none !important; }
+/* 分頁標題（抽取記錄、選項編輯、其他設定）和分頁標籤的文字同色 */
+.extended-notebook-page h3,
+.tool-notebook-page h3,
+.topic-notebook-page-title h2 { color: #78535b !important; }
+.notebook-fill-note { display: none !important; }

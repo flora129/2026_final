@@ -18,6 +18,8 @@
     mole: '打地鼠', poke: '敲敲樂', popsicle: '冰棒抽選', puzzle: '拼圖',
     rhythm: '節奏挑戰', sky: '天空冒險', spiral: '螺旋抽選', teeth: '小貓牙齒'
   };
+  // 筆記本左側封面顯示工具介紹頁卡片上的名稱
+  const CARD_NAMES = { catcher: '食材收集', dice: '骰子', flower: '剝花瓣', fish: '捕魚', gachagacha: '扭蛋機', house: '小黑屋', maze: '迷宮', mole: '打地鼠', popsicle: '冰棒刮刮樂', poke: '戳戳樂', puzzle: '拼圖', rhythm: '音遊', sky: '飛行模擬器', spiral: '螺旋球球', teeth: '小貓牙齒', gacha: '扭蛋機', slot: '拉霸機', claw: '夾娃娃機', wheel: '轉盤', card: '抽卡機' };
   const topicNames = {
     travel: '假日去哪逛',
     food: '三餐吃什麼',
@@ -394,7 +396,7 @@
       ? `<div class="tool-notebook-card-editor">
           <div class="tool-notebook-card-options-list" data-card-options-list></div>
           <form class="tool-notebook-card-add-form">
-            <input type="text" maxlength="500" aria-label="新卡牌選項" placeholder="留白會自動新增「選項」">
+            <input type="text" maxlength="500" aria-label="新卡牌選項" placeholder="留白會自動新增選項">
             <select aria-label="新卡牌等級">
               <option value="0">SSR 等級</option>
               <option value="1">SR 等級</option>
@@ -414,7 +416,7 @@
       : '';
     book.innerHTML = `
       <button class="tool-notebook-close" type="button" aria-label="關閉筆記本">×</button>
-      <header class="tool-notebook-cover"><span>PICKOOL / NOTEBOOK</span><h2>${toolNames[tool]}</h2><img src="../images/tool-${tool}.webp" alt=""><p>自訂選項筆記本</p></header>
+      <header class="tool-notebook-cover"><span>PICKOOL / NOTEBOOK</span><h2>${CARD_NAMES[tool]}</h2><img src="../images/notebook/tool-${tool}.webp" alt=""></header>
       <nav class="tool-notebook-tabs" aria-label="筆記本頁面">
         <button type="button" data-page="records" class="is-active">抽取記錄</button>
         <button type="button" data-page="edit">選項編輯</button>
@@ -460,11 +462,11 @@
     const openingCover = document.createElement('div');
     openingCover.className = 'tool-notebook-opening-cover';
     const openingTitle = document.createElement('strong');
-    openingTitle.textContent = toolNames[tool];
+    openingTitle.textContent = CARD_NAMES[tool];
     const openingImage = document.createElement('img');
-    openingImage.src = `../images/tool-${tool}.webp`;
+    openingImage.src = `../images/notebook/tool-${tool}.webp`;
     openingImage.alt = '';
-    openingCover.append(openingTitle, openingImage, document.createTextNode('自訂選項筆記本'));
+    openingCover.append(openingTitle, openingImage);
     book.appendChild(openingCover);
 
     overlay.appendChild(book);
@@ -540,9 +542,7 @@
     const input = document.createElement('input');
     input.type = 'text';
     input.maxLength = 500;
-    input.placeholder = tool === 'slot' && state.mode === 'matching'
-      ? '輸入選項，三個轉輪共用'
-      : '留白會自動新增選項';
+    input.placeholder = '留白會自動新增選項';
     input.setAttribute('aria-label', `新增至${group.label}`);
     const button = document.createElement('button');
     button.className = 'tool-notebook-add-option';
@@ -713,7 +713,7 @@
     if (!state.records.length) {
       const empty = document.createElement('li');
       empty.className = 'tool-notebook-empty';
-      empty.textContent = '還沒有抽取記錄，開始使用工具後結果會出現在這裡。';
+      empty.textContent = '還沒有抽取記錄';
       recordsList.appendChild(empty);
       return;
     }
