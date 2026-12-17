@@ -39,11 +39,11 @@ body.tool-game-active .pickme-tool-nav{display:none} /* 遊戲進行中不顯示
   <div id="joystick-base"><div id="joystick-knob"></div></div>
 </div>
 <div class="panel" id="start"><div class="card">
-<h2 style="margin:0 0 8px">🐟 捕魚</h2>
-<small>內建 20 個選項。<br><span id="control-help">WASD 移動・Space 上浮・Shift 下潛・滑鼠轉向・左鍵射擊</span><br>先游滿 30 公尺，金色魚才會出現。捕獲第一隻金色魚即揭曉結果。</small>
+<h2 style="margin:0 0 8px">捕魚</h2>
+<small><span id="control-help">WASD 移動・Space 上浮・Shift 下潛・滑鼠轉向・左鍵射擊</span><br>捕獲金色魚即揭曉結果。</small>
 <button id="go">開始</button></div></div>
 <div class="panel" id="end" style="display:none"><div class="card">
-<div>🎯 捕獲金色魚！</div><div id="res"></div><small>點擊畫面任意處返回開始畫面</small></div></div>
+<div>捕獲金色魚！</div><div id="res"></div></div></div>
 <script src="../token-economy.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -57,7 +57,6 @@ let opts=[],bag=[],playing=false,dist=0,armed=false,nextSpawn=0,gold=null,T=0,la
 const touchDevice=window.matchMedia('(pointer: coarse)').matches||navigator.maxTouchPoints>0||window.matchMedia('(max-width: 768px)').matches;
 if(touchDevice){
  document.body.classList.add('touch-device');
- $('control-help').textContent='底部圓盤移動・滑動畫面轉向・點擊畫面發射魚槍';
 }
 const BX=48,YMIN=-30,YMAX=-2;
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x06324a);scene.fog=new THREE.FogExp2(0x06324a,0.036);
