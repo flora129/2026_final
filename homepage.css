@@ -1469,3 +1469,9 @@ html.is-entering-from-tool-intro .home-experience {
 }
 .account-unread-dot[hidden],
 .account-hotspot:not(.is-authenticated) .account-unread-dot { display: none; }
+
+/* 手機版：日夜切換鈕放大到和旁邊的音樂鈕差不多大 */
+@media (max-width: 760px) {
+  .theme-toggle { width: 98px; }
+  .music-toggle { right: calc(clamp(16px, 2.4vw, 36px) + 98px + 12px); }
+}

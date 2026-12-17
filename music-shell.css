@@ -107,3 +107,8 @@ html.is-night #appContent,
     transition: none;
   }
 }
+
+/* 手機版：首頁的日夜切換鈕放大了（homepage.css），音樂鈕跟著往左挪，兩顆並排 */
+@media (max-width: 760px) {
+  .music-toggle { right: calc(clamp(16px, 2.4vw, 36px) + 98px + 12px); }
+}

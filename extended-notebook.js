@@ -704,7 +704,7 @@
   function createTopicNotebook() {
     const stylesheet = document.createElement('link');
     stylesheet.rel = 'stylesheet';
-    stylesheet.href = assetUrl('topic-notebook.css?v=nb3');
+    stylesheet.href = assetUrl('topic-notebook.css?v=nb4');
     document.head.appendChild(stylesheet);
 
     overlay = document.createElement('div');

@@ -4,8 +4,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="stylesheet" href="../extended-notebook.css?v=nb3">
-<script src="../extended-notebook.js?v=nb3"></script>
+<link rel="stylesheet" href="../extended-notebook.css?v=nb4">
+<script src="../extended-notebook.js?v=nb4"></script>
 <title>PickooL｜打地鼠</title>
 <script src="../page-sync.js"></script>
 <script src="../site-theme.js"></script>
@@ -463,6 +463,7 @@ button{font-family:inherit}
   <link rel="stylesheet" href="../site-home-logo.css">
 <link rel="stylesheet" href="../tool-theme.css?v=gold">
 <link rel="icon" type="image/png" href="../images/favicon.png">
+<link rel="stylesheet" href="../game-start.css?v=13"><script src="../game-start.js?v=1"></script>
 </head>
 
 <body class="blue-tool-page">
@@ -507,7 +508,7 @@ button{font-family:inherit}
 
 <div class="result-overlay" id="resultOverlay">
 
-    <div class="result-card">
+    <div class="pk-end-panel result-card">
 
 
         <div class="result-title">✦ 今日命運揭曉 ✦</div>
@@ -516,13 +517,13 @@ button{font-family:inherit}
 
             <div class="winner-label">你的最終結果</div>
 
-            <div class="winner-name" id="winnerName"></div>
+            <div class="pk-end-value winner-name" id="winnerName"></div>
 
             <div class="winner-count" id="winnerCount"></div>
 
         </div>
 
-        <button class="result-btn" onclick="closeResult()">
+        <button class="pk-start-btn result-btn" onclick="closeResult()">
             再玩一次
         </button>
 

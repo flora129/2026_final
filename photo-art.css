@@ -1,62 +1,70 @@
-/* 拍貼機插圖（招牌、相機、三格拍貼相框、拍貼GO 按鈕）
-   拍貼機頁面（photo.html）的開始畫面和工具介紹頁（tool-intro.html）的拍貼機區段共用 */
+/* 拍貼機插圖（招牌、心形拍貼條、格紋拍立得、紫色數位相機、拍貼GO 按鈕）
+   工具介紹頁（tool-intro.html）的拍貼機區段使用；大小都用 cqw（插圖寬度的百分比），整組等比例縮放 */
 .booth-scope,.booth-scope *,.booth-scope *::before,.booth-scope *::after{box-sizing:border-box}
-.booth-scope{--ink:#1d2b64;--acc:#d7263d;--card:#fffdf7;color:var(--ink);text-align:center;font-family:"Zen Maru Gothic","Huninn","PingFang TC","Noto Sans TC",system-ui,sans-serif}
+.booth-scope{--ink:#4f3f8f;--acc:#b46be0;--card:#fffdf7;color:var(--ink);text-align:center;font-family:"Zen Maru Gothic","Huninn","PingFang TC","Noto Sans TC",system-ui,sans-serif}
 .booth-title{position:relative;display:grid;place-items:center;width:min(300px,72vw);aspect-ratio:300/112;margin:0 auto 6px}
-.booth-title-frame{position:absolute;inset:0;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 5px 0 #b9c6f5)}
+.booth-title-frame{position:absolute;inset:0;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 5px 0 #d6c6f6)}
 .booth-title span{position:relative;font-size:clamp(30px,8vw,42px);font-weight:900;letter-spacing:.2em;margin-right:-.2em;color:var(--ink)}
 .booth-art{position:relative;width:min(600px,96vw);aspect-ratio:600/430;margin:0 auto;container-type:inline-size}
-/* 三格拍貼相框 */
-.strip{position:absolute;display:flex;flex-direction:column;gap:3cqw;padding:2.6cqw 2.6cqw 1cqw;background:#fffdf7;border:.6cqw solid var(--ink);border-radius:2cqw;box-shadow:1.2cqw 1.6cqw 0 #1d2b6422;transform-origin:50% 50%}
-.strip-back{left:6%;top:19%;width:19%;transform:rotate(-34deg);background:#fff4f6}
-.strip-front{left:22%;top:3%;width:21%;transform:rotate(-9deg);z-index:2}
-.strip-cells{display:grid;gap:2.4cqw}
-.strip-foot{white-space:nowrap;font-size:2cqw;font-weight:900;letter-spacing:.08em;color:var(--ink);text-align:center;opacity:.8;line-height:1.6}
-.cell{position:relative;aspect-ratio:1/1;border:.45cqw solid var(--ink);border-radius:1.2cqw;overflow:hidden;background:var(--cell,#ffe4ec)}
-.cell::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 20% 15%,#ffffff80 0 12%,transparent 30%);pointer-events:none}
-.cell img{position:absolute;bottom:-38%;height:118%;width:auto;object-fit:contain;filter:drop-shadow(0 .3cqw 0 #1d2b6418)}
-.cell .doodle{position:absolute;font-size:3.4cqw;line-height:1;color:var(--acc);font-weight:900}
-/* 相機 */
-.cam{position:absolute;left:44%;top:25%;width:51%;aspect-ratio:1.42;transform:rotate(7deg);z-index:3;animation:cam-bob 4s ease-in-out infinite}
-.cam-shutter{position:absolute;right:30%;top:-5.4%;width:22%;height:9%;border:.6cqw solid var(--ink);border-bottom:0;border-radius:1.8cqw 1.8cqw 0 0;background:linear-gradient(#cfdcff,#b2c6fb)}
-.cam-body{position:absolute;inset:0;display:flex;gap:4%;align-items:center;padding:6% 5% 6% 6%;border:.7cqw solid var(--ink);border-radius:6cqw;background:linear-gradient(160deg,#e4ecff 0%,#c3d4fd 55%,#a9c0f7 100%);box-shadow:inset 0 -1.6cqw 0 #8fa9ee88,inset 0 1.2cqw 0 #ffffffb3,1.6cqw 2cqw 0 #1d2b6426}
-.cam-screen{position:relative;flex:0 0 66%;align-self:stretch;padding:3.5%;border:.6cqw solid var(--ink);border-radius:3cqw;background:#1d2b64}
-.cam-photo{position:relative;width:100%;height:100%;border-radius:2cqw;overflow:hidden;background:linear-gradient(160deg,#fff1c9,#ffd9e4 60%,#d9e7ff)}
-.cam-photo img{position:absolute;bottom:-30%;height:104%;width:auto;object-fit:contain}
-.cam-photo .spark{position:absolute;color:#fff;font-size:4.4cqw;text-shadow:0 0 .8cqw #ffd166;animation:twinkle 1.8s ease-in-out infinite}
-.cam-rec{position:absolute;right:7%;top:6%;font-size:1.9cqw;font-weight:900;color:#ff6b7a;letter-spacing:.05em;animation:rec 1.2s steps(2) infinite}
-.cam-ctrl{flex:1;display:grid;justify-items:center;gap:12%;align-content:center;height:100%}
-.cam-dpad{position:relative;width:62%;aspect-ratio:1}
-.cam-dpad i{position:absolute;width:34%;aspect-ratio:1;border:.45cqw solid var(--ink);border-radius:50%;background:#fffdf7}
-.cam-dpad i:nth-child(1){left:33%;top:0}.cam-dpad i:nth-child(2){left:0;top:33%}.cam-dpad i:nth-child(3){right:0;top:33%}.cam-dpad i:nth-child(4){left:33%;bottom:0}
-.cam-btn{width:52%;aspect-ratio:1;border:.6cqw solid var(--ink);border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff 0 18%,#ffd6dc 20% 100%);box-shadow:inset 0 0 0 .9cqw #fffdf7}
-.cam-strap{position:absolute;right:0;top:84%;width:21%;overflow:visible;transform-origin:50% 0;animation:strap 4s ease-in-out infinite}
-/* 裝飾 */
-.deco{position:absolute;z-index:4;overflow:visible}
-.bow{width:9cqw}
-.bow-1{left:35%;top:.5%;transform:rotate(18deg)}
-.bow-2{left:1%;top:49%;transform:rotate(-26deg);z-index:1}
-.star{width:4.6cqw;animation:twinkle 2.4s ease-in-out infinite}
-.star-1{left:4%;top:12%}
-.star-2{left:24.5%;top:84%;animation-delay:.8s}
-.star-3{left:90%;top:14%;width:3.6cqw;animation-delay:1.4s}
-.flower{width:6cqw}
-.flower-1{left:20%;top:44%;z-index:3}
-.flower-2{left:82%;top:78%;width:4.6cqw}
-.tape{width:9cqw;height:3cqw;background:repeating-linear-gradient(45deg,#ffd6dc 0 .9cqw,#fff 0 1.8cqw);border:.3cqw solid #f2a3b1;opacity:.92}
-.tape-1{left:26%;top:1%;transform:rotate(-30deg);z-index:3}
-.tape-2{left:13%;top:83%;transform:rotate(20deg);background:repeating-linear-gradient(45deg,#cfe0ff 0 .9cqw,#fff 0 1.8cqw);border-color:#9db6f2;z-index:1}
-@keyframes cam-bob{0%,100%{transform:rotate(7deg) translateY(0)}50%{transform:rotate(5deg) translateY(-1.4%)}}
-@keyframes strap{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(6deg)}}
-@keyframes twinkle{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.78)}}
-@keyframes rec{50%{opacity:0}}
-.booth-art:hover .strip-front{transform:rotate(-7deg) translateY(-1.5%)}
-.booth-art:hover .strip-back{transform:rotate(-31deg)}
-.strip{transition:transform .35s cubic-bezier(.2,.8,.3,1.3)}
-/* 拍貼GO 按鈕 */
+
+/* ---------- 小夥伴與小記號 ---------- */
+.pal{position:absolute;display:block;line-height:0;transform-origin:50% 100%}
+.pal img{display:block;height:100%;width:auto;filter:drop-shadow(0 .35cqw 0 #4f3f8f22)}
+.pal-hop{animation:pal-hop 1.6s cubic-bezier(.3,0,.5,1) infinite}
+.pal-sway{animation:pal-sway 2.6s ease-in-out infinite}
+.pal-wiggle{animation:pal-wiggle 1.4s ease-in-out infinite}
+.pal-peek{animation:pal-peek 3.2s ease-in-out infinite}
+.pal-peek-side{animation:pal-peek-side 3s ease-in-out infinite}
+.mark{position:absolute;z-index:2;line-height:1;font-weight:900;font-size:3.2cqw;color:#ff6f9f;animation:mark-pop 2s ease-in-out infinite}
+.mark-purple{color:#8b6ad8}
+.mark-gold{color:#f2b636;text-shadow:0 0 .6cqw #fff}
+.mark-white{color:#fff;text-shadow:0 0 .8cqw #c9a8ff}
+.mark-heart{height:auto;overflow:visible}
+@keyframes pal-hop{0%,100%{transform:translateY(0) scale(1,1)}10%{transform:translateY(0) scale(1.06,.92)}45%{transform:translateY(-16%) scale(.97,1.04)}80%{transform:translateY(0) scale(1.04,.95)}}
+@keyframes pal-sway{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg)}}
+@keyframes pal-wiggle{0%,100%{transform:rotate(-4deg) translateY(0)}25%{transform:rotate(4deg) translateY(-3%)}50%{transform:rotate(-2deg) translateY(0)}75%{transform:rotate(3deg) translateY(-2%)}}
+@keyframes pal-peek{0%,100%{transform:translateY(8%)}40%,70%{transform:translateY(-6%)}}
+@keyframes pal-peek-side{0%,100%{transform:translateX(-6%)}45%,70%{transform:translateX(5%) rotate(-4deg)}}
+@keyframes mark-pop{0%,100%{transform:scale(1) translateY(0);opacity:1}50%{transform:scale(.8) translateY(-14%);opacity:.65}}
+
+/* ---------- 心形拍貼條（兩條，一前一後）：粉紫格紋＋粉紅塗鴉，三個愛心窗 ---------- */
+.hstrip{position:absolute;display:flex;flex-direction:column;gap:1.4cqw;padding:2cqw 1.8cqw 1.2cqw;transition:rotate .35s cubic-bezier(.2,.8,.3,1.3),translate .35s;border-radius:.8cqw;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 60'%3E%3Cg fill='none' stroke='%23ff7eb0' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M8 10l2 4 4 1-4 1-2 4-1-4-4-1 4-1z'/%3E%3Cpath d='M44 8c2-3 6-1 4 2s2 5 4 2'/%3E%3Ccircle cx='50' cy='40' r='2.4'/%3E%3Cpath d='M14 44c3 0 3 4 6 4s3-4 6-4'/%3E%3Cpath d='M38 28l1.6 3 3.4.4-2.5 2.3.7 3.3-3.2-1.7-3 1.7.6-3.3-2.5-2.3 3.4-.4z'/%3E%3C/g%3E%3C/svg%3E") 0 0/9cqw 9cqw,
+    conic-gradient(#ead6fa 25%,#fff 0 50%,#ead6fa 0 75%,#fff 0) 0 0/4.6cqw 4.6cqw;
+  box-shadow:0 0 0 .3cqw #fff,1cqw 1.4cqw 0 #4f3f8f1f;z-index:1}
+.hstrip-back{left:6%;top:25%;width:19%;rotate:-32deg;z-index:1}
+.hstrip-front{left:23%;top:9%;width:20%;rotate:-9deg;z-index:2}
+.hstrip-hearts{display:grid;gap:1.6cqw}
+.hstrip-foot{display:block;padding:.4cqw 0;border-radius:1cqw;background:#ffffffd9;font-size:1.9cqw;font-weight:900;letter-spacing:.08em;line-height:1.5;color:#6a54ad;white-space:nowrap}
+.booth-art:hover .hstrip-front{rotate:-7deg;translate:0 -1.5%}
+.booth-art:hover .hstrip-back{rotate:-29deg}
+.booth-ribbon{position:absolute;z-index:4;overflow:visible;filter:drop-shadow(0 .4cqw 0 #4f3f8f2a)}
+.booth-ribbon-1{left:34%;top:4%;width:12cqw;rotate:16deg}
+.hcell,.hcell-in{-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 90'%3E%3Cpath d='M50 88C20 66 2 48 2 28 2 12 14 2 28 2c10 0 18 6 22 14C54 8 62 2 72 2c14 0 26 10 26 26 0 20-18 38-48 60z'/%3E%3C/svg%3E") center/100% 100% no-repeat;
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 90'%3E%3Cpath d='M50 88C20 66 2 48 2 28 2 12 14 2 28 2c10 0 18 6 22 14C54 8 62 2 72 2c14 0 26 10 26 26 0 20-18 38-48 60z'/%3E%3C/svg%3E") center/100% 100% no-repeat}
+.hcell{position:relative;width:100%;aspect-ratio:100/90;background:#fff;filter:drop-shadow(0 .3cqw 0 #d8b9f2)}
+.hcell-in{position:absolute;inset:7%;overflow:hidden;isolation:isolate;background:radial-gradient(circle at 30% 25%,#ffffffb0 0 14%,transparent 32%),var(--bg,#fde3f0)}
+
+/* ---------- 紫色數位相機（背面）：銀色外框、螢幕、按鍵、格紋蝴蝶結、吊繩 ---------- */
+.cam2{position:absolute;left:45%;top:29%;width:50%;aspect-ratio:1.58;rotate:7deg;z-index:3;animation:cam-bob 4.2s ease-in-out infinite}
+.cam2-svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;filter:drop-shadow(1.4cqw 1.8cqw 0 #4f3f8f26)}
+/* 螢幕：小夥伴的合照（對準 SVG 裡的螢幕位置） */
+.cam2-photo{position:absolute;left:9.5%;top:36.4%;width:51%;height:50.6%;overflow:hidden;border-radius:1cqw;clip-path:inset(0 round 1cqw);isolation:isolate;
+  background:radial-gradient(circle at 75% 20%,#fff7c2 0 12%,transparent 30%),linear-gradient(160deg,#fde8f3,#efe2ff 55%,#dfeaff)}
+.cam2-sitter{position:absolute;left:8%;bottom:96%;height:44%;z-index:1}
+.cam2-star{position:absolute;left:91%;top:64%;width:6%;animation:mark-pop 2.4s ease-in-out infinite}
+.cam2-bow{position:absolute;right:-9%;top:-26%;width:27%;rotate:14deg;overflow:visible;z-index:2;filter:drop-shadow(0 .3cqw 0 #4f3f8f26)}
+/* 串珠吊飾：扣環掛在相機機身的右下角圓角上 */
+.cam2-strap{position:absolute;left:89%;top:89.5%;width:25%;overflow:visible;transform-origin:37.5% 3%;animation:strap 4.2s ease-in-out infinite}
+@keyframes cam-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.6%)}}
+@keyframes strap{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(6deg)}}
+
+
+/* ---------- 拍貼GO／留言板按鈕 ---------- */
 .booth-go{text-decoration:none;display:inline-flex;align-items:baseline;gap:.12em;margin:10px auto 12px;padding:12px 40px;border:3px solid var(--ink);border-radius:12px;background:var(--card);color:var(--ink);font-family:inherit;font-size:26px;font-weight:900;line-height:1.2;letter-spacing:.12em;cursor:pointer;box-shadow:0 6px 0 var(--acc);transition:transform .15s,box-shadow .15s}
 .booth-go b{color:var(--acc);font-weight:900}
 .booth-go:hover{transform:translateY(-3px);box-shadow:0 9px 0 var(--acc)}
 .booth-go:active{transform:translateY(4px);box-shadow:0 2px 0 var(--acc)}
 .booth-hint{font-size:13px}
-@media(prefers-reduced-motion:reduce){.cam,.cam-strap,.star,.cam-photo .spark,.cam-rec{animation:none}}
+@media(prefers-reduced-motion:reduce){.cam2,.cam2-strap,.cam2-star,.pal,.mark{animation:none!important}}

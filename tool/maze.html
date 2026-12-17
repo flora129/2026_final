@@ -4,9 +4,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
-<link rel="stylesheet" href="../extended-notebook.css?v=nb3">
+<link rel="stylesheet" href="../extended-notebook.css?v=nb4">
 <link rel="stylesheet" href="../tool-transition.css?v=gold">
-<script src="../extended-notebook.js?v=nb3"></script>
+<script src="../extended-notebook.js?v=nb4"></script>
 <title id="mazePageTitle">PickooL｜迷宮</title>
 <script src="../page-sync.js"></script>
 <script src="../page-loader.js"></script>
@@ -189,7 +189,7 @@ body.tool-game-active .pickme-tool-nav{display:none} /* 遊戲進行中不顯示
 </style>
   <link rel="stylesheet" href="../blue-tool-theme.css">
 <link rel="icon" type="image/png" href="../images/favicon.png">
-<link rel="stylesheet" href="../game-start.css?v=7"><script src="../game-start.js?v=1"></script>
+<link rel="stylesheet" href="../game-start.css?v=13"><script src="../game-start.js?v=1"></script>
 </head>
 
 <body>
@@ -246,13 +246,13 @@ body.tool-game-active .pickme-tool-nav{display:none} /* 遊戲進行中不顯示
 </div>
 
 <div class="overlay" id="resultOverlay">
-  <div class="panel">
+  <div class="pk-end-panel panel">
     <h1>成功抵達出口</h1>
     <div class="subtitle">本次抵達的選項</div>
-    <div class="result-place" id="resultPlace"></div>
+    <div class="pk-end-value result-place" id="resultPlace"></div>
     <div class="result-sub" id="resultDesc"></div>
-    <button class="btn" id="againBtn">重新探索</button>
-    <button class="btn secondary" id="resultHomeBtn">返回主畫面</button>
+    <button class="pk-start-btn btn" id="againBtn">重新探索</button>
+    <button class="pk-end-secondary btn secondary" id="resultHomeBtn">返回主畫面</button>
   </div>
 </div>
 

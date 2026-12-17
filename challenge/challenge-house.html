@@ -4,8 +4,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="stylesheet" href="../extended-notebook.css?v=nb3">
-<script src="../extended-notebook.js?v=nb3"></script>
+<link rel="stylesheet" href="../extended-notebook.css?v=nb4">
+<script src="../extended-notebook.js?v=nb4"></script>
 <title>PickooL｜社牛大挑戰小黑屋</title>
 <script src="../page-sync.js"></script>
 <script src="../page-loader.js"></script>
@@ -84,7 +84,7 @@ body.house-game-active .pickme-tool-nav{display:none}
 </style>
   <link rel="stylesheet" href="../blue-tool-theme.css">
 <link rel="icon" type="image/png" href="../images/favicon.png">
-<link rel="stylesheet" href="../game-start.css?v=7"><script src="../game-start.js?v=1"></script>
+<link rel="stylesheet" href="../game-start.css?v=13"><script src="../game-start.js?v=1"></script>
 </head>
 
 <body>
@@ -128,16 +128,16 @@ body.house-game-active .pickme-tool-nav{display:none}
 </div>
 
 <div class="overlay hidden" id="result">
-  <div class="modal">
+  <div class="pk-end-panel modal">
     <h1>探索結束</h1>
     <p>成功取得的人物數量</p>
-    <div id="finalCount" style="font-size:30px;color:#e7c26a;font-weight:bold">0 人</div>
+    <div class="pk-end-value" id="finalCount" style="font-size:30px;color:#e7c26a;font-weight:bold">0 人</div>
     <p>所有數字總和</p>
-    <div id="finalScore">0</div>
+    <div class="pk-end-value" id="finalScore">0</div>
     <div id="foundList"></div>
     <p>對應的選項</p>
-    <div id="finalOption">尚未設定</div>
-    <button id="againBtn">再玩一次</button>
+    <div class="pk-end-value" id="finalOption">尚未設定</div>
+    <button class="pk-start-btn" id="againBtn">再玩一次</button>
   </div>
 </div>
 

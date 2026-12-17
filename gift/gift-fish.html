@@ -4,7 +4,7 @@
 <script src="../page-loader.js"></script>
 <meta name="claude:search" content="第一人稱 3D 海底魚叉捕魚遊戲，也是一個 20 選項的隨機選擇器。在魚群中游泳、瞄準並射擊，捕到第一隻帶淡淡金色光暈的魚就會揭曉對應的選項。類似抽籤、轉盤的遊戲化版本。">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="stylesheet" href="../extended-notebook.css?v=nb3">
+<link rel="stylesheet" href="../extended-notebook.css?v=nb4">
 <link rel="stylesheet" href="../site-home-logo.css">
 <style>
 html,body{margin:0;height:100%;overflow:hidden;background:#06324a;font-family:system-ui,"Noto Sans TC",sans-serif;color:#e8f6ff}
@@ -27,7 +27,7 @@ body.mobile-playing #mobile-controls{display:block}
 #res{font-size:34px;font-weight:800;color:#ffd466;margin:10px 0;word-break:break-all}
 body.tool-game-active .pickme-tool-nav{display:none} /* 遊戲進行中不顯示左上角 logo，回到開始／結算畫面再出現 */
 </style><link rel="icon" type="image/png" href="../images/favicon.png">
-<link rel="stylesheet" href="../game-start.css?v=7"><script src="../game-start.js?v=1"></script>
+<link rel="stylesheet" href="../game-start.css?v=13"><script src="../game-start.js?v=1"></script>
 </head><body>
 <header class="pickme-tool-nav" aria-label="PickooL 導覽">
 <a class="pickme-tool-logo" href="../index.html" aria-label="回到 PickooL 首頁">
@@ -44,8 +44,8 @@ body.tool-game-active .pickme-tool-nav{display:none} /* 遊戲進行中不顯示
 <h2 style="margin:0 0 8px">捕魚</h2>
 <p class="pk-start-desc" style="margin:0">捕獲金色魚即揭曉結果。</p><ul class="pk-ctrl pk-ctrl-desktop" aria-label="電腦操作方式"><li><b>WASD</b>：前後左右移動</li><li><b>Space</b>：上浮</li><li><b>Shift</b>：下潛</li><li><b>滑鼠</b>：轉換方向</li><li><b>左鍵</b>：發射魚槍</li></ul><ul class="pk-ctrl pk-ctrl-touch" aria-label="手機操作方式"><li><b>左下角圓盤</b>：前後左右移動</li><li><b>滑動畫面</b>：調整視角</li><li><b>點擊畫面</b>：發射魚槍</li></ul>
 <button class="pk-start-btn" id="go">開始</button></div></div>
-<div class="panel" id="end" style="display:none"><div class="card">
-<div>捕獲金色魚！</div><div id="res"></div></div></div>
+<div class="panel" id="end" style="display:none"><div class="pk-end-panel card">
+<div>捕獲金色魚！</div><div class="pk-end-value" id="res"></div></div></div>
 <script src="../token-economy.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -255,5 +255,5 @@ addEventListener('resize',()=>{cam.aspect=innerWidth/innerHeight;cam.updateProje
 loop();
 </script>
 <script src="../auth.js"></script>
-<script src="../extended-notebook.js?v=nb3"></script>
+<script src="../extended-notebook.js?v=nb4"></script>
 </body></html>

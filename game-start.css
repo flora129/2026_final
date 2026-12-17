@@ -71,3 +71,81 @@ html:not(.pk-touch) .pk-ctrl-touch { display: none !important; }
 .pk-start-btn:focus-visible { outline: 3px dashed #a26a00; outline-offset: 3px; }
 .pk-start-btn:hover:not(:disabled) { filter: brightness(1.05); }
 .pk-start-btn:disabled { opacity: .5; }
+
+/* 結束畫面也用同一套黃色系 */
+.pk-end-panel {
+  border: 3px solid #f2cf72 !important;
+  background: linear-gradient(180deg, #fffbee 0%, #fff2c9 100%) !important;
+  box-shadow: 0 8px 0 rgba(201, 146, 32, .28), 0 18px 40px rgba(60, 40, 0, .28) !important;
+  color: #6b5530 !important;
+  backdrop-filter: none !important;
+  outline: none !important;
+}
+.pk-end-panel h1,
+.pk-end-panel h2,
+.pk-end-panel .result-title,
+.pk-end-panel .section-title {
+  color: #a26a00 !important;
+  text-shadow: none !important;
+  -webkit-text-fill-color: currentColor !important;
+  background: none !important;
+}
+.pk-end-panel p,
+.pk-end-panel .subtitle,
+.pk-end-panel .result-subtitle,
+.pk-end-panel .result-caption,
+.pk-end-panel .result-detail,
+.pk-end-panel .result-sub,
+.pk-end-panel > div:not([class]) {
+  color: #6b5530 !important;
+}
+/* 抽到的結果：深金色、粗體 */
+.pk-end-value {
+  color: #8a5600 !important;
+  font-weight: 800 !important;
+  text-shadow: none !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+.pk-end-secondary {
+  border: 2px solid #e2b44d !important;
+  background: #fffaf0 !important;
+  box-shadow: 0 3px 0 #e2b44d !important;
+  color: #8a5600 !important;
+  font-weight: 800 !important;
+}
+.pk-end-panel .pk-end-value { border-color: #e2b44d !important; }
+.pk-end-panel .section-title { border-color: #f2cf72 !important; }
+/* 結束畫面的小字至少 15px，看得清楚 */
+.pk-end-panel p,
+.pk-end-panel .subtitle,
+.pk-end-panel .result-subtitle,
+.pk-end-panel .result-caption,
+.pk-end-panel .result-sub,
+.pk-end-panel > div:not([class]) { font-size: max(15px, 1em) !important; }
+/* 食材收集的結果：淡黃色半透明背景填滿整個視窗，內容直接放在上面（不另外框成一張卡片） */
+#result-screen:has(.result-container.pk-end-panel) {
+  background: rgba(255, 240, 190, .86) !important;
+  backdrop-filter: blur(6px);
+}
+.result-container.pk-end-panel {
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+@media (max-width: 760px) {
+  #result-screen:has(.result-container.pk-end-panel) { padding-top: var(--pk-logo-safe, 100px) !important; }
+}
+
+/* 其他工具的結果：骰子結果框裡的選項底色、剝花瓣的結果花瓣也改成黃色系 */
+.pk-end-panel .final-result {
+  border: 2px solid #f2cf72 !important;
+  background: #fff6d6 !important;
+}
+.pk-end-petal { background-color: #ffd66a !important; }
+.pk-end-petal .pk-end-value { color: #6b4300 !important; }
+.pk-end-panel .winner {
+  border-color: #f2cf72 !important;
+  background: #fff6d6 !important;
+}
+.pk-end-panel .winner-label { color: #8a6a30 !important; }
