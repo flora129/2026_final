@@ -1,0 +1,73 @@
+/* 遊戲開始頁的說明文字與操作說明（各遊戲共用） */
+.pk-start-desc {
+  font-size: clamp(16px, 1.25vw, 19px) !important;
+  line-height: 1.75 !important;
+}
+/* 操作說明：一行一項，「WASD：移動」這種冒號形式，置中 */
+.pk-ctrl {
+  display: grid;
+  gap: 8px;
+  margin: 16px auto 6px;
+  padding: 0;
+  list-style: none;
+  font-size: clamp(16px, 1.25vw, 19px) !important;
+  line-height: 1.5;
+  text-align: center;
+}
+.pk-ctrl b {
+  font-weight: 800;
+  letter-spacing: .04em;
+}
+/* 手機只看手機的操作、電腦只看電腦的操作（game-start.js 依裝置加上 html.pk-touch） */
+html.pk-touch .pk-ctrl-desktop,
+html:not(.pk-touch) .pk-ctrl-touch { display: none !important; }
+@media (max-width: 768px) {
+  .pk-start-desc { font-size: 16px !important; }
+  .pk-ctrl { font-size: 16px !important; gap: 8px; }
+}
+/* 飛行模擬器：選地圖的面板比較擠，操作說明改成橫向排列 */
+.map-panel .pk-ctrl {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 26px;
+  width: auto;
+  margin: 0 auto 8px;
+}
+
+/* 開始頁統一黃色系：淡黃面板、金色外框、深金色標題、黃色開始按鈕 */
+.pk-start-panel {
+  border: 3px solid #f2cf72 !important;
+  background: linear-gradient(180deg, #fffbee 0%, #fff2c9 100%) !important;
+  box-shadow: 0 8px 0 rgba(201, 146, 32, .28), 0 18px 40px rgba(60, 40, 0, .28) !important;
+  color: #6b5530 !important;
+  backdrop-filter: none !important;
+  outline: none !important;
+}
+.pk-start-panel h1,
+.pk-start-panel h2 {
+  color: #a26a00 !important;
+  text-shadow: none !important;
+  -webkit-text-fill-color: currentColor !important;
+  background: none !important;
+}
+.pk-start-panel p,
+.pk-start-panel small,
+.pk-start-panel .subtitle,
+.pk-start-panel .pk-ctrl,
+.pk-start-panel span:not(.map-ribbon):not(.map-seal) {
+  color: #6b5530 !important;
+}
+.pk-start-panel .pk-ctrl b { color: #8a5600 !important; }
+.pk-start-btn {
+  border: 0 !important;
+  background: linear-gradient(180deg, #ffd96e 0%, #f5b531 100%) !important;
+  box-shadow: 0 4px 0 #c78a12 !important;
+  color: #5a3900 !important;
+  font-weight: 800 !important;
+  text-shadow: none !important;
+  outline: none;
+}
+.pk-start-btn:focus-visible { outline: 3px dashed #a26a00; outline-offset: 3px; }
+.pk-start-btn:hover:not(:disabled) { filter: brightness(1.05); }
+.pk-start-btn:disabled { opacity: .5; }

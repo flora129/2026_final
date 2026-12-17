@@ -84,6 +84,7 @@ body.house-game-active .pickme-tool-nav{display:none}
 </style>
   <link rel="stylesheet" href="../blue-tool-theme.css">
 <link rel="icon" type="image/png" href="../images/favicon.png">
+<link rel="stylesheet" href="../game-start.css?v=7"><script src="../game-start.js?v=1"></script>
 </head>
 
 <body>
@@ -106,15 +107,15 @@ body.house-game-active .pickme-tool-nav{display:none}
 <div id="mobile-controls" aria-label="移動搖桿"><div id="joystick-base"><div id="joystick-knob"></div></div></div>
 
 <div class="overlay" id="start">
-  <div class="modal">
+  <div class="pk-start-panel modal">
     <h1>小黑屋</h1>
-    <p>
+    <p class="pk-start-desc">
       你來到一棟三層樓的住宅。<br>
       共 15 位正在移動的人物，請使用手電筒尋找人物身上的數字。<br>
       必須靠近並碰觸人物，才能取得號碼，每個人物只計算一次。<br><br>
     </p>
-    <p id="control-help">W A S D：移動<br>滑鼠：控制方向<br>ESC：暫停</p>
-    <button id="startBtn">進入黑暗小屋</button>
+    <ul class="pk-ctrl pk-ctrl-desktop" aria-label="電腦操作方式"><li><b>WASD</b>：移動</li><li><b>滑鼠</b>：控制手電筒方向</li><li><b>ESC</b>：暫停</li></ul><ul class="pk-ctrl pk-ctrl-touch" aria-label="手機操作方式"><li><b>左下角圓盤</b>：前後左右移動</li><li><b>滑動畫面</b>：調整手電筒方向</li></ul>
+    <button class="pk-start-btn" id="startBtn">進入黑暗小屋</button>
   </div>
 </div>
 

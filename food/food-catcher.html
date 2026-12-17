@@ -384,6 +384,7 @@ button{font-family:inherit;cursor:pointer}
   <link rel="stylesheet" href="../site-home-logo.css">
 <link rel="stylesheet" href="../tool-theme.css?v=gold">
 <link rel="icon" type="image/png" href="../images/favicon.png">
+<link rel="stylesheet" href="../game-start.css?v=7"><script src="../game-start.js?v=1"></script>
 </head>
 
 <body class="blue-tool-page">
@@ -420,14 +421,15 @@ button{font-family:inherit;cursor:pointer}
 </div>
 
 <div class="overlay" id="start-screen">
-    <div class="start-card">
+    <div class="pk-start-panel start-card">
         <h1>食材收集大作戰</h1>
-        <p>
+        <p class="pk-start-desc">
             各種食材會從天空掉落。<br>
             移動菜籃，收集不同種類的食材。<br>
             30 秒結束後，看看能組合出哪些料理！
         </p>
-        <button class="main-button" onclick="startGame()">開始遊戲</button>
+        <ul class="pk-ctrl pk-ctrl-desktop" aria-label="電腦操作方式"><li><b>← / →</b>：左右移動菜籃</li><li><b>A / D</b>：左右移動菜籃</li><li><b>滑鼠</b>：拖曳菜籃左右移動</li></ul><ul class="pk-ctrl pk-ctrl-touch" aria-label="手機操作方式"><li><b>拖移籃子</b>：左右滑動接住食材</li></ul>
+        <button class="pk-start-btn main-button" onclick="startGame()">開始遊戲</button>
     </div>
 </div>
 

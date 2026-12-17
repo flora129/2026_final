@@ -306,6 +306,7 @@ body::after{content:"";position:fixed;inset:0;z-index:1;pointer-events:none;opac
 .result-score-row{border:2px solid #9be7f2!important}
 </style>
 <link rel="icon" type="image/png" href="../images/favicon.png">
+<link rel="stylesheet" href="../game-start.css?v=7"><script src="../game-start.js?v=1"></script>
 </head>
 
 <body>
@@ -336,20 +337,17 @@ body::after{content:"";position:fixed;inset:0;z-index:1;pointer-events:none;opac
 </div>
 
 <div class="overlay" id="setupOverlay">
-  <div class="modal">
+  <div class="pk-start-panel modal">
     <h1>音遊</h1>
 
-    <div class="subtitle">
+    <div class="subtitle pk-start-desc">
       跟隨音樂完成挑戰，看看最後哪個選項獲得最高分。
     </div>
 
-    <div class="subtitle" style="margin-top:17px;margin-bottom:0">
-      曲目長度：60 秒<br>
-      使用 D、F、J、K，或滑鼠及觸控操作。<br>
-      注意不同長度的音符，以及長按和滑動判定。
-    </div>
+    <div class="subtitle pk-start-desc" style="margin-top:17px;margin-bottom:0">曲目長度：60 秒<br>注意不同長度的音符，以及長按和滑動判定。</div>
+    <ul class="pk-ctrl pk-ctrl-desktop" aria-label="電腦操作方式"><li><b>DFJK</b>：對應四條軌道</li><li><b>滑鼠</b>：點擊軌道也可以打擊</li></ul><ul class="pk-ctrl pk-ctrl-touch" aria-label="手機操作方式"><li><b>點擊軌道</b>：打擊音符</li><li><b>長按／滑動</b>：依音符長度長按或滑動</li></ul>
 
-    <button class="primary-btn" id="startBtn">開始遊戲</button>
+    <button class="pk-start-btn primary-btn" id="startBtn">開始遊戲</button>
   </div>
 </div>
 

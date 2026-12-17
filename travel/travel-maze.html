@@ -190,6 +190,7 @@ body.tool-game-active .pickme-tool-nav{display:none} /* 遊戲進行中不顯示
 </style>
   <link rel="stylesheet" href="../blue-tool-theme.css">
 <link rel="icon" type="image/png" href="../images/favicon.png">
+<link rel="stylesheet" href="../game-start.css?v=7"><script src="../game-start.js?v=1"></script>
 </head>
 
 <body>
@@ -217,14 +218,14 @@ body.tool-game-active .pickme-tool-nav{display:none} /* 遊戲進行中不顯示
 </div>
 
 <div class="overlay" id="startOverlay">
-  <div class="panel">
+  <div class="pk-start-panel panel">
     <h1><span id="startTitleCity">臺北市</span>迷宮</h1>
-    <div class="subtitle">
+    <div class="subtitle pk-start-desc">
       在<span id="startDescriptionCity">臺北市</span>的街道與巷弄中探索。<br>
       從唯一的入口出發，尋找不同的出口。
     </div>
-    <div class="subtitle" id="touch-instructions" hidden>底部圓盤移動・滑動畫面控制方向</div>
-    <button class="btn" id="startBtn">開始</button>
+    <ul class="pk-ctrl pk-ctrl-desktop" aria-label="電腦操作方式"><li><b>W / S</b>：前進、後退</li><li><b>A / D</b>：左右移動</li><li><b>滑鼠</b>：控制視角</li><li><b>ESC</b>：暫停</li></ul><ul class="pk-ctrl pk-ctrl-touch" id="touch-instructions" aria-label="手機操作方式"><li><b>左下角圓盤</b>：前後左右移動</li><li><b>滑動畫面</b>：調整視角</li></ul>
+    <button class="pk-start-btn btn" id="startBtn">開始</button>
   </div>
 </div>
 

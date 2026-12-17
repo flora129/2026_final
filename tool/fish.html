@@ -28,6 +28,7 @@ body.mobile-playing #mobile-controls{display:block}
 body.fish-game-playing .extended-notebook-button{display:none!important}
 body.tool-game-active .pickme-tool-nav{display:none} /* 遊戲進行中不顯示左上角 logo，回到開始／結算畫面再出現 */
 </style><link rel="icon" type="image/png" href="../images/favicon.png">
+<link rel="stylesheet" href="../game-start.css?v=7"><script src="../game-start.js?v=1"></script>
 </head><body>
 <header class="pickme-tool-nav" aria-label="PickooL 導覽">
 <a class="pickme-tool-logo" href="../index.html" aria-label="回到 PickooL 首頁">
@@ -38,10 +39,10 @@ body.tool-game-active .pickme-tool-nav{display:none} /* 遊戲進行中不顯示
 <div id="hud"><div id="hint"></div></div>
 <div id="toast"></div>
 <div id="mobile-controls" aria-label="移動搖桿"><div id="joystick-base"><div id="joystick-knob"></div></div></div>
-<div class="panel" id="start"><div class="card">
+<div class="panel" id="start"><div class="pk-start-panel card">
 <h2 style="margin:0 0 8px">捕魚</h2>
-<small><span id="control-help">WASD 移動・Space 上浮・Shift 下潛・滑鼠轉向・左鍵射擊</span><br>捕獲金色魚即揭曉結果。</small>
-<button id="go">開始</button></div></div>
+<p class="pk-start-desc" style="margin:0">捕獲金色魚即揭曉結果。</p><ul class="pk-ctrl pk-ctrl-desktop" aria-label="電腦操作方式"><li><b>WASD</b>：前後左右移動</li><li><b>Space</b>：上浮</li><li><b>Shift</b>：下潛</li><li><b>滑鼠</b>：轉換方向</li><li><b>左鍵</b>：發射魚槍</li></ul><ul class="pk-ctrl pk-ctrl-touch" aria-label="手機操作方式"><li><b>左下角圓盤</b>：前後左右移動</li><li><b>滑動畫面</b>：調整視角</li><li><b>點擊畫面</b>：發射魚槍</li></ul>
+<button class="pk-start-btn" id="go">開始</button></div></div>
 <div class="panel" id="end" style="display:none"><div class="card">
 <div>捕獲金色魚！</div><div id="res"></div></div></div>
 <script src="../token-economy.js"></script>
