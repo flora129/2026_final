@@ -158,6 +158,8 @@
 .pl-twinkle { transform-origin: center; animation: pl-twinkle 1.4s ease-in-out infinite; }
 .pl-twinkle.d2 { animation-delay: .5s; }
 .pl-line   { stroke-dasharray: 120; animation: pl-draw 2.2s ease-in-out infinite; }
+.pl-print { animation: pl-print 2.4s cubic-bezier(.3,.7,.3,1) infinite; }
+.pl-flash { transform-origin: center; animation: pl-flash 2.4s ease-out infinite; }
 .pl-pencil { offset-path: path('M18 78 Q34 56 50 74 T82 70 T104 60'); offset-rotate: 0deg; animation: pl-pencil 2.2s ease-in-out infinite; }
 
 @keyframes pl-sticker-in { from { opacity: 0; transform: scale(.6) rotate(-8deg); } to { opacity: 1; transform: scale(1) rotate(0); } }
@@ -180,3 +182,8 @@
   .pickme-loader *, .pickme-loader-doodle { animation: none !important; }
   .pl-line { stroke-dashoffset: 0; }
 }
+
+/* 拍貼機 loader：拍貼從相機上方吐出、閃光一下 */
+@keyframes pl-print { 0%, 12% { transform: translateY(36px); } 70%, 88% { transform: translateY(0); } 100% { transform: translateY(36px); } }
+@keyframes pl-flash { 0%, 6% { opacity: 0; transform: scale(.4); } 12% { opacity: 1; transform: scale(1.25); } 30%, 100% { opacity: 0; transform: scale(.8); } }
+@media (prefers-reduced-motion: reduce) { .pl-print, .pl-flash { animation: none; } }

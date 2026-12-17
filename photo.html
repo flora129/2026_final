@@ -4,7 +4,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>拍貼留言牆</title>
+<title>拍貼留言板</title>
+<script src="page-sync.js"></script>
+<script src="page-loader.js"></script>
+<script>try{sessionStorage.setItem('pickool_last_page','photo.html')}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
@@ -12,8 +15,14 @@
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.6 "Zen Maru Gothic","PingFang TC","Noto Sans TC",system-ui,sans-serif}
 header{padding:18px 16px 4px;text-align:center}
+@media(max-width:720px){header{padding-top:72px}} /* 手機版讓出左上角 logo 的位置 */
 h1{margin:0;font-size:32px;font-weight:900;letter-spacing:.04em}
 nav{display:flex;gap:6px;justify-content:center;padding:10px 16px;position:sticky;top:0;background:var(--bg);z-index:5}
+.board-tabs{margin:0 0 12px}
+.board-tabs[hidden]{display:none}
+.board-tabs button{font:inherit;font-weight:700;border:2px solid var(--ink);color:var(--ink);padding:5px 18px;border-radius:99px;background:transparent;cursor:pointer}
+.board-tabs button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+
 nav button,.btn,.pick button{font:inherit;font-weight:700;border:2px solid var(--ink);background:var(--card);color:var(--ink);padding:6px 13px;border-radius:9px;cursor:pointer}
 nav button{border-radius:99px;padding:5px 16px;background:transparent}
 nav button[aria-selected=true],.btn.on,.pick button.on{background:var(--ink);color:var(--bg)}
@@ -49,6 +58,9 @@ label.f{display:block;font-weight:700;font-size:14px;margin:8px 0 3px}
 .screen{text-align:center;padding:30px 8px}
 .sign{display:inline-block;border:4px solid var(--ink);border-radius:12px;padding:10px 34px;font-size:44px;font-weight:900;letter-spacing:.12em;background:var(--card);box-shadow:0 8px 0 var(--acc);margin-bottom:22px}
 .screen p{max-width:460px;margin:0 auto 20px;color:var(--mut)}
+
+#start{padding-top:12px}
+#start .booth-hint{font-size:13px;color:var(--mut)}
 .thumbs button{padding:3px;border:3px solid var(--line);background:var(--card);border-radius:6px;cursor:pointer}
 .thumbs button.on{border-color:var(--acc)}
 .thumbs img{display:block;width:92px;height:92px;object-fit:cover}
@@ -127,22 +139,12 @@ pointer-events:none;
 </head>
 <body>
 
-<header><h1>拍貼留言牆</h1></header>
-
-<nav role="tablist">
-<button role="tab" aria-selected="true" data-v="booth">拍貼機</button>
-<button role="tab" aria-selected="false" data-v="mine">我的牆</button>
-<button role="tab" aria-selected="false" data-v="pub">公共牆</button>
-</nav>
+<header><h1 id="pageTitle">拍貼機</h1></header>
 
 <main>
 <section id="booth" class="view on">
 
-<div id="start" class="screen">
-<div class="sign">拍貼機</div>
-<p>選擇拍法與遊樂園場景，和 Setting 裡的 Character、Partner 一起拍照，再裝飾、寫字並貼到牆上。</p>
-<button class="btn main big" id="goStart">開始拍貼</button>
-</div>
+<div id="start" class="screen" hidden></div>
 
 <div id="prog" style="display:none">
 <div id="progLabel"></div>
@@ -252,7 +254,7 @@ pointer-events:none;
 <option value="friends">僅好友</option>
 <option value="public">所有人</option>
 </select>
-<p class="hint" id="visHint">只有你看得到，會貼在「我的牆」。</p>
+<p class="hint" id="visHint">只有你看得到，會貼在留言板的「我的」。</p>
 </div>
 
 <div class="row">
@@ -268,14 +270,24 @@ pointer-events:none;
 <p>照片已經貼到牆上。</p>
 <div class="row" style="justify-content:center">
 <button class="btn" id="again">再拍一組</button>
-<button class="btn main" id="toWall">去牆上看看</button>
+<button class="btn main" id="toWall">去留言板看看</button>
 </div>
 </div>
 
 </section>
 
+<nav class="board-tabs" id="boardTabs" role="tablist" aria-label="留言板" hidden>
+<button role="tab" data-v="mine" aria-selected="true">我的</button>
+<button role="tab" data-v="fri" aria-selected="false">好友的</button>
+<button role="tab" data-v="pub" aria-selected="false">大家的</button>
+</nav>
+
 <section id="mine" class="view">
 <div class="wall" id="wallMine"></div>
+</section>
+
+<section id="fri" class="view">
+<div class="wall" id="wallFri"></div>
 </section>
 
 <section id="pub" class="view">
@@ -389,6 +401,7 @@ localStorage.setItem(wallKey,JSON.stringify(wall,(k,v)=>k==='secret'?undefined:v
 }catch{ok=false}
 if(wallCloud){
 pushWall();
+pushFriendShares();
 return true;   // 雲端才是主要存放處，本機快取存不下也沒關係
 }
 return ok;
@@ -413,6 +426,76 @@ fs.deleteDoc(fs.doc(col,id)).catch(err=>console.warn('照片刪除同步失敗',
 });
 }
 
+/* 「僅好友」的照片：另外存一份到 friendPhotos/{我}/photos，只有好友讀得到 */
+let friendShare=null;   // { col, synced:Map }
+
+function shareJson(r){
+let u=null;
+try{u=window.Auth?.user?.()||null}catch{}
+return JSON.stringify({id:r.id,img:r.img,author:String(u?.name||'').slice(0,48)});
+}
+
+function pushFriendShares(){
+if(!wallCloud||!friendShare)return;
+const {fs}=wallCloud;
+const {col,synced}=friendShare;
+const want=new Set();
+wall.filter(r=>r.vis==='friends').forEach(r=>{
+const id=String(r.id);
+want.add(id);
+const j=shareJson(r);
+if(synced.get(id)===j)return;
+synced.set(id,j);
+fs.setDoc(fs.doc(col,id),JSON.parse(j)).catch(err=>console.warn('好友照片同步失敗',err));
+});
+[...synced.keys()].forEach(id=>{
+if(want.has(id))return;
+synced.delete(id);
+fs.deleteDoc(fs.doc(col,id)).catch(err=>console.warn('好友照片刪除失敗',err));
+});
+}
+
+/* 好友的牆：監聽每位好友分享的照片 */
+const friendWall={list:[],loading:true,err:'',byFriend:new Map(),stops:new Map(),names:new Map()};
+
+async function startFriendWall(uid){
+const fs=cloud.fs;
+const refresh=()=>{
+friendWall.list=[...friendWall.byFriend.values()].flat().sort((a,b)=>b.id-a.id);
+if(!$('#modal').classList.contains('on'))renderWalls();
+};
+try{
+await cloud.fb.watchFriendships(links=>{
+const friends=new Set(links.filter(l=>l.status==='accepted').map(l=>l.uid));
+friendWall.loading=false;
+friendWall.stops.forEach((stop,f)=>{
+if(friends.has(f))return;
+stop();
+friendWall.stops.delete(f);
+friendWall.byFriend.delete(f);
+});
+friends.forEach(f=>{
+if(friendWall.stops.has(f))return;
+const stop=fs.onSnapshot(fs.collection(cloud.db,'friendPhotos',f,'photos'),snap=>{
+friendWall.byFriend.set(f,snap.docs.map(d=>({...d.data(),owner:f,key:f+'_'+d.id})).filter(r=>r.img));
+refresh();
+},err=>console.warn('好友照片讀取失敗',err));
+friendWall.stops.set(f,stop);
+});
+refresh();
+},err=>{
+console.warn('好友名單讀取失敗',err);
+friendWall.loading=false;
+friendWall.err=err?.code==='permission-denied'?'好友留言板還沒開放（Firebase 規則尚未更新）。':'好友的照片暫時讀不到。';
+refresh();
+});
+}catch(err){
+console.warn('好友的牆無法啟動',err);
+friendWall.loading=false;
+refresh();
+}
+}
+
 async function startWallSync(){
 if(!isLoggedIn())return;
 try{
@@ -431,6 +514,13 @@ try{legacy=JSON.parse(localStorage.getItem(KEY)||'[]')}catch{}
 
 wallKey='pickool_photo_wall:'+u.uid;
 wallCloud={fs,col,uid:u.uid,synced:new Map()};
+// 自己分享給好友的照片：先讀回已分享的清單，之後只同步有變動的
+const shareCol=fs.collection(cloud.db,'friendPhotos',u.uid,'photos');
+fs.getDocs(shareCol).then(snap=>{
+friendShare={col:shareCol,synced:new Map(snap.docs.map(d=>[d.id,JSON.stringify({id:d.data().id,img:d.data().img,author:d.data().author})]))};
+pushFriendShares();
+}).catch(err=>console.warn('好友照片清單讀取失敗',err));
+startFriendWall(u.uid);
 const cached=load();
 if(cached.length){
 wall=cached;
@@ -693,7 +783,7 @@ say('');
 const inFlow=FLOW.includes(s);
 const pl=['pick','deco','write','privacy'].includes(s);
 
-$('#start').style.display=s==='start'?'block':'none';
+$('#start').style.display='none';
 $('#done').style.display=s==='done'?'block':'none';
 $('#flow').style.display=inFlow?'grid':'none';
 $('#prog').style.display=inFlow?'block':'none';
@@ -714,6 +804,8 @@ $('#dots').innerHTML=f.map((_,k)=>'<i class="'+(k<=i?'on':'')+'"></i>').join('')
 
 $('#next').style.display=(s==='mode'||s==='shoot')?'none':'inline-block';
 $('#next').textContent=s==='privacy'?'貼到牆上':'下一步';
+// 第一步的「上一步」是回到工具介紹頁的拍貼機入口
+$('#prev').textContent=s==='mode'?'返回':'上一步';
 }
 
 if(s==='pick')buildThumbs();
@@ -762,17 +854,17 @@ activeSticker=null;
 markPen();
 }
 
-$('#goStart').onclick=()=>{
-resetAll();
-go('mode');
-};
+
+/* 回到工具介紹頁的拍貼機入口 */
+function backToIntro(){
+stopCam();
+const go=window.PickMeLoader?window.PickMeLoader.go:(u)=>{location.href=u;};
+go('tool-intro.html?at=booth');
+}
 
 $('#prev').onclick=()=>{
 if(shooting)return;
-if(cur==='mode'){
-stopCam();
-return go('start');
-}
+if(cur==='mode')return backToIntro();
 
 const f=flow();
 go(f[f.indexOf(cur)-1]);
@@ -1518,6 +1610,14 @@ pol.addEventListener('pointerup',finishPen);
 pol.addEventListener('pointercancel',finishPen);
 
 /* 公開設定 */
+// 沒登入就沒有好友：「僅好友」先停用
+function syncFriendOption(){
+const ok=isLoggedIn();
+['#vis','#mVis'].forEach(sel=>{
+const o=document.querySelector(sel+' option[value="friends"]');
+if(o){o.disabled=!ok;o.textContent=ok?'僅好友':'僅好友（登入後可用）';}
+});
+}
 const VT={
 private:'僅自己',
 friends:'僅好友',
@@ -1528,9 +1628,9 @@ $('#vis').onchange=function(){
 const v=this.value;
 
 $('#visHint').textContent=
-v==='private'?'只有你看得到，會貼在「我的牆」。':
-v==='friends'?'好友功能尚未啟用，照片仍只會出現在你的牆上。':
-'所有人都看得到，會出現在公共牆。'+(mode==='cam'?'這張照片包含你的鏡頭畫面。':'');
+v==='private'?'只有你看得到，會貼在留言板的「我的」。':
+v==='friends'?'你的好友看得到，會出現在好友留言板的「好友的」。':
+'所有人都看得到，會出現在留言板的「大家的」。'+(mode==='cam'?'這張照片包含你的鏡頭畫面。':'');
 };
 
 /* 公共牆：存在 Firebase，不管哪個瀏覽器都看得到同一面牆 */
@@ -1808,7 +1908,8 @@ go('done');
 
 $('#again').onclick=()=>{
 resetAll();
-go('start');
+show('booth');
+go('mode');
 };
 
 $('#toWall').onclick=()=>show('mine');
@@ -1869,15 +1970,37 @@ d.style.top=(24+row*220+(j%13))+'px';
 p.appendChild(d);
 });
 fitWall(p,pubs.length?24+Math.ceil(pubs.length/cols)*220:0);
+
+// 好友的：朋友設成「僅好友」的照片
+const f=$('#wallFri');
+f.innerHTML='';
+const fr=friendWall.list;
+if(!fr.length){
+f.innerHTML='<div class="empty">'+(
+!isLoggedIn()?'登入後就能看到好友分享的照片。':
+friendWall.err||(friendWall.loading?'好友的照片載入中…':'好友還沒有分享照片。<br>好友發照片時選「僅好友」，就會出現在這裡。')
+)+'</div>';
+}
+const fw=f.clientWidth||$('main').clientWidth||900;
+const fcols=Math.max(2,Math.floor(fw/170));
+const fcell=fw/fcols;
+fr.forEach((r,i)=>{
+const d=pin({...r,x:0,y:0,r:(hashNum(r.key)%13)-6},false,'friend');
+const j=hashNum(r.key);
+d.style.left=Math.max(4,(i%fcols)*fcell+(fcell-132)/2+(j%17-8))+'px';
+d.style.top=(24+Math.floor(i/fcols)*220+(j%13))+'px';
+f.appendChild(d);
+});
+fitWall(f,fr.length?24+Math.ceil(fr.length/fcols)*220:0);
 }
 
 let wallResize=0;
 window.addEventListener('resize',()=>{
 clearTimeout(wallResize);
-wallResize=setTimeout(()=>{if($('#pub').classList.contains('on'))renderWalls()},150);
+wallResize=setTimeout(()=>{if($('#pub').classList.contains('on')||$('#fri').classList.contains('on'))renderWalls()},150);
 });
 
-function pin(r,mine){
+function pin(r,mine,kind=''){
 const d=document.createElement('div');
 d.className='pin';
 d.style.left=r.x+'%';
@@ -1946,7 +2069,7 @@ const moved=st.moved;
 st=null;
 
 if(mine&&moved)save();
-else openModal(r,mine);
+else openModal(r,mine,kind);
 });
 
 d.addEventListener('pointercancel',()=>{
@@ -1960,7 +2083,7 @@ return d;
 
 let openR=null,delArm=false;
 
-function openModal(r,mine){
+function openModal(r,mine,kind=''){
 openR=r;
 delArm=false;
 
@@ -1973,6 +2096,9 @@ $('#mMsg2').textContent='';
 $('#mPubDel').textContent='刪除我的照片';
 $('#mPubDel').style.display=!mine&&canDeletePublic(r.id,r.uid)?'inline-block':'none';
 $('#mView').style.display=mine?'none':'block';
+$('#mHeart').style.display=kind==='friend'?'none':'';
+if(kind==='friend')$('#mPubDel').style.display='none';
+$('#mMsg2').textContent=kind==='friend'&&r.author?'來自 '+r.author:'';
 
 $('#mVis').value=r.vis;
 heartText();
@@ -2078,22 +2204,15 @@ if(e.target===$('#modal'))closeModal();
 
 function show(v){
 $$('.view').forEach(s=>s.classList.toggle('on',s.id===v));
+$('#pageTitle').textContent=v==='booth'?'拍貼機':'留言板';
+$('#boardTabs').hidden=v==='booth';
+$$('#boardTabs button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.v===v)));
+document.title=$('#pageTitle').textContent+'｜PickooL';
 
-$$('nav button').forEach(b=>{
-b.setAttribute('aria-selected',b.dataset.v===v);
-});
-
-if(v!=='booth'&&stream&&!shooting){
-resetAll();
-go('start');
-}
+if(v!=='booth'&&stream&&!shooting)stopCam();
 
 renderWalls();
 }
-
-$$('nav button').forEach(b=>{
-b.onclick=()=>show(b.dataset.v);
-});
 
 readSetting();
 updateTodayDate();
@@ -2103,9 +2222,20 @@ save();
 renderWalls();
 listenPublic();
 startWallSync();
-go('start');
+syncFriendOption();
+if(!isLoggedIn()){friendWall.loading=false;}
+$$('#boardTabs button').forEach(b=>{b.onclick=()=>show(b.dataset.v)});
+const entryView=new URLSearchParams(location.search).get('view');
+if(entryView==='board'||entryView==='mine'||entryView==='fri'||entryView==='pub'){
+show(entryView==='board'?'mine':entryView);
+}else{
+show('booth');
+resetAll();
+go('mode');
+}
 
 })();
 </script>
+<script src="site-home-logo.js"></script>
 </body>
 </html>

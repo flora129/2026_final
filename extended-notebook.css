@@ -469,3 +469,13 @@ body.extended-notebook-open { overflow: hidden; }
   margin-top: 14px;
   padding: 8px 13px;
 }
+
+/* 主標與頁籤同樣的棕色；副標（說明文字）不顯示 */
+.extended-notebook-page h3,.topic-notebook-page-title h2{color:#78535b!important}
+.extended-notebook-help,.topic-notebook-help{display:none!important}
+.notebook-rule{margin:0 0 12px;padding:8px 12px;border-radius:10px;background:#f7ece4;color:#78535b;font-size:13px;line-height:1.6}
+.notebook-fill-note{margin:8px 0 0;color:#8d7273;font-size:13px}
+.extended-notebook-reset-options{width:100%;margin-top:10px;padding:10px;border:2px solid #d8b9ae;border-radius:999px;background:#fffaf1;color:#78535b;font:inherit;font-weight:700;cursor:pointer}
+.extended-notebook-reset-options:hover{background:#f7ece4}
+.extended-notebook-option-quantity:disabled,.topic-notebook-option-quantity:disabled{opacity:.55;cursor:not-allowed}
+.extended-notebook-add-form[hidden],.topic-notebook-add-form[hidden]{display:none!important}

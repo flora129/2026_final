@@ -1,0 +1,62 @@
+/* 拍貼機插圖（招牌、相機、三格拍貼相框、拍貼GO 按鈕）
+   拍貼機頁面（photo.html）的開始畫面和工具介紹頁（tool-intro.html）的拍貼機區段共用 */
+.booth-scope,.booth-scope *,.booth-scope *::before,.booth-scope *::after{box-sizing:border-box}
+.booth-scope{--ink:#1d2b64;--acc:#d7263d;--card:#fffdf7;color:var(--ink);text-align:center;font-family:"Zen Maru Gothic","Huninn","PingFang TC","Noto Sans TC",system-ui,sans-serif}
+.booth-title{position:relative;display:grid;place-items:center;width:min(300px,72vw);aspect-ratio:300/112;margin:0 auto 6px}
+.booth-title-frame{position:absolute;inset:0;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 5px 0 #b9c6f5)}
+.booth-title span{position:relative;font-size:clamp(30px,8vw,42px);font-weight:900;letter-spacing:.2em;margin-right:-.2em;color:var(--ink)}
+.booth-art{position:relative;width:min(600px,96vw);aspect-ratio:600/430;margin:0 auto;container-type:inline-size}
+/* 三格拍貼相框 */
+.strip{position:absolute;display:flex;flex-direction:column;gap:3cqw;padding:2.6cqw 2.6cqw 1cqw;background:#fffdf7;border:.6cqw solid var(--ink);border-radius:2cqw;box-shadow:1.2cqw 1.6cqw 0 #1d2b6422;transform-origin:50% 50%}
+.strip-back{left:6%;top:19%;width:19%;transform:rotate(-34deg);background:#fff4f6}
+.strip-front{left:22%;top:3%;width:21%;transform:rotate(-9deg);z-index:2}
+.strip-cells{display:grid;gap:2.4cqw}
+.strip-foot{white-space:nowrap;font-size:2cqw;font-weight:900;letter-spacing:.08em;color:var(--ink);text-align:center;opacity:.8;line-height:1.6}
+.cell{position:relative;aspect-ratio:1/1;border:.45cqw solid var(--ink);border-radius:1.2cqw;overflow:hidden;background:var(--cell,#ffe4ec)}
+.cell::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 20% 15%,#ffffff80 0 12%,transparent 30%);pointer-events:none}
+.cell img{position:absolute;bottom:-38%;height:118%;width:auto;object-fit:contain;filter:drop-shadow(0 .3cqw 0 #1d2b6418)}
+.cell .doodle{position:absolute;font-size:3.4cqw;line-height:1;color:var(--acc);font-weight:900}
+/* 相機 */
+.cam{position:absolute;left:44%;top:25%;width:51%;aspect-ratio:1.42;transform:rotate(7deg);z-index:3;animation:cam-bob 4s ease-in-out infinite}
+.cam-shutter{position:absolute;right:30%;top:-5.4%;width:22%;height:9%;border:.6cqw solid var(--ink);border-bottom:0;border-radius:1.8cqw 1.8cqw 0 0;background:linear-gradient(#cfdcff,#b2c6fb)}
+.cam-body{position:absolute;inset:0;display:flex;gap:4%;align-items:center;padding:6% 5% 6% 6%;border:.7cqw solid var(--ink);border-radius:6cqw;background:linear-gradient(160deg,#e4ecff 0%,#c3d4fd 55%,#a9c0f7 100%);box-shadow:inset 0 -1.6cqw 0 #8fa9ee88,inset 0 1.2cqw 0 #ffffffb3,1.6cqw 2cqw 0 #1d2b6426}
+.cam-screen{position:relative;flex:0 0 66%;align-self:stretch;padding:3.5%;border:.6cqw solid var(--ink);border-radius:3cqw;background:#1d2b64}
+.cam-photo{position:relative;width:100%;height:100%;border-radius:2cqw;overflow:hidden;background:linear-gradient(160deg,#fff1c9,#ffd9e4 60%,#d9e7ff)}
+.cam-photo img{position:absolute;bottom:-30%;height:104%;width:auto;object-fit:contain}
+.cam-photo .spark{position:absolute;color:#fff;font-size:4.4cqw;text-shadow:0 0 .8cqw #ffd166;animation:twinkle 1.8s ease-in-out infinite}
+.cam-rec{position:absolute;right:7%;top:6%;font-size:1.9cqw;font-weight:900;color:#ff6b7a;letter-spacing:.05em;animation:rec 1.2s steps(2) infinite}
+.cam-ctrl{flex:1;display:grid;justify-items:center;gap:12%;align-content:center;height:100%}
+.cam-dpad{position:relative;width:62%;aspect-ratio:1}
+.cam-dpad i{position:absolute;width:34%;aspect-ratio:1;border:.45cqw solid var(--ink);border-radius:50%;background:#fffdf7}
+.cam-dpad i:nth-child(1){left:33%;top:0}.cam-dpad i:nth-child(2){left:0;top:33%}.cam-dpad i:nth-child(3){right:0;top:33%}.cam-dpad i:nth-child(4){left:33%;bottom:0}
+.cam-btn{width:52%;aspect-ratio:1;border:.6cqw solid var(--ink);border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff 0 18%,#ffd6dc 20% 100%);box-shadow:inset 0 0 0 .9cqw #fffdf7}
+.cam-strap{position:absolute;right:0;top:84%;width:21%;overflow:visible;transform-origin:50% 0;animation:strap 4s ease-in-out infinite}
+/* 裝飾 */
+.deco{position:absolute;z-index:4;overflow:visible}
+.bow{width:9cqw}
+.bow-1{left:35%;top:.5%;transform:rotate(18deg)}
+.bow-2{left:1%;top:49%;transform:rotate(-26deg);z-index:1}
+.star{width:4.6cqw;animation:twinkle 2.4s ease-in-out infinite}
+.star-1{left:4%;top:12%}
+.star-2{left:24.5%;top:84%;animation-delay:.8s}
+.star-3{left:90%;top:14%;width:3.6cqw;animation-delay:1.4s}
+.flower{width:6cqw}
+.flower-1{left:20%;top:44%;z-index:3}
+.flower-2{left:82%;top:78%;width:4.6cqw}
+.tape{width:9cqw;height:3cqw;background:repeating-linear-gradient(45deg,#ffd6dc 0 .9cqw,#fff 0 1.8cqw);border:.3cqw solid #f2a3b1;opacity:.92}
+.tape-1{left:26%;top:1%;transform:rotate(-30deg);z-index:3}
+.tape-2{left:13%;top:83%;transform:rotate(20deg);background:repeating-linear-gradient(45deg,#cfe0ff 0 .9cqw,#fff 0 1.8cqw);border-color:#9db6f2;z-index:1}
+@keyframes cam-bob{0%,100%{transform:rotate(7deg) translateY(0)}50%{transform:rotate(5deg) translateY(-1.4%)}}
+@keyframes strap{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(6deg)}}
+@keyframes twinkle{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.78)}}
+@keyframes rec{50%{opacity:0}}
+.booth-art:hover .strip-front{transform:rotate(-7deg) translateY(-1.5%)}
+.booth-art:hover .strip-back{transform:rotate(-31deg)}
+.strip{transition:transform .35s cubic-bezier(.2,.8,.3,1.3)}
+/* 拍貼GO 按鈕 */
+.booth-go{text-decoration:none;display:inline-flex;align-items:baseline;gap:.12em;margin:10px auto 12px;padding:12px 40px;border:3px solid var(--ink);border-radius:12px;background:var(--card);color:var(--ink);font-family:inherit;font-size:26px;font-weight:900;line-height:1.2;letter-spacing:.12em;cursor:pointer;box-shadow:0 6px 0 var(--acc);transition:transform .15s,box-shadow .15s}
+.booth-go b{color:var(--acc);font-weight:900}
+.booth-go:hover{transform:translateY(-3px);box-shadow:0 9px 0 var(--acc)}
+.booth-go:active{transform:translateY(4px);box-shadow:0 2px 0 var(--acc)}
+.booth-hint{font-size:13px}
+@media(prefers-reduced-motion:reduce){.cam,.cam-strap,.star,.cam-photo .spark,.cam-rec{animation:none}}

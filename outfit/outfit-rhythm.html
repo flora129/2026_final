@@ -4,9 +4,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="stylesheet" href="../extended-notebook.css?v=gold">
-<script src="../extended-notebook.js?v=audio"></script>
-<title>PickooL｜虛擬舞台節奏選擇器</title>
+<link rel="stylesheet" href="../extended-notebook.css?v=rules">
+<script src="../extended-notebook.js?v=rules2"></script>
+<title>PickooL｜音遊</title>
 <script src="../page-sync.js"></script>
 <script src="../page-loader.js"></script>
 
@@ -287,6 +287,9 @@ button{font:inherit;cursor:pointer}
   #resultOverlay .result-score-row{padding:5px 9px}
   #resultOverlay .primary-btn{margin-top:9px;padding:10px}
 }
+
+/* 遊戲畫面下方的 D F J K 提示和「跟隨音樂節奏完成挑戰」不顯示（鍵盤一樣可以用） */
+.key-hints,#message{display:none!important}
 </style>
   <link rel="stylesheet" href="../blue-tool-theme.css">
 <style id="crayon-skin">
@@ -333,7 +336,7 @@ body::after{content:"";position:fixed;inset:0;z-index:1;pointer-events:none;opac
 
 <div class="overlay" id="setupOverlay">
   <div class="modal">
-    <h1>PickooL ✦ 虛擬舞台</h1>
+    <h1>PickooL ✦ 音遊</h1>
 
     <div class="subtitle">
       高難度節奏挑戰<br>
@@ -357,7 +360,7 @@ body::after{content:"";position:fixed;inset:0;z-index:1;pointer-events:none;opac
     <div class="result-caption">最高分的選項是</div>
     <div id="winnerName">選項一</div>
     <div class="result-detail" id="resultDetail"></div>
-    <div class="result-scores" id="resultScores"></div>
+    <div class="result-scores" id="resultScores" style="display:none"></div>
     <button class="primary-btn" id="againBtn">再玩一次</button>
   </div>
 </div>
@@ -401,8 +404,25 @@ function shuffle(array){
   return result;
 }
 
+const DEFAULT_OPTION_NAMES=OPTIONS.map(({name})=>name);
+
+/* 每局讀筆記本目前的選項：有幾個選項就有幾種顏色的音符 */
+function syncOptions(){
+  const values=window.PickMeNotebook&&window.PickMeNotebook.values;
+  const names=values&&values.length?values.slice():DEFAULT_OPTION_NAMES.slice();
+  OPTIONS.length=0;
+  names.forEach(name=>OPTIONS.push({name,color:0x55b9f3}));
+  optionScores.length=OPTIONS.length;
+  optionScores.fill(0);
+  randomizeColors();
+}
+
 function randomizeColors(){
   const colors=shuffle(COLOR_PALETTE);
+  // 選項比內建顏色多時，自動補上新的顏色
+  for(let i=colors.length;i<OPTIONS.length;i++){
+    colors.push(new THREE.Color().setHSL(((i*137.5)%360)/360,.75,.62).getHex());
+  }
 
   OPTIONS.forEach((option,i)=>{
     option.color=colors[i];
@@ -1199,7 +1219,9 @@ function updateMusic(){
    8. 高難度譜面生成
 ========================= */
 
+let optionBag=[];
 function createChart(){
+  optionBag=[];
 
   const chart=[];
 
@@ -1275,7 +1297,9 @@ function createChart(){
 
     const lane=lanes[0];
 
-    const optionIndex=Math.floor(Math.random()*OPTIONS.length);
+    // 每個選項的顏色都要出現：打亂後輪流分配，不會有顏色整首都沒出現
+    if(!optionBag.length)optionBag=shuffle(OPTIONS.map((_,k)=>k));
+    const optionIndex=optionBag.pop();
 
     chart.push({
       type,
@@ -1307,6 +1331,7 @@ function createChart(){
 
 function startGame(){
 
+  syncOptions();
   document.body.classList.add("tool-game-active");
   initAudio();
 
@@ -1905,9 +1930,11 @@ function endGame(){
   );
 
   document.getElementById("resultDetail").textContent=
-    winners.length>1
-      ?`最高分並列（${highest} 分），已從並列選項中隨機選出。`
-      :`以 ${highest} 分成為本局最高分選項。`;
+    highest===0
+      ?"這局沒有得分，從所有選項中隨機選出一個。"
+      :winners.length>1
+        ?`最高分並列（${highest} 分），已從並列選項中隨機選出。`
+        :`以 ${highest} 分成為本局最高分選項。`;
 
   const resultScores=
     document.getElementById("resultScores");

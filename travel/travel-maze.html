@@ -4,9 +4,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
-<link rel="stylesheet" href="../extended-notebook.css?v=gold">
+<link rel="stylesheet" href="../extended-notebook.css?v=rules">
 <link rel="stylesheet" href="../tool-transition.css?v=gold">
-<script src="../extended-notebook.js?v=audio"></script>
+<script src="../extended-notebook.js?v=rules2"></script>
 <title id="mazePageTitle">PickooL｜都市散步迷宮</title>
 <script src="../page-sync.js"></script>
 <script src="../page-loader.js"></script>
@@ -931,7 +931,23 @@ function generateMaze(){
    15 個隨機出口
 ========================= */
 
+/* 有幾個選項就有幾個出口（最多 40 個）；沒有自訂就用內建的景點 */
+const MAX_EXITS=40;
+function mazePlaceList(){
+  const values=window.PickMeNotebook&&window.PickMeNotebook.values;
+  if(!values||!values.length)return places;
+  return values.slice(0,MAX_EXITS).map(name=>places.find(p=>p.name===name)||{name,desc:""});
+}
+function updateExitCountText(){
+  const n=Math.min(mazePlaceList().length,MAX_EXITS);
+  document.querySelectorAll(".exit-n").forEach(el=>{el.textContent=n});
+}
+window.addEventListener("pickme-notebook-options",updateExitCountText);
+
 function generateExits(){
+
+  const exitList=mazePlaceList();
+  const exitTarget=Math.min(exitList.length,MAX_EXITS);
 
   const candidates=[];
 
@@ -955,7 +971,7 @@ function generateExits(){
   const selected=[];
 
   for(const p of pool){
-    if(selected.length===15)break;
+    if(selected.length===exitTarget)break;
     if(selected.every(q=>
       Math.abs(p.x-q.x)+Math.abs(p.z-q.z)>=4
     )){
@@ -964,7 +980,7 @@ function generateExits(){
   }
 
   for(const p of pool){
-    if(selected.length===15)break;
+    if(selected.length===exitTarget)break;
     if(!selected.some(q=>q.x===p.x&&q.z===p.z)){
       selected.push(p);
     }
@@ -974,7 +990,7 @@ function generateExits(){
     cells[p.z][p.x].walls[p.side]=false;
   }
 
-  const shuffledPlaces=shuffle(places);
+  const shuffledPlaces=shuffle(exitList);
 
   exits=selected.map((p,i)=>{
     let x=wx(p.x),z=wz(p.z);

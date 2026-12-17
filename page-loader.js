@@ -33,6 +33,8 @@
     intro: { text: '工具們集合囉' },
     account: { text: '準備你的小天地' },
     tool: { text: '工具準備中' },
+    photo: { text: '拍貼機開機中' },
+    board: { text: '打開留言板' },
     food: {}, travel: {}, draw: {}, challenge: {}, gift: {}, outfit: {},
   };
   // 底色和開場動畫一樣：白天一種、夜晚一種（與 page-loader.css 一致，用於新頁面一開始的純色遮罩）
@@ -41,7 +43,7 @@
   const TOOL_NAMES = {
     dice: '骰子', house: '小黑屋', slot: '拉霸機', claw: '夾娃娃機', popsicle: '冰棒刮刮樂',
     spiral: '螺旋球球', catcher: '食材收集', mole: '打地鼠', sky: '飛行模擬器', fish: '捕魚',
-    puzzle: '拼圖', wheel: '轉盤', card: '抽卡機', poke: '戳戳樂', rhythm: '音樂遊戲',
+    puzzle: '拼圖', wheel: '轉盤', card: '抽卡機', poke: '戳戳樂', rhythm: '音遊',
     flower: '剝花瓣', gacha: '扭蛋機', maze: '迷宮',
   };
   const TOOL_IMAGES = { sky: 'flight' };
@@ -63,6 +65,7 @@
     if (file === 'index.html' || file === 'home.html') return { type: 'home' };
     if (file === 'topics.html') return { type: 'topics' };
     if (file === 'tool-intro.html') return { type: 'intro' };
+    if (file === 'photo.html') return { type: url.searchParams.get('view') ? 'board' : 'photo' };
     if (file === 'login.html' || file === 'setting.html') return { type: 'account' };
     if (file === 'select.html') return { type: TOPICS[category] ? category : 'tool' };
     if (TOPICS[folder]) return { type: folder, tool: name.replace(`${folder}-`, '') };
@@ -84,6 +87,36 @@
   const toolImg = (tool) => `images/tool-${TOOL_IMAGES[tool] || tool}.webp`;
 
   const DOODLES = {
+    // 拍貼機：相機閃一下，拍貼從上方慢慢吐出來
+    photo: () => svg(`
+      <g class="pl-print">
+        <rect x="40" y="10" width="40" height="46" rx="3" fill="#fffdf7" stroke="${INK}" stroke-width="2.5"/>
+        <rect x="45" y="15" width="30" height="27" rx="2" fill="#ffd9e4" stroke="${INK}" stroke-width="2"/>
+        <circle cx="55" cy="30" r="5" fill="#fff" stroke="${INK}" stroke-width="1.8"/><circle cx="66" cy="31" r="5" fill="#ffe08a" stroke="${INK}" stroke-width="1.8"/>
+        <path d="M51 34q4 3 8 0M62 35q4 3 8 0" fill="none" stroke="${INK}" stroke-width="1.4"/>
+      </g>
+      <rect x="18" y="50" width="84" height="56" rx="12" fill="#c7d7ff" stroke="${INK}" stroke-width="3"/>
+      <path d="M22 62h76" stroke="#a9bdf5" stroke-width="3"/>
+      <rect x="28" y="42" width="20" height="10" rx="3" fill="#a9bdf5" stroke="${INK}" stroke-width="2.5"/>
+      <rect x="38" y="47" width="44" height="6" rx="3" fill="#6b5a8f" stroke="${INK}" stroke-width="2"/>
+      <circle cx="60" cy="80" r="17" fill="#fffdf7" stroke="${INK}" stroke-width="3"/>
+      <circle cx="60" cy="80" r="10" fill="#6b8fd6" stroke="${INK}" stroke-width="2.5"/>
+      <circle cx="56" cy="76" r="3" fill="#fff"/>
+      <circle cx="90" cy="64" r="4" fill="#ffb3c6" stroke="${INK}" stroke-width="2"/>
+      <g class="pl-flash"><path d="M92 40l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="#fff6c8" stroke="#e8b33f" stroke-width="1.8"/></g>
+      ${star(20, 30, 'd2')}`),
+    // 留言板：軟木板上釘著拍貼，其中一張輕輕晃
+    board: () => svg(`
+      <rect x="12" y="22" width="96" height="76" rx="8" fill="#d9ae80" stroke="${INK}" stroke-width="3"/>
+      <rect x="18" y="28" width="84" height="64" rx="5" fill="#e6c299" stroke="#c99a68" stroke-width="2" stroke-dasharray="3 4"/>
+      <g transform="rotate(-8 34 56)"><rect x="22" y="38" width="24" height="30" rx="2" fill="#fffdf7" stroke="${INK}" stroke-width="2"/><rect x="25" y="41" width="18" height="17" fill="#a9dcf5"/></g>
+      <circle cx="34" cy="38" r="3.5" fill="#e5484d" stroke="${INK}" stroke-width="1.5"/>
+      <g class="pl-swing" style="transform-origin:60px 36px"><rect x="48" y="38" width="24" height="30" rx="2" fill="#fffdf7" stroke="${INK}" stroke-width="2"/><rect x="51" y="41" width="18" height="17" fill="#ffd9e4"/><path class="pl-pulse" d="M60 52c-3-4-8-1-6 2l6 5 6-5c2-3-3-6-6-2z" fill="#f07fa0"/></g>
+      <circle cx="60" cy="36" r="3.5" fill="#ffd36e" stroke="${INK}" stroke-width="1.5"/>
+      <g transform="rotate(7 86 60)"><rect x="74" y="44" width="24" height="30" rx="2" fill="#fffdf7" stroke="${INK}" stroke-width="2"/><rect x="77" y="47" width="18" height="17" fill="#d9f3ea"/></g>
+      <circle cx="86" cy="44" r="3.5" fill="#7cc4e8" stroke="${INK}" stroke-width="1.5"/>
+      <path d="M30 84h22M30 89h14" stroke="#a0754a" stroke-width="2.5"/>
+      ${star(100, 16)}${star(18, 108, 'd2')}`),
     home: () => svg(`
       <path d="M60 56 38 104M60 56l22 48M28 104h64" fill="none" stroke="#d9a868" stroke-width="6"/>
       <g class="pl-spin">
@@ -344,7 +377,7 @@
   if (!document.querySelector('link[href*="page-loader.css"]')) {
     const css = document.createElement('link');
     css.rel = 'stylesheet';
-    css.href = asset('page-loader.css?v=night-blue');
+    css.href = asset('page-loader.css?v=photo');
     document.head.appendChild(css);
   }
 

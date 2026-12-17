@@ -4,8 +4,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="stylesheet" href="../extended-notebook.css?v=gold">
-<script src="../extended-notebook.js?v=audio"></script>
+<link rel="stylesheet" href="../extended-notebook.css?v=rules">
+<script src="../extended-notebook.js?v=rules2"></script>
 <title>PickooL｜打地鼠</title>
 <script src="../page-sync.js"></script>
 <script src="../site-theme.js"></script>
@@ -572,7 +572,7 @@ const COLORS = [
 ];
 
 // 固定內建十五個選項
-const options = [
+let options = [
     "選項 1",
     "選項 2",
     "選項 3",
@@ -590,6 +590,16 @@ const options = [
     "選項 15"
 ];
 window.PickMePageData = { options };
+const DEFAULT_OPTIONS = options.slice();
+
+// 有幾個選項就有幾種光：選項比內建顏色多時，自動補上新的顏色
+function lightColors(n){
+    const list = shuffle(COLORS);
+    for(let i=list.length;i<n;i++){
+        list.push(`hsl(${Math.round(i*137.5)%360} 70% 72%)`);
+    }
+    return list.slice(0,n);
+}
 
 let colorMap = [];
 let counts = [];
@@ -777,7 +787,11 @@ function startGame(){
     clearInterval(spawnTimer);
 
     // 每局重新隨機分配顏色
-    colorMap = shuffle(COLORS).slice(0,options.length);
+    // 每局都讀筆記本目前的選項（沒有自訂就用內建的）
+    const notebookValues = window.PickMeNotebook && window.PickMeNotebook.values;
+    options = notebookValues && notebookValues.length ? notebookValues.slice() : DEFAULT_OPTIONS.slice();
+
+    colorMap = lightColors(options.length);
 
     counts = new Array(options.length).fill(0);
 

@@ -93,7 +93,7 @@
       href: 'outfit/outfit-poke.html',
     },
     'outfit-rhythm': {
-      name: '音樂遊戲',
+      name: '音遊',
       image: 'images/tool-rhythm.webp',
       href: 'outfit/outfit-rhythm.html',
     },

@@ -11,6 +11,12 @@
   } catch (error) {
     // 無法使用儲存空間時照常運作
   }
+  // 「從拍貼機返回工具介紹頁時停在拍貼機區段」的記號：去了其他頁面就清掉
+  try {
+    if (!/\/(photo|tool-intro)\.html$/i.test(location.pathname)) sessionStorage.removeItem('pickool_return');
+  } catch (error) {
+    // 無法使用儲存空間時照常運作
+  }
   if (window.parent === window) return;
 
   // file:// pages have an opaque origin, which postMessage cannot target by name.

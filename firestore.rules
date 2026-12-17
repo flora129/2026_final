@@ -112,6 +112,20 @@ service cloud.firestore {
       allow delete: if chatMember(chat) && resource.data.from == request.auth.uid;
     }
 
+    // 拍貼留言板「好友的」：照片設成「僅好友」時存一份在這裡，只有本人和好友讀得到
+    match /friendPhotos/{owner}/photos/{pid} {
+      allow read: if request.auth != null
+        && (request.auth.uid == owner || friendsAccepted(owner, request.auth.uid));
+      allow create, update: if request.auth != null && request.auth.uid == owner
+        && request.resource.data.keys().hasOnly(['id', 'img', 'author'])
+        && request.resource.data.img is string
+        && request.resource.data.img.size() < 700000
+        && request.resource.data.img.matches('data:image/jpeg;base64,.*')
+        && request.resource.data.author is string
+        && request.resource.data.author.size() <= 48;
+      allow delete: if request.auth != null && request.auth.uid == owner;
+    }
+
     // 拍貼留言牆的公共牆：所有人（包含沒登入的人）都看得到、都能發佈
     match /publicPhotos/{photoId} {
       allow read: if true;

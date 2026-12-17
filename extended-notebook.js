@@ -65,7 +65,22 @@
   const topic = topicMatch?.[1]
     || (topicNames[topicFromQuery] && topicPages[topicFromQuery]?.includes(tool) ? topicFromQuery : null);
   if (!tool || !toolNames[tool]) return;
-  const maxCustomOptionCount = tool === 'poke' ? 16 : 100;
+  const maxCustomOptionCount = 100;
+  // 各工具的選項規則
+  const LOCKED_OPTIONS = tool === 'catcher';              // 食材：不能新增選項、不能調整數量
+  const SINGLE_QUANTITY = tool === 'mole' || tool === 'rhythm'; // 打地鼠、音遊：每個選項一種顏色，數量固定 1
+  const POKE_TOTAL = tool === 'poke' ? 16 : 0;            // 戳戳樂：總共 16 格，不足補「銘謝惠顧」
+  const POKE_FILL = '銘謝惠顧';
+  // 由遊戲本身決定結果的工具：筆記本只提供選項、記錄結果，不另外抽
+  const GAME_DRIVEN = new Set(['mole', 'rhythm', 'maze']);
+  const RULE_TEXT = {
+    catcher: '食材的選項固定，不能新增或調整數量。',
+    mole: '有幾個選項就有幾種顏色的光，每個選項數量固定為 1。',
+    poke: '戳戳樂總共 16 格，數量加起來最多 16，不足的會自動補「銘謝惠顧」。',
+    rhythm: '有幾個選項就有幾種顏色的音符，每個選項數量固定為 1；得分最高的選項就是結果。',
+    maze: '有幾個選項就有幾個出口（最多 40 個）。',
+    popsicle: '冰棒的數量等於所有選項的總數；不是整排的地方會顯示被吃掉的影子。',
+  };
 
   const locationKind = topic === 'food' && tool === 'sky'
     ? 'foods'
@@ -231,6 +246,7 @@
     window.PickMePageData.options = nextOptions.map(({ value }) => value);
     persist();
     notifyLocationCityChanged();
+    publishOptions();
     optionDraft = copyOptions(state.options);
     renderOptionEditor();
     setStatus(`已載入${canonical}的${locationKind === 'foods' ? '美食' : '景點'} topic 資料。`);
@@ -241,14 +257,25 @@
   }
 
   function limitPlainOptionCount(options) {
-    if (tool !== 'poke') return options;
-    const seen = new Set();
-    return options.filter((value) => {
-      if (seen.has(value)) return true;
-      if (seen.size >= maxCustomOptionCount) return false;
-      seen.add(value);
-      return true;
-    });
+    if (SINGLE_QUANTITY) return [...new Set(options)];
+    if (!POKE_TOTAL) return options;
+    const list = options.slice(0, POKE_TOTAL);
+    while (list.length < POKE_TOTAL) list.push(POKE_FILL);
+    return list;
+  }
+
+  /* 把目前的選項提供給遊戲（打地鼠、音遊、迷宮、冰棒等會依選項調整畫面） */
+  function publishOptions() {
+    const pool = optionPool(activeOptions());
+    const values = [...new Set(pool)];
+    window.PickMeNotebook = { pool: pool.slice(), values };
+    window.dispatchEvent(new CustomEvent('pickme-notebook-options', { detail: { pool: pool.slice(), values } }));
+  }
+
+  function draftTotal() {
+    return topic
+      ? optionDraft.reduce((sum, option) => sum + (option.quantity || 0), 0)
+      : plainOptionDraft.length;
   }
 
   function optionPool(options) {
@@ -523,7 +550,6 @@
         <span>PickooL / NOTEBOOK</span>
         <h2 id="extended-notebook-title">${toolNames[tool]}</h2>
         <img src="${assetUrl(`images/tool-${toolImages[tool] || tool}.webp`)}" alt="" draggable="false">
-        <p>自訂選項筆記本</p>
       </header>
       <nav class="extended-notebook-tabs" aria-label="筆記本頁面">
         <button type="button" class="is-active" data-page="records">抽取記錄</button>
@@ -532,22 +558,21 @@
       </nav>
       <section class="extended-notebook-page is-active" data-page-panel="records">
         <h3>抽取記錄</h3>
-        <p class="extended-notebook-help">每次完成抽取後，結果會記錄在這裡。</p>
         <ol class="extended-notebook-records"></ol>
         <button class="extended-notebook-clear" type="button">清除記錄</button>
       </section>
       <section class="extended-notebook-page" data-page-panel="options">
         <h3>選項編輯</h3>
-        <p class="extended-notebook-help">設定每個項目放入工具的數量；數量越多，抽中的機率越高。</p>
+        ${RULE_TEXT[tool] ? `<p class="notebook-rule">${RULE_TEXT[tool]}</p>` : ''}
         <div class="extended-notebook-option-list"></div>
-        <form class="extended-notebook-add-form">
+        <form class="extended-notebook-add-form"${LOCKED_OPTIONS ? ' hidden' : ''}>
           <input type="text" maxlength="500" placeholder="留白會自動新增「選項1」" aria-label="新選項">
           <button type="submit">新增選項</button>
         </form>
+        <button class="extended-notebook-reset-options" type="button">還原全部選項</button>
       </section>
       <section class="extended-notebook-page" data-page-panel="settings">
         <h3>其他設定</h3>
-        <p class="extended-notebook-help">調整抽取方式與筆記本提示音效。</p>
         <label class="extended-notebook-switch">
           <span><strong>抽取後不放回</strong><small>抽過的選項在補回前不會重複。</small></span>
           <input type="checkbox" data-setting="noReplacement">
@@ -566,7 +591,6 @@
       <div class="extended-notebook-opening-cover" aria-hidden="true">
         <strong>${toolNames[tool]}</strong>
         <img src="${assetUrl(`images/tool-${toolImages[tool] || tool}.webp`)}" alt="" draggable="false">
-        <span>自訂選項筆記本</span>
       </div>`;
 
     overlay.appendChild(dialog);
@@ -586,12 +610,28 @@
         setStatus(`最多可設定 ${maxCustomOptionCount} 個選項。`);
         return;
       }
+      if (LOCKED_OPTIONS) return;
       const value = input.value.trim() || nextPlainOptionName();
+      if (SINGLE_QUANTITY && plainOptionDraft.includes(value)) {
+        setStatus(`「${value}」已經在選項清單中。`);
+        return;
+      }
+      if (POKE_TOTAL && plainOptionDraft.length >= POKE_TOTAL) {
+        setStatus(`戳戳樂最多 ${POKE_TOTAL} 格，請先減少其他選項的數量。`);
+        return;
+      }
       plainOptionDraft.push(value);
       savePlainOptions();
       input.value = '';
       renderPlainOptionEditor();
       setStatus(`已新增「${value}」。`);
+    });
+    dialog.querySelector('.extended-notebook-reset-options').addEventListener('click', () => {
+      if (!defaultOptions.length && Array.isArray(window.PickMePageData?.options)) defaultOptions = readDefaultOptions();
+      plainOptionDraft = limitPlainOptionCount(expandOptions(defaultOptions)).filter((v) => !(POKE_TOTAL && v === POKE_FILL));
+      savePlainOptions();
+      renderPlainOptionEditor();
+      setStatus('已還原為工具原本的全部選項。');
     });
     dialog.querySelector('.extended-notebook-clear').addEventListener('click', () => {
       state.records = [];
@@ -627,7 +667,7 @@
   function createTopicNotebook() {
     const stylesheet = document.createElement('link');
     stylesheet.rel = 'stylesheet';
-    stylesheet.href = assetUrl('topic-notebook.css');
+    stylesheet.href = assetUrl('topic-notebook.css?v=rules');
     document.head.appendChild(stylesheet);
 
     overlay = document.createElement('div');
@@ -673,13 +713,13 @@
         </article>
         <article class="topic-notebook-page" data-page-panel="1">
           <div class="topic-notebook-page-title"><span>02</span><h2>選項編輯</h2></div>
-          <p class="topic-notebook-help">設定每個項目放入工具的數量；數量越多，抽中的機率越高。</p>
+          ${RULE_TEXT[tool] ? `<p class="notebook-rule">${RULE_TEXT[tool]}</p>` : ''}
           <div class="topic-notebook-option-list"></div>
-          <form class="topic-notebook-add-form">
+          <form class="topic-notebook-add-form"${LOCKED_OPTIONS ? ' hidden' : ''}>
             <input type="text" maxlength="60" placeholder="留白會自動新增「選項1」" aria-label="新選項">
             <button type="submit">新增選項</button>
           </form>
-          <button type="button" class="topic-notebook-reset-options">重設項目</button>
+          <button type="button" class="topic-notebook-reset-options">還原全部選項</button>
         </article>
         <article class="topic-notebook-page" data-page-panel="2">
           <div class="topic-notebook-page-title"><span>03</span><h2>其他設定</h2></div>
@@ -730,7 +770,12 @@
     dialog.querySelector('.topic-notebook-add-form').addEventListener('submit', (event) => {
       event.preventDefault();
       const input = event.currentTarget.querySelector('input');
+      if (LOCKED_OPTIONS) return;
       const value = input.value.trim() || nextOptionName(optionDraft);
+      if (POKE_TOTAL && draftTotal() >= POKE_TOTAL) {
+        setStatus(`戳戳樂最多 ${POKE_TOTAL} 格，請先減少其他選項的數量。`);
+        return;
+      }
       if (optionDraft.length >= maxCustomOptionCount) {
         setStatus(`最多可設定 ${maxCustomOptionCount} 個選項。`);
         return;
@@ -750,7 +795,7 @@
       optionDraft = copyOptions(defaultOptions);
       saveTopicOptions();
       renderOptionEditor();
-      setStatus('項目已還原為此主題工具的預設內容及數量。');
+      setStatus('已還原為此主題工具原本的全部選項。');
     });
     dialog.querySelector('.topic-notebook-clear').addEventListener('click', () => {
       state.records = [];
@@ -912,13 +957,19 @@
       quantity.className = 'extended-notebook-option-quantity';
       quantity.type = 'number';
       quantity.min = '1';
-      quantity.max = '999';
-      quantity.value = String(quantityValue);
+      quantity.max = POKE_TOTAL ? String(POKE_TOTAL) : '999';
+      quantity.value = String(SINGLE_QUANTITY ? 1 : quantityValue);
+      quantity.disabled = LOCKED_OPTIONS || SINGLE_QUANTITY;
       quantity.setAttribute('aria-label', `${value}的抽選數量`);
       quantity.addEventListener('change', () => {
         const nextQuantity = Number(quantity.value);
         if (!Number.isInteger(nextQuantity) || nextQuantity < 1 || nextQuantity > 999) {
           setStatus('項目數量請設定為 1 到 999。');
+          quantity.value = String(quantityValue);
+          return;
+        }
+        if (POKE_TOTAL && plainOptionDraft.length - quantityValue + nextQuantity > POKE_TOTAL) {
+          setStatus(`戳戳樂最多 ${POKE_TOTAL} 格，目前其他選項已用 ${plainOptionDraft.length - quantityValue} 格。`);
           quantity.value = String(quantityValue);
           return;
         }
@@ -933,6 +984,7 @@
       remove.type = 'button';
       remove.textContent = '×';
       remove.setAttribute('aria-label', `刪除選項：${value}`);
+      remove.hidden = LOCKED_OPTIONS;
       remove.addEventListener('click', () => {
         plainOptionDraft = plainOptionDraft.filter((option) => option !== value);
         savePlainOptions();
@@ -942,6 +994,19 @@
       row.append(number, name, quantity, remove);
       optionList.appendChild(row);
     });
+    renderPokeFill();
+  }
+
+  /* 戳戳樂：顯示會自動補上幾個「銘謝惠顧」 */
+  function renderPokeFill() {
+    if (!POKE_TOTAL || !optionList) return;
+    const left = Math.max(0, POKE_TOTAL - draftTotal());
+    const note = document.createElement('p');
+    note.className = 'notebook-fill-note';
+    note.textContent = left
+      ? `目前 ${POKE_TOTAL - left} 格，另外 ${left} 格會自動補「${POKE_FILL}」。`
+      : `已經填滿 ${POKE_TOTAL} 格。`;
+    optionList.appendChild(note);
   }
 
   function savePlainOptions() {
@@ -950,6 +1015,7 @@
     state.remaining = state.options.slice();
     persist();
     if (tool === 'puzzle') window.dispatchEvent(new Event('pickme-puzzle-options-changed'));
+    publishOptions();
   }
 
   function nextPlainOptionName() {
@@ -983,12 +1049,19 @@
       quantity.max = '999';
       quantity.inputMode = 'numeric';
       quantity.className = 'topic-notebook-option-quantity';
-      quantity.value = String(option.quantity);
+      quantity.value = String(SINGLE_QUANTITY ? Math.min(1, option.quantity) : option.quantity);
+      quantity.disabled = LOCKED_OPTIONS || SINGLE_QUANTITY;
+      if (POKE_TOTAL) quantity.max = String(POKE_TOTAL);
       quantity.setAttribute('aria-label', `${option.value}的抽選數量`);
       quantity.addEventListener('change', () => {
         const value = Number(quantity.value);
         if (!Number.isInteger(value) || value < 0 || value > 999) {
           setStatus('項目數量請設定為 0 到 999。');
+          quantity.value = String(option.quantity);
+          return;
+        }
+        if (POKE_TOTAL && draftTotal() - option.quantity + value > POKE_TOTAL) {
+          setStatus(`戳戳樂最多 ${POKE_TOTAL} 格，目前其他選項已用 ${draftTotal() - option.quantity} 格。`);
           quantity.value = String(option.quantity);
           return;
         }
@@ -1001,6 +1074,7 @@
       remove.className = 'topic-notebook-remove';
       remove.textContent = '×';
       remove.setAttribute('aria-label', `刪除選項：${option.value}`);
+      remove.hidden = LOCKED_OPTIONS;
       remove.addEventListener('click', () => {
         optionDraft.splice(index, 1);
         saveTopicOptions();
@@ -1009,6 +1083,7 @@
       row.append(number, text, quantity, remove);
       optionList.appendChild(row);
     });
+    renderPokeFill();
   }
 
   function nextOptionName(options) {
@@ -1024,6 +1099,7 @@
     state.remaining = expandOptions(state.options);
     persist();
     if (tool === 'puzzle') window.dispatchEvent(new Event('pickme-puzzle-options-changed'));
+    publishOptions();
   }
 
   function closeNotebook() {
@@ -1088,6 +1164,7 @@
   }
 
   function chooseOption(original) {
+    if (GAME_DRIVEN.has(tool)) return original;
     if (!topic && !state.hasCustomOptions && !state.noReplacement) return original;
     const options = activeOptions();
     const pool = state.noReplacement ? state.remaining : optionPool(options);
@@ -1163,6 +1240,7 @@
     if (locationKind) notifyLocationCityChanged();
     createNotebook();
     createButton();
+    publishOptions();
     if (tool === 'puzzle') {
       window.PickMePuzzleNotebook = { choose: chooseOption, record: recordResult };
       return;

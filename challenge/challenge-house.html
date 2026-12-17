@@ -4,8 +4,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="stylesheet" href="../extended-notebook.css?v=gold">
-<script src="../extended-notebook.js?v=audio"></script>
+<link rel="stylesheet" href="../extended-notebook.css?v=rules">
+<script src="../extended-notebook.js?v=rules2"></script>
 <title>PickooL｜小黑屋</title>
 <script src="../page-sync.js"></script>
 <script src="../page-loader.js"></script>
@@ -108,7 +108,7 @@ body.house-game-active .pickme-tool-nav{display:none}
     <h1>黑暗小屋</h1>
     <p>
       你來到一棟三層樓的住宅。<br>
-      三層樓共 10 位正在移動的人物。<br><br>
+      三層樓各有 5 位、共 15 位正在移動的人物。<br><br>
       使用手電筒尋找人物身上的數字。<br>
       <b style="color:#aed7dd">照到數字後，必須靠近並碰觸人物</b><br>
       才能取得號碼，每個人物只能計算一次。<br><br>
@@ -155,7 +155,7 @@ const floorEl=document.getElementById("floor");
 const FLOOR_HEIGHT=3.5;
 const ROOM_SIZE=12;
 const GAME_TIME=40;
-const PEOPLE_COUNT=10;
+const PEOPLE_COUNT=15;
 
 const PLAYER_RADIUS=0.27;
 const PLAYER_HEIGHT=1.65;
@@ -875,7 +875,7 @@ function canPlayerOccupy(x,z,y){
 function createPeople(){
   people=[];
   numberMeshes=[];
-  const floorAssignments=[0,0,0,0,1,1,1,2,2,2];
+  const floorAssignments=[0,0,0,0,0,1,1,1,1,1,2,2,2,2,2];
 
   for(let i=floorAssignments.length-1;i>0;i--){
     const j=Math.floor(Math.random()*(i+1));
@@ -883,8 +883,15 @@ function createPeople(){
       [floorAssignments[j],floorAssignments[i]];
   }
 
+  // 編號 1～15，一個號碼對應一個人（打亂後分給每個人）
+  const numbers=Array.from({length:PEOPLE_COUNT},(_,k)=>k+1);
+  for(let k=numbers.length-1;k>0;k--){
+    const j=Math.floor(Math.random()*(k+1));
+    [numbers[k],numbers[j]]=[numbers[j],numbers[k]];
+  }
+
   for(let i=0;i<PEOPLE_COUNT;i++){
-    const num=1+Math.floor(Math.random()*10);
+    const num=numbers[i];
     const group=new THREE.Group();
 
     const skin=material(0x60463f);

@@ -1254,3 +1254,21 @@ html.theme-switching::view-transition-new(root) {
 /* 不支援 View Transitions 的瀏覽器：場景先淡出再淡入 */
 .home-stage { transition: opacity .32s ease; }
 .home-stage.theme-dip { opacity: .15; }
+
+/* 首頁 → 工具介紹頁：跟著手勢滑動，右邊緣是柔和的漸層（和工具介紹頁滑到 footer 一樣）
+   首頁後面露出的是同一張斜格紋背景，接上工具介紹頁時看不出接縫 */
+body.homepage-redesign { background: #abdadf url("images/homepage/home-day-bg.webp") center / cover no-repeat fixed; }
+html.is-night body.homepage-redesign { background: #0e1424 url("images/homepage/home-night-bg.webp") center / cover no-repeat fixed; }
+.home-experience { --hi-out: 0; --hi-fade: clamp(220px, 34vw, 560px); will-change: transform; }
+.home-experience.is-sliding {
+  -webkit-mask-image: linear-gradient(to left, rgba(0,0,0,var(--hi-edge, 1)) 0, #000 var(--hi-fade));
+  mask-image: linear-gradient(to left, rgba(0,0,0,var(--hi-edge, 1)) 0, #000 var(--hi-fade));
+}
+/* 從工具介紹頁回首頁：首頁從左邊滑回來，右邊緣同樣是漸層 */
+@property --hi-ret { syntax: '<number>'; inherits: false; initial-value: 1; }
+html.is-entering-from-tool-intro .home-experience {
+  -webkit-mask-image: linear-gradient(to left, rgba(0,0,0,var(--hi-ret)) 0, #000 clamp(220px, 34vw, 560px));
+  mask-image: linear-gradient(to left, rgba(0,0,0,var(--hi-ret)) 0, #000 clamp(220px, 34vw, 560px));
+  animation: home-tool-intro-return .42s cubic-bezier(.2,.7,.3,1) both, home-ret-fade .42s ease-in both;
+}
+@keyframes home-ret-fade { from { --hi-ret: 0; } to { --hi-ret: 1; } }

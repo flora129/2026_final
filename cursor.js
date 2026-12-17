@@ -72,7 +72,6 @@
     for (let i = 0; i < o.count; i++) particle(x, y, pick(o.kinds), o);
   }
 
-  const WORDS = ['Pick!', 'Me!', 'Hi！', 'Wow！', 'Yay!', 'Yaho！'];
   function word(x, y) {
     const el = document.createElement('span');
     el.className = 'pm-word';

@@ -643,3 +643,11 @@
   margin: 14px 0 0;
   padding: 8px 13px;
 }
+
+/* 主標與頁籤同樣的棕色；副標（說明文字）不顯示 */
+.topic-notebook-page-title h2{color:#72534a!important}
+.topic-notebook-help{display:none!important}
+.topic-notebook .notebook-rule{margin:10px 0 0;padding:8px 12px;border-radius:10px;background:#f7ece4;color:#72534a;font-size:13px;line-height:1.6}
+.topic-notebook .notebook-fill-note{margin:8px 0 0;color:#8e7168;font-size:13px}
+.topic-notebook-option-quantity:disabled{opacity:.55;cursor:not-allowed}
+.topic-notebook-add-form[hidden]{display:none!important}

@@ -214,7 +214,7 @@ html.is-night .sparkle{color:#fff1b0;text-shadow:0 0 12px #ffd76a}
 .chat-quote{display:grid;gap:1px;max-width:100%;margin:0 0 -6px;padding:6px 10px 10px;border:0;border-radius:14px;background:#f5f3f8;color:#8b8297;font:inherit;text-align:left;cursor:pointer}
 .chat-row.is-mine .chat-quote{text-align:right}
 .chat-quote span{font-size:9px;font-weight:700}
-.chat-quote p{margin:0;font-size:11px;line-height:1.4;color:#6a6278;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.chat-quote p{margin:0;font-size:11px;line-height:1.4;color:#6a6278;display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden}
 /* 滑動回覆 */
 .chat-stack{touch-action:pan-y}
 .chat-swipe-hint{position:absolute;top:50%;width:24px;height:24px;margin-top:-12px;display:grid;place-items:center;border-radius:50%;background:#efe7ff;color:#7b61ff;opacity:calc(var(--swipe,0));transform:scale(calc(.5 + var(--swipe,0) * .5));pointer-events:none}
@@ -467,14 +467,12 @@ html.is-night .index-book{box-shadow:0 4px 0 #0a0f2a99,0 8px 16px #05081a66}
      </div>
      <div class="profile-field invite-field">我的邀請碼
       <div class="profile-row"><input id="inviteCode" type="text" readonly placeholder="分配中…" aria-label="我的邀請碼"><button class="profile-mini" id="inviteCopy" type="button" disabled>複製</button></div>
-      <p class="profile-hint" id="inviteHint">每個帳號專屬一組，無法更改。</p>
-     </div>
+      </div>
      <form class="profile-form" id="profileForm">
       <label class="profile-field">暱稱<input id="profileName" type="text" autocomplete="nickname" maxlength="20" required></label>
       <label class="profile-field">小夥伴名稱<input id="profileBuddyName" type="text" maxlength="20" placeholder="幫你的小夥伴取個名字"></label>
       <div class="profile-field">所在縣市
        <div class="profile-row"><input id="profileLocation" type="text" readonly placeholder="尚未設定" aria-label="所在縣市"><button class="profile-mini" id="locationButton" type="button">使用定位</button></div>
-       <p class="profile-hint">用來推薦附近的旅遊地點。</p>
        <p class="profile-message" id="locationMessage" role="status" aria-live="polite"></p>
       </div>
       <p class="profile-message" id="profileMessage" role="status" aria-live="polite"></p>
@@ -525,8 +523,7 @@ html.is-night .index-book{box-shadow:0 4px 0 #0a0f2a99,0 8px 16px #05081a66}
     <div id="friendsApp">
      <div id="friendsHome">
      <form class="friend-search" id="friendSearch" autocomplete="off">
-      <label class="profile-field">用邀請碼加好友
-       <div class="profile-row"><input id="friendCode" type="text" inputmode="latin" maxlength="8" placeholder="輸入 8 碼邀請碼" aria-label="好友的邀請碼"><button class="profile-mini" type="submit">搜尋</button></div>
+       <div class="profile-row"><input id="friendCode" type="text" inputmode="latin" maxlength="8" placeholder="輸入 8 碼邀請碼加好友" aria-label="好友的邀請碼"><button class="profile-mini" type="submit">搜尋</button></div>
       </label>
      </form>
      <p class="profile-message" id="friendMsg" role="status" aria-live="polite"></p>
@@ -814,7 +811,7 @@ const favoriteTools=[
   {id:'wheel',name:'轉盤',image:'images/tool-wheel.webp',bg:'#d3e6ff',href:'tool/wheel.html'},
   {id:'card',name:'抽卡機',image:'images/tool-card.webp',bg:'#ffe0bd',href:'tool/card.html'},
   {id:'poke',name:'戳戳樂',image:'images/tool-poke.webp',bg:'#ffe6da',href:'tool/poke.html'},
-  {id:'rhythm',name:'音樂遊戲',image:'images/tool-rhythm.webp',bg:'#f5e1f4',href:'tool/rhythm.html'},
+  {id:'rhythm',name:'音遊',image:'images/tool-rhythm.webp',bg:'#f5e1f4',href:'tool/rhythm.html'},
   {id:'flower',name:'剝花瓣',image:'images/tool-flower.webp',bg:'#e5f3df',href:'tool/flower.html'},
   {id:'maze',name:'迷宮',image:'images/tool-maze.webp',bg:'#f4e9ff',href:'tool/maze.html'}
 ];

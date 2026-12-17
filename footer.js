@@ -2,7 +2,7 @@
 // - 背景和首頁一樣（斜格紋），軌道、支柱、山丘、山洞都用首頁雲霄飛車的藍灰色系
 // - 七個小夥伴坐著紅色雲霄飛車開進右邊有表情的山洞，幾秒後從畫面最左邊重新出現，一直循環
 // - 可以點：小夥伴（跳一下說話）、山洞（眨眼＋加速）、氣球（戳破）、雲（下雨／掉星星）、
-//   熱氣球（噴火上升、丟降落傘禮物）、跑馬燈（抽今天的工具）、天空（放煙火）
+//   熱氣球（噴火上升、丟降落傘禮物）、跑馬燈（點了亮霓虹燈）、天空（放煙火）
 // - 網站資訊（學校、課程、組員）在上方跑馬燈捲動
 // - 白天／夜晚跟著網站主題（html.is-night）切換
 (() => {
@@ -499,7 +499,6 @@
   const pops = BALLOONS.map(() => null);
   const puffs = CLOUDS.map(() => -9);
   const lifts = AIRS.map(() => -99);
-  let infoBack = 0;
   const fx = [];
   const carPos = ANIMALS.map(() => null);
 
@@ -646,7 +645,6 @@
     mqX = (mqX + dt * (T < partyUntil ? 200 : 90)) % mqW;
     els.mq.setAttribute('transform', `translate(${F(-mqX)} 0)`);
     els.marquee.classList.toggle('ft-party', T < partyUntil);
-    if (infoBack && T > infoBack) { infoBack = 0; setMarquee(MARQUEE_TEXT); }
 
     // 特效
     for (let k = fx.length - 1; k >= 0; k--) {
@@ -663,7 +661,6 @@
         if (f.chute) { f.x += Math.sin(f.age * 2.4) * 40 * dt; f.rot = Math.sin(f.age * 2.4) * 10; }
         if (f.chute && f.y >= groundY(f.x) - 30) {
           confetti(f.x, f.y, 16, .7);
-          textPop(f.x, f.y - 40, f.chute, '#ffe27a', 34);
           f.g.remove(); fx.splice(k, 1); continue;
         }
       }
@@ -693,10 +690,6 @@
   }
 
   /* ---------- 點擊互動 ---------- */
-  function toolNames() {
-    const names = [...new Set([...document.querySelectorAll('.card-name')].map((n) => n.textContent.trim()).filter(Boolean))];
-    return names.length ? names : ['扭蛋機', '迷宮', '拉霸機', '擲骰子', '摘花瓣', '冰棒刮刮樂', '夾娃娃機'];
-  }
   function toSvg(e) {
     const pt = svg.createSVGPoint();
     pt.x = e.clientX; pt.y = e.clientY;
@@ -732,11 +725,10 @@
       const A = AIRS[i];
       if (T - lifts[i] > 1.2) {
         lifts[i] = T;
-        textPop(A.px, A.py - 150 * A.s * K(), i ? '飄～' : '飛高高～！', '#fff', 36);
         // 從籃子丟下一個降落傘小禮物，落地會噴彩紙
         const gift = ['#ff9fc0', '#9fd8ff', '#ffd36e', '#c8ffb0'][(Math.random() * 4) | 0];
         addFx(`<path d="M-34 0Q0 -44 34 0Q17 -8 0 0Q-17 -8 -34 0Z" fill="${gift}" stroke="#34506f" stroke-width="3" stroke-linejoin="round"/><path d="M-32 0L-10 40M32 0L10 40M0 0V40" stroke="#34506f" stroke-width="2"/><rect x="-14" y="38" width="28" height="24" rx="4" fill="#fffdf6" stroke="#34506f" stroke-width="3"/><path d="M0 38V62M-14 48H14" stroke="#c8434b" stroke-width="4"/>`,
-          { x: A.px, y: A.py + 250 * A.s * K(), vy: 80, s: K(), life: 30, chute: ['PickooL!', '禮物～', '驚喜！'][(Math.random() * 3) | 0], fade: .01 });
+          { x: A.px, y: A.py + 250 * A.s * K(), vy: 80, s: K(), life: 30, chute: true, fade: .01 });
         for (let k = 0; k < 6; k++) addFx(`<circle r="5" fill="#ffd36e"/>`, { x: A.px + (Math.random() - .5) * 20, y: A.py + 170 * A.s * K(), vx: (Math.random() - .5) * 120, vy: -80 - Math.random() * 80, g2: 120, life: .7 });
       }
     } else if (kind === 'cloud') {
@@ -748,11 +740,7 @@
           { x, y: SY(c.fy) + c.h * .3, vy: 160 + Math.random() * 140, g2: 260, life: 1 + Math.random() * .5, vr: night ? 200 : 0 });
       }
     } else if (kind === 'marquee') {
-      const names = toolNames();
-      setMarquee(`✦ 今天就交給「${names[(Math.random() * names.length) | 0]}」幫你決定吧！ ✦ 再點一次換一個 `);
-      partyUntil = T + 2.4;
-      infoBack = T + 12;          // 一陣子後換回網站資訊
-      confetti(p.x, p.y, 14, .8);
+      partyUntil = T + 2.4;       // 點跑馬燈：霓虹燈亮起來
     } else {
       burst(p.x, p.y);       // 點天空：放一朵煙火
     }

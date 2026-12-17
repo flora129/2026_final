@@ -4,8 +4,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="stylesheet" href="../extended-notebook.css?v=gold">
-<script src="../extended-notebook.js?v=audio"></script>
+<link rel="stylesheet" href="../extended-notebook.css?v=rules">
+<script src="../extended-notebook.js?v=rules2"></script>
 <title>PickooL｜冰棒刮刮樂</title>
 <script src="../page-sync.js"></script>
 <script src="../site-theme.js"></script>
@@ -837,21 +837,44 @@ function shuffle(array){
     return array;
 }
 
+
+/* 冰棒數量＝筆記本選項的總數；排不滿一整排的位置畫成被吃掉的灰色影子 */
+function popTotal(){
+    const pool=window.PickMeNotebook&&window.PickMeNotebook.pool;
+    return pool&&pool.length?pool.length:TOTAL;
+}
+function popCols(){
+    return window.matchMedia("(max-width:850px)").matches?5:10;
+}
+let total=TOTAL;
+let lastCols=popCols();
+window.addEventListener("resize",()=>{
+    const c=popCols();
+    if(c!==lastCols){lastCols=c;if(!document.getElementById("fridgeScreen").classList.contains("hidden"))renderFridge();}
+});
+window.addEventListener("pickme-notebook-options",()=>{
+    // 還沒開始抽的時候，直接換成新的冰棒數量
+    if(!used.size&&!document.getElementById("fridgeScreen").classList.contains("hidden"))newGame();
+    else total=Math.max(total,0);
+});
+
 function newGame(){
 
-    const options=shuffle(
-        species.flatMap(animal=>
+    total=popTotal();
+    const pool=window.PickMeNotebook&&window.PickMeNotebook.pool&&window.PickMeNotebook.pool.length
+        ?window.PickMeNotebook.pool.slice()
+        :species.flatMap(animal=>
             colors.flatMap(color=>
                 accessories.map(accessory=>
                     `${animal}・${color}・${accessory}`
                 )
             )
-        )
-    );
+        );
+    const options=shuffle(pool);
 
     assignment={};
 
-    for(let i=1;i<=TOTAL;i++){
+    for(let i=1;i<=total;i++){
         assignment[i]=options[i-1];
     }
 
@@ -873,14 +896,18 @@ function renderFridge(){
 
     grid.innerHTML="";
 
-    for(let row=0;row<Math.ceil(TOTAL/10);row++){
+    const cols=popCols();
+    lastCols=cols;
+    const slots=Math.ceil(total/cols)*cols;
+
+    for(let row=0;row<slots/cols;row++){
 
         const shelf=document.createElement("div");
         shelf.className="shelf-row";
 
-        for(let col=0;col<10;col++){
+        for(let col=0;col<cols;col++){
 
-            const i=row*10+col+1;
+            const i=row*cols+col+1;
             const color=wrapperColors[(i-1)%wrapperColors.length];
 
             const button=document.createElement("button");
@@ -889,7 +916,13 @@ function renderFridge(){
             // 初始畫面只顯示包裝，不顯示編號或文字
             button.innerHTML=`<div class="mini-wrapper" style="--tilt:${window.PickooLPopsicleArt.tiltOf(i)}deg">${popWrapperSvg(color,false,i)}</div>`;
 
-            if(used.has(i)){
+            if(i>total){
+                // 不滿一整排：跟被吃掉一樣，只留灰色影子
+                button.disabled=true;
+                button.classList.add("used","is-empty");
+                button.setAttribute("aria-hidden","true");
+                button.tabIndex=-1;
+            }else if(used.has(i)){
                 button.disabled=true;
                 button.classList.add("used");
             }else{
