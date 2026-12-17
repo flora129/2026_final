@@ -532,7 +532,10 @@ body.tool-game-active .pickme-tool-nav{display:none} /* 遊戲進行中不顯示
 
 /* 電腦版：畫面內容往下讓出左上角 logo 的位置（矮螢幕時標題才不會被 logo 壓到） */
 @media(min-width:721px){
-  .screen{box-sizing:border-box;padding-top:calc(1.48vh + 12.29vh + 8px);overflow-y:auto}
+  .screen{box-sizing:border-box;padding-top:max(calc(1.48vh + 12.29vh + 8px),var(--pk-logo-safe,100px));overflow-y:auto}
+}
+@media(max-width:720px){
+  .screen{box-sizing:border-box;padding-top:var(--pk-logo-safe,100px)}
 }
 
 /* 白色卡片上的金色字：夜晚也用深金色，才看得清楚 */
@@ -540,6 +543,7 @@ body.tool-game-active .pickme-tool-nav{display:none} /* 遊戲進行中不顯示
 </style>
   <link rel="stylesheet" href="../blue-tool-theme.css">
 <link rel="stylesheet" href="../tool-theme.css?v=gold">
+<link rel="icon" type="image/png" href="../images/favicon.png">
 </head>
 
 <body>

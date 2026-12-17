@@ -1,0 +1,38 @@
+/* ---------- 全站左上角 logo：統一成首頁 logo 的大小與位置 ----------
+   首頁 logo 圖（585×208）寬度：桌機 clamp(50px, 15.235vw, 292.5px)、手機 clamp(170px, 16vw, 200px)、
+   很窄的手機 min(150px, 40vw)；圖裡的 logo 本體約占寬度 79.7%，左邊留白 4.4%、上方留白 1.2%。
+   其他頁用的 pickme-logo.webp 沒有留白，所以換算成同樣看得到的大小與位置。 */
+:root {
+  --pk-home-logo-w: clamp(50px, 15.235vw, 292.5px);
+}
+@media (max-width: 760px) {
+  :root { --pk-home-logo-w: clamp(170px, 16vw, 200px); }
+}
+@media (max-width: 380px) {
+  :root { --pk-home-logo-w: min(150px, 40vw); }
+}
+:root {
+  --pk-logo-w: calc(var(--pk-home-logo-w) * .7983);
+  --pk-logo-top: calc(clamp(12px, 3.333vh, 36px) + var(--pk-home-logo-w) * .012);
+  --pk-logo-left: calc(clamp(12px, 1.04vw, 20px) + var(--pk-home-logo-w) * .0444);
+  /* logo 下緣（pickme-logo 高 = 寬 × 199/467），內容要排在這條線下面才不會被 logo 壓到 */
+  --pk-logo-bottom: calc(clamp(12px, 3.333vh, 36px) + var(--pk-home-logo-w) * .3522);
+  --pk-logo-safe: calc(var(--pk-logo-bottom) + 12px);
+}
+html body .pickme-tool-nav {
+  top: var(--pk-logo-top) !important;
+  left: var(--pk-logo-left) !important;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+html body .pickme-tool-logo img {
+  width: var(--pk-logo-w) !important;
+  height: auto !important;
+  max-width: none !important;
+}
+/* 登入頁的 logo 連結 */
+html body .auth-home-link {
+  top: var(--pk-logo-top) !important;
+  left: var(--pk-logo-left) !important;
+  width: var(--pk-logo-w) !important;
+}

@@ -1,3 +1,6 @@
+/* 左上角 logo 的大小、位置統一成首頁 logo（各頁共用） */
+@import url('site-logo-size.css');
+
 .pickme-tool-nav {
   position: absolute;
   top: 1.48vh;
@@ -153,3 +156,4 @@
     animation: none;
   }
 }
+

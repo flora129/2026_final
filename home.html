@@ -26,8 +26,9 @@
       }
     })();
   </script>
-  <link rel="stylesheet" href="homepage.css?v=wheel-lights-14">
+  <link rel="stylesheet" href="homepage.css?v=menu-2">
   <link rel="stylesheet" href="cursor.css">
+<link rel="icon" type="image/png" href="images/favicon.png">
 </head>
 <body class="homepage-redesign">
 <script>
@@ -135,6 +136,10 @@
     <img class="home-logo home-logo-day" src="images/homepage/home-day-logo-object.webp" alt="" draggable="false">
     <img class="home-logo home-logo-night" src="images/homepage/home-night-logo-object.webp" alt="" draggable="false">
     <nav class="home-nav" aria-label="主要導覽">
+      <a class="home-nav-link home-nav-photo" href="tool-intro.html?at=booth" data-loader="always" aria-label="Photo 拍貼機">
+        <img class="home-nav-art home-nav-art-day" src="images/homepage/home-day-button-photo.webp" alt="" draggable="false">
+        <img class="home-nav-art home-nav-art-night" src="images/homepage/home-night-button-photo.webp" alt="" draggable="false">
+      </a>
       <a class="home-nav-link" href="topics.html" aria-label="Topic 主題推薦">
         <img class="home-nav-art home-nav-art-day" src="images/homepage/home-day-button-topic.webp" alt="" draggable="false">
         <img class="home-nav-art home-nav-art-night" src="images/homepage/home-night-button-topic.webp" alt="" draggable="false">
@@ -143,6 +148,17 @@
         <img class="home-nav-art home-nav-art-day" src="images/homepage/home-day-button-tools.webp" alt="" draggable="false">
         <img class="home-nav-art home-nav-art-night" src="images/homepage/home-night-button-tools.webp" alt="" draggable="false">
       </a>
+      <!-- 手機版：Topic / Tools / Photo 收進頭像左邊的下拉選單 -->
+      <div class="home-menu">
+        <button class="home-menu-toggle" id="homeMenuToggle" type="button" aria-label="開啟選單" aria-expanded="false" aria-controls="homeMenuPanel">
+          <span class="home-menu-line" aria-hidden="true"></span><span class="home-menu-line" aria-hidden="true"></span><span class="home-menu-line" aria-hidden="true"></span>
+        </button>
+        <div class="home-menu-panel" id="homeMenuPanel" hidden>
+          <a class="home-menu-item" href="topics.html"><img src="images/homepage/home-menu-topic.png" alt="Topic" draggable="false"></a>
+          <a class="home-menu-item" href="tool-intro.html?from=home" data-loader="always"><img src="images/homepage/home-menu-tools.png" alt="Tools" draggable="false"></a>
+          <a class="home-menu-item" href="tool-intro.html?at=booth" data-loader="always"><img src="images/homepage/home-menu-photo.png" alt="Photo" draggable="false"></a>
+        </div>
+      </div>
       <a class="home-nav-link account-hotspot" href="login.html" aria-label="登入">
         <img class="home-nav-art home-nav-art-day" src="images/homepage/home-day-button-login.webp" alt="" draggable="false">
         <img class="home-nav-art home-nav-art-night" src="images/homepage/home-night-button-login.webp" alt="" draggable="false">
@@ -170,7 +186,8 @@
 <script src="homepage-character.js"></script>
 <script src="cursor.js"></script>
 <script src="homepage.js?v=night-transition-2"></script>
-<script src="home-intro-navigation.js?v=10"></script>
+<script src="home-intro-navigation.js?v=12"></script>
+<script src="home-menu.js?v=1"></script>
 <script src="fireworks.js?v=night-cracker-6"></script>
 <script src="mobile-wheel.js?v=8"></script>
 <script src="home-wheel-glow.js?v=1"></script>

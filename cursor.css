@@ -15,14 +15,6 @@ html.pm-cursor input, html.pm-cursor textarea, html.pm-cursor [contenteditable="
 }
 .pm-ring.thin { width: 96px; height: 96px; border: 2px solid rgba(255, 143, 163, .85); background: none; }
 
-.pm-word {
-  position: absolute; pointer-events: none; white-space: nowrap;
-  font-family: var(--font-logo, 'Caveat', cursive); font-weight: 700; font-size: 30px; line-height: 1;
-  color: #6b3a2e; -webkit-text-stroke: 6px #fffdf6; paint-order: stroke fill;
-  text-shadow: 0 3px 0 rgba(107, 58, 46, .18);
-}
-.pm-word:lang(zh), .pm-word { font-family: var(--font-logo, 'Caveat', cursive), var(--font-hand, sans-serif); }
-
 /* ---------- 游標本體 ---------- */
 .pm-cur { position: fixed; left: 0; top: 0; z-index: 2147483647; pointer-events: none; opacity: 0; transition: opacity .12s; contain: layout style; }
 .pm-cur.on { opacity: 1; }

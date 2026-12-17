@@ -72,19 +72,8 @@
     for (let i = 0; i < o.count; i++) particle(x, y, pick(o.kinds), o);
   }
 
-  function word(x, y) {
-    const el = document.createElement('span');
-    el.className = 'pm-word';
-    el.textContent = pick(WORDS);
-    el.style.left = x + 'px'; el.style.top = y + 'px';
-    fx.appendChild(el);
-    const r = rnd(-12, 12);
-    el.animate([
-      { transform: `translate(-50%,-30%) scale(.3) rotate(${r - 18}deg)`, opacity: 0 },
-      { transform: `translate(-50%,-115%) scale(1.15) rotate(${r}deg)`, opacity: 1, offset: .35 },
-      { transform: `translate(-50%,-190%) scale(1) rotate(${r}deg)`, opacity: 0 },
-    ], { duration: 950, easing: 'cubic-bezier(.2,.9,.3,1)', fill: 'forwards' }).onfinish = () => el.remove();
-  }
+  // 點擊不再蹦出文字；保留 word() 給其他腳本呼叫時不會出錯
+  function word() {}
 
   function ring(x, y) {
     for (let i = 0; i < 2; i++) {
@@ -99,22 +88,18 @@
     }
   }
 
-  function clickFx(x, y, { showWord = true } = {}) {
+  function clickFx(x, y) {
     ring(x, y);
     if (reduce) return;
     burst(x, y, { count: 8, dist: [30, 76], kinds: ['star', 'heart', 'dot', 'star'] });
-    const r = Math.random();
-    if (r < .2 && showWord) word(x, y - 6);
-    else if (r < .3) burst(x, y, { kinds: ['ghost'], count: 1, size: [22, 28], dist: [40, 70], angle: -Math.PI / 2, grav: -10, dur: [900, 1200], colors: [''] });
+    if (Math.random() < .1) burst(x, y, { kinds: ['ghost'], count: 1, size: [22, 28], dist: [40, 70], angle: -Math.PI / 2, grav: -10, dur: [900, 1200], colors: [''] });
   }
 
   window.PickFX = { burst, ring, word, clickFx };
 
   window.addEventListener('pointerdown', (e) => {
     if (e.button > 0) return;
-    const target = e.target instanceof Element ? e.target : null;
-    const showWord = !(target && target.closest('.case-hotspot, .mobile-cases a, .theme-toggle'));
-    clickFx(e.clientX, e.clientY, { showWord });
+    clickFx(e.clientX, e.clientY);
   }, { passive: true });
 
   /* ---------- 游標（只有滑鼠才有） ---------- */

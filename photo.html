@@ -15,7 +15,7 @@
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.6 "Zen Maru Gothic","PingFang TC","Noto Sans TC",system-ui,sans-serif}
 header{padding:18px 16px 4px;text-align:center}
-@media(max-width:720px){header{padding-top:72px}} /* 手機版讓出左上角 logo 的位置 */
+@media(max-width:720px){header{padding-top:var(--pk-logo-safe,100px)}} /* 手機版讓出左上角 logo 的位置 */
 h1{margin:0;font-size:32px;font-weight:900;letter-spacing:.04em}
 nav{display:flex;gap:6px;justify-content:center;padding:10px 16px;position:sticky;top:0;background:var(--bg);z-index:5}
 .board-tabs{margin:0 0 12px}
@@ -136,6 +136,7 @@ pointer-events:none;
 #polBox{display:none}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 </style>
+<link rel="icon" type="image/png" href="images/favicon.png">
 </head>
 <body>
 

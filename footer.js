@@ -133,7 +133,7 @@
   const SX = (f) => LAY.lx + f * LAY.vw;
   const SY = (f) => LAY.ty + 200 + (LAY.portrait ? 120 : 0) + f * (560 - LAY.ty - 200 - (LAY.portrait ? 120 : 0));
   const marqueeBox = () => LAY.portrait
-    ? { x: LAY.lx + 30, y: LAY.ty + 60, w: LAY.vw - 60, h: 170, font: 60, logo: 0 }
+    ? { x: LAY.lx + 30, y: LAY.ty + 60, w: LAY.vw - 60, h: 170, font: 60, logo: Math.round(Math.min(260, (LAY.vw - 60) * .36)) }
     : { x: LAY.lx + 90, y: LAY.ty + 34, w: Math.min(1820, W - 70) - LAY.lx - 90, h: 132, font: 46, logo: 250 };
   const SAYINGS = ['呀呼～！', '好好玩！', '再一圈！', '嗚哇～', '衝呀！', '抓緊囉！', '嘿嘿～', '好快！'];
 

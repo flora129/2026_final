@@ -354,7 +354,7 @@ html.is-night .sparkle{color:#fff1b0;text-shadow:0 0 12px #ffd76a}
 .partner-footer{display:grid;grid-template-columns:1fr auto;gap:5px;align-items:center;border-top:1px dashed #d6c8d8;padding-top:7px}
 .partner-save{min-height:34px;padding:9px 14px;border:0;border-radius:8px;background:#d9f0eb;color:#456d67;font-size:11px;font-weight:700;box-shadow:0 2px 0 #beded7}
 .partner-save:disabled{opacity:.55;cursor:not-allowed}
-@media(max-width:900px){body{padding:0}.screen{height:auto;min-height:100vh;min-height:100dvh;max-height:none;overflow:visible;padding-top:75px;border:12px solid transparent;border-radius:0}.topbar{left:12px;right:12px;gap:9px}.workspace{position:relative;inset:auto;margin:0 10px 12px;min-height:0;grid-template-columns:112px minmax(180px,1fr);grid-template-rows:minmax(390px,auto) auto;gap:10px}.index-book{grid-row:1 / 3;margin:max(10px,calc(.83vw + 12.2867vh - 59px)) 0 20px;padding:17px 7px 12px 17px}.index-heading{font-size:14px}.bookmark{min-height:43px;padding:7px 4px 7px 7px;gap:4px}.bookmark .label{font-size:10px}.bookmark .num{font-size:8px}.center{height:390px;min-height:390px}.info-paper{grid-column:2;margin:0 2px 8px;min-height:390px}}
+@media(max-width:900px){body{padding:0}.screen{height:auto;min-height:100vh;min-height:100dvh;max-height:none;overflow:visible;padding-top:max(75px,var(--pk-logo-safe,100px));border:12px solid transparent;border-radius:0}.topbar{left:12px;right:12px;gap:9px}.workspace{position:relative;inset:auto;margin:0 10px 12px;min-height:0;grid-template-columns:112px minmax(180px,1fr);grid-template-rows:minmax(390px,auto) auto;gap:10px}.index-book{grid-row:1 / 3;margin:max(10px,calc(.83vw + 12.2867vh - 59px)) 0 20px;padding:17px 7px 12px 17px}.index-heading{font-size:14px}.bookmark{min-height:43px;padding:7px 4px 7px 7px;gap:4px}.bookmark .label{font-size:10px}.bookmark .num{font-size:8px}.center{height:390px;min-height:390px}.info-paper{grid-column:2;margin:0 2px 8px;min-height:390px}}
 /* ---------- readable sizes for tablet & phone ---------- */
 @media(max-width:900px){
  body .pickme-tool-logo img{width:clamp(110px,18vw,150px);height:auto}
@@ -379,9 +379,7 @@ html.is-night .sparkle{color:#fff1b0;text-shadow:0 0 12px #ffd76a}
 }
 /* ---------- phone: single column, tabs on top ---------- */
 @media(max-width:720px){
- .screen{padding-top:76px;border:0}
- body .pickme-tool-nav{top:10px;left:12px}
- body .pickme-tool-logo img{width:clamp(92px,26vw,124px);height:auto}
+ .screen{padding-top:var(--pk-logo-safe,100px);border:0} /* 內容排在左上角 logo 下面（logo 大小統一在 site-logo-size.css） */
  .token-wallet{top:16px;right:12px;min-width:0;height:44px;padding:3px 12px 3px 40px;border-width:2px;box-shadow:0 3px 0 #71473d,inset 0 1px 0 #fff6e6}
  .token-wallet img{left:-26px;top:-14px;width:72px;height:72px}
  .token-wallet span{font-size:22px;letter-spacing:-.6px}
@@ -410,6 +408,7 @@ html.is-night .sparkle{color:#fff1b0;text-shadow:0 0 12px #ffd76a}
 html.is-night .index-book{box-shadow:0 4px 0 #0a0f2a99,0 8px 16px #05081a66}
 @media(prefers-reduced-motion:reduce){.index-book,.info-paper,.character-preview,.partner-preview,.sky-deco .cloud{animation:none!important}}
 </style>  <link rel="stylesheet" href="site-home-logo.css">
+<link rel="icon" type="image/png" href="images/favicon.png">
 </head>
 <body>
 <div class="sky-deco" aria-hidden="true"><span class="cloud c1"></span><span class="cloud c2"></span><span class="cloud c3"></span><span class="ground"></span></div>

@@ -22,6 +22,7 @@ html:not(.is-night) #veil{background:linear-gradient(#bfe7fb 0 50%,#bfe6a8 50%)}
 .chr{pointer-events:auto}
 .chr{cursor:pointer}
 </style>
+<link rel="icon" type="image/png" href="images/favicon.png">
 </head>
 <body>
 <div id="scene" role="img" aria-label="蠟筆畫的遊樂園：小動物們坐雲霄飛車、摩天輪和旋轉木馬">
@@ -348,7 +349,7 @@ function frame(T){
  const t=T%10,sw=(f,p=0)=>Math.sin(TP*f*T/10+p),emo={};
  if(NIGHT){$('rays').setAttribute('transform','translate(98 98)');$('rays').querySelectorAll('.zz').forEach((z,i)=>{const u=((T*.35+i*.5)%1);z.setAttribute('transform',`translate(${F(u*14)} ${F(-u*22)})`);z.setAttribute('opacity',F(Math.sin(Math.PI*u)))})}
  else $('rays').setAttribute('transform',`translate(98 98) rotate(${F(T*8)})`);
- [[330,186,.8,0],[600,150,.62,380],[880,250,.7,760],[200,VIS.y*.72,.9,520],[700,VIS.y*.3,.75,200]].forEach(([x0,y,s,off],i)=>{if(i>2&&VIS.y>-120){$('cl'+i).setAttribute('opacity',0);return}$('cl'+i).setAttribute('opacity',1);const span=VIS.w+260,x=VIS.x-130+((x0-VIS.x+T*[9,6,7][i]+off)%span+span)%span;$('cl'+i).setAttribute('transform',`translate(${F(x)} ${y}) scale(${s})`)});
+ [[330,186,.8,0],[600,150,.62,380],[880,250,.7,760],[200,VIS.y*.72,.9,520],[700,VIS.y*.3,.75,200]].forEach(([x0,y,s,off],i)=>{if(i>2&&VIS.y>-120){$('cl'+i).setAttribute('opacity',0);return}$('cl'+i).setAttribute('opacity',1);const span=VIS.w+260,x=VIS.x-130+((x0-VIS.x+T*[9,6,7,8,5][i]+off)%span+span)%span;$('cl'+i).setAttribute('transform',`translate(${F(x)} ${y}) scale(${s})`)});
  [[436,1],[598,5],[912,9]].forEach(([x,off],i)=>{const u=((T+off)/12)%1,y=392-u*500,b=$('bal'+i);b.setAttribute('transform',`translate(${F(x+sw(2,i*2)*14)} ${F(y)}) rotate(${F(sw(2,i)*6)})`);b.setAttribute('opacity',Math.min(1,u*7,(1-u)*7).toFixed(2))});   // 從地平線後面淡入，飄到天上淡出
  { // 招牌：直式畫面時放大並移到上方延伸出來的天空
   let k=1,top=40;const want=Math.min(VIS.w*VIS.ppu*.82,340)/(signW*VIS.ppu);
