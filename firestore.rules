@@ -1,9 +1,60 @@
 rules_version = '2';
-// PickooL：每位使用者只能讀寫自己的同步資料（users/{uid}/data/...）
 service cloud.firestore {
   match /databases/{database}/documents {
+
+    // PickooL：每位使用者只能讀寫自己的同步資料（users/{uid}/data/...）
     match /users/{uid}/{document=**} {
       allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+
+    // 拍貼留言牆的公共牆：所有人（包含沒登入的人）都看得到、都能發佈
+    match /publicPhotos/{photoId} {
+      allow read: if true;
+
+      // 發佈：欄位固定、照片大小有上限、愛心從 0 開始、時間用伺服器時間
+      allow create: if request.resource.data.keys().hasOnly(
+                         ['img', 'author', 'x', 'y', 'r', 'likes', 'removed', 'ownerHash', 'createdAt'])
+        && request.resource.data.img is string
+        && request.resource.data.img.size() < 700000
+        && request.resource.data.img.matches('data:image/jpeg;base64,.*')
+        && request.resource.data.author is string
+        && request.resource.data.author.size() > 0
+        && request.resource.data.author.size() <= 20
+        && request.resource.data.x is number
+        && request.resource.data.y is number
+        && request.resource.data.r is number
+        && request.resource.data.likes == 0
+        && request.resource.data.removed == false
+        && request.resource.data.ownerHash is string
+        && request.resource.data.ownerHash.size() == 44
+        && request.resource.data.createdAt == request.time;
+
+      allow update: if
+        // 按愛心：只能改愛心數，一次加一或減一，不會小於 0
+        (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likes'])
+          && request.resource.data.likes is int
+          && request.resource.data.likes >= 0
+          && (request.resource.data.likes == resource.data.likes + 1
+              || request.resource.data.likes == resource.data.likes - 1))
+        ||
+        // 取下照片：只有發佈者（持有鑰匙的人）可以，照片內容會一起清空
+        (resource.data.removed == false
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['removed', 'img', 'proof'])
+          && request.resource.data.removed == true
+          && request.resource.data.img == ''
+          && request.resource.data.proof is string
+          && hashing.sha256(request.resource.data.proof).toBase64() == resource.data.ownerHash);
+
+      allow delete: if false;
+    }
+
+    // 沒登入發佈者的流水號（使用者00001、00002…），每次只能往上加一
+    match /counters/publicAuthors {
+      allow read: if true;
+      allow create: if request.resource.data.keys().hasOnly(['next'])
+        && request.resource.data.next == 2;
+      allow update: if request.resource.data.keys().hasOnly(['next'])
+        && request.resource.data.next == resource.data.next + 1;
     }
   }
 }

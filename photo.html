@@ -98,6 +98,8 @@ pointer-events:none;
 .pin:before{content:"";position:absolute;top:-12px;left:50%;transform:translateX(-50%);z-index:2;width:14px;height:14px;border-radius:50%;background:#e54b61;border:2px solid #fff;box-shadow:0 2px 3px #0005}
 .pin .tag{position:absolute;right:-6px;bottom:-8px;background:var(--ink);color:var(--bg);font-size:11px;font-weight:700;border-radius:99px;padding:0 8px}
 .pin.drag{cursor:grabbing;z-index:9}
+.pin .by{position:absolute;left:50%;bottom:-10px;transform:translateX(-50%);white-space:nowrap;background:var(--card);color:var(--ink);border:2px solid var(--ink);font-size:11px;font-weight:700;border-radius:99px;padding:0 8px}
+#mBy{font-weight:700;margin:8px 0 0}
 .empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;color:#fffdf7;font-weight:700;text-shadow:0 1px 3px #0009}
 .modal{position:fixed;inset:0;background:#0a0c2899;display:none;place-items:center;padding:16px;z-index:20}
 .modal.on{display:grid}
@@ -265,6 +267,7 @@ pointer-events:none;
 </div>
 </div>
 <div id="mView" style="display:none">
+<p id="mBy"></p>
 <div class="row">
 <button class="heart" id="mHeart"></button>
 <button class="btn main" id="mClose2" style="margin-left:auto">關閉</button>
@@ -1194,8 +1197,132 @@ v==='friends'?'好友功能尚未啟用，照片仍只會出現在你的牆上�
 '所有人都看得到，會出現在公共牆。'+(mode==='cam'?'這張照片包含你的鏡頭畫面。':'');
 };
 
+/* 公共牆：存在 Firebase，不管哪個瀏覽器都看得到同一面牆 */
+const cloud={fs:null,db:null,ready:null,list:[],err:'',loading:true};
+const LIKED_KEY='pickool_photo_liked',ANON_KEY='pickool_anon_no';
+
+function cloudInit(){
+if(!cloud.ready){
+cloud.ready=(async()=>{
+const [fb,fs]=await Promise.all([
+import('./firebase-auth.js'),
+import('https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js')
+]);
+cloud.fs=fs;
+cloud.db=fs.getFirestore(fb.app);
+})();
+cloud.ready.catch(()=>{cloud.ready=null});
+}
+return cloud.ready;
+}
+
+async function listenPublic(){
+try{
+await cloudInit();
+}catch(err){
+console.warn('公共牆載入失敗',err);
+cloud.loading=false;
+cloud.err='連不上公共牆，請確認網路後重新整理。';
+renderWalls();
+return;
+}
+const {collection,query,orderBy,limit,onSnapshot}=cloud.fs;
+onSnapshot(
+query(collection(cloud.db,'publicPhotos'),orderBy('createdAt','desc'),limit(80)),
+snap=>{
+cloud.list=snap.docs.map(d=>({id:d.id,...d.data()})).filter(r=>!r.removed&&r.img);
+cloud.loading=false;
+cloud.err='';
+if(!$('#modal').classList.contains('on'))renderWalls();
+},
+err=>{
+console.warn('公共牆讀取失敗',err);
+cloud.loading=false;
+cloud.err='公共牆暫時讀不到，請稍後再試。';
+renderWalls();
+}
+);
+}
+
+function likedSet(){
+try{return new Set(JSON.parse(localStorage.getItem(LIKED_KEY)||'[]'))}
+catch{return new Set()}
+}
+
+function saveLiked(set){
+try{localStorage.setItem(LIKED_KEY,JSON.stringify([...set]))}catch{}
+}
+
+/* 發布者名稱：有登入用會員名稱；沒登入就領一個流水號「使用者00001」，同一個瀏覽器之後都用同一號 */
+async function authorName(){
+let u=null;
+try{u=window.Auth?.user?.()||null}catch{}
+const name=String(u?.name||u?.displayName||'').trim();
+if(name)return name.slice(0,20);
+
+let no=+localStorage.getItem(ANON_KEY)||0;
+if(!no){
+const {doc,runTransaction}=cloud.fs;
+const ref=doc(cloud.db,'counters','publicAuthors');
+no=await runTransaction(cloud.db,async t=>{
+const snap=await t.get(ref);
+const next=snap.exists()?snap.data().next:1;
+t.set(ref,{next:next+1});
+return next;
+});
+localStorage.setItem(ANON_KEY,String(no));
+}
+return '使用者'+String(no).padStart(5,'0');
+}
+
+/* 取下公開照片時要出示的「鑰匙」：雲端只存它的雜湊，別人拿不到鑰匙就不能取下 */
+function makeSecret(){
+const a=new Uint8Array(16);
+crypto.getRandomValues(a);
+return [...a].map(n=>n.toString(16).padStart(2,'0')).join('');
+}
+
+async function sha256b64(text){
+const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text));
+return btoa(String.fromCharCode(...new Uint8Array(buf)));
+}
+
+async function publishPublic(r){
+await cloudInit();
+if(!crypto.subtle)throw new Error('需要 https 或 localhost 才能公開照片');
+const {collection,addDoc,serverTimestamp}=cloud.fs;
+const secret=makeSecret();
+const author=await authorName();
+const ref=await addDoc(collection(cloud.db,'publicPhotos'),{
+img:r.img,
+author,
+x:r.x,
+y:r.y,
+r:r.r,
+likes:0,
+removed:false,
+ownerHash:await sha256b64(secret),
+createdAt:serverTimestamp()
+});
+r.cloudId=ref.id;
+r.secret=secret;
+r.author=author;
+}
+
+async function unpublish(r){
+if(!r.cloudId)return;
+await cloudInit();
+const {doc,updateDoc}=cloud.fs;
+await updateDoc(doc(cloud.db,'publicPhotos',r.cloudId),{removed:true,img:'',proof:r.secret});
+delete r.cloudId;
+delete r.secret;
+}
+
 /* 發布照片 */
-function post(){
+let posting=false;
+
+async function post(){
+if(posting)return;
 const v=$('#vis').value;
 const face=mode==='cam';
 
@@ -1219,7 +1346,7 @@ console.error('照片匯出失敗：Canvas 含有未通過 CORS 的圖片。',er
 return say('照片中有外部圖片不允許匯出。請將角色圖片放在同一網站資料夾，或確認圖片伺服器支援 CORS 後再試。');
 }
 
-wall.push({
+const rec={
 id:Date.now(),
 img:imageData,
 vis:v,
@@ -1229,10 +1356,30 @@ y:8+Math.random()*48,
 r:Math.round(Math.random()*16-8),
 likes:0,
 liked:false
-});
+};
+
+if(v==='public'){
+posting=true;
+$('#next').disabled=true;
+say('正在貼到公共牆…');
+try{
+await publishPublic(rec);
+}catch(err){
+console.warn('公開失敗',err);
+say('貼到公共牆失敗，請確認網路後再試一次。');
+return;
+}finally{
+posting=false;
+$('#next').disabled=false;
+}
+say('');
+}
+
+wall.push(rec);
 
 if(!save()){
 wall.pop();
+unpublish(rec).catch(()=>{});
 return say('儲存空間不足，請先取下幾張舊照片。');
 }
 
@@ -1259,10 +1406,12 @@ m.innerHTML='<div class="empty">牆還是空的。<br>先去「拍貼機」拍�
 
 wall.forEach(r=>m.appendChild(pin(r,true)));
 
-const pubs=wall.filter(r=>r.vis==='public');
+const pubs=cloud.list;
 
 if(!pubs.length){
-p.innerHTML='<div class="empty">還沒有公開的照片。<br>公開設定選「所有人」，就會出現在這裡。</div>';
+p.innerHTML='<div class="empty">'+(
+cloud.err||(cloud.loading?'公共牆載入中…':'還沒有公開的照片。<br>公開設定選「所有人」，就會出現在這裡。')
+)+'</div>';
 }
 
 pubs.forEach(r=>p.appendChild(pin(r,false)));
@@ -1285,6 +1434,11 @@ const tag=document.createElement('span');
 tag.className='tag';
 tag.textContent=VT[r.vis];
 d.appendChild(tag);
+}else if(r.author){
+const by=document.createElement('span');
+by.className='by';
+by.textContent=r.author;
+d.appendChild(by);
 }
 
 let st=null;
@@ -1352,36 +1506,76 @@ $('#mEdit').style.display=mine?'block':'none';
 $('#mView').style.display=mine?'none':'block';
 
 $('#mVis').value=r.vis;
+$('#mBy').textContent=mine?'':'發布者：'+(r.author||'匿名');
 heartText();
 
 $('#modal').classList.add('on');
 }
 
 function heartText(){
-if(openR)$('#mHeart').textContent=(openR.liked?'♥':'♡')+' '+openR.likes;
+if(openR)$('#mHeart').textContent=(likedSet().has(openR.id)?'♥':'♡')+' '+(openR.likes||0);
 }
 
-$('#mHeart').onclick=()=>{
-openR.liked=!openR.liked;
-openR.likes+=openR.liked?1:-1;
-save();
+$('#mHeart').onclick=async()=>{
+const r=openR;
+if(!r)return;
+const set=likedSet();
+const on=!set.has(r.id);
+if(!on&&(r.likes||0)<=0)return;
+on?set.add(r.id):set.delete(r.id);
+saveLiked(set);
+r.likes=(r.likes||0)+(on?1:-1);
 heartText();
+try{
+await cloudInit();
+const {doc,updateDoc,increment}=cloud.fs;
+await updateDoc(doc(cloud.db,'publicPhotos',r.id),{likes:increment(on?1:-1)});
+}catch(err){
+console.warn('愛心沒有存到雲端',err);
+}
 };
 
-$('#mVis').onchange=function(){
-openR.vis=this.value;
+$('#mVis').onchange=async function(){
+const r=openR,to=this.value,from=r.vis;
+if(to===from)return;
+this.disabled=true;
+$('#mMsg').textContent='更新中…';
+try{
+if(to==='public'&&!r.cloudId)await publishPublic(r);
+if(to!=='public'&&r.cloudId)await unpublish(r);
+r.vis=to;
 save();
-$('#mMsg').textContent='已更新為「'+VT[openR.vis]+'」。';
+$('#mMsg').textContent='已更新為「'+VT[r.vis]+'」。';
+}catch(err){
+console.warn('公開設定更新失敗',err);
+this.value=from;
+$('#mMsg').textContent='更新失敗，請確認網路後再試一次。';
+}finally{
+this.disabled=false;
+}
 };
 
-$('#mDel').onclick=function(){
+$('#mDel').onclick=async function(){
 if(!delArm){
 delArm=true;
 this.textContent='再按一次，確定刪除';
 return;
 }
 
-wall=wall.filter(x=>x!==openR);
+const r=openR;
+if(r.cloudId){
+this.disabled=true;
+try{
+await unpublish(r);
+}catch(err){
+console.warn('從公共牆取下失敗',err);
+$('#mMsg').textContent='公共牆上的照片取下失敗，請確認網路後再試一次。';
+return;
+}finally{
+this.disabled=false;
+}
+}
+wall=wall.filter(x=>x!==r);
 save();
 closeModal();
 };
@@ -1421,6 +1615,7 @@ b.onclick=()=>show(b.dataset.v);
 readSetting();
 updateTodayDate();
 renderWalls();
+listenPublic();
 go('start');
 
 })();
