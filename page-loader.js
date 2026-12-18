@@ -9,6 +9,15 @@
 
   const scriptUrl = document.currentScript?.src || location.href;
   const asset = (path) => new URL(path, scriptUrl).href;
+  const gameFolders = ['tool', 'challenge', 'draw', 'food', 'gift', 'outfit', 'travel'];
+  const currentPath = location.pathname.split('/').filter(Boolean);
+  if (gameFolders.includes((currentPath[currentPath.length - 2] || '').toLowerCase())
+    && /\.html$/i.test(currentPath[currentPath.length - 1] || '')) {
+    const shareScript = document.createElement('script');
+    shareScript.src = asset('share-results.js');
+    shareScript.defer = true;
+    document.head.appendChild(shareScript);
+  }
   const KEY = 'pickme_page_loader';
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const COVER_MS = reduceMotion ? 80 : 620;    // 蓋住畫面所需時間

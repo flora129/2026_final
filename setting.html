@@ -1088,5 +1088,243 @@ window.addEventListener('storage',event=>{
   if(event.key==='pickme_session'||event.key?.startsWith('pickme_wallet:')) renderTokenWallet();
 });
 </script>
+<script>
+/* 從遊戲結果頁分享：Friends 分頁的好友框可勾選（類似 LINE），最下方傳送 */
+(function(){
+  const params=new URLSearchParams(location.search);
+  if(params.get('page')!=='friends') return;
+
+  let draft='';
+  try{ draft=sessionStorage.getItem('pk-share-draft')||''; }catch(e){}
+
+  setPage('friends');
+
+  const section=document.getElementById('friends');
+  const home=document.getElementById('friendsHome');
+  const list=document.getElementById('friendList');
+  if(!draft || !section || !home || !list) return;
+
+  const clearDraft=()=>{ try{ sessionStorage.removeItem('pk-share-draft'); }catch(e){} draft=''; };
+
+  const style=document.createElement('style');
+  style.textContent=
+    '.friends-share-hint{display:grid;gap:6px;margin:0 0 10px;padding:10px 12px;border:1px solid #d9c9f2;border-radius:12px;background:#f6f0ff;color:#5b4a86;font-size:12px;font-weight:700}'+
+    '.friends-share-head{display:flex;align-items:center;justify-content:space-between;gap:8px}'+
+    '.friends-share-hint small{display:block;max-height:3.2em;overflow:hidden;color:#756b91;font-weight:400;line-height:1.6;word-break:break-all}'+
+    '.friends-share-cancel{flex:none;border:0;background:none;color:#756b91;font:inherit;font-size:11px;cursor:pointer;text-decoration:underline}'+
+    '.friends-share-mode .friend-card.is-open{position:relative;padding-right:56px}'+
+    '.friends-share-mode .friend-unread-dot{display:none}'+
+    '.friends-share-mode .friend-card.is-selected{border-color:#6a4fd6;background:#f3ecff}'+
+    '.friends-share-mode .friend-card.is-sent{border-color:#bfe5cd;background:#eef9f2}'+
+    '.friends-share-check{position:absolute;right:12px;top:50%;transform:translateY(-50%);display:grid;place-items:center;min-width:24px;height:24px;box-sizing:border-box;border:2px solid #cfc3e6;border-radius:50%;background:#fff;color:#fff;font-size:14px;font-weight:800;line-height:1;pointer-events:none}'+
+    '.is-selected>.friends-share-check{border-color:#6a4fd6;background:#6a4fd6}'+
+    '.is-sent>.friends-share-check{width:auto;padding:0 8px;border:0;border-radius:99px;background:#d9f0e2;color:#2f7a4c;font-size:11px}'+
+    '.friends-share-bar{position:sticky;bottom:0;z-index:5;display:grid;gap:6px;margin:12px -4px 0;padding:10px 4px 6px;background:linear-gradient(180deg,#fff0 0,#fffafd 28%)}'+
+    '.friends-share-msg{margin:0;min-height:1.2em;color:#6a4fd6;font-size:12px;font-weight:700;text-align:center}'+
+    '.friends-share-send{width:100%;padding:12px;border:0;border-radius:12px;background:linear-gradient(135deg,#8a5cf6,#4f8ff7);color:#fff;font:inherit;font-size:14px;font-weight:800;cursor:pointer}'+
+    '.friends-share-send:disabled{background:#d6cfe3;cursor:default}'+
+    '.friends-share-bar a{display:block;padding:12px;border-radius:12px;background:#efe7ff;color:#6a4fd6;font-weight:800;text-align:center;text-decoration:none}';
+  document.head.appendChild(style);
+  section.classList.add('friends-share-mode');
+
+  // 頂端提示
+  const hint=document.createElement('div');
+  hint.className='friends-share-hint';
+  const head=document.createElement('div');
+  head.className='friends-share-head';
+  const title=document.createElement('span');
+  title.textContent='點選下方好友打勾（可複選），再按最下方「傳送」。';
+  const cancel=document.createElement('button');
+  cancel.type='button';
+  cancel.className='friends-share-cancel';
+  cancel.textContent='取消分享';
+  head.append(title,cancel);
+  const preview=document.createElement('small');
+  preview.textContent=draft;
+  hint.append(head,preview);
+  home.insertBefore(hint,home.firstChild);
+
+  // 最下方傳送列
+  const bar=document.createElement('div');
+  bar.className='friends-share-bar';
+  const msg=document.createElement('p');
+  msg.className='friends-share-msg';
+  msg.setAttribute('role','status');
+  msg.setAttribute('aria-live','polite');
+  const sendBtn=document.createElement('button');
+  sendBtn.type='button';
+  sendBtn.className='friends-share-send';
+  sendBtn.textContent='傳送';
+  sendBtn.disabled=true;
+  bar.append(msg,sendBtn);
+  section.appendChild(bar);
+
+  const selected=new Set();
+  const sentSet=new Set();
+  const byUid=new Map();
+  const byName=new Map();
+  let ready=false, sending=false, fb=null, observer=null, queued=false;
+
+  const note=t=>{ msg.textContent=t; };
+
+  function uidFor(card){
+    if(card._pkUid && byUid.has(card._pkUid)) return card._pkUid;
+    let found=null;
+    for(const a of card.attributes){ if(byUid.has(a.value)){ found=a.value; break; } }
+    if(!found) for(const v of Object.values(card.dataset)){ if(byUid.has(v)){ found=v; break; } }
+    if(!found){
+      const nm=card.querySelector('.friend-info b')?.textContent.trim();
+      const ids=nm?byName.get(nm):null;
+      if(ids && ids.length===1) found=ids[0];
+    }
+    card._pkUid=found;
+    return found;
+  }
+
+  function setText(el,t){ if(el.textContent!==t) el.textContent=t; }
+
+  function decorate(){
+    list.querySelectorAll('.friend-card.is-open').forEach(card=>{
+      let chk=card.querySelector(':scope > .friends-share-check');
+      if(!chk){
+        chk=document.createElement('span');
+        chk.className='friends-share-check';
+        chk.setAttribute('aria-hidden','true');
+        card.appendChild(chk);
+      }
+      const uid=ready?uidFor(card):null;
+      const isSent=!!uid && sentSet.has(uid);
+      const isSel=!!uid && selected.has(uid);
+      card.classList.toggle('is-sent',isSent);
+      card.classList.toggle('is-selected',isSel&&!isSent);
+      setText(chk,isSent?'已傳送 ✓':(isSel?'✓':''));
+    });
+  }
+
+  function refreshSend(){
+    const n=selected.size;
+    sendBtn.disabled=sending||n===0;
+    sendBtn.textContent=n?('傳送給 '+n+' 位好友'):'傳送';
+  }
+
+  // 好友列表重繪時重新加上打勾框
+  observer=new MutationObserver(()=>{
+    if(queued) return;
+    queued=true;
+    requestAnimationFrame(()=>{ queued=false; decorate(); });
+  });
+  observer.observe(list,{childList:true,subtree:true});
+  decorate();
+
+  // 點好友框＝勾選／取消勾選（攔截原本「開啟好友詳細頁」）
+  list.addEventListener('click',e=>{
+    const card=e.target.closest('.friend-card.is-open');
+    if(!card || !list.contains(card)) return;
+    if(e.target.closest('button,a,input')) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    if(sending) return;
+    if(!ready){ note('好友載入中，請稍候……'); return; }
+    const uid=uidFor(card);
+    if(!uid){ note('無法辨識這位好友，請稍後再試。'); return; }
+    if(sentSet.has(uid)) return;
+    if(selected.has(uid)) selected.delete(uid); else selected.add(uid);
+    note('');
+    decorate();
+    refreshSend();
+  },true);
+
+  sendBtn.addEventListener('click',async()=>{
+    if(!selected.size || !draft || sending || !fb) return;
+    sending=true;
+    refreshSend();
+    sendBtn.textContent='傳送中…';
+    note('');
+
+    const ok=[],fail=[];
+    for(const uid of [...selected]){
+      const name=byUid.get(uid)||'好友';
+      try{
+        await fb.sendMessage(uid,draft);
+        sentSet.add(uid);
+        selected.delete(uid);
+        ok.push(name);
+      }catch(err){
+        console.warn('[PickooL 分享] 傳送好友訊息失敗：',err);
+        fail.push(name);
+      }
+    }
+
+    sending=false;
+    decorate();
+    refreshSend();
+    if(ok.length&&!fail.length) note('已傳送給 '+ok.join('、')+'！');
+    else if(ok.length) note('已傳送給 '+ok.join('、')+'；'+fail.join('、')+' 失敗，請再按一次傳送。');
+    else note('訊息沒有送出，請稍後再試。');
+  });
+
+  cancel.addEventListener('click',()=>{
+    clearDraft();
+    observer?.disconnect();
+    hint.remove();
+    bar.remove();
+    section.classList.remove('friends-share-mode');
+    list.querySelectorAll('.friends-share-check').forEach(el=>el.remove());
+    list.querySelectorAll('.is-selected,.is-sent').forEach(el=>el.classList.remove('is-selected','is-sent'));
+  },{once:true});
+
+  async function init(){
+    try{
+      fb=window.Auth?.cloud ? await window.Auth.cloud() : await import('./firebase-auth.js');
+      const user=await fb.waitForUser();
+
+      if(!user){
+        const a=document.createElement('a');
+        a.href='login.html?next='+encodeURIComponent('setting.html?page=friends');
+        a.textContent='登入後分享給好友';
+        bar.replaceChildren(a);
+        return;
+      }
+
+      const links=await new Promise((resolve,reject)=>{
+        let stop=null,settled=false;
+        const timer=setTimeout(()=>{
+          if(settled) return; settled=true; stop?.();
+          reject(new Error('讀取好友逾時，請稍後再試。'));
+        },12000);
+        Promise.resolve(fb.watchFriendships(
+          items=>{
+            if(settled) return; settled=true; clearTimeout(timer); stop?.();
+            resolve(items.filter(i=>i.status==='accepted'));
+          },
+          err=>{
+            if(settled) return; settled=true; clearTimeout(timer); stop?.();
+            reject(err);
+          }
+        )).then(fn=>{ stop=fn; if(settled) stop?.(); }).catch(err=>{
+          clearTimeout(timer); reject(err);
+        });
+      });
+
+      await Promise.all(links.map(async l=>{
+        const profile=await fb.getProfile(l.uid).catch(()=>null);
+        const name=profile?.name||'好友';
+        byUid.set(l.uid,name);
+        byName.set(name,[...(byName.get(name)||[]),l.uid]);
+      }));
+
+      ready=true;
+      decorate();
+      refreshSend();
+      if(!links.length) note('目前還沒有已建立的好友，請先用上方的邀請碼新增好友。');
+    }catch(err){
+      console.warn('[PickooL 分享] 載入好友失敗：',err);
+      note(err?.message||'好友暫時無法使用，請稍後再試。');
+    }
+  }
+
+  init();
+})();
+</script>
 </body>
 </html>
