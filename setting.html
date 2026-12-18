@@ -207,6 +207,8 @@ html.is-night .sparkle{color:#fff1b0;text-shadow:0 0 12px #ffd76a}
 .chat-bubble{padding:8px 12px;border-radius:18px;font-size:13px;line-height:1.45;white-space:pre-wrap;word-break:break-word;user-select:text;-webkit-user-select:text}
 .chat-row.is-theirs .chat-bubble{background:#efeef3;color:#262333}
 .chat-row.is-mine .chat-bubble{background:linear-gradient(135deg,#8a5cf6,#4f8ff7);color:#fff}
+.chat-link{color:inherit;text-decoration:underline;text-underline-offset:2px;word-break:break-all;cursor:pointer}
+.chat-row.is-theirs .chat-link{color:#5a3fc4}
 .chat-row.is-theirs:not(.is-start) .chat-bubble{border-top-left-radius:6px}
 .chat-row.is-theirs:not(.is-end) .chat-bubble{border-bottom-left-radius:6px}
 .chat-row.is-mine:not(.is-start) .chat-bubble{border-top-right-radius:6px}
@@ -1050,7 +1052,7 @@ window.addEventListener('storage',event=>{
 });
 </script>
 <script src="character-appearance.js"></script>
-<script src="friends.js?v=read1" defer></script>
+<script src="friends.js?v=uid1" defer></script>
 <script src="token-economy.js"></script>
 <script src="character-customizer.js"></script>
 <script src="site-home-logo.js"></script>
@@ -1142,7 +1144,7 @@ window.addEventListener('storage',event=>{
   const preview=document.createElement('small');
   preview.textContent=draft;
   hint.append(head,preview);
-  home.insertBefore(hint,home.firstChild);
+  // 上方提示框不顯示（只保留下方傳送列）
 
   // 最下方傳送列
   const bar=document.createElement('div');
@@ -1168,6 +1170,8 @@ window.addEventListener('storage',event=>{
   const note=t=>{ msg.textContent=t; };
 
   function uidFor(card){
+    const direct=card.dataset.uid||card.querySelector('.friend-last[data-uid]')?.dataset.uid;
+    if(direct){ card._pkUid=direct; return direct; }
     if(card._pkUid && byUid.has(card._pkUid)) return card._pkUid;
     let found=null;
     for(const a of card.attributes){ if(byUid.has(a.value)){ found=a.value; break; } }
@@ -1243,7 +1247,7 @@ window.addEventListener('storage',event=>{
 
     const ok=[],fail=[];
     for(const uid of [...selected]){
-      const name=byUid.get(uid)||'好友';
+      const name=byUid.get(uid)||[...list.querySelectorAll('.friend-card')].find(c=>c._pkUid===uid)?.querySelector('.friend-info b')?.textContent.trim()||'好友';
       try{
         await fb.sendMessage(uid,draft);
         sentSet.add(uid);

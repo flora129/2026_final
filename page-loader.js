@@ -14,7 +14,7 @@
   if (gameFolders.includes((currentPath[currentPath.length - 2] || '').toLowerCase())
     && /\.html$/i.test(currentPath[currentPath.length - 1] || '')) {
     const shareScript = document.createElement('script');
-    shareScript.src = asset('share-results.js');
+    shareScript.src = asset('share-results.js?v=share2');
     shareScript.defer = true;
     document.head.appendChild(shareScript);
   }

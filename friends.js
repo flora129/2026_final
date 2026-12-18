@@ -213,6 +213,7 @@
       const p = await profileOf(link.uid);
       if (link.status === 'accepted') {
         const el = card(p, 'friend', '', [], () => openDetail(link));
+        el.dataset.uid = link.uid;
         const last = document.createElement('span');
         last.className = 'friend-last';
         last.dataset.uid = link.uid;
@@ -523,7 +524,7 @@
       if (m.text) {
         const bubble = document.createElement('div');
         bubble.className = 'chat-bubble';
-        bubble.textContent = m.text;
+        fillLinked(bubble, m.text);
         parts.push(bubble);
       }
       parts.forEach((el) => {
@@ -573,6 +574,44 @@
     body.scrollTop = keep;
     paintSeen();
     if (menuFor) placeMenu();
+  }
+
+  /* 訊息裡的網址變成可點的連結：站內連結在同一個視窗開（有 loader 就用 loader），站外開新分頁 */
+  function fillLinked(el, text) {
+    const re = /https?:\/\/[\w\-.~:/?#@!$&*+,;=%()[\]]+/g;
+    let last = 0, mm;
+    while ((mm = re.exec(text))) {
+      let url = mm[0].replace(/[.,!?;:。，！？；：、)\]]+$/, '');
+      if (mm.index > last) el.appendChild(document.createTextNode(text.slice(last, mm.index)));
+      let parsed = null;
+      try { parsed = new URL(url); } catch (e) { /* 不是合法網址就當文字 */ }
+      if (parsed && /^https?:$/.test(parsed.protocol)) {
+        const a = document.createElement('a');
+        a.className = 'chat-link';
+        a.href = parsed.href;
+        a.textContent = url;
+        const sameSite = parsed.origin === location.origin;
+        if (sameSite) {
+          a.addEventListener('click', (e) => {
+            if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
+            e.preventDefault();
+            e.stopPropagation();
+            if (window.PickMeLoader?.go) window.PickMeLoader.go(parsed.href);
+            else location.assign(parsed.href);
+          });
+        } else {
+          a.target = '_blank';
+          a.rel = 'noopener noreferrer';
+          a.addEventListener('click', (e) => e.stopPropagation());
+        }
+        el.appendChild(a);
+      } else {
+        el.appendChild(document.createTextNode(url));
+      }
+      last = mm.index + url.length;
+      re.lastIndex = last;
+    }
+    if (last < text.length) el.appendChild(document.createTextNode(text.slice(last)));
   }
 
   /* 手勢：點兩下＝喜歡、長按＝選單、滑動＝回覆（對方的訊息往右滑，自己的往左滑） */

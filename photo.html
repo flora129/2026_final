@@ -56,6 +56,8 @@ canvas{display:block;width:100%;height:auto;touch-action:none;border-radius:2px}
 .card b{display:block;font-size:20px}
 .card span{color:var(--mut);font-size:14px}
 .hint{color:var(--mut);font-size:13px;margin:6px 0 0}
+.download-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;margin-top:14px}
+.download-btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 input[type=text],select{font:inherit;border:2px solid var(--ink);background:var(--bg);color:var(--ink);border-radius:8px;padding:7px 10px;width:100%}
 input[type=range]{width:100%;accent-color:var(--acc)}
 label.f{display:block;font-weight:700;font-size:14px;margin:8px 0 3px}
@@ -263,6 +265,10 @@ pointer-events:none;
 <option value="public">所有人</option>
 </select>
 <p class="hint" id="visHint">只有你看得到，會貼在留言板的「我的」。</p>
+<button class="btn download-btn" id="downloadPhoto" type="button">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>
+下載圖片
+</button>
 </div>
 
 <div class="row">
@@ -575,6 +581,34 @@ console.warn('我的牆無法同步',err);
 
 function sleep(ms){return new Promise(r=>setTimeout(r,ms))}
 function say(t){$('#msg').textContent=t||''}
+
+// 第 7 步：把目前的拍立得存成圖片
+function downloadPhoto(){
+const d=new Date(),z=n=>String(n).padStart(2,'0');
+const name='PickooL-'+d.getFullYear()+z(d.getMonth()+1)+z(d.getDate())+'-'+z(d.getHours())+z(d.getMinutes())+'.png';
+const save=href=>{
+const a=document.createElement('a');
+a.href=href;a.download=name;a.rel='noopener';
+document.body.appendChild(a);a.click();a.remove();
+};
+try{
+if(pol.toBlob){
+pol.toBlob(blob=>{
+if(!blob)return say('圖片下載失敗，請再試一次。');
+const url=URL.createObjectURL(blob);
+save(url);
+setTimeout(()=>URL.revokeObjectURL(url),4000);
+say('圖片已下載。');
+},'image/png');
+}else{
+save(pol.toDataURL('image/png'));
+say('圖片已下載。');
+}
+}catch(err){
+console.error('照片下載失敗',err);
+say('照片中有外部圖片，無法下載。');
+}
+}
 function svgData(svg){return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)}
 
 function em(c,ch,x,y,s){
@@ -878,6 +912,7 @@ const f=flow();
 go(f[f.indexOf(cur)-1]);
 };
 
+$('#downloadPhoto').onclick=downloadPhoto;
 $('#next').onclick=()=>{
 if(cur==='privacy')return post();
 const f=flow();

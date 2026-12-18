@@ -22,7 +22,7 @@
     dice: { selector: '#resultBox', ready: (el) => !el.classList.contains('hidden') },
     house: { selector: '#result', ready: (el) => !el.classList.contains('hidden') },
     slot: { selector: '#msg', ready: (el) => el.classList.contains('is-visible') && el.classList.contains('win') },
-    claw: { selector: '#result', ready: (el) => el.textContent.includes('娃娃從出貨口掉出來了') },
+    claw: { selector: '#clawShare', ready: (el) => !el.hidden, host: (el) => el },
     popsicle: { selector: '#status', ready: (el) => el.textContent.trim().startsWith('恭喜！你抽到了') },
     spiral: { selector: '#resultOverlay', ready: (el) => el.classList.contains('show') },
     catcher: { selector: '#result-screen', ready: (el) => isVisible(el) },
@@ -37,6 +37,8 @@
     card: {
       selector: '#card-output',
       ready: (el) => el.classList.contains('ready') && isVisible(el),
+      // 卡片會 3D 翻面，按鈕要放在卡片外框上，不能放進翻面的那一層
+      host: (el) => el,
     },
     poke: { selector: '#overlay', ready: (el) => el.classList.contains('show') },
     rhythm: { selector: '#resultOverlay', ready: (el) => !el.classList.contains('hidden') },
@@ -52,7 +54,7 @@
 
   style.textContent = [
     '.pk-result-share-trigger {',
-    '  position: relative; z-index: 20;',
+    '  position: relative; z-index: 20; pointer-events: auto !important;',
     '  display: none; align-items: center; justify-content: center;',
     '  width: 44px; height: 44px; margin: 12px auto 0;',
     '  align-self: center; order: 9999;',
@@ -176,8 +178,6 @@
     </svg>
   `;
 
-  document.body.appendChild(trigger);
-
   let activeResult = null;
   let backdrop = null;
 
@@ -268,7 +268,13 @@
     backdrop.appendChild(dialog);
 
     backdrop.addEventListener('click', (event) => {
+      event.stopPropagation();
       if (event.target === backdrop) closeDialog();
+    });
+
+    // 分享視窗裡的點擊／觸控不要傳到遊戲（避免收回結果或觸發遊戲操作）
+    ['pointerdown', 'mousedown', 'touchstart', 'pointerup', 'mouseup', 'touchend'].forEach((type) => {
+      backdrop.addEventListener(type, (event) => event.stopPropagation());
     });
 
     dialog.addEventListener('click', (event) => {
@@ -757,7 +763,7 @@
 
     // 分享按鈕固定放在結果框（卡片本體）內部的最底部
     if (ready) {
-      const host = findResultHost(result);
+      const host = config.host ? config.host(result) : findResultHost(result);
 
       if (trigger.parentElement !== host || host.lastElementChild !== trigger) {
         host.appendChild(trigger);
@@ -777,8 +783,12 @@
   });
 
   function initialize() {
+    if (!trigger.parentElement) document.body.appendChild(trigger);
     scanResult();
     applySiteCursor();
+
+    // 有些結果是淡入動畫，class 加上時還看不到：定期補掃一次
+    setInterval(scanResult, 800);
 
     new MutationObserver(scanResult).observe(document.body, {
       attributes: true,

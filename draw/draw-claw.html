@@ -400,6 +400,10 @@ html.pm-partner-cursor .pm-cur-star svg { display: none; }
 .buttons{flex-direction:row;flex-wrap:wrap;justify-content:center}
 #game-machine{background:transparent;border-color:transparent}
 #result{display:none}
+.claw-share{position:absolute;left:50%;top:calc(100% + 10px);transform:translateX(-50%);z-index:30;display:flex;justify-content:center}
+.claw-share[hidden]{display:none}
+.claw-share .pk-result-share-trigger{margin:0}
+.claw-share-text{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 </style>
 <style>.silver-coin{position:fixed;z-index:9998;object-fit:contain;filter:drop-shadow(0 4px 4px rgba(0,0,0,.3));pointer-events:none}</style>
 <link rel="stylesheet" href="../tool-theme.css?v=gold">
@@ -417,6 +421,7 @@ html.pm-partner-cursor .pm-cur-star svg { display: none; }
 
 <div id="game-machine">
     <div class="canvas-container"><canvas id="gameCanvas" width="594" height="788"></canvas></div>
+    <div id="clawShare" class="claw-share" hidden><span class="claw-share-text"></span></div>
     <div class="pk-end-panel result" id="result">推動右邊把手開始，再按左邊白色按鈕抓取！</div>
 </div>
 <script>
@@ -507,6 +512,7 @@ function insertCoin() {
   anim.finished.catch(() => {}).then(() => { coin.remove(); start(); });
 }
 function start() {
+  document.getElementById("clawShare").hidden = true;
   toyOut = null; rewardReveal = null; state = "PLAYING"; remain = TIME_LIMIT; claw.x = 150; claw.z = .5; claw.drop = 0; open = 1;
   needNeutral = true;
   resultBox.textContent = "開始！" + (TIME_LIMIT/1000) + " 秒內移動夾爪，再按左邊白色按鈕抓取";
@@ -551,6 +557,7 @@ function update(dt) {
       if (toyOut.y >= 366) { toyOut.y = 366; toyOut.vy *= -.3; if (Math.abs(toyOut.vy) < .7) {
         rewardReveal = {kind:toyOut.kind, species:toyOut.comb.species, flip:toyOut.flip, elapsed:0};
         toyOut = null; remain = TIME_LIMIT; state = "REVEAL";
+        { const box = document.getElementById("clawShare"); box.querySelector(".claw-share-text").textContent = "夾到了：" + rewardReveal.species; box.hidden = false; }
         window.PickMeWallet.awardToolCompletion("draw-claw");
       } } break;
     case "REVEAL":
@@ -731,6 +738,7 @@ const resetStick = () => { dragging = false; jx = jy = 0; };
 function init() {
   document.addEventListener("pointerdown", e => {
     if (state !== "REVEAL" || !rewardReveal) return;
+    if (e.target.closest?.(".pk-result-share-trigger, .pk-share-backdrop")) return;
     const item = rewardReveal.species;
     rewardReveal = null;
     endRound(item);

@@ -307,6 +307,10 @@ body::after{content:"";position:fixed;inset:0;z-index:1;pointer-events:none;opac
 </style>
 <link rel="icon" type="image/png" href="../images/favicon.png">
 <link rel="stylesheet" href="../game-start.css?v=13"><script src="../game-start.js?v=1"></script>
+<style>/* 遊戲進行中隱藏左上角 logo，結算或回到設定時再出現 */
+.pickme-tool-nav{transition:opacity .3s ease,visibility .3s}
+body.tool-game-active .pickme-tool-nav{opacity:0;visibility:hidden;pointer-events:none}
+</style>
 </head>
 
 <body>
@@ -1737,11 +1741,18 @@ const KEY_LANES={
   K:[3]
 };
 
+// 用實體按鍵位置（event.code）判斷，開著中文輸入法時 event.key 會是 "Process" 或注音，不能用
+function laneKey(event){
+  const m=/^Key([A-Z])$/.exec(event.code||"");
+  if(m)return m[1];
+  return String(event.key||"").toUpperCase();
+}
+
 function handleKeyDown(event){
 
   if(!gameRunning)return;
 
-  const key=event.key.toUpperCase();
+  const key=laneKey(event);
 
   if(!KEY_LANES[key])return;
 
@@ -1806,7 +1817,7 @@ function handleKeyDown(event){
 
 function handleKeyUp(event){
 
-  const key=event.key.toUpperCase();
+  const key=laneKey(event);
 
   if(!KEY_LANES[key])return;
 
@@ -2082,6 +2093,9 @@ window.addEventListener("keydown",event=>{
 });
 
 window.addEventListener("keyup",handleKeyUp);
+window.addEventListener("blur",()=>{
+  [...heldKeys].forEach(key=>handleKeyUp({code:"Key"+key,key}));
+});
 
 init3D();
 setupPointerEvents();
