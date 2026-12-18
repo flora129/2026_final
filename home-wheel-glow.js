@@ -7,7 +7,8 @@
   'use strict';
   const frame = document.querySelector('.home-scene-frame');
   const wheel = document.querySelector('.home-art-wheel-night');
-  const COLORS = ['255,207,90', '255,140,196', '110,214,255', '178,150,255', '126,236,180'];
+  // 黑夜摩天輪光暈固定金黃色（不再五色輪流變換，避免手機、Safari 卡頓）
+  const COLORS = ['255,207,90'];
 
   /* ---------- 2) 燈條光暈：複製一條寬的線墊在下面 ---------- */
   document.querySelectorAll('.wheel-lights .wl-run, .wheel-lights .wl-rim-flash').forEach((path) => {

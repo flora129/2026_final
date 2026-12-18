@@ -1260,7 +1260,8 @@ html.theme-switching::view-transition-new(root) {
    首頁後面露出的是同一張斜格紋背景，接上工具介紹頁時看不出接縫 */
 body.homepage-redesign { background: #abdadf url("images/homepage/home-day-bg.webp") center / cover no-repeat fixed; }
 html.is-night body.homepage-redesign { background: #0e1424 url("images/homepage/home-night-bg.webp") center / cover no-repeat fixed; }
-.home-experience { --hi-out: 0; --hi-fade: clamp(220px, 34vw, 560px); will-change: transform; }
+.home-experience { --hi-out: 0; --hi-fade: clamp(220px, 34vw, 560px); }
+.home-experience.is-sliding { will-change: transform; }   /* 只在滑動時才建獨立圖層，平常不多佔記憶體 */
 .home-experience.is-sliding {
   -webkit-mask-image: linear-gradient(to left, rgba(0,0,0,var(--hi-edge, 1)) 0, #000 var(--hi-fade));
   mask-image: linear-gradient(to left, rgba(0,0,0,var(--hi-edge, 1)) 0, #000 var(--hi-fade));
@@ -1475,3 +1476,15 @@ html.is-entering-from-tool-intro .home-experience {
   .theme-toggle { width: 98px; }
   .music-toggle { right: calc(clamp(16px, 2.4vw, 36px) + 98px + 12px); }
 }
+
+/* 手機（觸控）：滑動時不用整頁遮罩（iPhone Safari 對包含動畫框和畫布的整頁遮罩很吃記憶體） */
+@media (pointer: coarse) {
+  .home-experience.is-sliding { -webkit-mask-image: none; mask-image: none; }
+}
+
+/* 黑夜摩天輪：不要沿著輪輻跑的霓虹燈條，光暈固定金黃色、不變色（桌機、手機都一樣；也避免持續動畫造成卡頓） */
+.wheel-lights { display: none !important; }
+.wheel-glow-layer { animation: none !important; opacity: 1 !important; }
+body.homepage-redesign.is-night .mw-ring,
+body.homepage-redesign.is-night .mw-hub-front,
+body.homepage-redesign.is-night .home-art-wheel-night { --wheel-glow: rgba(255, 207, 90, .8); animation: none; }

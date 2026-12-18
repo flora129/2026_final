@@ -46,7 +46,19 @@
   function go() {
     if (navigating) return;
     navigating = true;
-    window.location.assign('tool-intro.html?from=home');
+    // iPhone Safari：換頁時首頁的雲霄飛車動畫、煙火畫布、整頁遮罩都還在跑，加上新頁面同時載入，
+    // 記憶體會爆掉（「重複發生問題」）。先把這些停掉，再走和按鈕一樣的 loader 換頁（外框的 loader 會先蓋住畫面）
+    home.classList.remove('is-sliding');
+    home.style.removeProperty('--hi-edge');
+    home.querySelectorAll('iframe').forEach((frame) => {
+      if (!frame.dataset.src) frame.dataset.src = frame.getAttribute('src') || '';
+      try { frame.src = 'about:blank'; } catch (error) { /* 忽略 */ }
+      frame.style.display = 'none';
+    });
+    document.querySelectorAll('.fireworks-layer, .wheel-glow-layer').forEach((el) => { el.style.display = 'none'; });
+    const href = 'tool-intro.html?from=home';
+    if (window.PickMeLoader?.go) window.PickMeLoader.go(href);
+    else window.location.assign(href);
   }
 
   function tick() {
@@ -170,6 +182,12 @@
     off = tgt = lastTgt = 0;
     apply();
     document.body.classList.remove('is-leaving-for-tool-intro');
+    // 從工具介紹頁按返回（頁面從快取還原）：把換頁前停掉的雲霄飛車、煙火、光暈恢復
+    home.querySelectorAll('iframe[data-src]').forEach((frame) => {
+      frame.style.display = '';
+      if (frame.getAttribute('src') !== frame.dataset.src) frame.src = frame.dataset.src;
+    });
+    document.querySelectorAll('.fireworks-layer, .wheel-glow-layer').forEach((el) => { el.style.display = ''; });
   });
 
   if (reduce) {
