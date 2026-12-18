@@ -440,7 +440,7 @@ fs.deleteDoc(fs.doc(col,id)).catch(err=>console.warn('照片刪除同步失敗',
 });
 }
 
-/* 「僅好友」的照片：另外存一份到 friendPhotos/{我}/photos，只有好友讀得到 */
+/* 「僅好友」和「所有人」的照片：另外存一份到 friendPhotos/{我}/photos，好友的牆讀這裡 */
 let friendShare=null;   // { col, synced:Map }
 
 function shareJson(r){
@@ -454,7 +454,8 @@ if(!wallCloud||!friendShare)return;
 const {fs}=wallCloud;
 const {col,synced}=friendShare;
 const want=new Set();
-wall.filter(r=>r.vis==='friends').forEach(r=>{
+// 「所有人」也包含好友：公開的照片一樣同步到好友的牆
+wall.filter(r=>r.vis==='friends'||r.vis==='public').forEach(r=>{
 const id=String(r.id);
 want.add(id);
 const j=shareJson(r);
@@ -1674,7 +1675,7 @@ const v=this.value;
 $('#visHint').textContent=
 v==='private'?'只有你看得到，會貼在留言板的「我的」。':
 v==='friends'?'你的好友看得到，會出現在好友留言板的「好友的」。':
-'所有人都看得到，會出現在留言板的「大家的」。'+(mode==='cam'?'這張照片包含你的鏡頭畫面。':'');
+'所有人都看得到，會出現在留言板的「大家的」，好友的「好友的」也會看到。'+(mode==='cam'?'這張照片包含你的鏡頭畫面。':'');
 };
 
 /* 公共牆：存在 Firebase，不管哪個瀏覽器都看得到同一面牆 */
