@@ -1348,25 +1348,6 @@ pc.strokeStyle='#0002';
 pc.lineWidth=1;
 pc.strokeRect(15.5,15.5,329,329);
 
-/* 繪製已放置的圖片貼紙（保持原圖比例） */
-stickers.forEach(s=>{
-let im=imageCache.get(s.src);
-
-if(!im){
-im=new Image();
-if(/^https?:\/\//i.test(s.src))im.crossOrigin='anonymous';
-im.onload=drawPol;
-im.onerror=()=>console.warn('貼紙圖片載入失敗：',s.src);
-im.src=s.src;
-imageCache.set(s.src,im);
-}
-
-if(im.complete&&im.naturalWidth){
-const b=stickerBox(s,im);
-pc.drawImage(im,b.x,b.y,b.w,b.h);
-}
-});
-
 pc.fillStyle=F.ink;
 pc.textAlign='center';
 pc.textBaseline='alphabetic';
@@ -1388,6 +1369,25 @@ pc.textAlign='right';
 pc.fillText(line,338,462);
 pc.globalAlpha=1;
 }
+
+/* 繪製已放置的圖片貼紙（保持原圖比例） */
+stickers.forEach(s=>{
+let im=imageCache.get(s.src);
+
+if(!im){
+im=new Image();
+if(/^https?:\/\//i.test(s.src))im.crossOrigin='anonymous';
+im.onload=drawPol;
+im.onerror=()=>console.warn('貼紙圖片載入失敗：',s.src);
+im.src=s.src;
+imageCache.set(s.src,im);
+}
+
+if(im.complete&&im.naturalWidth){
+const b=stickerBox(s,im);
+pc.drawImage(im,b.x,b.y,b.w,b.h);
+}
+});
 
 pc.lineWidth=3;
 pc.lineCap='round';
@@ -1620,8 +1620,9 @@ pol.addEventListener('pointermove',e=>{
 if(stickerDrag){
 const p=pt(e,pol);
 const d=stickerDrag;
-d.s.x=Math.max(15,Math.min(345,p.x-d.dx));
-d.s.y=Math.max(15,Math.min(345,p.y-d.dy));
+// 整張拍立得（含外框、留言區）都可以放貼紙
+d.s.x=Math.max(0,Math.min(pol.width,p.x-d.dx));
+d.s.y=Math.max(0,Math.min(pol.height,p.y-d.dy));
 d.moved=true;
 drawPol();
 return;
